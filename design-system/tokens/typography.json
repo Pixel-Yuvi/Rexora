@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "Rexora Typography Tokens",
+  "version": "1.0.0",
+  "fontFamilies": {
+    "sans": "Inter, Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif",
+    "mono": "JetBrains Mono, Fira Code, ui-monospace, SFMono-Regular, monospace"
+  },
+  "scale": {
+    "display2xl": { "fontSize": "36px", "lineHeight": "44px", "fontWeight": 800, "letterSpacing": "-0.03em" },
+    "displayXl": { "fontSize": "28px", "lineHeight": "36px", "fontWeight": 700, "letterSpacing": "-0.025em" },
+    "headingLg": { "fontSize": "22px", "lineHeight": "28px", "fontWeight": 600, "letterSpacing": "-0.02em" },
+    "headingMd": { "fontSize": "18px", "lineHeight": "24px", "fontWeight": 600, "letterSpacing": "-0.015em" },
+    "bodyLg": { "fontSize": "16px", "lineHeight": "24px", "fontWeight": 500, "letterSpacing": "0em" },
+    "bodyMd": { "fontSize": "14px", "lineHeight": "20px", "fontWeight": 400, "letterSpacing": "0em" },
+    "bodySm": { "fontSize": "13px", "lineHeight": "18px", "fontWeight": 400, "letterSpacing": "0.005em" },
+    "caption": { "fontSize": "12px", "lineHeight": "16px", "fontWeight": 400, "letterSpacing": "0.01em" },
+    "micro": { "fontSize": "11px", "lineHeight": "14px", "fontWeight": 600, "letterSpacing": "0.06em", "textTransform": "uppercase" },
+    "metricStat": { "fontSize": "28px", "lineHeight": "32px", "fontWeight": 700, "letterSpacing": "-0.02em", "fontFamily": "mono" },
+    "monoData": { "fontSize": "13px", "lineHeight": "18px", "fontWeight": 500, "letterSpacing": "0.02em", "fontFamily": "mono" }
+  }
+}

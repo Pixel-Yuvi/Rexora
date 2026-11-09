@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "Rexora Motion and Physics Tokens",
+  "version": "1.0.0",
+  "springs": {
+    "snappy": {
+      "type": "spring",
+      "stiffness": 400,
+      "damping": 30,
+      "mass": 0.8
+    },
+    "layout": {
+      "type": "spring",
+      "stiffness": 300,
+      "damping": 28,
+      "mass": 1.0
+    },
+    "dragDrop": {
+      "type": "spring",
+      "stiffness": 350,
+      "damping": 25,
+      "mass": 1.0
+    }
+  },
+  "transitions": {
+    "easeHover": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "durationFast": "150ms",
+    "durationNormal": "250ms",
+    "durationModal": "200ms"
+  },
+  "staggers": {
+    "cardEntrance": 0.04,
+    "listEntrance": 0.03
+  }
+}
