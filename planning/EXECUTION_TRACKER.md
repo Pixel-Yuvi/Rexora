@@ -13,8 +13,8 @@
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | **00** | **Bootstrap & Skill Intelligence** | Workspace audit, GSD setup, 20-skill research, UI UX Pro Max install, 16 prompts | **PASSED & VERIFIED (100%)** | None | Stage 00 Complete |
 | **01** | **Product Discovery & Requirements** | Market positioning, competitor analysis, personas, scoped PRD | **PASSED & VERIFIED (100%)** | Stage 00 Complete | Stage 01 Complete |
-| **02** | **Design Reverse Engineering** | Aniq-UI analysis, layout tokens, dashboard breakdown | **READY FOR EXECUTION** | References Ingested | Execute Ground State Prompt 02 |
-| **03** | **Brand Identity & Design System** | Universal Bull Logo integration, color tokens, typography | **LOCKED** | Depends on Stage 02 | Build design tokens and assets |
+| **02** | **Design Reverse Engineering** | Aniq-UI analysis, layout tokens, dashboard breakdown | **PASSED & VERIFIED (100%)** | References Ingested | Stage 02 Complete |
+| **03** | **Brand Identity & Design System** | Universal Bull Logo integration, color tokens, typography | **READY FOR EXECUTION** | Stage 02 Complete | Execute Ground State Prompt 03 |
 | **04** | **Information Architecture & Journeys** | Site map, user flows, route definitions | **LOCKED** | Depends on Stage 03 | Define route models |
 | **05** | **Frontend Foundation** | React 19 + Vite + TS + Tailwind shell | **LOCKED** | Depends on Stage 04 | Initialize Vite application |
 | **06** | **Interactive Frontend Implementation** | Complete dashboard, tables, bento analytics | **LOCKED** | Depends on Stage 05 | Implement UI components |
@@ -61,3 +61,15 @@
 - [x] Comprehensive Product Requirements Document authored (> 3,000 words) with MoSCoW prioritization, functional specifications, and non-functional metrics (`planning/PRD.md`).
 - [x] GSD requirements initialized with 40 tracked v1 requirements mapped to Ground State Prompts (`.planning/REQUIREMENTS.md`).
 - [x] Verification commands executed confirming all deliverables exist and are populated.
+
+---
+
+## 4. Stage 02 Milestone Checklist
+
+- [x] User-supplied dark dashboard reference placed in `assets/branding/dark-dashboard-reference.png`.
+- [x] Exhaustive reverse-engineering of `01-primary-dark-dashboard.png` (surfaces, luminescence, atmospheric teal gradient glow, navigation sidebar, table density, 32% Contextual Inspection Drawer).
+- [x] Deconstruction of Aniq-UI Next.js E-Commerce template & demo (12-column responsive Bento grid, KPI sparkline cards, circular donut meters, dual-theme semantic inversion).
+- [x] Exact mathematical spacing scales (4px, 8px, 12px, 16px, 20px, 24px, 32px, 48px) and border radii (4px, 8px, 10px, 12px, 16px, full) specified in `research/DESIGN_REVERSE_ENGINEERING.md`.
+- [x] Layout metrics specification authored in `research/LAYOUT_METRICS_SPEC.md` covering 6 viewport breakpoints (`xs` through `2xl`), shell geometry, bento grid column spanning, interactive control sizing contracts, and z-index layering scale.
+- [x] Anti-pattern guard rules codified (no pure white `#FFFFFF` dark surfaces, no pitch black `#000000` cards, zero modal traps for post inspection, no 0ms jarring transitions, no horizontal table overflow on mobile).
+- [x] Verification commands executed confirming deliverables exist and contain exact metrics.
