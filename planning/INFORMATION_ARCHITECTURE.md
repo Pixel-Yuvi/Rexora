@@ -1,117 +1,180 @@
-# REXORA — INFORMATION ARCHITECTURE & ROUTE HIERARCHY
-## Sitemap, URL Taxonomy, Navigation Layout Contracts, and Route Security Guards
+# REXORA — INFORMATION ARCHITECTURE & SITEMAP CONTRACT
+## Global Information Hierarchy, Module Taxonomies, URL Conventions, and Overlay Behaviors
 
-**Document Version:** 1.0.0  
-**Status:** Approved Architectural Contract  
+**Document Version:** 2.0.0  
 **Generated Date:** 2026-11-09  
+**Status:** Approved Architectural Contract  
 **Governing Prompt:** Ground State Prompt 04  
 
 ---
 
-## 1. Application Navigation Hierarchy & Sitemap
+## 1. Information Hierarchy & Structural Overview
 
-Rexora organizes user tasks into a clear 3-tiered navigational structure:
-1. **Public & Authentication Shell:** Unauthenticated landing, sign in, sign up, password reset, and OAuth callback handlers.
-2. **Global Workspace Root:** Tenant routing resolving the active organization/agency workspace context.
-3. **Workspace Operations Shell (App Shell):** Persistent collapsible sidebar, sticky top header bar, primary bento viewport, and sticky 32% contextual slide-over drawer.
+Rexora structures all platform intelligence and operational workflows into a unified, predictable 3-tier hierarchy:
+1. **Public & Session Root:** Authentication, onboarding wizard, invitation acceptance, and third-party OAuth callbacks.
+2. **Workspace Tenant Root (`/app/:workspaceSlug/*`):** Tenant routing enforcing multi-tenant isolation, data scoping, and role verification.
+3. **Six Operational Clusters:** High-velocity functional modules mapped directly to agency and social team workflows:
+   - **WORKSPACE:** High-level executive telemetry, cross-channel performance overview, and KPI tracking.
+   - **PUBLISHING:** Content Studio, multi-network calendar, approval queues, drafts, scheduled queues, and publishing error handling.
+   - **SOCIAL:** Social network account management, OAuth health monitoring, token freshness tracking, and platform audience metrics.
+   - **ASSETS:** Centralized digital asset vault (Media Library), cloud storage buckets, folders, metadata tagging, and media inspector.
+   - **COLLABORATION:** Real-time team communication, private/public channels, tasks, assignments, and audit trails.
+   - **MANAGEMENT:** Notification center, scheduled PDF/CSV reports, workspace settings, team RBAC, and third-party integrations.
 
 ```mermaid
 graph TD
-  Root["/ (Root)"] --> Auth["/auth/* (Public & Session)"]
-  Root --> AppRedirect["/app (Tenant Redirect)"]
-  
-  Auth --> Login["/auth/login"]
-  Auth --> Register["/auth/register"]
-  Auth --> Forgot["/auth/forgot-password"]
-  Auth --> Callback["/auth/callback"]
+  Root["/ (Root Domain)"] --> Public["Public & Session"]
+  Root --> AppRoot["/app (Tenant Gateway)"]
 
-  AppRedirect --> Workspace["/app/:workspaceSlug/* (Authenticated Shell)"]
-  
-  Workspace --> Dashboard["/dashboard (Command Center)"]
-  Workspace --> Compose["/compose (Content Studio)"]
-  Workspace --> Calendar["/calendar (Visual Scheduler)"]
-  Workspace --> Posts["/posts (Publishing Queue)"]
-  Workspace --> Analytics["/analytics (Performance Bento)"]
-  Workspace --> Media["/media (Asset Vault)"]
-  Workspace --> Inbox["/inbox (Social Feed & DMs)"]
-  Workspace --> Accounts["/accounts (Channel Connections)"]
-  Workspace --> Team["/team (Members & RBAC)"]
-  Workspace --> Settings["/settings (Workspace Config & Audit)"]
+  subgraph Public
+    P_Login["/auth/login"]
+    P_Register["/auth/register"]
+    P_Forgot["/auth/forgot-password"]
+    P_Verify["/auth/verify"]
+    P_Callback["/auth/callback"]
+    P_Onboard["/app/onboarding"]
+    P_Invite["/invite/:token"]
+  end
+
+  AppRoot --> Tenant["/app/:workspaceSlug/*"]
+
+  subgraph Tenant_Modules ["Operational Clusters"]
+    direction TB
+    M_Workspace["WORKSPACE<br/>• Overview (/overview)<br/>• Analytics (/analytics)"]
+    M_Publishing["PUBLISHING<br/>• Content Studio (/studio)<br/>• Post Editor (/studio/editor/:id)<br/>• Calendar (/calendar)<br/>• Drafts (/drafts)<br/>• Approvals (/approvals)<br/>• Scheduled (/scheduled)<br/>• Published (/published)<br/>• Failed (/failed)"]
+    M_Social["SOCIAL<br/>• Accounts (/accounts)<br/>• Account Detail (/accounts/:id)<br/>• Health & Tokens (/accounts/health)"]
+    M_Assets["ASSETS<br/>• Media Vault (/media)<br/>• Uploads (/media/upload)"]
+    M_Collab["COLLABORATION<br/>• Team & Roles (/team)<br/>• Invites (/team/invites)<br/>• Team Chat (/chat)<br/>• Channels (/chat/:id)<br/>• Tasks (/tasks)<br/>• Activity Log (/activity)"]
+    M_Mgmt["MANAGEMENT<br/>• Notifications (/notifications)<br/>• Reports (/reports)<br/>• Workspace Settings (/settings)<br/>• Profile (/settings/profile)<br/>• Security (/settings/security)<br/>• Integrations (/settings/integrations)"]
+  end
+
+  Tenant --> M_Workspace
+  Tenant --> M_Publishing
+  Tenant --> M_Social
+  Tenant --> M_Assets
+  Tenant --> M_Collab
+  Tenant --> M_Mgmt
 ```
 
 ---
 
-## 2. Complete Client-Side Route Specification
+## 2. Six Operational Clusters: Detailed Taxonomies
 
-| Route Path | View / Component | Access Level | RBAC Required | Contextual Drawer Behavior | Breadcrumb Trail |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `/` | `LandingRedirect` | Public | None | None | Home |
-| `/auth/login` | `SignInView` | Public (Guest) | None | None | Home > Sign In |
-| `/auth/register` | `SignUpView` | Public (Guest) | None | None | Home > Sign Up |
-| `/auth/forgot-password` | `ForgotPasswordView` | Public (Guest) | None | None | Home > Reset Password |
-| `/auth/callback` | `AuthCallbackHandler` | Public (Session) | None | None | Home > Authenticating |
-| `/app` | `WorkspaceResolver` | Protected | Authenticated | None | App |
-| `/app/onboarding` | `WorkspaceOnboarding` | Protected | Authenticated | None | App > Onboarding |
-| `/app/:workspaceSlug/dashboard` | `DashboardOverviewView` | Protected | `Viewer` or higher | Post / Event Quick Preview | Dashboard |
-| `/app/:workspaceSlug/compose` | `ContentStudioView` | Protected | `Editor` or higher | Live Mobile Simulator (Right 45%) | Dashboard > Content Studio |
-| `/app/:workspaceSlug/compose/:postId` | `ContentStudioView` | Protected | `Editor` or higher | Live Mobile Simulator (Right 45%) | Dashboard > Content Studio > Edit |
-| `/app/:workspaceSlug/calendar` | `ContentCalendarView` | Protected | `Viewer` or higher | Selected Post Inspector (340px) | Dashboard > Calendar |
-| `/app/:workspaceSlug/posts` | `PublishingQueueView` | Protected | `Viewer` or higher | Selected Post Inspector (340px) | Dashboard > Publishing Queue |
-| `/app/:workspaceSlug/analytics` | `AnalyticsBentoView` | Protected | `Viewer` or higher | Metric Explainer Drawer | Dashboard > Analytics |
-| `/app/:workspaceSlug/media` | `MediaVaultView` | Protected | `Editor` or higher | Asset Metadata & Tag Drawer | Dashboard > Media Vault |
-| `/app/:workspaceSlug/inbox` | `SocialInboxView` | Protected | `Editor` or higher | Conversation Thread Detail | Dashboard > Social Inbox |
-| `/app/:workspaceSlug/accounts` | `ChannelAccountsView` | Protected | `Admin` or higher | Account Health & Auth Logs | Dashboard > Connected Channels |
-| `/app/:workspaceSlug/team` | `TeamManagementView` | Protected | `Admin` or higher | Member Role Edit Drawer | Dashboard > Team Members |
-| `/app/:workspaceSlug/settings` | `SettingsView` | Protected | `Admin` or `Owner` | None | Dashboard > Settings |
-| `/app/:workspaceSlug/settings/audit` | `AuditLogsView` | Protected | `Admin` or `Owner` | Audit Event JSON Inspector | Dashboard > Settings > Audit Trail |
+### 2.1 Cluster 1: WORKSPACE
+The operational command cockpit providing top-level visibility across all connected client accounts.
+
+| Destination | Route Path | Navigation Context | Primary Objects Displayed | Key User Value |
+| :--- | :--- | :--- | :--- | :--- |
+| **Overview** | `/app/:workspaceSlug/overview` | Primary Dashboard | 4 Bento KPI Cards, Quick Action Pills, Mini-Calendar, 5 Recent Activity Events | Instant visual pulse of publishing velocity, queue status, and connected network reach. |
+| **Analytics** | `/app/:workspaceSlug/analytics` | Telemetry Dashboard | Follower Growth Chart, Engagement Sparklines, Platform Distribution Donut, Top Posts Leaderboard | Deep cross-platform intelligence with interactive date range filtering (7d, 30d, 90d, custom). |
+
+### 2.2 Cluster 2: PUBLISHING
+The core operational engine of Rexora. Handles end-to-end post lifecycles from ideation to delivery.
+
+| Destination | Route Path | Navigation Context | Primary Objects Displayed | Key User Value |
+| :--- | :--- | :--- | :--- | :--- |
+| **Content Studio** | `/app/:workspaceSlug/studio` | Creation Engine | Platform Selector, Caption Editor, AI Hook Generator, Media Dropzone, Live Device Previews | Frictionless authoring across YouTube, Instagram, and Facebook with real-time constraint validation. |
+| **Post Editor** | `/app/:workspaceSlug/studio/editor/:postId` | Deep Composer | Multi-platform customizer, image crop tool, thumbnail selector, schedule slot picker | Fine-tune channel-specific copy and media without duplicating master drafts. |
+| **Content Preview** | `/app/:workspaceSlug/studio/preview/:postId` | High-Fidelity Simulator | Mobile device frame simulator for YouTube Shorts, IG Reels, FB Feed | 100% pixel-accurate simulation before publishing to prevent cropping or truncation errors. |
+| **Content Calendar** | `/app/:workspaceSlug/calendar` | Visual Publishing Grid | Interactive Month/Week/Day Grid, Draggable Post Pills, Optimal Time Indicators | Drag-and-drop scheduling with collision detection and timezone alignment. |
+| **Scheduled Posts** | `/app/:workspaceSlug/scheduled` | Tabular Queue | Dense data table with post snippet, target channels, schedule timestamp, countdown badge | Comprehensive oversight of all upcoming automated dispatches. |
+| **Draft Management** | `/app/:workspaceSlug/drafts` | Draft Vault | Filterable grid of in-progress drafts, author tags, last modified stamps, completion scores | Staging environment for team copywriters and content ideators. |
+| **Approval Queue** | `/app/:workspaceSlug/approvals` | Governance Gateway | Pending approval cards, reviewer assignments, threaded change requests, 1-click sign-off | Prevents unvetted content from reaching public client feeds. |
+| **Published Posts** | `/app/:workspaceSlug/published` | Archive & Metrics | Live post list, external permalinks, views, likes, comments, retweets/shares | Historical archive with immediate post-level analytics drill-down. |
+| **Failed Posts** | `/app/:workspaceSlug/failed` | Error Recovery Center | Failed dispatches, platform API error codes, retry counters, 1-click retry button | Rapid incident remediation with actionable error diagnostics. |
+
+### 2.3 Cluster 3: SOCIAL
+Centralized configuration, security, and telemetry for third-party social network connections.
+
+| Destination | Route Path | Navigation Context | Primary Objects Displayed | Key User Value |
+| :--- | :--- | :--- | :--- | :--- |
+| **Connected Accounts** | `/app/:workspaceSlug/accounts` | Channel Hub | Grid of platform cards (YouTube, Instagram, Facebook), connection status, follower counts | Centralized overview of active OAuth connections and channel profiles. |
+| **Account Details** | `/app/:workspaceSlug/accounts/:accountId` | Channel Detail | Channel avatar, bio, granted permissions list, token expiration date, recent sync timestamps | Deep visibility into specific platform capabilities and token status. |
+| **Platform Analytics** | `/app/:workspaceSlug/accounts/:accountId/analytics` | Channel Telemetry | Platform-specific metrics (e.g. YouTube Watch Time, Instagram Impressions, Facebook Reach) | Isolated performance analysis tailored to platform-specific data models. |
+| **Connection Health** | `/app/:workspaceSlug/accounts/health` | Security Audit | Token freshness meters, scope verification checklist, reconnect action links | Proactive warning system preventing publishing disruptions due to expired tokens. |
+
+### 2.4 Cluster 4: ASSETS
+Enterprise digital asset management (DAM) built specifically for high-volume social media workflows.
+
+| Destination | Route Path | Navigation Context | Primary Objects Displayed | Key User Value |
+| :--- | :--- | :--- | :--- | :--- |
+| **Media Library** | `/app/:workspaceSlug/media` | Asset Vault | Filterable grid/list of media assets, folder hierarchy, search bar, bulk actions | High-speed asset organization with thumbnail previews and storage meter. |
+| **Folders** | `/app/:workspaceSlug/media?folder=:folderId` | Tagged Taxonomy | Nested folder structure (e.g. "Brand Kits", "Client Campaigns", "Raw B-Roll") | Logical grouping of creative assets across multi-brand campaigns. |
+| **Media Details** | `/app/:workspaceSlug/media/:mediaId` (or drawer) | Inspector | High-resolution viewer, dimensions, file size, MIME type, associated posts, download | Instant verification of media specs and usage history across campaigns. |
+
+### 2.5 Cluster 5: COLLABORATION
+Real-time workspace collaboration tools keeping agency teams and client stakeholders aligned.
+
+| Destination | Route Path | Navigation Context | Primary Objects Displayed | Key User Value |
+| :--- | :--- | :--- | :--- | :--- |
+| **Team Management** | `/app/:workspaceSlug/team` | Team Directory | Member table, avatar, email, assigned role, 2FA status, last active stamp | Role-based administration and channel access assignment. |
+| **Invitation Management** | `/app/:workspaceSlug/team/invites` | Pending Invites | Active invitation tokens, recipient emails, invited roles, expiration countdowns, revoke action | Full control over pending workspace onboarding requests. |
+| **Team Chat** | `/app/:workspaceSlug/chat` | Messaging Hub | Channel sidebar, message stream, message composer, rich media attachments, mentions | Eliminates external chat fragmentation by embedding discussion beside content. |
+| **Channel Details** | `/app/:workspaceSlug/chat/:channelId` | Channel Thread | Channel topic, pinned messages, member list, shared media assets | Scoped conversations for specific client campaigns or operational topics. |
+| **Tasks** | `/app/:workspaceSlug/tasks` | Action Items | Kanban / List of tasks, assigned editor, due date, linked post draft, completion checkbox | Structured editorial assignments directly tied to content production. |
+| **Activity Log** | `/app/:workspaceSlug/activity` | Immutable Audit Trail | Chronological audit feed, actor avatar, action timestamp, IP address, changed entity diff | Complete compliance and accountability across all workspace operations. |
+
+### 2.6 Cluster 6: MANAGEMENT
+Administrative, personal, and platform integration configuration.
+
+| Destination | Route Path | Navigation Context | Primary Objects Displayed | Key User Value |
+| :--- | :--- | :--- | :--- | :--- |
+| **Notifications** | `/app/:workspaceSlug/notifications` | Alert Center | Filterable list of alerts (Approvals, Mentions, Failures, System), read/unread toggles | Centralized inbox ensuring team members never miss critical events. |
+| **Reports** | `/app/:workspaceSlug/reports` | Export Center | Saved report templates, automated schedule triggers, one-click PDF & CSV download links | Professional client-ready deliverables generated in seconds. |
+| **Workspace Settings** | `/app/:workspaceSlug/settings` | Tenant Configuration | Workspace name, slug, custom logo upload, default timezone, approval workflow toggles | Customization of operational rules and branding per workspace. |
+| **User Profile** | `/settings/profile` | Personal Profile | Full name, avatar upload, email address, time format preferences, interface theme | Personalized user preferences applicable across all workspaces. |
+| **Security Settings** | `/settings/security` | Account Security | Password change form, Two-Factor Authentication (2FA) TOTP setup, active login sessions | Enterprise-grade protection of team member credentials. |
+| **Integration Settings** | `/app/:workspaceSlug/settings/integrations` | External Webhooks | Slack notification webhook, Zapier connections, custom API keys | Seamless integration into existing agency automation stacks. |
 
 ---
 
-## 3. Persistent Shell & Layout Contracts
+## 3. URL Taxonomy & Routing Conventions
 
-### 3.1 Collapsible Sidebar Structure (Left Rail)
-- **Top Section:**
-  - Universal Bull Horns logo (`assets/branding/rexora-logo-horizontal.svg`).
-  - Workspace Switcher dropdown: displays active organization logo/name, member count, and switch trigger with keyboard shortcut (`⌘W`).
-- **Main Navigation Group:**
-  - Dashboard Overview (`/dashboard`)
-  - Content Studio (`/compose`)
-  - Content Calendar (`/calendar`)
-  - Publishing Queue (`/posts`) with dynamic badge counter (e.g. `16` queued).
-  - Analytics Bento (`/analytics`)
-  - Media Vault (`/media`)
-  - Social Inbox (`/inbox`) with dynamic unread counter badge.
-- **Administrative Group:**
-  - Connected Channels (`/accounts`)
-  - Team & RBAC (`/team`)
-  - Settings & Audit (`/settings`)
-- **Bottom Callout & User Footer:**
-  - Promo Callout: "Discover New Features! Upgrade Now".
-  - User Profile Tile: Avatar, Name (`Saboor`), Role subtitle (`Admin Store`), and settings trigger.
+Rexora enforces clean, predictable, REST-compliant URL patterns:
 
-### 3.2 Top Header Bar Structure
-- **Left Region:** Dynamic breadcrumb navigation trail reflecting active route.
-- **Center Region:** Quick action pills (`[Export Report]`, `[+ New Post]`).
-- **Right Region:**
-  - Global Command Search input (`⌘K`).
-  - Channel Health status indicator (all systems operational green dot).
-  - Language selector dropdown (`EN v`).
-  - Theme mode toggle button (Obsidian Dark ↔ Studio Light).
-  - Notification center bell icon with unread indicator badge.
-  - User avatar quick menu.
+```
+https://app.rexora.com/app/:workspaceSlug/:module[/:entityId][?queryParameters]
+```
 
-### 3.3 Contextual Inspection Drawer (Right 32% Panel)
-- Persistent, non-blocking slide-over drawer mounted at `width: 340px`.
-- Synchronized with URL search query parameter: `?inspect=POST-84920` or state selection.
-- Can be closed via `✕` button, `Escape` key, or backdrop click on mobile.
-- Never unmounts or interrupts the primary table, calendar, or inbox view.
+### 3.1 Taxonomy Rules
+1. **Lowercase Only:** All URL paths and parameters are strictly lowercase with kebab-case hyphenation (`/connected-accounts`, `/content-studio`).
+2. **Deterministic Workspace Scoping:** Every authenticated operational view begins with `/app/:workspaceSlug/`, ensuring absolute tenant boundary awareness.
+3. **Deep State via Query Parameters:** Ephemeral view states (active drawers, pagination, filters, active tabs) are preserved in the URL query string:
+   - Drawer inspection: `?drawer=post-9821`
+   - Filter by channel: `?platform=instagram&status=scheduled`
+   - Date range: `?range=30d` or `?start=2026-11-01&end=2026-11-30`
+   - Tab selection: `?tab=failed`
+   - Pagination: `?page=2&limit=25`
+4. **Shareable & Bookmarkable:** Any team member can copy a URL containing `?drawer=post-123` and send it via Slack; the recipient will open the exact screen with the inspector drawer pre-opened.
 
 ---
 
-## 4. Modal Dialogs & Overlay Workflows
+## 4. Overlay & Presentation Rules
 
-Modals are strictly reserved for blocking confirmation flows or standalone creation wizards:
-1. **Invite Team Member Modal (`/team`):** Email input, role selector (`Admin`, `Editor`, `Viewer`), client workspace access checkboxes.
-2. **Connect Channel OAuth Modal (`/accounts`):** Platform selector (YouTube, Instagram, Facebook), permission scope checklist, redirect trigger.
-3. **Emergency Channel Freeze Modal (`/settings`):** High-impact destructive confirmation dialog with red warning border and two-step verification to freeze all queued posts.
-4. **Export Report Dialog (`/analytics`):** Format selector (CSV Dataset vs PDF Executive Deck), date range confirmation, download trigger.
+To maintain high spatial continuity, Rexora uses a strict hierarchy for presentation mechanisms:
+
+| Presentation Mechanism | Trigger Condition | UX Behavior | Dismissal Behavior |
+| :--- | :--- | :--- | :--- |
+| **Inline Viewport** | Primary navigation selection (Sidebar, Tabs). | Instant client-side page transition, breadcrumbs update. | Back button, breadcrumb click. |
+| **Contextual Slide-Over Drawer** | Item click in table, calendar pill click, member click. | 32% slide-over from right edge; non-blocking underlying content; updates `?drawer=id`. | Escape key, click backdrop, click close button (`✕`). |
+| **Centered Modal Dialog** | Disruptive, irreversible, or high-focus actions (Delete workspace, Disconnect account, Invite member). | Centered overlay dialog (520px width), background darkened `#05090B/80` with backdrop-blur, focus strictly trapped. | Cancel button, Escape key (with dirty form check). |
+| **Floating Command Palette** | `⌘K` or `Ctrl+K` keypress, search bar click. | Centered elevated modal (640px width), instant keyboard filtering across all workspaces and entities. | Escape key, item selection. |
+| **Toast Notification** | Async action resolution (Draft saved, Post scheduled, Token refreshed). | Stacked in top-right corner; 4000ms auto-dismiss; accessible `aria-live="polite"`. | Click dismiss button (`✕`), pause on hover. |
+
+---
+
+## 5. Breadcrumb & Navigation History Model
+
+Every view within the workspace shell renders an explicit breadcrumb trail in the top header:
+
+```
+[Workspace Name] > [Cluster / Module Name] > [Sub-View or Entity Title]
+```
+
+**Examples:**
+- `Nomad Gear > Publishing > Content Studio`
+- `Nomad Gear > Publishing > Calendar > Post #8291`
+- `Nomad Gear > Social > Connected Accounts > @nomadgear (Instagram)`
+- `Nomad Gear > Management > Workspace Settings > Integrations`
+
+Breadcrumb segments are fully clickable links, allowing instant jump-back to parent containers without relying on the browser's back button.

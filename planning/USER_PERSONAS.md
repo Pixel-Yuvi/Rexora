@@ -140,3 +140,60 @@
 - Logs into a stripped-down, branded **Client Guest View** with read-only calendar access and approval checkboxes.
 - Can preview posts exactly as they will look on mobile, click "Approve", or leave a inline note: *"Please update product price to $49."*
 - Zero visibility into Horizon Digital's other clients, internal agency notes, or billing configurations.
+
+
+---
+
+## 5. Formal RBAC Access Tiers & Operational Matrix (Prompt 04 Specification)
+
+Rexora maps all user interactions across 5 deterministic access levels:
+
+### 5.1 Access Tier 1: Workspace Owner
+- **Primary Persona:** Sarah Jenkins (Agency Growth Director) / Solo Founder
+- **Responsibilities:** Legal, commercial, and financial governance of the workspace tenant.
+- **Common Tasks:** Workspace creation, subscription plan management, team administrator provisioning, channel OAuth authorization, workspace deletion or ownership transfer.
+- **Navigation Scope:** Full access to all 30 screens.
+- **Permissions:** Unrestricted (`*.*`).
+- **Dashboard Visibility:** Executive Bento command center (high-level revenue/reach, connected channels, team velocity, aggregate engagement).
+- **Restricted Actions:** None within the owned workspace.
+- **Notifications:** Billing lifecycle alerts, security token expirations, team role elevation notices.
+
+### 5.2 Access Tier 2: Administrator
+- **Primary Persona:** Marcus Vance (Brand Social Operations Manager)
+- **Responsibilities:** Daily operational management of social channels, team assignments, approval policy enforcement, and client onboarding.
+- **Common Tasks:** Invite team members, assign channel permissions, review and override approval queues, configure workspace timezones, connect social accounts.
+- **Navigation Scope:** 28 screens (excluding Workspace Billing & Ownership Transfer).
+- **Permissions:** `posts.*`, `channels.*`, `team.*`, `media.*`, `analytics.*`, `settings.view`.
+- **Dashboard Visibility:** Operational Bento dashboard emphasizing pending approvals, failed dispatches, channel connection health, and weekly publishing cadence.
+- **Restricted Actions:** Cannot delete workspace, cannot alter Owner role, cannot access credit card billing credentials.
+- **Notifications:** New post submissions for approval, social account token expiration warnings (7-day notice), publishing failures, member join confirmations.
+
+### 5.3 Access Tier 3: Content Editor
+- **Primary Persona:** Elena Rostova (Visual Creator & Copywriter)
+- **Responsibilities:** Content ideation, post drafting, media asset uploading, multi-platform copy customization, scheduling draft submissions.
+- **Common Tasks:** Create posts in Content Studio, generate AI hooks, upload video/image assets to Media Library, format platform-specific captions, respond to social inbox comments.
+- **Navigation Scope:** Content Studio, Calendar, Drafts, Media Library, Team Chat, Tasks, Notifications.
+- **Permissions:** `posts.create`, `posts.edit_own`, `media.upload`, `media.view`, `chat.*`, `calendar.view`. If approval workflow is active, cannot directly publish (`posts.publish_direct` = false).
+- **Dashboard Visibility:** Creator Bento dashboard highlighting assigned drafts, rejected posts requiring revisions, upcoming publishing calendar, and personal publishing stats.
+- **Restricted Actions:** Cannot view workspace billing, cannot modify team roles, cannot connect or disconnect social accounts, cannot bypass approval gateways.
+- **Notifications:** Content approved or rejected by client/admin, reviewer comments on drafted posts, assigned tasks, direct chat mentions (`@name`).
+
+### 5.4 Access Tier 4: Social Media Analyst
+- **Primary Persona:** Data-Driven Social Media Strategist
+- **Responsibilities:** Telemetry analysis, post performance benchmarking, audience growth tracking, monthly reporting, campaign ROI presentation.
+- **Common Tasks:** Filter analytics by platform, generate custom comparative date-range graphs, identify top-performing content, export branded PDF reports and CSV datasets.
+- **Navigation Scope:** Overview, Analytics, Reports, Connected Accounts (read-only), Published Posts (read-only), Activity Log.
+- **Permissions:** `analytics.view`, `reports.create`, `reports.export`, `posts.view_published`, `accounts.view`.
+- **Dashboard Visibility:** Deep analytical cockpit featuring follower growth delta, engagement rate benchmarks, viral reach multipliers, and platform conversion funnels.
+- **Restricted Actions:** Cannot create or edit posts, cannot upload media, cannot modify workspace settings, cannot invite users.
+- **Notifications:** Weekly performance digest, anomalous traffic spikes, custom threshold alerts.
+
+### 5.5 Access Tier 5: Viewer / Client Guest
+- **Primary Persona:** David Chen (VP of Marketing / Client Stakeholder)
+- **Responsibilities:** Stakeholder oversight, brand governance, one-click sign-off on scheduled content, compliance review.
+- **Common Tasks:** Open visual calendar, inspect pending posts in contextual drawer, leave feedback notes on media or captions, click "Approve" or "Request Changes".
+- **Navigation Scope:** Streamlined review portal: Visual Calendar, Approval Queue, Published Posts, Read-Only Reports.
+- **Permissions:** `posts.view`, `posts.approve`, `posts.comment`, `reports.view`.
+- **Dashboard Visibility:** High-level summary of upcoming scheduled content, review pending counter, and monthly published recap.
+- **Restricted Actions:** Zero access to Content Studio, draft creation, media deletion, team management, chat channels, or settings.
+- **Notifications:** Post ready for approval, scheduled post published confirmation, weekly calendar summary.

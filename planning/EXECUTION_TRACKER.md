@@ -111,13 +111,26 @@
 
 ## 6. Stage 04 Milestone Checklist
 
-- [x] Complete client-side route specification for all 11 core screens, public authentication views, and admin panels in `planning/INFORMATION_ARCHITECTURE.md`.
-- [x] Persistent shell contracts defined: collapsible 240px/68px sidebar, 64px header, and sticky 32% Contextual Detail Drawer synchronized via URL search parameters.
-- [x] Deterministic Post Finite State Machine (FSM) authored in `planning/POST_STATE_MACHINE.md` covering 7 states (`DRAFT`, `PENDING_APPROVAL`, `SCHEDULED`, `PUBLISHING`, `PUBLISHED`, `FAILED`, `CANCELLED`).
-- [x] Idempotency locking rules, retry backoff policies (1m, 5m, 15m), and RFC 7807 error logging rules formalized.
-- [x] 4 end-to-end user journeys documented with complete Mermaid sequence diagrams:
-  - Journey A: New User Onboarding & First Social Connection (OAuth)
-  - Journey B: Composing & Scheduling Cross-Platform Post (AI Hook Copilot)
-  - Journey C: Team Review, Comments & Approval Flow (Drawer collaboration)
-  - Journey D: Deep-Dive Analytics & Executive Report Export (PDF export)
-- [x] Verification commands executed confirming IA and state machine deliverables exist and are populated.
+- [x] Executive UX architecture specification authored in `planning/UX_ARCHITECTURE.md` (5 personas, 3-tier layout anatomy, RBAC matrix, and frontend blueprint).
+- [x] Information Architecture & Sitemap authored in `planning/INFORMATION_ARCHITECTURE.md` covering all 6 operational clusters (Workspace, Publishing, Social, Assets, Collaboration, Management).
+- [x] Master client-side routing table authored in `planning/ROUTE_MAP.md` mapping all 30 screens, URL patterns, view shells, RBAC guards, parameters, and drawer behaviors.
+- [x] Complete user journeys A through J authored in `planning/USER_JOURNEYS.md` with full Mermaid sequence diagrams, start triggers, decision branches, success, and error paths:
+  - Journey A: First-Time User Onboarding & Workspace Initialization
+  - Journey B: Team Member Invitation & Role Provisioning
+  - Journey C: Social Network OAuth Connection & Token Verification
+  - Journey D: Multi-Platform Content Creation & Hook Ideation
+  - Journey E: Content Approval, Threaded Commentary & Sign-Off
+  - Journey F: Visual Content Scheduling & Queue Placement
+  - Journey G: Automated Publishing Engine, Webhook Verification & Recovery
+  - Journey H: Cross-Network Analytics Exploration & Report Export
+  - Journey I: Real-Time Team Chat, Channels & In-Context File Sharing
+  - Journey J: Workspace Governance, Role Alterations & Audit Inspection
+- [x] Comprehensive 30-screen UX specification authored in `planning/SCREEN_SPECIFICATIONS.md` detailing Purpose, Primary User, Main Content, Navigation, Actions, Data, Permissions, 10 UI States, and Responsive Behavior for every screen (01 to 30).
+- [x] Master interaction contracts authored in `planning/INTERACTION_SPECIFICATIONS.md` (Global Search `⌘K`, multi-facet filters, sticky tables, 32% slide-over drawers, dialogs, toasts, and keyboard shortcuts).
+- [x] Responsive UX architecture authored in `planning/RESPONSIVE_UX.md` defining desktop 12-col bento, tablet landscape/portrait adaptations, and mobile touch alternatives (bottom nav, card reflows, chronological agenda calendar, bottom sheet).
+- [x] Multi-tenant workspace architecture authored in `planning/WORKSPACE_EXPERIENCE.md` (Tenant switcher `⌘W`, PostgreSQL RLS isolation, workspace settings, role boundaries).
+- [x] Accessibility standards authored in `planning/ACCESSIBILITY_REQUIREMENTS.md` (WCAG 2.2 AA contrast compliance, focus trapping, screen reader landmarks, Recharts table alternatives, reduced motion).
+- [x] Standardized UX State Matrix authored in `planning/UX_STATE_MATRIX.md` (10 universal states mapped across all 30 screens with exact skeleton patterns, empty states, and error recovery protocols).
+- [x] Five RBAC access tiers and operational matrix appended to `planning/USER_PERSONAS.md`.
+- [x] Architectural decisions ADR-008, ADR-009, and ADR-010 codified in `planning/DECISION_LOG.md`.
+- [x] Quality Gate 04 verified and signed off in `planning/QUALITY_GATES.md`.

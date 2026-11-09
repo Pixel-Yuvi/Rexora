@@ -91,3 +91,28 @@
   - Order Financials $\rightarrow$ Aggregated Cross-Channel Telemetry (Impressions, Engagements, Views, CTR).
   - Customer / Recipient $\rightarrow$ Content Author / Team Approver / Client Guest Reviewer.
 - **Anti-Pattern Guard:** No e-commerce specific products, catalogs, shopping carts, or checkout flows will be implemented in Rexora. Expanded core application scope to 15 cohesive screens detailed in `design/SCREEN_SPECIFICATIONS.md`.
+
+
+---
+
+## Decision Record 008: 30-Screen Comprehensive Experience Scope & 6 Operational Clusters
+- **Date:** 2026-11-09
+- **Status:** **APPROVED & ENFORCED**
+- **Decision:** Establish a formal 30-screen UX architecture spanning 6 operational clusters (Workspace, Publishing, Social, Assets, Collaboration, Management). Every screen is rigorously defined in `planning/SCREEN_SPECIFICATIONS.md` with explicit data requirements, permissions, and 10 UI states.
+- **Architectural Impact:** Eliminates navigational ambiguities, guarantees that every PRD feature has a designated client route, and prevents ad-hoc screen proliferation during frontend implementation.
+
+---
+
+## Decision Record 009: 32% Persistent Contextual Drawer & URL Query State Synchronization
+- **Date:** 2026-11-09
+- **Status:** **APPROVED & ENFORCED**
+- **Decision:** All entity inspections (post details, approval threads, media assets, team member profiles, audit diffs) are routed into a persistent 32% desktop slide-over drawer synchronized to URL search params (`?drawer=item-id`).
+- **Architectural Impact:** Users never lose context or table pagination position when inspecting posts. URLs are 100% shareable and bookmarkable across team members. On mobile (<768px), the drawer reflows gracefully into a draggable 90vh bottom-sheet modal.
+
+---
+
+## Decision Record 010: Zero-Ghost-Action RBAC Policy & 5-Tier User Role Governance
+- **Date:** 2026-11-09
+- **Status:** **APPROVED & ENFORCED**
+- **Decision:** Rexora strictly enforces role-based UI pruning. Users are never presented with dead-end controls, mysterious disabled buttons, or inaccessible settings. If a user's role (Owner, Administrator, Content Editor, Social Media Analyst, Viewer) does not permit an action, the corresponding UI control is omitted completely from the rendered DOM.
+- **Security Boundary:** PostgreSQL Row Level Security (RLS) acts as the final defense, ensuring client-side tampering cannot access unauthorized tenant data.
