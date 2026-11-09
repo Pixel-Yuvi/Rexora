@@ -76,6 +76,11 @@
 - [x] Exact mathematical spacing scales (4px, 8px, 12px, 16px, 20px, 24px, 32px, 48px) and border radii (4px, 8px, 10px, 12px, 16px, full) specified in `research/DESIGN_REVERSE_ENGINEERING.md`.
 - [x] Layout metrics specification authored in `research/LAYOUT_METRICS_SPEC.md` covering 6 viewport breakpoints (`xs` through `2xl`), shell geometry, bento grid column spanning, interactive control sizing contracts, and z-index layering scale.
 - [x] Anti-pattern guard rules codified (no pure white `#FFFFFF` dark surfaces, no pitch black `#000000` cards, zero modal traps for post inspection, no 0ms jarring transitions, no horizontal table overflow on mobile).
+- [x] Comprehensive 15-screen visual specification authored in `design/SCREEN_SPECIFICATIONS.md` (Authentication, Onboarding, Overview, Analytics, Accounts, Studio, Calendar, Media, Approvals, Team, Chat, Notifications, Activity, Reports, Settings).
+- [x] Complete UI component inventory authored in `design/COMPONENT_INVENTORY.md` (Shell, Navigation, Drawer, Bento, Tables, Controls, Buttons, Simulators).
+- [x] Interaction & motion contracts specified in `design/INTERACTION_SPECIFICATIONS.md` (8 interaction states, global keyboard shortcuts, drag-and-drop physics, reduced motion).
+- [x] Responsive adaptation strategy codified in `design/RESPONSIVE_STRATEGY.md` (Breakpoints xs-2xl, collapsing rails, responsive drawers, card table fallbacks, touch ergonomics).
+- [x] Architectural Decision Records DR-006 and DR-007 appended to `planning/DECISION_LOG.md`.
 - [x] Verification commands executed confirming deliverables exist and contain exact metrics.
 
 ---

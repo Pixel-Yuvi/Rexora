@@ -68,3 +68,26 @@
 - **Date:** 2026-11-09
 - **Status:** **APPROVED**
 - **Decision:** Structure the entire project into 16 discrete, independently executable prompts located in `planning/ground-state-prompts/` (PROMPT 00 through 15). Each stage enforces strict acceptance criteria, verification commands, and failure conditions before the next stage is unlocked.
+
+---
+
+## Decision Record 006: Dual-Reference Architectural Fusion
+- **Date:** 2026-11-09
+- **Status:** **APPROVED & ENFORCED**
+- **Reference A (`01-primary-dark-dashboard.png`):** Controls brand identity, OLED black canvases (`#090A0F`), deep charcoal cards (`#0D0F17`), teal ambient backlights (`rgba(20, 184, 166, 0.15)`), emerald/cyan telemetry accents, dense 52px table rows, and the sticky 32% contextual detail inspection drawer (`ORD-AA908233` archetype).
+- **Reference B (`02-aniq-dashboard-composite.png` & Aniq-UI):** Controls 12-column Bento-grid structure, top KPI sparklines (14-day trajectory), circular progress donuts, collapsible sidebar ergonomics (240px expanded / 68px collapsed), and dual-theme (dark/light) semantic inversion.
+- **Color Accent Sovereignty:** Maintain Teal (`#14B8A6`) and Emerald (`#10B981`) as Rexora's sovereign accents; Aniq-UI's orange accent is explicitly rejected except for high-visibility warning states.
+
+---
+
+## Decision Record 007: E-Commerce to Social Operations Domain Translation
+- **Date:** 2026-11-09
+- **Status:** **APPROVED & ENFORCED**
+- **Decision:** All component patterns from e-commerce reference benchmarks are strictly mapped to social media operations:
+  - Orders / Cargo IDs $\rightarrow$ Social Post / Video Broadcast IDs (`POST-84920`).
+  - Items / Wearables $\rightarrow$ Video Footage, Thumbnail Assets & Platform Badges (YouTube, Instagram, Facebook).
+  - Shipping Routes $\rightarrow$ Target Connected Channels & Audience Segments.
+  - Payment Status $\rightarrow$ Publishing Lifecycle State (`Draft`, `Scheduled`, `In Review`, `Published`, `Failed`).
+  - Order Financials $\rightarrow$ Aggregated Cross-Channel Telemetry (Impressions, Engagements, Views, CTR).
+  - Customer / Recipient $\rightarrow$ Content Author / Team Approver / Client Guest Reviewer.
+- **Anti-Pattern Guard:** No e-commerce specific products, catalogs, shopping carts, or checkout flows will be implemented in Rexora. Expanded core application scope to 15 cohesive screens detailed in `design/SCREEN_SPECIFICATIONS.md`.
