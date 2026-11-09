@@ -1,0 +1,38 @@
+# REXORA — Quality Gates and Verification Standards
+
+**Project:** REXORA  
+**Engine:** GSD Core v1.20.1  
+**Runtime:** Google Antigravity 2.0  
+**Enforcement:** Mandatory Stage-by-Stage Verification
+
+---
+
+## 1. Global Gate Policy
+
+1. **Zero-Defect Progression:** A prompt/stage is complete ONLY when its defined acceptance criteria have been verified with tangible evidence (logs, command exit codes, test suites). The presence of files is necessary but never sufficient.
+2. **No Dependency Skipping:** If Stage N fails any acceptance criterion, Stage N+1 is strictly locked.
+3. **Reproducibility:** All build, test, and lint steps must run deterministically via local NPM scripts without relying on globally installed machine state.
+4. **Security Boundary Enforcement:** No secrets, API keys, or database passwords in source code. All external calls must validate inputs and sanitize outputs.
+
+---
+
+## 2. Stage Quality Gates (Prompts 00 – 15)
+
+| Stage | Name | Key Verification Requirement | Required Evidence | Block Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| **00** | **Bootstrap & Skill Intelligence** | Clean repo, local GSD v1.20.1, 20-skill evaluation, UI UX Pro Max installed, 16 prompts created | `ENVIRONMENT_AUDIT.md`, `GSD_SETUP.md`, `SKILL_SCORECARD.md`, 16 prompts | Missing GSD, unvetted skills, placeholder prompts |
+| **01** | **Product Discovery & Requirements** | Market positioning, competitor feature breakdown, user persona definitions, scoped PRD | `planning/PRD.md`, `COMPETITOR_MATRIX.md` | Ambiguous scope, unverified user needs |
+| **02** | **Design Reverse Engineering** | Aniq-UI dashboard breakdown, layout tokens, dark palette reverse-engineering | `research/DESIGN_REVERSE_ENGINEERING.md` | Invented measurements without reference |
+| **03** | **Brand Identity & Design System** | Universal Bull/Horns Logo integration, color tokens, typography scales, Tailwind theme | `design-system/TOKENS.md`, CSS variables | Low contrast (< 4.5:1), unmapped logo assets |
+| **04** | **Information Architecture & Journeys** | Site map, route definitions, wireframes, state machine models | `planning/INFORMATION_ARCHITECTURE.md` | Dead ends, missing error/empty states |
+| **05** | **Frontend Foundation** | React 19 + TypeScript + Vite + Tailwind setup, component scaffolding, layout shell | Build passes `npm run build`, zero TS errors | Build failures, untyped `any` exports |
+| **06** | **Interactive Frontend Implementation** | Complete dashboard, bento analytics, tables, modals, filter drawers | Interactive components, mock state passing | Incomplete views, broken responsive layout |
+| **07** | **Animation, Accessibility & Visual QA** | Motion transitions, WCAG 2.2 AA audit, screen reader support, Playwright visual tests | Lighthouse score >= 95, axe-core 0 violations | Reduced-motion ignored, focus trapping bugs |
+| **08** | **Node.js & Express Backend** | Express TypeScript server, modular routing, error handler (RFC 7807), rate limiter | Server boots, `/health` 200 OK, Jest tests pass | Monolithic route files, uncaught exceptions |
+| **09** | **Supabase Schema & Migrations** | PostgreSQL DDL, foreign keys, indexes, Row Level Security (RLS) policies | Supabase migration dry-run, RLS unit tests | Public tables without RLS, missing indexes |
+| **10** | **Authentication & RBAC** | Supabase Auth, JWT verification middleware, role guards (Admin, Creator, Viewer) | Auth unit tests, unauthorized 401/403 tests | Bypassed permissions, leaked auth tokens |
+| **11** | **Core Backend APIs & Storage** | Media upload to Supabase Storage, CRUD endpoints, query pagination | Integration tests, S3 bucket policy check | Unauthenticated uploads, unbounded queries |
+| **12** | **Realtime & Collaboration** | Supabase Realtime channels, presence tracking, live notifications | Realtime subscription test harness | Memory leaks on unmount, zombie listeners |
+| **13** | **Social Platform Integrations** | YouTube, Instagram, Facebook OAuth & API client wrappers with token refresh | Mocked API integration tests | Hardcoded tokens, unhandled rate limits |
+| **14** | **Publishing & Scheduler Engine** | Cron scheduler, job queue, retry backoff, post state machine | Queue unit tests, concurrency tests | Race conditions, duplicate post triggers |
+| **15** | **Production Hardening & Deployment** | Netlify build & deploy, security headers, bundle analyzer, E2E suite | Netlify live preview URL, Playwright E2E 100% | Failed E2E, insecure headers (CSP/HSTS) |
