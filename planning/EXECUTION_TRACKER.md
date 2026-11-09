@@ -12,8 +12,8 @@
 | Stage | Name | Target Deliverables | Status | Blockers / Dependencies | Next Action |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | **00** | **Bootstrap & Skill Intelligence** | Workspace audit, GSD setup, 20-skill research, UI UX Pro Max install, 16 prompts | **PASSED & VERIFIED (100%)** | None | Stage 00 Complete |
-| **01** | **Product Discovery & Requirements** | Market positioning, competitor analysis, personas, scoped PRD | **READY FOR EXECUTION** | Stage 00 Complete | Execute Ground State Prompt 01 |
-| **02** | **Design Reverse Engineering** | Aniq-UI analysis, layout tokens, dashboard breakdown | **LOCKED** | Depends on Stage 01 | Transfer dashboard screenshot if available |
+| **01** | **Product Discovery & Requirements** | Market positioning, competitor analysis, personas, scoped PRD | **PASSED & VERIFIED (100%)** | Stage 00 Complete | Stage 01 Complete |
+| **02** | **Design Reverse Engineering** | Aniq-UI analysis, layout tokens, dashboard breakdown | **READY FOR EXECUTION** | References Ingested | Execute Ground State Prompt 02 |
 | **03** | **Brand Identity & Design System** | Universal Bull Logo integration, color tokens, typography | **LOCKED** | Depends on Stage 02 | Build design tokens and assets |
 | **04** | **Information Architecture & Journeys** | Site map, user flows, route definitions | **LOCKED** | Depends on Stage 03 | Define route models |
 | **05** | **Frontend Foundation** | React 19 + Vite + TS + Tailwind shell | **LOCKED** | Depends on Stage 04 | Initialize Vite application |
@@ -47,3 +47,17 @@
 - [x] Project documentation suite generated (`README.md`, `PROJECT.md`, `AGENTS.md`, etc.).
 - [x] 16 Ground State Prompts authored in `planning/ground-state-prompts/`.
 - [x] Prompt 00 Acceptance Criteria and Verification Report finalized.
+
+---
+
+## 3. Stage 01 Milestone Checklist
+
+- [x] Ingested user dark dashboard screenshot (`01-primary-dark-dashboard.png`) and Aniq-UI overview (`02-aniq-dashboard.png`).
+- [x] Ingested 6 benchmark reference assets (`03-analytics` through `08-chat`) and Universal Bull Logo (`assets/branding/rexora-logo-universal.png`).
+- [x] Authored `design/REFERENCE_MANIFEST.md`, `design/REFERENCE_ANALYSIS.md`, `design/DESIGN_DECISIONS.md`, and `design/SCREENSHOT_CATALOG.md`.
+- [x] Competitor intelligence report generated for Buffer, Hootsuite, Sprout Social, and Later across 6 dimensions (`research/COMPETITOR_ANALYSIS.md`).
+- [x] Feature comparison matrix generated with normalized dimension scoring (`research/COMPETITOR_MATRIX.md`).
+- [x] 3 user personas profiled: Sarah (Agency Growth Director), Marcus (Solo High-Cadence Creator), and Elena (Corporate Compliance Specialist).
+- [x] Comprehensive Product Requirements Document authored (> 3,000 words) with MoSCoW prioritization, functional specifications, and non-functional metrics (`planning/PRD.md`).
+- [x] GSD requirements initialized with 40 tracked v1 requirements mapped to Ground State Prompts (`.planning/REQUIREMENTS.md`).
+- [x] Verification commands executed confirming all deliverables exist and are populated.
