@@ -1,0 +1,88 @@
+{
+  "theme": {
+    "extend": {
+      "colors": {
+        "rex-surface": {
+          "canvas": "#090A0F",
+          "card": "#0D0F17",
+          "well": "#161926",
+          "active": "#1F2438",
+          "modal": "#1A1D2E",
+          "drawer": "#0D0F17"
+        },
+        "rex-border": {
+          "subtle": "rgba(255, 255, 255, 0.07)",
+          "specular": "rgba(255, 255, 255, 0.14)",
+          "active": "rgba(20, 184, 166, 0.45)",
+          "input": "#282F48",
+          "danger": "#EF4444"
+        },
+        "rex-text": {
+          "primary": "#F8FAFC",
+          "secondary": "#94A3B8",
+          "muted": "#64748B",
+          "disabled": "#475569",
+          "inverted": "#090A0F"
+        },
+        "rex-brand": {
+          "crimson": "#DC2626",
+          "crimson-light": "#EF4444",
+          "teal": "#14B8A6",
+          "teal-glow": "rgba(20, 184, 166, 0.18)",
+          "emerald": "#10B981",
+          "cyan": "#06B6D4",
+          "amber": "#F59E0B"
+        },
+        "rex-channel": {
+          "youtube": "#FF0000",
+          "instagram": "#E1306C",
+          "facebook": "#1877F2"
+        },
+        "rex-light": {
+          "canvas": "#F8FAFC",
+          "card": "#FFFFFF",
+          "well": "#F1F5F9",
+          "active": "#E2E8F0",
+          "border": "rgba(0, 0, 0, 0.08)",
+          "text-primary": "#0F172A",
+          "text-secondary": "#475569",
+          "text-muted": "#94A3B8"
+        }
+      },
+      "fontFamily": {
+        "sans": ["Inter", "Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        "mono": ["JetBrains Mono", "Fira Code", "ui-monospace", "SFMono-Regular", "monospace"]
+      },
+      "fontSize": {
+        "micro": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.06em" }],
+        "caption": ["0.75rem", { "lineHeight": "1.0rem" }],
+        "body-sm": ["0.8125rem", { "lineHeight": "1.125rem" }],
+        "body": ["0.875rem", { "lineHeight": "1.25rem" }],
+        "body-lg": ["1.0rem", { "lineHeight": "1.5rem" }],
+        "title-sm": ["1.125rem", { "lineHeight": "1.625rem" }],
+        "title-md": ["1.25rem", { "lineHeight": "1.75rem" }],
+        "title-lg": ["1.5rem", { "lineHeight": "2.0rem" }],
+        "metric": ["1.75rem", { "lineHeight": "2.0rem", "letterSpacing": "-0.02em" }],
+        "display": ["2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.03em" }]
+      },
+      "borderRadius": {
+        "sm": "4px",
+        "md": "8px",
+        "lg": "10px",
+        "xl": "12px",
+        "2xl": "16px",
+        "3xl": "20px"
+      },
+      "boxShadow": {
+        "card": "0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 24px -4px rgba(0, 0, 0, 0.5)",
+        "drawer": "-12px 0 36px -4px rgba(0, 0, 0, 0.75)",
+        "modal": "0 24px 48px -12px rgba(0, 0, 0, 0.85)",
+        "glow-card-focus": "0 0 20px -2px rgba(20, 184, 166, 0.25)",
+        "glow-danger": "0 0 16px -2px rgba(239, 68, 68, 0.25)"
+      },
+      "transitionTimingFunction": {
+        "spring": "cubic-bezier(0.16, 1, 0.3, 1)"
+      }
+    }
+  }
+}
