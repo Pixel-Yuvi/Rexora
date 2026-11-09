@@ -56,10 +56,13 @@
 - [x] Ingested 6 benchmark reference assets (`03-analytics` through `08-chat`) and Universal Bull Logo (`assets/branding/rexora-logo-universal.png`).
 - [x] Recorded official visual references in `research/COMPETITOR_ANALYSIS.md` and `planning/PRD.md` with explicit domain adaptation (e-commerce to social media operations).
 - [x] Authored `design/REFERENCE_MANIFEST.md`, `design/REFERENCE_ANALYSIS.md`, `design/DESIGN_DECISIONS.md`, and `design/SCREENSHOT_CATALOG.md`.
-- [x] Competitor intelligence report generated for Buffer, Hootsuite, Sprout Social, and Later across 6 dimensions (`research/COMPETITOR_ANALYSIS.md`).
-- [x] Feature comparison matrix generated with normalized dimension scoring (`research/COMPETITOR_MATRIX.md`).
-- [x] 3 user personas profiled: Sarah (Agency Growth Director), Marcus (Solo High-Cadence Creator), and Elena (Corporate Compliance Specialist).
+- [x] Competitor research report authored covering 7 industry platforms: Buffer, Hootsuite, Later, Metricool, Sprout Social, SocialBee, and Publer (`research/COMPETITOR_RESEARCH.md`).
+- [x] Granular feature matrix created comparing 7 competitors across all operational dimensions (`research/FEATURE_MATRIX.md`).
+- [x] Social platform API constraints, quotas, aspect ratios, and character limits documented for YouTube, Instagram, and Facebook (`research/SOCIAL_PLATFORM_CONSTRAINTS.md`).
+- [x] Detailed user persona specifications created for Sarah, Marcus, Elena, and David (`planning/USER_PERSONAS.md`).
+- [x] End-to-end user journeys and sequence diagrams documented for 5 core interaction workflows (`planning/USER_JOURNEYS.md`).
 - [x] Comprehensive Product Requirements Document authored (> 3,000 words) with MoSCoW prioritization, functional specifications, and non-functional metrics (`planning/PRD.md`).
+- [x] Master acceptance criteria specification authored covering 9 functional and non-functional domains (`planning/ACCEPTANCE_CRITERIA.md`).
 - [x] GSD requirements initialized with 40 tracked v1 requirements mapped to Ground State Prompts (`.planning/REQUIREMENTS.md`).
 - [x] Verification commands executed confirming all deliverables exist and are populated.
 

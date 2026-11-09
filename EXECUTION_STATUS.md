@@ -26,7 +26,10 @@
 - **Information Architecture:** `planning/INFORMATION_ARCHITECTURE.md` specifying all public, authenticated, and modal routes
 - **Post Lifecycle FSM:** `planning/POST_STATE_MACHINE.md` modeling 7 states, idempotent locks, and 4 sequence diagrams
 - **Product Requirements Document:** Comprehensive PRD (> 3,000 words) in `planning/PRD.md` with 3 personas, functional specs, SLAs, and MoSCoW prioritization
-- **Competitor Intelligence:** Analysis and normalized matrix covering Buffer, Hootsuite, Sprout Social, and Later across 6 dimensions
+- **Competitor Intelligence:** Comprehensive research covering 7 platforms (Buffer, Hootsuite, Later, Metricool, Sprout Social, SocialBee, Publer) in `research/COMPETITOR_RESEARCH.md` and `research/FEATURE_MATRIX.md`
+- **Social API Constraints:** Formal specifications for YouTube, Instagram, and Facebook in `research/SOCIAL_PLATFORM_CONSTRAINTS.md`
+- **User Personas & Journeys:** Detailed profiles and interaction sequences in `planning/USER_PERSONAS.md` and `planning/USER_JOURNEYS.md`
+- **Acceptance Criteria:** Full 9-domain criteria specification in `planning/ACCEPTANCE_CRITERIA.md`
 - **GSD Requirements:** 40 v1 requirements tracked and mapped in `.planning/REQUIREMENTS.md`
 
 ---
