@@ -15,8 +15,8 @@
 | **01** | **Product Discovery & Requirements** | Market positioning, competitor analysis, personas, scoped PRD | **PASSED & VERIFIED (100%)** | Stage 00 Complete | Stage 01 Complete |
 | **02** | **Design Reverse Engineering** | Aniq-UI analysis, layout tokens, dashboard breakdown | **PASSED & VERIFIED (100%)** | References Ingested | Stage 02 Complete |
 | **03** | **Brand Identity & Design System** | Universal Bull Logo integration, color tokens, typography | **PASSED & VERIFIED (100%)** | Stage 02 Complete | Stage 03 Complete |
-| **04** | **Information Architecture & Journeys** | Site map, user flows, route definitions | **READY FOR EXECUTION** | Stage 03 Complete | Execute Ground State Prompt 04 |
-| **05** | **Frontend Foundation** | React 19 + Vite + TS + Tailwind shell | **LOCKED** | Depends on Stage 04 | Initialize Vite application |
+| **04** | **Information Architecture & Journeys** | Site map, user flows, route definitions | **PASSED & VERIFIED (100%)** | Stage 03 Complete | Stage 04 Complete |
+| **05** | **Frontend Foundation** | React 19 + Vite + TS + Tailwind shell | **READY FOR EXECUTION** | Stage 04 Complete | Execute Ground State Prompt 05 |
 | **06** | **Interactive Frontend Implementation** | Complete dashboard, tables, bento analytics | **LOCKED** | Depends on Stage 05 | Implement UI components |
 | **07** | **Animation, Accessibility & Visual QA** | Motion transitions, WCAG 2.2 AA audit, Playwright tests | **LOCKED** | Depends on Stage 06 | Visual test execution |
 | **08** | **Node.js & Express Backend** | Express TypeScript server, middleware, error handling | **LOCKED** | Depends on Stage 07 | Scaffold backend service |
@@ -84,3 +84,18 @@
 - [x] Full WCAG 2.2 contrast audit executed: all text/surface pairings pass AA and AAA criteria (ratios 18.7:1, 16.9:1, 14.2:1, 7.8:1, 4.6:1).
 - [x] Tailwind CSS theme configuration drafted in `design-system/tailwind-theme.json` with comprehensive color, font, size, radius, shadow, and transition timing mappings.
 - [x] Verification commands executed confirming all design system and token files exist and adhere to accessibility guidelines.
+
+---
+
+## 6. Stage 04 Milestone Checklist
+
+- [x] Complete client-side route specification for all 11 core screens, public authentication views, and admin panels in `planning/INFORMATION_ARCHITECTURE.md`.
+- [x] Persistent shell contracts defined: collapsible 240px/68px sidebar, 64px header, and sticky 32% Contextual Detail Drawer synchronized via URL search parameters.
+- [x] Deterministic Post Finite State Machine (FSM) authored in `planning/POST_STATE_MACHINE.md` covering 7 states (`DRAFT`, `PENDING_APPROVAL`, `SCHEDULED`, `PUBLISHING`, `PUBLISHED`, `FAILED`, `CANCELLED`).
+- [x] Idempotency locking rules, retry backoff policies (1m, 5m, 15m), and RFC 7807 error logging rules formalized.
+- [x] 4 end-to-end user journeys documented with complete Mermaid sequence diagrams:
+  - Journey A: New User Onboarding & First Social Connection (OAuth)
+  - Journey B: Composing & Scheduling Cross-Platform Post (AI Hook Copilot)
+  - Journey C: Team Review, Comments & Approval Flow (Drawer collaboration)
+  - Journey D: Deep-Dive Analytics & Executive Report Export (PDF export)
+- [x] Verification commands executed confirming IA and state machine deliverables exist and are populated.
