@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-background: #F4F8F7;
+    --color-sidebar: #EDF4F2;
+    --color-surface: #FFFFFF;
+    --color-surface-elevated: #F8FCFB;
+    --color-surface-active: #E3EDE9;
+    --color-surface-drawer: #FFFFFF;
+    --color-border: #D1E0DD;
+    --color-border-specular: rgba(13, 148, 136, 0.30);
+    --color-border-focus: #0D9488;
+    --color-border-danger: #DC2626;
+    --color-foreground: #081314;
+    --color-muted: #4D6663;
+    --color-disabled: #92A8A4;
+    --color-primary: #0D9488;
+    --color-primary-strong: #059669;
+    --color-secondary: #0284C7;
+    --color-success: #16A34A;
+    --color-warning: #D97706;
+    --color-danger: #DC2626;
+    --color-brand-crimson: #DC2626;
+  }
+
+  .dark {
+    --color-background: #05090B;
+    --color-sidebar: #030809;
+    --color-surface: #0A1415;
+    --color-surface-elevated: #101E1F;
+    --color-surface-active: #172A2B;
+    --color-surface-drawer: #0A1415;
+    --color-border: #1B3231;
+    --color-border-specular: rgba(35, 199, 173, 0.25);
+    --color-border-focus: #23C7AD;
+    --color-border-danger: #E65C69;
+    --color-foreground: #F5FAF9;
+    --color-muted: #92A8A4;
+    --color-disabled: #4D6663;
+    --color-primary: #23C7AD;
+    --color-primary-strong: #14B88A;
+    --color-secondary: #55A9DE;
+    --color-success: #20C878;
+    --color-warning: #EBAF54;
+    --color-danger: #E65C69;
+    --color-brand-crimson: #DC2626;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted);
+}
+
+/* Accessible Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

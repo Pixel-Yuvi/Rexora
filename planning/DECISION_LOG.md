@@ -116,3 +116,12 @@
 - **Status:** **APPROVED & ENFORCED**
 - **Decision:** Rexora strictly enforces role-based UI pruning. Users are never presented with dead-end controls, mysterious disabled buttons, or inaccessible settings. If a user's role (Owner, Administrator, Content Editor, Social Media Analyst, Viewer) does not permit an action, the corresponding UI control is omitted completely from the rendered DOM.
 - **Security Boundary:** PostgreSQL Row Level Security (RLS) acts as the final defense, ensuring client-side tampering cannot access unauthorized tenant data.
+
+
+---
+
+## Decision Record 011: React 19 + Vite 6 Single Page Application Foundation
+- **Date:** 2026-11-10
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Scaffold the client application as a pure Vite 6 Single Page Application running React 19, TypeScript 5.7, Tailwind CSS 3.4, and Radix UI primitives.
+- **Architectural Impact:** Zero Next.js vendor lock-in; fast client routing; optimized static bundle output deployed to Netlify edge CDN; decoupled frontend architecture with typed service interfaces and demo data adapters.
