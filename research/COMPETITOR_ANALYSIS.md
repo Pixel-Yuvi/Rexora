@@ -115,3 +115,27 @@ DIMENSION               BUFFER               HOOTSUITE            SPROUT SOCIAL 
 2. **Contextual Inspection Drawer:** Inspired by `01-primary-dark-dashboard.png`, users never lose their queue position when inspecting post metadata, analytics, or approval statuses.
 3. **Transparent Workspace Multi-Tenancy:** Agencies manage 10, 20, or 50 client workspaces with completely segregated assets, channels, and team permissions without exponential pricing penalties.
 4. **Built-in AI Creative Copilot:** Real-time caption generation, platform-tailored hashtag clustering, and video metadata optimization integrated directly into the post composer.
+
+---
+
+### 5. Official Visual Benchmark References & Domain Adaptation
+
+Rexora incorporates two authoritative visual references into its product and research baseline (with detailed pixel reverse engineering reserved for Ground State Prompt 02):
+
+1. **Primary Reference (`design/references/01-primary-dark-dashboard.png`):**
+   - **Role:** Sovereign source of Rexora's visual identity, dark OLED surfaces, and atmospheric lighting.
+   - **Visual Atmosphere:** Deep obsidian black canvases (`#090A0F`), charcoal elevation tiers (`#0D0F17`, `#161926`), and soft teal/emerald radial backlights (`rgba(20, 184, 166, 0.15)`).
+   - **Component Patterns:** Dense data table layout with row hover selection and a persistent right-hand contextual detail inspection drawer (`ORD-AA908233` archetype).
+
+2. **Secondary Reference (`design/references/02-aniq-dashboard-composite.png`):**
+   - **Role:** Structural blueprint for layout composition, 12-column Bento-grid hierarchy, and dual-theme adaptability.
+   - **Visual Atmosphere:** High-contrast data cards with inline sparklines, circular progress meters, and cohesive light/dark mode parity.
+
+#### Component Domain Adaptation (E-Commerce to Social Media Operations):
+- **Orders / Cargo IDs (`ORD-AA908233`)** $\rightarrow$ **Social Posts / Broadcasts (`POST-84920`)**
+- **Products / Wearables** $\rightarrow$ **Post Creative Assets / Video Thumbnails / Channel Badges**
+- **Shipping Route / Destination** $\rightarrow$ **Connected Channels (YouTube, Instagram, Facebook)**
+- **Payment / Fulfillment Status** $\rightarrow$ **Publishing Lifecycle State (`Draft`, `Scheduled`, `Published`, `Failed`)**
+- **Customer / Recipient** $\rightarrow$ **Content Author / Team Approver / Client Guest**
+- **Order Total / Financials** $\rightarrow$ **Aggregated Post Telemetry (Impressions, Engagements, Views, Clicks)**
+- **Strict Guardrail:** No e-commerce specific products, categories, shopping carts, or order shipping logic are copied. All components serve social media publishing, scheduling, analytics, and collaboration workflows.

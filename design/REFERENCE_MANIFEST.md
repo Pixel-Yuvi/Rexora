@@ -18,7 +18,7 @@ This manifest documents all visual and architectural reference assets ingested i
 | Asset Identifier | File Path | Resolution | Size | Source | Primary Purpose |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **REF-01** | `design/references/01-primary-dark-dashboard.png` | 1024 × 767 | 502,730 B | User Upload (`media_1794224843084_e7760222.png`) | Visual identity, Obsidian surface colors, teal atmospheric glow, order table density, sticky right detail drawer |
-| **REF-02** | `design/references/02-aniq-dashboard.png` | 344 × 1024 | 219,327 B | User Upload (`media_1794224926791_291e4487.png`) | Bento-grid hierarchy, KPI card sparklines, dual-theme (dark/light) structure, navigation composition |
+| **REF-02** | `design/references/02-aniq-dashboard-composite.png` | 344 × 1024 | 219,327 B | User Upload (`media_1794224926791_291e4487.png`) | Bento-grid hierarchy, KPI card sparklines, dual-theme (dark/light) structure, navigation composition |
 
 ---
 

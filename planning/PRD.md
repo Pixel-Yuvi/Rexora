@@ -27,6 +27,12 @@ Rexora is a next-generation, high-performance social operations command center. 
 - **Strict Multi-Tenant Isolation:** Complete cryptographic and database-level isolation between agency client workspaces via PostgreSQL Row-Level Security (RLS).
 - **Design Excellence:** A masterfully engineered Obsidian Dark operational aesthetic illuminated by subtle emerald and teal atmospheric glow, accompanied by an enterprise-ready dual-theme system.
 
+### 1.4 Visual Reference Ingestion & Design Adaptation
+Rexora's visual baseline is informed by two official reference assets:
+- **Primary Visual Reference (`design/references/01-primary-dark-dashboard.png`):** Sovereign authority for visual identity, dark OLED surfaces (`#090A0F`), deep charcoal containers (`#0D0F17`), atmospheric teal radial glow, dense tabular layout, and sticky 32% contextual inspection drawer.
+- **Secondary Structural Reference (`design/references/02-aniq-dashboard-composite.png`):** Structural blueprint for 12-column Bento-grid composition, KPI cards with micro-sparklines, circular progress meters, and dual-theme (dark/light) parity.
+- **Domain Adaptation Contract:** E-commerce elements from reference materials are strictly adapted to social media operations (orders $\rightarrow$ posts/broadcasts, products $\rightarrow$ creative media, routes $\rightarrow$ social networks, customer discount $\rightarrow$ reach/engagement). Zero e-commerce specific products, catalogs, carts, or checkout flows exist in Rexora.
+
 ---
 
 ## 2. Target User Personas & Workflows

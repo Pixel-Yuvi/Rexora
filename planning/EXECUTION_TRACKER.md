@@ -52,8 +52,9 @@
 
 ## 3. Stage 01 Milestone Checklist
 
-- [x] Ingested user dark dashboard screenshot (`01-primary-dark-dashboard.png`) and Aniq-UI overview (`02-aniq-dashboard.png`).
+- [x] Ingested user dark dashboard screenshot (`01-primary-dark-dashboard.png`) and Aniq-UI composite overview (`02-aniq-dashboard-composite.png`).
 - [x] Ingested 6 benchmark reference assets (`03-analytics` through `08-chat`) and Universal Bull Logo (`assets/branding/rexora-logo-universal.png`).
+- [x] Recorded official visual references in `research/COMPETITOR_ANALYSIS.md` and `planning/PRD.md` with explicit domain adaptation (e-commerce to social media operations).
 - [x] Authored `design/REFERENCE_MANIFEST.md`, `design/REFERENCE_ANALYSIS.md`, `design/DESIGN_DECISIONS.md`, and `design/SCREENSHOT_CATALOG.md`.
 - [x] Competitor intelligence report generated for Buffer, Hootsuite, Sprout Social, and Later across 6 dimensions (`research/COMPETITOR_ANALYSIS.md`).
 - [x] Feature comparison matrix generated with normalized dimension scoring (`research/COMPETITOR_MATRIX.md`).
