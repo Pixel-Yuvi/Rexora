@@ -6,7 +6,7 @@ import { AuthProvider } from './AuthProvider';
 
 export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <ThemeProvider defaultTheme="dark" storageKey="rexora-theme">
+    <ThemeProvider>
       <QueryProvider>
         <AuthProvider>
           <WorkspaceProvider>{children}</WorkspaceProvider>

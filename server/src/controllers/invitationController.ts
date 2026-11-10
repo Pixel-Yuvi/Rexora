@@ -1,11 +1,15 @@
 import { Request, Response, NextFunction } from 'express';
 import { invitationService } from '../services/invitationService.js';
-import { UnauthorizedError } from '../utils/problemDetails.js';
+import { UnauthorizedError, ForbiddenError } from '../utils/problemDetails.js';
 
 export async function createInvitation(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     if (!req.user) throw new UnauthorizedError();
     const { workspaceId, email, role } = req.body;
+
+    if (req.workspace && req.workspace.workspaceId !== workspaceId) {
+      throw new ForbiddenError('Workspace identifier mismatch between authorization context and invitation body');
+    }
 
     const result = await invitationService.createInvitation({
       workspaceId,

@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
 import { AuthUser } from '../types/auth.js';
 import { UnauthorizedError, ConflictError } from '../utils/problemDetails.js';
@@ -10,6 +11,9 @@ export interface AuthTokens {
   user: AuthUser;
 }
 
+// Pre-computed bcrypt hash for 'password123' with 10 salt rounds
+const DEFAULT_PASSWORD_HASH = bcrypt.hashSync('password123', 10);
+
 export class AuthService {
   // Deterministic registered users for dev/test
   private users: Array<AuthUser & { passwordHash: string }> = [
@@ -18,28 +22,28 @@ export class AuthService {
       email: 'yuvraj@rexora.io',
       fullName: 'Yuvraj Verma',
       avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
-      passwordHash: 'hashed-password-123',
+      passwordHash: DEFAULT_PASSWORD_HASH,
     },
     {
       id: '22222222-2222-2222-2222-222222222222',
       email: 'elena@rexora.io',
       fullName: 'Elena Rostova',
       avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=160&q=80',
-      passwordHash: 'hashed-password-123',
+      passwordHash: DEFAULT_PASSWORD_HASH,
     },
     {
       id: '33333333-3333-3333-3333-333333333333',
       email: 'marcus@rexora.io',
       fullName: 'Marcus Vance',
       avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80',
-      passwordHash: 'hashed-password-123',
+      passwordHash: DEFAULT_PASSWORD_HASH,
     },
     {
       id: '44444444-4444-4444-4444-444444444444',
       email: 'priya@rexora.io',
       fullName: 'Priya Patel',
       avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80',
-      passwordHash: 'hashed-password-123',
+      passwordHash: DEFAULT_PASSWORD_HASH,
     },
   ];
 
@@ -66,9 +70,14 @@ export class AuthService {
     });
   }
 
-  async signIn(email: string, _password: string): Promise<AuthTokens> {
+  async signIn(email: string, password: string): Promise<AuthTokens> {
     const user = this.users.find((u) => u.email.toLowerCase() === email.toLowerCase());
     if (!user) {
+      throw new UnauthorizedError('Invalid email or password credentials provided');
+    }
+
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    if (!isMatch) {
       throw new UnauthorizedError('Invalid email or password credentials provided');
     }
 
@@ -87,17 +96,19 @@ export class AuthService {
     };
   }
 
-  async signUp(email: string, _password: string, fullName: string): Promise<AuthTokens> {
+  async signUp(email: string, password: string, fullName: string): Promise<AuthTokens> {
     const existing = this.users.find((u) => u.email.toLowerCase() === email.toLowerCase());
     if (existing) {
       throw new ConflictError(`User account with email '${email}' already exists.`);
     }
 
+    const passwordHash = await bcrypt.hash(password, 10);
+
     const newUser: AuthUser & { passwordHash: string } = {
       id: crypto.randomUUID(),
       email,
       fullName,
-      passwordHash: 'hashed',
+      passwordHash,
     };
 
     this.users.push(newUser);

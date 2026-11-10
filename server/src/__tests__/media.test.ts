@@ -6,6 +6,7 @@ import { env } from '../config/env.js';
 describe('Media Upload Authorization & MIME Validation', () => {
   const app = createApp();
   const workspaceId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  const foreignWorkspaceId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
   const ownerToken = jwt.sign(
     { sub: '11111111-1111-1111-1111-111111111111', email: 'yuvraj@rexora.io' },
     env.SUPABASE_JWT_SECRET
@@ -57,5 +58,55 @@ describe('Media Upload Authorization & MIME Validation', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.detail).toContain('File size exceeds limit for images');
+  });
+
+  it('SEC-04: Rejects confirmUpload with directory traversal sequences', async () => {
+    const res = await request(app)
+      .post('/api/v1/media/confirm')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Workspace-ID', workspaceId)
+      .send({
+        storagePath: `workspaces/${workspaceId}/../../etc/passwd`,
+        fileName: 'hack.jpg',
+        mimeType: 'image/jpeg',
+        fileSizeBytes: 1024,
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.headers['content-type']).toContain('application/problem+json');
+    expect(res.body.detail).toContain('Directory traversal sequences are disallowed');
+  });
+
+  it('SEC-04: Rejects confirmUpload for storage path outside authorized workspace namespace', async () => {
+    const res = await request(app)
+      .post('/api/v1/media/confirm')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Workspace-ID', workspaceId)
+      .send({
+        storagePath: `workspaces/${foreignWorkspaceId}/root/asset-123.jpg`, // foreign workspace path
+        fileName: 'stolen.jpg',
+        mimeType: 'image/jpeg',
+        fileSizeBytes: 1024,
+      });
+
+    expect(res.status).toBe(403);
+    expect(res.headers['content-type']).toContain('application/problem+json');
+    expect(res.body.detail).toContain('authorized workspace namespace');
+  });
+
+  it('SEC-04: Accepts confirmUpload for valid workspace namespace storage path', async () => {
+    const res = await request(app)
+      .post('/api/v1/media/confirm')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('X-Workspace-ID', workspaceId)
+      .send({
+        storagePath: `workspaces/${workspaceId}/root/valid-asset-999.jpg`,
+        fileName: 'valid.jpg',
+        mimeType: 'image/jpeg',
+        fileSizeBytes: 2048,
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.storagePath).toBe(`workspaces/${workspaceId}/root/valid-asset-999.jpg`);
   });
 });

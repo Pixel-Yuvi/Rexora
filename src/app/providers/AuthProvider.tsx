@@ -18,16 +18,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const storedUser = authService.getCurrentUser();
-    if (storedUser) {
+    const storedToken = authService.getAccessToken();
+    if (storedUser && storedToken) {
       setUser(storedUser);
     } else {
-      // Default to demo session for instant testing
-      setUser({
+      // Seed consistent demo session with valid mock token
+      const demoUser: AuthUser = {
         id: '11111111-1111-1111-1111-111111111111',
         email: 'yuvraj@rexora.io',
         fullName: 'Yuvraj Verma',
         avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
-      });
+      };
+      setUser(demoUser);
+      localStorage.setItem('rexora_user', JSON.stringify(demoUser));
+      if (!storedToken) {
+        localStorage.setItem('rexora_access_token', 'demo-token-active-session');
+      }
     }
     setIsLoading(false);
   }, []);

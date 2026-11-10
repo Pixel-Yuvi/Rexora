@@ -87,10 +87,18 @@ GRANT EXECUTE ON FUNCTION public.has_workspace_role(UUID, TEXT[]) TO authenticat
 -- 3. RLS POLICIES PER TABLE
 -- ==============================================================================
 
--- A. PROFILES
-CREATE POLICY profiles_select_all ON public.profiles
+-- A. PROFILES (Strict Co-Member Privacy Isolation)
+CREATE POLICY profiles_select_shared ON public.profiles
   FOR SELECT TO authenticated
-  USING (TRUE);
+  USING (
+    id = (SELECT auth.uid())
+    OR EXISTS (
+      SELECT 1 FROM public.workspace_members wm1
+      JOIN public.workspace_members wm2 ON wm1.workspace_id = wm2.workspace_id
+      WHERE wm1.user_id = (SELECT auth.uid())
+        AND wm2.user_id = profiles.id
+    )
+  );
 
 CREATE POLICY profiles_update_own ON public.profiles
   FOR UPDATE TO authenticated

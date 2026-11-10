@@ -86,6 +86,21 @@ CREATE TRIGGER trg_workspace_members_updated_at
   BEFORE UPDATE ON public.workspace_members
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
+-- Auto-insert Owner into workspace_members on Workspace creation
+CREATE OR REPLACE FUNCTION public.handle_workspace_owner_membership()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.workspace_members (workspace_id, user_id, role)
+  VALUES (NEW.id, NEW.owner_id, 'owner')
+  ON CONFLICT (workspace_id, user_id) DO NOTHING;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER trg_workspace_owner_membership
+  AFTER INSERT ON public.workspaces
+  FOR EACH ROW EXECUTE FUNCTION public.handle_workspace_owner_membership();
+
 -- 7. WORKSPACE INVITATIONS TABLE (Cryptographic Token Invitations)
 CREATE TABLE IF NOT EXISTS public.workspace_invitations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

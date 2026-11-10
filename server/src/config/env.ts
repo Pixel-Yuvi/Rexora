@@ -33,4 +33,21 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 
+// Enforce production security invariants (SEC-08)
+if (env.NODE_ENV === 'production') {
+  if (
+    !process.env.SUPABASE_JWT_SECRET ||
+    process.env.SUPABASE_JWT_SECRET === 'rexora-super-secret-jwt-development-token-32chars' ||
+    process.env.SUPABASE_JWT_SECRET.length < 32
+  ) {
+    throw new Error('SECURITY VIOLATION: SUPABASE_JWT_SECRET must be explicitly configured with >= 32 characters in production.');
+  }
+  if (
+    !process.env.TOKEN_ENCRYPTION_KEY ||
+    process.env.TOKEN_ENCRYPTION_KEY.startsWith('0123456789abcdef')
+  ) {
+    throw new Error('SECURITY VIOLATION: TOKEN_ENCRYPTION_KEY must be a unique 32-byte hex secret in production.');
+  }
+}
+
 export const allowedOrigins = env.CORS_ORIGIN.split(',').map((o) => o.trim());

@@ -13,14 +13,15 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api
 
 function getAuthHeaders(workspaceId?: string): Record<string, string> {
   const token = localStorage.getItem('rexora_access_token') || '';
+  const resolvedWorkspaceId = workspaceId || localStorage.getItem('rexora_active_workspace_id') || '';
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-  if (workspaceId) {
-    headers['X-Workspace-ID'] = workspaceId;
+  if (resolvedWorkspaceId) {
+    headers['X-Workspace-ID'] = resolvedWorkspaceId;
   }
   return headers;
 }
