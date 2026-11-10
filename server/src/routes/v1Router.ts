@@ -5,6 +5,10 @@ import { postRoutes } from './postRoutes.js';
 import { analyticsRoutes } from './analyticsRoutes.js';
 import { mediaRoutes } from './mediaRoutes.js';
 import { invitationRoutes } from './invitationRoutes.js';
+import socialAuthRoutes from './socialAuthRoutes.js';
+import commentRoutes from './commentRoutes.js';
+import notificationRoutes from './notificationRoutes.js';
+import chatRoutes from './chatRoutes.js';
 
 export const v1Router = Router();
 
@@ -14,3 +18,7 @@ v1Router.use('/posts', postRoutes);
 v1Router.use('/analytics', analyticsRoutes);
 v1Router.use('/media', mediaRoutes);
 v1Router.use('/invitations', invitationRoutes);
+v1Router.use('/', socialAuthRoutes);
+v1Router.use('/', commentRoutes);
+v1Router.use('/', notificationRoutes);
+v1Router.use('/', chatRoutes);

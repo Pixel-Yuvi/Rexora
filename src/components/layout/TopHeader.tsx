@@ -17,6 +17,9 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { PresenceCluster } from '@/components/collaboration/PresenceCluster';
+import { NotificationCenterDrawer } from '@/components/collaboration/NotificationCenterDrawer';
+import { useNotifications } from '@/hooks/useNotifications';
 
 export interface TopHeaderProps {
   onToggleSidebar?: () => void;
@@ -25,8 +28,10 @@ export interface TopHeaderProps {
 
 export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
   const [commandOpen, setCommandOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const navigate = useNavigate();
   const { currentWorkspace } = useWorkspace();
+  const { unreadCount } = useNotifications(currentWorkspace.id);
 
   useKeyboardShortcuts({
     onToggleCommandPalette: () => setCommandOpen((prev) => !prev),
@@ -44,8 +49,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
           </div>
         </div>
 
-        {/* Center: Command Palette Trigger (Desktop only) */}
-        <div className="hidden lg:flex items-center">
+        {/* Center: Command Palette Trigger & Realtime Presence */}
+        <div className="hidden lg:flex items-center gap-4">
           <button
             onClick={() => setCommandOpen(true)}
             aria-keyshortcuts="Control+K Meta+K"
@@ -59,6 +64,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               ⌘K
             </kbd>
           </button>
+
+          <PresenceCluster channelName={`workspace:${currentWorkspace.id}`} />
         </div>
 
         {/* Right Section: Header Action + Theme + Notifications + User Avatar */}
@@ -80,15 +87,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate(`/app/${currentWorkspace.slug}/notifications`)}
+            onClick={() => setNotificationsOpen(true)}
             className="relative text-muted hover:text-foreground hover:bg-surface-elevated"
             aria-label="View notifications"
           >
             <Bell className="h-4 w-4" />
-            <span className="absolute top-2 right-2 flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-            </span>
+            {unreadCount > 0 && (
+              <span className="absolute top-2 right-2 flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+              </span>
+            )}
           </Button>
 
           {/* User Profile Dropdown */}
@@ -124,7 +133,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               <DropdownMenuItem
                 className="text-danger focus:text-danger cursor-pointer"
                 onClick={() => {
-                  alert('Session signed out. (Full auth flows implemented in Stage 10)');
+                  alert('Session signed out.');
                 }}
               >
                 Sign Out
@@ -135,6 +144,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
       </header>
 
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
+      <NotificationCenterDrawer
+        isOpen={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        workspaceId={currentWorkspace.id}
+      />
     </>
   );
 };

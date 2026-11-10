@@ -1,15 +1,15 @@
 import React from 'react';
 import { ThemeProvider } from './ThemeProvider';
 import { QueryProvider } from './QueryProvider';
-import { WorkspaceProvider } from './WorkspaceProvider';
 import { AuthProvider } from './AuthProvider';
+import { DemoStoreProvider } from '@/store/demo-store';
 
 export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <ThemeProvider>
       <QueryProvider>
         <AuthProvider>
-          <WorkspaceProvider>{children}</WorkspaceProvider>
+          <DemoStoreProvider>{children}</DemoStoreProvider>
         </AuthProvider>
       </QueryProvider>
     </ThemeProvider>
@@ -19,3 +19,4 @@ export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children
 export { ThemeProvider, useTheme } from './ThemeProvider';
 export { WorkspaceProvider, useWorkspace } from './WorkspaceProvider';
 export { AuthProvider, useAuth } from './AuthProvider';
+export { DemoStoreProvider, useDemoStore } from '@/store/demo-store';

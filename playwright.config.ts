@@ -8,7 +8,6 @@ export default defineConfig({
   workers: 1,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
-    channel: 'chrome',
     headless: true,
     baseURL: 'http://localhost:4173',
     trace: 'on-first-retry',
@@ -18,13 +17,15 @@ export default defineConfig({
       name: 'Desktop Chrome',
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chrome',
         viewport: { width: 1440, height: 900 },
       },
     },
     {
       name: 'Mobile Viewport',
       use: {
-        ...devices['iPhone 14 Pro'],
+        ...devices['Pixel 5'],
+        channel: 'chrome',
         viewport: { width: 390, height: 844 },
       },
     },

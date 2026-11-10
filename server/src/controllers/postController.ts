@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { postService } from '../services/postService.js';
+import { publishingEngine } from '../scheduler/publishingEngine.js';
 import { UnauthorizedError } from '../utils/problemDetails.js';
 
 export async function listPosts(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -86,6 +87,18 @@ export async function rejectPost(req: Request, res: Response, next: NextFunction
     const { reason } = req.body;
     const rejected = await postService.rejectPost(id, workspaceId, req.user.id, reason || 'Rejected by reviewer');
     res.status(200).json({ data: rejected });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function publishNow(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!req.user) throw new UnauthorizedError();
+    const workspaceId = req.workspace?.workspaceId || (req.headers['x-workspace-id'] as string);
+    const { id } = req.params;
+    const result = await publishingEngine.publishNow(workspaceId, id, req.user.id);
+    res.status(200).json({ data: result });
   } catch (err) {
     next(err);
   }

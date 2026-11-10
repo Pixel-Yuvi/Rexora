@@ -1,4 +1,5 @@
 import { WorkspaceRole } from '../types/auth.js';
+import { SocialPlatform, PlatformAccountType, SocialAccountStatus } from '../integrations/core/providerInterface.js';
 
 export interface WorkspaceRecord {
   id: string;
@@ -31,13 +32,50 @@ export interface WorkspaceInvitationRecord {
   createdAt: string;
 }
 
+export interface SocialAccountRecord {
+  id: string;
+  workspaceId: string;
+  platform: SocialPlatform;
+  accountName: string;
+  platformAccountId: string;
+  avatarUrl?: string;
+  accountType: PlatformAccountType;
+  status: SocialAccountStatus;
+  tokenExpiresAt?: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EncryptedSocialTokenRecord {
+  accountId: string;
+  accessTokenEncrypted: string;
+  refreshTokenEncrypted?: string;
+  encryptionKeyId: string;
+  scopes: string[];
+  updatedAt: string;
+}
+
+export interface PostTargetRecord {
+  id: string;
+  postId: string;
+  socialAccountId: string;
+  platform: SocialPlatform;
+  platformPostId?: string;
+  platformUrl?: string;
+  status: 'PENDING' | 'PUBLISHING' | 'PUBLISHED' | 'FAILED' | 'CANCELLED';
+  errorDetails?: string;
+  publishedAt?: string;
+  createdAt: string;
+}
+
 export interface PostRecord {
   id: string;
   workspaceId: string;
   authorId: string;
   title: string;
   content: string;
-  status: 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'FAILED' | 'CANCELLED';
+  status: 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'PARTIALLY_PUBLISHED' | 'FAILED' | 'CANCELLED';
   scheduledAt?: string;
   publishedAt?: string;
   targetPlatforms: string[];
@@ -46,6 +84,28 @@ export interface PostRecord {
   approvedBy?: string;
   approvedAt?: string;
   rejectionReason?: string;
+  retryCount?: number;
+  lastError?: string;
+  idempotencyKey?: string;
+  leaseExpiresAt?: string;
+  claimedByWorker?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PublishingJobRecord {
+  id: string;
+  workspaceId: string;
+  postId: string;
+  postTargetId?: string;
+  scheduledFor: string;
+  status: 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+  attempts: number;
+  maxAttempts: number;
+  lastError?: string;
+  lockedAt?: string;
+  lockedBy?: string;
+  completedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -62,6 +122,102 @@ export interface MediaAssetRecord {
   mediaType: 'image' | 'video' | 'document';
   uploaderId: string;
   createdAt: string;
+}
+
+export interface CommentRecord {
+  id: string;
+  workspaceId: string;
+  postId: string;
+  mediaId?: string;
+  authorId: string;
+  authorName?: string;
+  authorAvatar?: string;
+  content: string;
+  parentId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatChannelRecord {
+  id: string;
+  workspaceId: string;
+  name: string;
+  topic?: string;
+  isPrivate: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatMessageRecord {
+  id: string;
+  channelId: string;
+  workspaceId: string;
+  authorId: string;
+  authorName?: string;
+  authorAvatar?: string;
+  message: string;
+  attachments: Record<string, unknown>[];
+  isEdited: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationRecord {
+  id: string;
+  workspaceId: string;
+  userId: string;
+  actorId?: string;
+  actorName?: string;
+  type:
+    | 'post_assigned'
+    | 'approval_requested'
+    | 'post_approved'
+    | 'post_rejected'
+    | 'post_published'
+    | 'post_failed'
+    | 'mention'
+    | 'team_invite'
+    | 'system';
+  title: string;
+  message: string;
+  entityType: 'post' | 'task' | 'comment' | 'workspace' | 'account';
+  entityId: string;
+  isRead: boolean;
+  readAt?: string;
+  createdAt: string;
+}
+
+export interface AnalyticsSnapshotRecord {
+  id: string;
+  workspaceId: string;
+  periodType: 'hourly' | 'daily' | 'weekly' | 'monthly';
+  periodStart: string;
+  periodEnd: string;
+  totalReach: number;
+  totalImpressions: number;
+  totalEngagements: number;
+  avgEngagementRate: number;
+  audienceGrowth: number;
+  platformBreakdown: Record<string, unknown>;
+  recordedAt: string;
+}
+
+export interface AnalyticsMetricRecord {
+  id: string;
+  workspaceId: string;
+  postId?: string;
+  socialAccountId?: string;
+  platform: SocialPlatform;
+  views: number;
+  likes: number;
+  comments: number;
+  shares: number;
+  impressions: number;
+  clicks: number;
+  watchTimeSeconds: number;
+  rawPayload: Record<string, unknown>;
+  recordedAt: string;
 }
 
 export interface ActivityLogRecord {
@@ -137,6 +293,54 @@ class InMemoryDatabase {
 
   public invitations: WorkspaceInvitationRecord[] = [];
 
+  public socialAccounts: SocialAccountRecord[] = [
+    {
+      id: 'sa-yt-1',
+      workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      platform: 'youtube',
+      accountName: 'Rexora Studios',
+      platformAccountId: 'UC_rexora_official',
+      avatarUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100',
+      accountType: 'channel',
+      status: 'active',
+      tokenExpiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
+      metadata: { subscriberCount: 48200, customUrl: '@rexorastudios' },
+      createdAt: new Date(Date.now() - 60 * 86400000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'sa-ig-1',
+      workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      platform: 'instagram',
+      accountName: '@rexora_hq',
+      platformAccountId: 'ig_178414000000001',
+      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
+      accountType: 'creator',
+      status: 'active',
+      tokenExpiresAt: new Date(Date.now() + 45 * 86400000).toISOString(),
+      metadata: { followerCount: 92400, mediaCount: 342 },
+      createdAt: new Date(Date.now() - 60 * 86400000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'sa-fb-1',
+      workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      platform: 'facebook',
+      accountName: 'Rexora Technologies',
+      platformAccountId: 'fb_page_1092837465',
+      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100',
+      accountType: 'page',
+      status: 'active',
+      tokenExpiresAt: new Date(Date.now() + 50 * 86400000).toISOString(),
+      metadata: { fanCount: 31500 },
+      createdAt: new Date(Date.now() - 60 * 86400000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ];
+
+  public encryptedTokens: EncryptedSocialTokenRecord[] = [];
+  public postTargets: PostTargetRecord[] = [];
+
   public posts: PostRecord[] = [
     {
       id: 'p1111111-1111-1111-1111-111111111111',
@@ -182,7 +386,35 @@ class InMemoryDatabase {
     },
   ];
 
+  public publishingJobs: PublishingJobRecord[] = [];
   public media: MediaAssetRecord[] = [];
+  public comments: CommentRecord[] = [];
+  public chatChannels: ChatChannelRecord[] = [
+    {
+      id: 'ch-general',
+      workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      name: 'general',
+      topic: 'General agency discussion and company announcements',
+      isPrivate: false,
+      createdBy: '11111111-1111-1111-1111-111111111111',
+      createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'ch-content-ops',
+      workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      name: 'content-ops',
+      topic: 'Post planning, calendar reviews, and publishing coordination',
+      isPrivate: false,
+      createdBy: '11111111-1111-1111-1111-111111111111',
+      createdAt: new Date(Date.now() - 25 * 86400000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ];
+  public chatMessages: ChatMessageRecord[] = [];
+  public notifications: NotificationRecord[] = [];
+  public analyticsSnapshots: AnalyticsSnapshotRecord[] = [];
+  public analyticsMetrics: AnalyticsMetricRecord[] = [];
   public activityLogs: ActivityLogRecord[] = [];
 }
 

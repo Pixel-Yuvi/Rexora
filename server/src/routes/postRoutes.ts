@@ -8,6 +8,7 @@ import {
   deletePost,
   approvePost,
   rejectPost,
+  publishNow,
 } from '../controllers/postController.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/rbacGuard.js';
@@ -63,3 +64,5 @@ postRoutes.post(
   validateRequest({ body: rejectPostSchema }),
   rejectPost
 );
+
+postRoutes.post('/:id/publish-now', authMiddleware, requireRole(['owner', 'admin', 'editor']), publishNow);

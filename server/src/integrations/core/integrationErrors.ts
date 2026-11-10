@@ -1,0 +1,72 @@
+import { SocialPlatform } from './providerInterface.js';
+
+export type IntegrationErrorCode =
+  | 'TOKEN_EXPIRED'
+  | 'TOKEN_REVOKED'
+  | 'RATE_LIMITED'
+  | 'INVALID_ASPECT_RATIO'
+  | 'MEDIA_TOO_LARGE'
+  | 'CONTAINER_PROCESSING_FAILED'
+  | 'PLATFORM_UNAVAILABLE'
+  | 'PERMISSION_DENIED'
+  | 'VALIDATION_FAILED'
+  | 'MISSING_MEDIA'
+  | 'ACCOUNT_NOT_FOUND'
+  | 'INTERNAL_CONNECTOR_ERROR';
+
+export class SocialIntegrationError extends Error {
+  public readonly code: IntegrationErrorCode;
+  public readonly platform: SocialPlatform;
+  public readonly isRetryable: boolean;
+  public readonly retryAfterSeconds?: number;
+  public readonly statusCode: number;
+  public readonly details?: Record<string, unknown>;
+
+  constructor(options: {
+    message: string;
+    code: IntegrationErrorCode;
+    platform: SocialPlatform;
+    isRetryable?: boolean;
+    retryAfterSeconds?: number;
+    statusCode?: number;
+    details?: Record<string, unknown>;
+  }) {
+    super(options.message);
+    this.name = 'SocialIntegrationError';
+    this.code = options.code;
+    this.platform = options.platform;
+    this.isRetryable = options.isRetryable ?? false;
+    this.retryAfterSeconds = options.retryAfterSeconds;
+    this.statusCode = options.statusCode ?? (options.isRetryable ? 503 : 400);
+    this.details = options.details;
+  }
+}
+
+/**
+ * Calculates exponential backoff with full jitter to avoid thundering herd problem.
+ * Formula: min(maxSeconds, baseSeconds * 2^attempt) * (0.5 + Math.random() * 0.5)
+ */
+export function calculateBackoffSeconds(attempt: number, baseSeconds = 60, maxSeconds = 900): number {
+  const exponential = Math.min(maxSeconds, baseSeconds * Math.pow(2, Math.max(0, attempt)));
+  const jitter = 0.5 + Math.random() * 0.5;
+  return Math.round(exponential * jitter);
+}
+
+export function isRetryableErrorCode(code: IntegrationErrorCode): boolean {
+  switch (code) {
+    case 'RATE_LIMITED':
+    case 'PLATFORM_UNAVAILABLE':
+    case 'CONTAINER_PROCESSING_FAILED':
+      return true;
+    case 'TOKEN_EXPIRED':
+    case 'TOKEN_REVOKED':
+    case 'INVALID_ASPECT_RATIO':
+    case 'MEDIA_TOO_LARGE':
+    case 'PERMISSION_DENIED':
+    case 'VALIDATION_FAILED':
+    case 'MISSING_MEDIA':
+    case 'ACCOUNT_NOT_FOUND':
+    default:
+      return false;
+  }
+}

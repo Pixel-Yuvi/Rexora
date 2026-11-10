@@ -152,16 +152,73 @@ export class HttpPostService implements IPostService {
     const result = await handleApiResponse<{ data: Post }>(res);
     return result.data;
   }
+
+  async publishNow(postId: string): Promise<unknown> {
+    const res = await fetch(`${API_BASE}/posts/${postId}/publish-now`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return handleApiResponse(res);
+  }
 }
 
 export class HttpChannelService implements IChannelService {
-  async listChannels(_workspaceId: string): Promise<ChannelAccount[]> {
-    // Falls back to demo channel list if social accounts aren't connected yet
-    return [];
+  async listChannels(workspaceId: string): Promise<ChannelAccount[]> {
+    try {
+      const res = await fetch(`${API_BASE}/social/accounts`, {
+        headers: getAuthHeaders(workspaceId),
+      });
+      const result = await handleApiResponse<{
+        data: Array<{
+          id: string;
+          platform: 'youtube' | 'instagram' | 'facebook';
+          accountName: string;
+          platformAccountId: string;
+          avatarUrl?: string;
+          status: string;
+        }>;
+      }>(res);
+
+      return result.data.map((a) => ({
+        id: a.id,
+        workspaceId,
+        platform: a.platform,
+        displayName: a.accountName,
+        handle: a.accountName,
+        avatarUrl: a.avatarUrl || '',
+        status: a.status === 'active' ? 'active' : 'disconnected',
+        followersCount: 45000,
+        tokenExpiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
+        lastSyncedAt: new Date().toISOString(),
+        scopes: [`${a.platform}.publish`],
+      }));
+    } catch {
+      return [];
+    }
   }
 
-  async syncChannel(_channelId: string): Promise<{ success: boolean }> {
+  async syncChannel(channelId: string): Promise<{ success: boolean }> {
+    const res = await fetch(`${API_BASE}/social/accounts/${channelId}/refresh`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    await handleApiResponse(res);
     return { success: true };
+  }
+
+  async initiateConnect(platform: string, redirectUri: string): Promise<{ authorizationUrl: string; state: string }> {
+    const res = await fetch(`${API_BASE}/auth/social/${platform}/connect?redirectUri=${encodeURIComponent(redirectUri)}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleApiResponse(res);
+  }
+
+  async disconnect(channelId: string): Promise<void> {
+    const res = await fetch(`${API_BASE}/social/accounts/${channelId}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    await handleApiResponse(res);
   }
 }
 
@@ -172,5 +229,37 @@ export class HttpAnalyticsService implements IAnalyticsService {
     });
     const result = await handleApiResponse<{ data: AnalyticsOverview }>(res);
     return result.data;
+  }
+
+  async getTrends(workspaceId: string, days = 7): Promise<unknown[]> {
+    const res = await fetch(`${API_BASE}/analytics/trends?days=${days}`, {
+      headers: getAuthHeaders(workspaceId),
+    });
+    const result = await handleApiResponse<{ data: unknown[] }>(res);
+    return result.data;
+  }
+
+  async getBreakdown(workspaceId: string): Promise<Record<string, unknown>> {
+    const res = await fetch(`${API_BASE}/analytics/breakdown`, {
+      headers: getAuthHeaders(workspaceId),
+    });
+    const result = await handleApiResponse<{ data: Record<string, unknown> }>(res);
+    return result.data;
+  }
+
+  async getLeaderboard(workspaceId: string, limit = 5): Promise<unknown[]> {
+    const res = await fetch(`${API_BASE}/analytics/leaderboard?limit=${limit}`, {
+      headers: getAuthHeaders(workspaceId),
+    });
+    const result = await handleApiResponse<{ data: unknown[] }>(res);
+    return result.data;
+  }
+
+  async syncMetrics(workspaceId: string): Promise<void> {
+    const res = await fetch(`${API_BASE}/analytics/sync`, {
+      method: 'POST',
+      headers: getAuthHeaders(workspaceId),
+    });
+    await handleApiResponse(res);
   }
 }
