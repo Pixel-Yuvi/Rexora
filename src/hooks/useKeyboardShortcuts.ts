@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface ShortcutHandlers {
   onToggleCommandPalette?: () => void;
@@ -8,26 +8,29 @@ interface ShortcutHandlers {
 }
 
 export function useKeyboardShortcuts(handlers: ShortcutHandlers) {
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-      const modifier = isMac ? e.metaKey : e.ctrlKey;
+      const isMac = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform);
+      const modifier = isMac ? e.metaKey : (e.ctrlKey || e.metaKey);
 
       if (modifier && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        handlers.onToggleCommandPalette?.();
+        handlersRef.current.onToggleCommandPalette?.();
       } else if (modifier && e.key.toLowerCase() === 'w') {
         e.preventDefault();
-        handlers.onToggleWorkspaceSwitcher?.();
+        handlersRef.current.onToggleWorkspaceSwitcher?.();
       } else if (modifier && e.key.toLowerCase() === 'b') {
         e.preventDefault();
-        handlers.onToggleSidebar?.();
+        handlersRef.current.onToggleSidebar?.();
       } else if (e.key === 'Escape') {
-        handlers.onEscape?.();
+        handlersRef.current.onEscape?.();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handlers]);
+  }, []);
 }

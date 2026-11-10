@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, CheckCheck, Bell, CheckCircle2, AlertTriangle, MessageSquare, UserCheck } from 'lucide-react';
 import { useNotifications, AppNotification } from '../../hooks/useNotifications';
 
@@ -35,7 +36,7 @@ export const NotificationCenterDrawer: React.FC<NotificationCenterDrawerProps> =
     }
   };
 
-  return (
+  const content = (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label="Notification center">
       {/* Backdrop */}
       <div
@@ -148,4 +149,6 @@ export const NotificationCenterDrawer: React.FC<NotificationCenterDrawerProps> =
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };

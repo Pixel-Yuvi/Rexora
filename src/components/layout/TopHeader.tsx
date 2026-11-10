@@ -53,6 +53,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
         <div className="hidden lg:flex items-center gap-4">
           <button
             onClick={() => setCommandOpen(true)}
+            aria-label="Search everything"
             aria-keyshortcuts="Control+K Meta+K"
             className="flex h-9 w-64 items-center justify-between rounded-lg border border-border bg-surface px-3 text-xs text-muted hover:border-primary/40 hover:bg-surface-elevated transition-colors"
           >

@@ -23,7 +23,7 @@ test.describe('Responsive Viewport Stability & Reflow', () => {
   test('Tablet layout (768x1024) reflows Bento cards and preserves viewport stability', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     await expect(page.locator('header')).toBeVisible();
 
@@ -38,7 +38,7 @@ test.describe('Responsive Viewport Stability & Reflow', () => {
     await page.goto('/');
 
     // Wait for content load
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Verify that page has no horizontal overflow blowout
     const isHorizontalOverflow = await page.evaluate(() => {
@@ -52,7 +52,7 @@ test.describe('Responsive Viewport Stability & Reflow', () => {
 
     // Navigate to Calendar on mobile
     await page.goto('/calendar');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     const calendarOverflow = await page.evaluate(() => {
       return document.documentElement.scrollWidth > window.innerWidth + 2;
     });

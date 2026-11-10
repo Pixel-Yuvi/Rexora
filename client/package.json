@@ -1,9 +1,0 @@
-{
-  "name": "rexora-client",
-  "private": true,
-  "scripts": {
-    "build": "npm --prefix .. run build",
-    "typecheck": "npm --prefix .. run typecheck",
-    "lint": "npm --prefix .. run lint"
-  }
-}

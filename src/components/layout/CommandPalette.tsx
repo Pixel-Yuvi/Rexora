@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import {
@@ -84,7 +85,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
 
   if (!open) return null;
 
-  return (
+  const content = (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-background/80 backdrop-blur-sm"
       onKeyDown={handleKeyDown}
@@ -161,4 +162,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };

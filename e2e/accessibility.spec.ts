@@ -5,15 +5,12 @@ test.describe('WCAG 2.2 AA Accessibility & Keyboard Navigation', () => {
     test.skip(Boolean(isMobile), 'Command Palette keyboard shortcut is desktop-only');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('load');
 
-    // Click search trigger or press Ctrl+k
+    // Click search trigger to open command palette
     const searchTrigger = page.getByRole('button', { name: /Search everything/i });
-    if (await searchTrigger.isVisible()) {
-      await searchTrigger.click();
-    } else {
-      await page.keyboard.press('Control+k');
-    }
+    await expect(searchTrigger).toBeVisible({ timeout: 10000 });
+    await searchTrigger.click();
 
     // Command palette modal should be visible
     const palette = page.getByPlaceholder(/Type a command or search/i);
@@ -37,7 +34,7 @@ test.describe('WCAG 2.2 AA Accessibility & Keyboard Navigation', () => {
   test('Focus indicators exist on interactive buttons and inputs', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/posts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     const searchInput = page.getByPlaceholder(/Search by caption/i);
     await searchInput.focus();

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
@@ -34,7 +35,7 @@ export const Drawer: React.FC<DrawerProps> = ({
 
   if (!open) return null;
 
-  return (
+  const content = (
     <>
       {/* Subtle Backdrop on smaller screens */}
       <div
@@ -87,4 +88,6 @@ export const Drawer: React.FC<DrawerProps> = ({
       </aside>
     </>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };

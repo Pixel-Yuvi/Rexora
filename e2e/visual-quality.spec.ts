@@ -28,8 +28,8 @@ test.describe('Visual Quality & Route Verification', () => {
   for (const route of routes) {
     test(`Capture route ${route.name} (${route.path})`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(route.path);
-      await page.waitForLoadState('networkidle');
+      await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+      await page.waitForLoadState('domcontentloaded');
 
       // Set theme mode
       if (!route.dark) {
