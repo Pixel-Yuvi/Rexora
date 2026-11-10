@@ -1,0 +1,65 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import {
+  listPosts,
+  getPost,
+  createPost,
+  updatePost,
+  deletePost,
+  approvePost,
+  rejectPost,
+} from '../controllers/postController.js';
+import { authMiddleware } from '../middlewares/authMiddleware.js';
+import { requireRole } from '../middlewares/rbacGuard.js';
+import { validateRequest } from '../middlewares/validateRequest.js';
+
+export const postRoutes = Router();
+
+const createPostSchema = z.object({
+  title: z.string().min(3, 'Post title must be at least 3 characters'),
+  content: z.string().min(5, 'Content must be at least 5 characters'),
+  status: z
+    .enum(['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'PUBLISHING', 'PUBLISHED', 'FAILED', 'CANCELLED'])
+    .optional(),
+  scheduledAt: z.string().datetime().optional(),
+  targetPlatforms: z.array(z.enum(['youtube', 'instagram', 'facebook'])).min(1, 'Select at least one platform'),
+  tags: z.array(z.string()).optional(),
+  mediaIds: z.array(z.string()).optional(),
+});
+
+const updatePostSchema = createPostSchema.partial();
+
+const rejectPostSchema = z.object({
+  reason: z.string().min(3, 'Rejection reason must be at least 3 characters'),
+});
+
+postRoutes.get('/', authMiddleware, requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']), listPosts);
+postRoutes.get('/:id', authMiddleware, requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']), getPost);
+
+postRoutes.post(
+  '/',
+  authMiddleware,
+  requireRole(['owner', 'admin', 'editor']),
+  validateRequest({ body: createPostSchema }),
+  createPost
+);
+
+postRoutes.patch(
+  '/:id',
+  authMiddleware,
+  requireRole(['owner', 'admin', 'editor']),
+  validateRequest({ body: updatePostSchema }),
+  updatePost
+);
+
+postRoutes.delete('/:id', authMiddleware, requireRole(['owner', 'admin']), deletePost);
+
+postRoutes.post('/:id/approve', authMiddleware, requireRole(['owner', 'admin']), approvePost);
+
+postRoutes.post(
+  '/:id/reject',
+  authMiddleware,
+  requireRole(['owner', 'admin']),
+  validateRequest({ body: rejectPostSchema }),
+  rejectPost
+);

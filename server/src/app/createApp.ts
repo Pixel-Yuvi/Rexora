@@ -1,0 +1,62 @@
+import express, { Express } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { allowedOrigins } from '../config/env.js';
+import { requestLogger } from '../middlewares/requestLogger.js';
+import { errorHandler } from '../middlewares/errorHandler.js';
+import { standardRateLimiter } from '../middlewares/rateLimiter.js';
+import { healthRoutes } from '../routes/healthRoutes.js';
+import { v1Router } from '../routes/v1Router.js';
+import { NotFoundError } from '../utils/problemDetails.js';
+
+export function createApp(): Express {
+  const app = express();
+
+  // 1. Enterprise Security Headers
+  app.use(
+    helmet({
+      contentSecurityPolicy: process.env.NODE_ENV === 'production' ? undefined : false,
+      crossOriginEmbedderPolicy: false,
+    })
+  );
+
+  // 2. CORS Whitelisting
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error(`CORS blocked for unauthorized origin: ${origin}`));
+      },
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Workspace-ID', 'X-Correlation-ID'],
+    })
+  );
+
+  // 3. Body Parsing
+  app.use(express.json({ limit: '10mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+  // 4. Request Logging & Correlation ID
+  app.use(requestLogger);
+
+  // 5. System Health & Readiness (unthrottled, unauthenticated for Kubernetes / Netlify probes)
+  app.use(healthRoutes);
+
+  // 6. API v1 Routing with Standard Rate Limiting
+  app.use('/api/v1', standardRateLimiter, v1Router);
+
+  // 7. 404 Handler for Unmatched Routes
+  app.use((req, _res, next) => {
+    next(new NotFoundError(`Endpoint not found: ${req.method} ${req.originalUrl || req.url}`));
+  });
+
+  // 8. Centralized RFC 7807 Error Handler
+  app.use(errorHandler);
+
+  return app;
+}
