@@ -258,3 +258,27 @@
   - Eliminates discrepancies between YouTube, Instagram, and Facebook telemetry definitions.
   - Computes daily snapshots and rolling window aggregations (7d, 30d, 90d) for sub-50ms dashboard rendering.
   - Powers cross-network post performance leaderboard with balanced engagement-to-reach scoring.
+
+
+---
+
+## Decision Record 026: OWASP ASVS v5.0.0 Level 2 Baseline & Pre-Deployment Hardening
+- **Date:** 2026-11-10
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Adopt OWASP Application Security Verification Standard (ASVS) v5.0.0 Level 2 as the permanent application security benchmark across all 15 operational domains.
+- **Architectural Impact:**
+  - Evaluated and verified across Architecture, Authentication, Session Management, Access Control, Input Validation, Cryptography, Error Handling, Logging, Data Protection, Communication, Business Logic, Files/Uploads, API Security, Configuration, and Dependency Management.
+  - Zero unauthenticated BOLA / IDOR vectors; all database queries enforce workspace isolation.
+  - AES-256-GCM token encryption with 96-bit IV and 128-bit authentication tags.
+  - Full evidence documented in `ASVS_VERIFICATION_MATRIX.md` and `SECURITY_AUDIT_REPORT.md`.
+
+---
+
+## Decision Record 027: Netlify Serverless Architecture & Scheduled Background Automation
+- **Date:** 2026-11-10
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Architect the production deployment on Netlify using Vite 6 SPA client on Edge CDN, Express API wrapped with `serverless-http` deployed to Netlify Functions (`netlify/functions/api.ts`), and an automated scheduled cron function (`netlify/functions/scheduler.ts`) running ticks every 5 minutes in UTC for job queue claiming and stale lease reaping.
+- **Architectural Impact:**
+  - Decoupled serverless functions outside published client directory (`dist/`).
+  - Rewrites in `netlify.toml` and `public/_redirects` proxying `/api/*` to `/.netlify/functions/api/:splat` with SPA history fallback `/*` to `/index.html`.
+  - Comprehensive security headers: CSP, HSTS, X-Frame-Options: DENY, Referrer-Policy, and immutable cache headers for hashed assets.

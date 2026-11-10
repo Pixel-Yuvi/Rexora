@@ -1,0 +1,5 @@
+# API Proxy to Netlify Functions
+/api/*  /.netlify/functions/api/:splat  200!
+
+# SPA PushState Fallback
+/*      /index.html                     200

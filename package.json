@@ -26,9 +26,11 @@
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.5",
     "recharts": "^2.15.1",
+    "serverless-http": "^4.0.0",
     "tailwind-merge": "^3.0.1"
   },
   "devDependencies": {
+    "@netlify/functions": "^6.1.1",
     "@playwright/test": "^1.65.0",
     "@types/node": "^22.13.1",
     "@types/react": "^19.0.8",
