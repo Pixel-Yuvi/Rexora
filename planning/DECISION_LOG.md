@@ -141,3 +141,19 @@
 - **Status:** **APPROVED & IMPLEMENTED**
 - **Decision:** Implement a responsive phone chassis simulator (`DevicePreviewSimulator.tsx`) with Dynamic Island and network preview tabs (Instagram Reel/Feed, YouTube Shorts/Video, Facebook Post) alongside a universal 420px slide-over inspection drawer (`ContextualDrawer.tsx`) adapted from Reference B (Aniq-UI).
 - **Architectural Impact:** Bridges design reference aesthetics directly with real social media workflows, allowing users to preview post framing, aspect ratios (`9:16`, `16:9`, `1:1`), character length cutoffs, and deep metadata inspection without navigating away from their active workflow context.
+
+---
+
+## Decision Record 014: Permanent Agentic Engineering Quality System
+- **Date:** 2026-11-10
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Establish a permanent, multi-tiered engineering quality system governed by GSD Core v1.20.1, the `rexora-engineering` Antigravity plugin (validated via `agy plugin validate --strict`), the 20 Permanent Engineering Rules in `AGENTS.md`, native CodeRabbit CLI independent code review with specialized reviewer fallback personas, and bounded Ralph iterative loops (max 4-5 iterations).
+- **Architectural Impact:** Eliminates self-assessment bias, enforces independent review before every milestone sign-off, prevents infinite retry loops, and creates an immutable, verifiable standard across all remaining backend, database, and integration phases.
+
+---
+
+## Decision Record 015: Playwright Browser Test Automation & Emil Kowalski Motion Standards
+- **Date:** 2026-11-10
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Adopt Playwright Test v1.65.0 using the local Google Chrome channel (`channel: 'chrome'`) for automated cross-viewport regression and visual snapshot capture. Codify motion engineering standards based on Emil Kowalski's craft philosophy (< 300ms duration, strong cubic-bezier ease-out/drawer curves, zero `scale(0)` pops, tactile button depression `:active scale(0.98)`, zero animation on high-frequency keyboard actions, and absolute `prefers-reduced-motion` compliance).
+- **Architectural Impact:** Guarantees repeatable visual and functional regression testing without downloading redundant browser binaries, and prevents jarring layout shifts or motion-induced user fatigue.

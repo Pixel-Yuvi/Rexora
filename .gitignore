@@ -1,5 +1,7 @@
-# Playwright CLI output (may contain credentials)
+# Playwright CLI output & test artifacts
 .playwright-cli/
+playwright-report/
+test-results/
 
 # Environment Variables & Secrets
 .env

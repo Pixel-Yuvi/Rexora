@@ -57,7 +57,25 @@ Agents must never load all skills simultaneously into context. Skills are activa
 
 | Task Domain | Permitted Active Skills |
 | :--- | :--- |
-| **Project & Roadmap Planning** | GSD Core skills (`gsd-planner`, `gsd-roadmapper`) |
+| **Project & Roadmap Planning** | GSD Core skills (`gsd-planner`, `gsd-roadmapper`), `milestone-verification` |
+| **Code Review & Quality Gate** | `coderabbit-review`, `code-reviewer`, `frontend-reviewer`, `security-reviewer`, `architecture-reviewer` |
+| **Iterative Defect Repair** | `ralph-iteration`, `react-best-practices` |
+| **Visual QA & Responsive Audit** | `visual-quality-review`, `review-animations`, `accessibility`, `playwright-cli`, `qa-reviewer` |
+| **MCP Integration Governance** | `secure-mcp-usage` |
+| **UI Design & Frontend Craft** | `ui-ux-pro-max`, `react-best-practices`, `review-animations` |
+| **Database & API Architecture** | `supabase-postgres-best-practices`, `postgresql-table-design`, `security-and-hardening` |
+
+---
+
+## 4. Independent Review Subagent Dispatch Matrix
+
+| Subagent Name | Scope of Evaluation | Blocking Severity Threshold |
+| :--- | :--- | :--- |
+| **`code-reviewer`** | Logic correctness, type safety, error handling, code smells | Critical, High |
+| **`frontend-reviewer`** | Design token conformance, rendering performance, layout stability | Critical, High |
+| **`security-reviewer`** | Secret exposure, JWT validation, RLS scoping, injection vulnerabilities | Critical, High |
+| **`qa-reviewer`** | Playwright test coverage, breakpoint stability, visual regression | Critical, High |
+| **`architecture-reviewer`** | GSD Core milestone lifecycle, ADR conformance, dependency hygiene | Critical, High |
 | **Visual Design & Token Generation** | `ui-ux-pro-max` |
 | **Frontend Component Coding** | `react-best-practices`, `ui-ux-pro-max` |
 | **Frontend Motion & Transitions** | `review-animations`, `react-best-practices` |

@@ -49,11 +49,11 @@ export const Drawer: React.FC<DrawerProps> = ({
         aria-modal="true"
         aria-label={title || 'Contextual Details Drawer'}
         className={cn(
-          'fixed z-40 bg-surface border-border flex flex-col shadow-drawer-dark transition-all duration-200 ease-out',
-          // Desktop & Tablet: Right Slide-over
-          'hidden md:flex top-16 right-0 bottom-0 w-[440px] lg:w-[32%] lg:min-w-[440px] lg:max-w-[560px] border-l',
-          // Mobile: Bottom Sheet
-          'flex md:hidden bottom-0 left-0 right-0 h-[88vh] rounded-t-2xl border-t',
+          'fixed z-40 bg-surface border-border flex flex-col shadow-drawer-dark',
+          // Desktop & Tablet: Right Slide-over with ease-drawer motion
+          'hidden md:flex top-16 right-0 bottom-0 w-[440px] lg:w-[32%] lg:min-w-[440px] lg:max-w-[560px] border-l animate-drawer-in',
+          // Mobile: Bottom Sheet with slideInUp motion
+          'flex md:hidden bottom-0 left-0 right-0 h-[88vh] rounded-t-2xl border-t animate-sheet-in',
           className
         )}
       >

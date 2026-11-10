@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown';
 import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
 export interface TopHeaderProps {
   onToggleSidebar?: () => void;
@@ -26,6 +27,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
   const [commandOpen, setCommandOpen] = useState(false);
   const navigate = useNavigate();
   const { currentWorkspace } = useWorkspace();
+
+  useKeyboardShortcuts({
+    onToggleCommandPalette: () => setCommandOpen((prev) => !prev),
+  });
 
   return (
     <>
@@ -39,10 +44,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
           </div>
         </div>
 
-        {/* Center: Command Palette Trigger */}
-        <div className="hidden md:flex items-center">
+        {/* Center: Command Palette Trigger (Desktop only) */}
+        <div className="hidden lg:flex items-center">
           <button
             onClick={() => setCommandOpen(true)}
+            aria-keyshortcuts="Control+K Meta+K"
             className="flex h-9 w-64 items-center justify-between rounded-lg border border-border bg-surface px-3 text-xs text-muted hover:border-primary/40 hover:bg-surface-elevated transition-colors"
           >
             <span className="flex items-center gap-2">
@@ -87,7 +93,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
 
           {/* User Profile Dropdown */}
           <DropdownMenu>
-            <DropdownMenuTrigger className="focus:outline-none rounded-full ring-offset-background focus:ring-2 focus:ring-primary focus:ring-offset-2">
+            <DropdownMenuTrigger
+              aria-label="Open user profile menu"
+              className="focus:outline-none rounded-full ring-offset-background focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            >
               <Avatar
                 fallback="SJ"
                 size="sm"

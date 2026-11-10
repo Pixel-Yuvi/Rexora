@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import {
@@ -23,20 +23,11 @@ export interface CommandPaletteProps {
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
   const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const navigate = useNavigate();
   const { currentWorkspace } = useWorkspace();
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const previousActiveElementRef = useRef<HTMLElement | null>(null);
 
   const actions = [
     { title: 'Overview Dashboard', icon: LayoutDashboard, href: `/app/${currentWorkspace.slug}/overview`, category: 'Navigation' },
@@ -54,14 +45,50 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
     a.title.toLowerCase().includes(query.toLowerCase())
   );
 
+  useEffect(() => {
+    if (open) {
+      previousActiveElementRef.current = document.activeElement as HTMLElement | null;
+      setSelectedIndex(0);
+      setTimeout(() => inputRef.current?.focus(), 10);
+    } else {
+      previousActiveElementRef.current?.focus();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [query]);
+
   const handleSelect = (href: string) => {
     navigate(href);
     onClose();
     setQuery('');
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      onClose();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (filtered.length > 0 ? (prev + 1) % filtered.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (filtered[selectedIndex]) {
+        handleSelect(filtered[selectedIndex].href);
+      }
+    }
+  };
+
+  if (!open) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-background/80 backdrop-blur-sm animate-in fade-in-0">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-background/80 backdrop-blur-sm"
+      onKeyDown={handleKeyDown}
+    >
       <div
         className="fixed inset-0"
         onClick={onClose}
@@ -71,16 +98,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         role="dialog"
         aria-modal="true"
         aria-label="Global Command Palette"
-        className="relative w-full max-w-xl rounded-2xl border border-border bg-surface-elevated shadow-2xl overflow-hidden z-10 animate-in zoom-in-95"
+        className="relative w-full max-w-xl rounded-2xl border border-border bg-surface-elevated shadow-2xl overflow-hidden z-10"
       >
         <div className="flex items-center px-4 border-b border-border">
           <Search className="h-4 w-4 text-muted shrink-0 mr-3" />
           <input
+            ref={inputRef}
             type="text"
             placeholder="Type a command or search screens..."
+            aria-label="Search navigation commands and workspaces"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            autoFocus
             className="h-12 w-full bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none"
           />
           <button
@@ -92,20 +120,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+        <div role="listbox" aria-label="Available commands" className="max-h-80 overflow-y-auto p-2 space-y-1">
           {filtered.length > 0 ? (
             filtered.map((action, i) => {
               const Icon = action.icon;
+              const isSelected = selectedIndex === i;
               return (
                 <button
                   key={i}
+                  role="option"
+                  aria-selected={isSelected}
                   onClick={() => handleSelect(action.href)}
+                  onMouseEnter={() => setSelectedIndex(i)}
                   className={cn(
                     'flex items-center w-full gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-foreground text-left transition-colors',
-                    'hover:bg-surface-active hover:text-primary focus:bg-surface-active focus:text-primary focus:outline-none'
+                    isSelected
+                      ? 'bg-surface-active text-primary ring-1 ring-primary/40'
+                      : 'hover:bg-surface-active hover:text-primary focus:bg-surface-active focus:text-primary focus:outline-none'
                   )}
                 >
-                  <Icon className="h-4 w-4 text-muted" />
+                  <Icon className={cn('h-4 w-4', isSelected ? 'text-primary' : 'text-muted')} />
                   <span>{action.title}</span>
                   <span className="ml-auto text-[10px] font-mono text-muted/70">{action.category}</span>
                 </button>
@@ -119,7 +153,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         </div>
 
         <div className="px-4 py-2 bg-surface/40 border-t border-border flex items-center justify-between text-[11px] font-mono text-muted">
-          <span>Navigate with mouse or keyboard</span>
+          <span>Navigate with ↑ / ↓ arrows, Enter to select</span>
           <span className="flex items-center gap-1">
             <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border">ESC</kbd> to close
           </span>

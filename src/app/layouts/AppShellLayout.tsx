@@ -31,7 +31,7 @@ const AppShellInner: React.FC = () => {
       />
 
       {/* Primary Vertical Shell (Header + Viewport) */}
-      <div className="flex flex-1 flex-col min-w-0 pb-16 md:pb-0">
+      <div className="flex flex-1 flex-col min-w-0 overflow-x-hidden pb-16 md:pb-0">
         <TopHeader />
 
         {/* Dynamic Route Viewport Canvas */}

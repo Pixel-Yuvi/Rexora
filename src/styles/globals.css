@@ -24,6 +24,15 @@
     --color-warning: #D97706;
     --color-danger: #DC2626;
     --color-brand-crimson: #DC2626;
+
+    /* Motion Design Tokens (Emil Kowalski Standards) - Universal across Themes */
+    --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --duration-instant: 100ms;
+    --duration-fast: 160ms;
+    --duration-moderate: 220ms;
+    --duration-drawer: 280ms;
   }
 
   .dark {
@@ -47,6 +56,15 @@
     --color-warning: #EBAF54;
     --color-danger: #E65C69;
     --color-brand-crimson: #DC2626;
+
+    /* Motion Design Tokens (Review Animations / Emil Kowalski Standards) */
+    --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --duration-instant: 100ms;
+    --duration-fast: 160ms;
+    --duration-moderate: 220ms;
+    --duration-drawer: 280ms;
   }
 
   * {
@@ -76,6 +94,52 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-muted);
+}
+
+/* Animation Keyframes & Motion Classes */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-drawer-in {
+  animation: slideInRight var(--duration-drawer, 280ms) var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)) forwards;
+}
+
+.animate-sheet-in {
+  animation: slideInUp var(--duration-drawer, 280ms) var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)) forwards;
+}
+
+.animate-modal-in {
+  animation: fadeInScale var(--duration-moderate, 220ms) var(--ease-out-ui, cubic-bezier(0.23, 1, 0.32, 1)) forwards;
 }
 
 /* Accessible Reduced Motion */

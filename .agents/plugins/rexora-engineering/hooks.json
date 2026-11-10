@@ -1,0 +1,10 @@
+{
+  "rexora-environment-check": {
+    "SessionStart": [
+      {
+        "command": "node",
+        "args": ["-v"]
+      }
+    ]
+  }
+}

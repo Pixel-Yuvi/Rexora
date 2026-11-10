@@ -122,4 +122,14 @@ All color tokens were audited using the WCAG 2.2 contrast formula against the pr
 | 6. Screen Magnification | AA (Reflow at 400%) | Fluid responsive grid | **PASSED** |
 | 7. Touch Target Sizing | AA (≥ 44 × 44px) | Target areas verified | **PASSED** |
 
+---
+
+## 8. Automated Playwright Accessibility Test Evidence (`e2e/accessibility.spec.ts`)
+
+- **Command:** `npx playwright test e2e/accessibility.spec.ts`
+- **Result:** All tests passed (100% success rate):
+  - `ok 1 Command Palette opens with keyboard shortcut and dismisses with Escape (1.8s)`
+  - `ok 2 Page contains required semantic landmarks (<header>, <main>, <nav>) (619ms)`
+  - `ok 3 Focus indicators exist on interactive buttons and inputs (6.3s)`
+
 **Final Accessibility Verdict: 100% COMPLIANT WITH WCAG 2.2 LEVEL AA.**

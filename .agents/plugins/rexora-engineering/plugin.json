@@ -1,0 +1,12 @@
+{
+  "name": "rexora-engineering",
+  "displayName": "Rexora Engineering System",
+  "version": "1.0.0",
+  "description": "Permanent agentic engineering quality system for Rexora. Bundles CodeRabbit review workflows, Ralph bounded loops, specialist reviewer agents, motion standards, and quality gate automation.",
+  "author": "Rexora Architecture Team",
+  "suggestedPrompts": [
+    "Run independent code review and verify quality gates for the active milestone",
+    "Execute a bounded Ralph development loop to resolve identified UI/test defects",
+    "Perform full Playwright visual and responsive audit across desktop, tablet, and mobile"
+  ]
+}

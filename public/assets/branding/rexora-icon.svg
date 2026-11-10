@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="none">
+  <!-- REXORA Universal Bull Horns Icon -->
+  <rect width="1000" height="1000" rx="220" fill="#DC2626" />
+  <g transform="translate(140, 140) scale(0.72)">
+    <!-- Bull Horns and Upper Dynamic Crest -->
+    <path d="M120 180 C80 60 160 0 160 0 C160 0 190 80 280 110 L720 110 L580 250 L340 250 C240 250 180 210 120 180 Z" fill="#FFFFFF" />
+    <path d="M540 0 C540 0 580 70 630 100 L560 100 C520 70 500 0 540 0 Z" fill="#FFFFFF" />
+    <!-- Angular Left Stem and Chevron Shoulder -->
+    <path d="M380 270 L160 520 L40 520 L270 270 Z" fill="#FFFFFF" />
+    <!-- Bold Geometric Central Angle & Lower Leg -->
+    <path d="M420 270 L780 270 L480 570 L720 810 L520 810 L320 610 L440 490 L400 450 L310 540 L190 420 L420 270 Z" fill="#FFFFFF" />
+    <!-- Dynamic Diagonal Slash Base -->
+    <path d="M340 570 L510 740 L710 740 L530 560 Z" fill="#FFFFFF" />
+  </g>
+</svg>
