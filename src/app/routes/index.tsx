@@ -7,6 +7,7 @@ import { NotFound } from './NotFound';
 import { OverviewPage } from '@/features/overview/OverviewPage';
 import { AnalyticsPage } from '@/features/analytics/AnalyticsPage';
 import { ContentStudioPage } from '@/features/content/ContentStudioPage';
+import { PostsPage } from '@/features/content/PostsPage';
 import { CalendarPage } from '@/features/calendar/CalendarPage';
 import { ApprovalsPage } from '@/features/approvals/ApprovalsPage';
 import { AccountsPage } from '@/features/accounts/AccountsPage';
@@ -15,6 +16,7 @@ import { TeamPage } from '@/features/team/TeamPage';
 import { ChatPage } from '@/features/chat/ChatPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
+import { ActivityLogPage } from '@/features/activity/ActivityLogPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 
 export const router = createBrowserRouter([
@@ -37,6 +39,10 @@ export const router = createBrowserRouter([
   {
     path: '/content',
     element: <Navigate to="/app/summit-agency/studio" replace />,
+  },
+  {
+    path: '/posts',
+    element: <Navigate to="/app/summit-agency/posts" replace />,
   },
   {
     path: '/calendar',
@@ -67,6 +73,10 @@ export const router = createBrowserRouter([
     element: <Navigate to="/app/summit-agency/reports" replace />,
   },
   {
+    path: '/activity',
+    element: <Navigate to="/app/summit-agency/activity" replace />,
+  },
+  {
     path: '/settings',
     element: <Navigate to="/app/summit-agency/settings" replace />,
   },
@@ -90,6 +100,10 @@ export const router = createBrowserRouter([
       {
         path: 'studio',
         element: <ContentStudioPage />,
+      },
+      {
+        path: 'posts',
+        element: <PostsPage />,
       },
       {
         path: 'calendar',
@@ -122,6 +136,10 @@ export const router = createBrowserRouter([
       {
         path: 'reports',
         element: <ReportsPage />,
+      },
+      {
+        path: 'activity',
+        element: <ActivityLogPage />,
       },
       {
         path: 'settings',

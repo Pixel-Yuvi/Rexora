@@ -1,0 +1,48 @@
+import type { Workspace } from '@/types/workspace';
+
+export const INITIAL_WORKSPACES: Workspace[] = [
+  {
+    id: 'ws_summit',
+    name: 'Summit Agency',
+    slug: 'summit-agency',
+    logoUrl: '/assets/branding/rexora-mark.svg',
+    timezone: 'Asia/Kolkata',
+    role: 'owner',
+    pendingApprovalsCount: 3,
+    channelsCount: 3,
+    createdAt: '2026-01-15T00:00:00Z',
+  },
+  {
+    id: 'ws_nomad',
+    name: 'Nomad Gear Co',
+    slug: 'nomad-gear',
+    logoUrl: undefined,
+    timezone: 'America/Denver',
+    role: 'editor',
+    pendingApprovalsCount: 1,
+    channelsCount: 2,
+    createdAt: '2026-02-01T00:00:00Z',
+  },
+  {
+    id: 'ws_pulse',
+    name: 'Pulse Media Labs',
+    slug: 'pulse-media',
+    logoUrl: undefined,
+    timezone: 'Europe/London',
+    role: 'admin',
+    pendingApprovalsCount: 0,
+    channelsCount: 3,
+    createdAt: '2026-02-20T00:00:00Z',
+  },
+  {
+    id: 'ws_apex',
+    name: 'Apex Esports Club',
+    slug: 'apex-esports',
+    logoUrl: undefined,
+    timezone: 'America/New_York',
+    role: 'viewer',
+    pendingApprovalsCount: 2,
+    channelsCount: 3,
+    createdAt: '2026-03-01T00:00:00Z',
+  },
+];

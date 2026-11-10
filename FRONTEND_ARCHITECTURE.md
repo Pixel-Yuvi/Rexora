@@ -143,3 +143,29 @@ The theme engine operates via semantic CSS custom properties defined in `src/sty
 - **Light Theme:** Canvas `#F4F8F7`, Sidebar `#EDF4F2`, Surface `#FFFFFF`, Surface Elevated `#F8FCFB`, Primary Teal `#0D9488`, Border `#D1E0DD`.
 
 Theme changes toggle `.dark` on `document.documentElement`, instantly cascading through all UI components without re-rendering component trees.
+
+---
+
+## 5. Reactive Demo Store & State Layer (Prompt 06 Additions)
+
+To enable 100% interactive testing and realistic client-side workflow evaluation prior to backend database connections, Rexora utilizes a reactive demo store:
+
+### 5.1 Architecture & Persistence
+- **Store Location:** `src/store/demo-store.tsx`
+- **Persistence Key:** `localStorage['rexora_demo_store_v1']`
+- **Initial Fixtures (`src/mocks/`):**
+  - `workspaces.ts`: 4 enterprise workspaces with `Asia/Kolkata` default timezone.
+  - `channels.ts`: Active and disconnected YouTube, Instagram, and Facebook channels.
+  - `posts.ts`: 12+ multi-network posts across 6 discrete lifecycle states.
+  - `media.ts`: 8 media vault assets with aspect ratios (`16:9`, `9:16`, `1:1`) and file metrics.
+  - `team.ts`: 6 team members across 5 RBAC roles.
+  - `chat.ts`: 3 internal collaboration channels with real-time response simulation.
+  - `notifications.ts`: 6 categorized operational alerts.
+  - `activity.ts`: 5 audit log entries.
+  - `analytics.ts`: 90-day time-series and demographic distributions.
+
+### 5.2 Interactive Component Features
+- **Live Device Simulator (`DevicePreviewSimulator.tsx`):** Renders a physical phone frame with Dynamic Island, network status bar, and real-time live preview toggles for Instagram Reel / Feed, YouTube Shorts / Video, and Facebook Post.
+- **Visual Publishing Calendar (`CalendarPage.tsx`):** 35-day grid mapping scheduled posts with platform pills (`🔴 YT`, `🟣 IG`, `🔵 FB`), date-click scheduler modal, and drawer inspection.
+- **High-Density Posts Table (`PostsPage.tsx`):** 6 lifecycle status tabs, debounced text search, network filter dropdown, column sorting, bulk row selection, and batch actions.
+- **Dual Path Re-Exports:** Direct compatibility re-exports maintained in both `src/pages/*.tsx` and `client/src/pages/*.tsx` for complete verification testing harness interoperability.

@@ -125,3 +125,19 @@
 - **Status:** **APPROVED & IMPLEMENTED**
 - **Decision:** Scaffold the client application as a pure Vite 6 Single Page Application running React 19, TypeScript 5.7, Tailwind CSS 3.4, and Radix UI primitives.
 - **Architectural Impact:** Zero Next.js vendor lock-in; fast client routing; optimized static bundle output deployed to Netlify edge CDN; decoupled frontend architecture with typed service interfaces and demo data adapters.
+
+---
+
+## Decision Record 012: Reactive LocalStorage Demo Store for High-Fidelity Pre-Backend Evaluation
+- **Date:** 2026-11-10
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Implement a centralized reactive React context store (`DemoStoreProvider` in `src/store/demo-store.tsx`) backed by `localStorage` (`rexora_demo_store_v1`) with full CRUD state mutations, simulated asynchronous delay, and automated bot responses.
+- **Architectural Impact:** Enables complete end-to-end evaluation of post creation, multi-platform scheduling, batch actions, approvals gateway, team invitations, and media uploading without requiring live backend endpoints or third-party OAuth access during initial evaluation phases. Guarantees zero "Coming Soon" placeholder screens.
+
+---
+
+## Decision Record 013: Live Device Preview Chassis & Contextual Slide-Over Drawer
+- **Date:** 2026-11-10
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Implement a responsive phone chassis simulator (`DevicePreviewSimulator.tsx`) with Dynamic Island and network preview tabs (Instagram Reel/Feed, YouTube Shorts/Video, Facebook Post) alongside a universal 420px slide-over inspection drawer (`ContextualDrawer.tsx`) adapted from Reference B (Aniq-UI).
+- **Architectural Impact:** Bridges design reference aesthetics directly with real social media workflows, allowing users to preview post framing, aspect ratios (`9:16`, `16:9`, `1:1`), character length cutoffs, and deep metadata inspection without navigating away from their active workflow context.

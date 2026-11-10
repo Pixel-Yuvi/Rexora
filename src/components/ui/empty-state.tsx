@@ -8,6 +8,7 @@ export interface EmptyStateProps {
   description: string;
   actionLabel?: string;
   onAction?: () => void;
+  action?: React.ReactNode;
   className?: string;
 }
 
@@ -17,6 +18,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   description,
   actionLabel,
   onAction,
+  action,
   className,
 }) => {
   return (
@@ -33,11 +35,13 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       )}
       <h3 className="text-base font-semibold text-foreground tracking-tight">{title}</h3>
       <p className="mt-1 text-sm text-muted max-w-sm">{description}</p>
-      {actionLabel && onAction && (
+      {action ? (
+        <div className="mt-5">{action}</div>
+      ) : actionLabel && onAction ? (
         <Button onClick={onAction} className="mt-5">
           {actionLabel}
         </Button>
-      )}
+      ) : null}
     </div>
   );
 };

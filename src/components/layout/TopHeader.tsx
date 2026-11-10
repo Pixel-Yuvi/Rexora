@@ -113,7 +113,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                destructive
+                className="text-danger focus:text-danger cursor-pointer"
                 onClick={() => {
                   alert('Session signed out. (Full auth flows implemented in Stage 10)');
                 }}

@@ -4,7 +4,6 @@ import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
-export const Modal = DialogPrimitive.Root;
 export const ModalTrigger = DialogPrimitive.Trigger;
 
 export const ModalContent = React.forwardRef<
@@ -55,6 +54,66 @@ export const ModalFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ cl
   <div className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2', className)} {...props} />
 );
 
+export interface ModalProps extends DialogPrimitive.DialogProps {
+  onClose?: () => void;
+  title?: string;
+  description?: string;
+  footer?: React.ReactNode;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+}
+
+export const Modal: React.FC<ModalProps> = ({
+  open,
+  onOpenChange,
+  onClose,
+  title,
+  description,
+  footer,
+  size = 'md',
+  children,
+  ...props
+}) => {
+  const sizeClasses = {
+    sm: 'max-w-sm',
+    md: 'max-w-lg',
+    lg: 'max-w-2xl',
+    xl: 'max-w-4xl',
+  };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen && onClose) {
+      onClose();
+    }
+    if (onOpenChange) {
+      onOpenChange(isOpen);
+    }
+  };
+
+  // If title or onClose is passed, render self-contained dialog structure
+  if (title || onClose) {
+    return (
+      <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange} {...props}>
+        <ModalContent className={sizeClasses[size]}>
+          {(title || description) && (
+            <ModalHeader>
+              {title && <ModalTitle>{title}</ModalTitle>}
+              {description && <ModalDescription>{description}</ModalDescription>}
+            </ModalHeader>
+          )}
+          {children}
+          {footer && <ModalFooter className="mt-4">{footer}</ModalFooter>}
+        </ModalContent>
+      </DialogPrimitive.Root>
+    );
+  }
+
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} {...props}>
+      {children}
+    </DialogPrimitive.Root>
+  );
+};
+
 export interface ConfirmationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -79,7 +138,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   isLoading,
 }) => {
   return (
-    <Modal open={open} onOpenChange={onOpenChange}>
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <ModalContent>
         <ModalHeader>
           <ModalTitle>{title}</ModalTitle>
@@ -101,6 +160,6 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
           </Button>
         </ModalFooter>
       </ModalContent>
-    </Modal>
+    </DialogPrimitive.Root>
   );
 };

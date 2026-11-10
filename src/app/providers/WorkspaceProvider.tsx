@@ -1,51 +1,25 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Workspace, WorkspaceContextType } from '@/types/workspace';
-
-const DEMO_WORKSPACES: Workspace[] = [
-  {
-    id: 'ws_summit',
-    name: 'Summit Agency',
-    slug: 'summit-agency',
-    logoUrl: '/assets/branding/rexora-mark.svg',
-    timezone: 'America/Chicago',
-    role: 'owner',
-    pendingApprovalsCount: 16,
-    channelsCount: 6,
-    createdAt: '2026-01-15T00:00:00Z',
-  },
-  {
-    id: 'ws_nomad',
-    name: 'Nomad Gear',
-    slug: 'nomad-gear',
-    logoUrl: undefined,
-    timezone: 'America/Denver',
-    role: 'editor',
-    pendingApprovalsCount: 3,
-    channelsCount: 3,
-    createdAt: '2026-02-01T00:00:00Z',
-  },
-  {
-    id: 'ws_apex',
-    name: 'Apex Retail',
-    slug: 'apex-retail',
-    logoUrl: undefined,
-    timezone: 'America/New_York',
-    role: 'viewer',
-    pendingApprovalsCount: 0,
-    channelsCount: 2,
-    createdAt: '2026-02-10T00:00:00Z',
-  },
-];
+import { useDemoStore } from '@/store/demo-store';
 
 const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { workspaceSlug } = useParams<{ workspaceSlug?: string }>();
   const navigate = useNavigate();
-  const [workspaces, setWorkspaces] = useState<Workspace[]>(DEMO_WORKSPACES);
+  const { workspaces } = useDemoStore();
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace>(() => {
-    return DEMO_WORKSPACES[0]!;
+    return workspaces[0] || {
+      id: 'ws_summit',
+      name: 'Summit Agency',
+      slug: 'summit-agency',
+      timezone: 'Asia/Kolkata',
+      role: 'owner',
+      pendingApprovalsCount: 3,
+      channelsCount: 3,
+      createdAt: '2026-01-15T00:00:00Z',
+    };
   });
   const [isLoading, setIsLoading] = useState(false);
 
@@ -55,6 +29,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (match) {
         setCurrentWorkspace(match);
       }
+    } else if (workspaces.length > 0 && workspaces[0]) {
+      setCurrentWorkspace(workspaces[0]);
     }
   }, [workspaceSlug, workspaces]);
 
@@ -81,7 +57,6 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       channelsCount: 0,
       createdAt: new Date().toISOString(),
     };
-    setWorkspaces((prev) => [...prev, newWs]);
     return newWs;
   };
 
@@ -100,10 +75,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   );
 };
 
-export function useWorkspace(): WorkspaceContextType {
+export const useWorkspace = () => {
   const context = useContext(WorkspaceContext);
   if (!context) {
     throw new Error('useWorkspace must be used within a WorkspaceProvider');
   }
   return context;
-}
+};

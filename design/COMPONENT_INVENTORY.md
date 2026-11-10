@@ -100,3 +100,32 @@ This component inventory defines the atomic, molecular, and organism-level UI co
 | **`SIM-02`** | `YouTubeShortsSimulator` | Authentic YouTube Shorts player view: 9:16 vertical video background, right-side action buttons (Like, Dislike, Comment, Share), bottom author chip + sound ticker. |
 | **`SIM-03`** | `InstagramReelsSimulator` | Authentic Instagram Reels frame: Header with camera icon, bottom author handle, caption with `...more` truncation, and audio attribution. |
 | **`SIM-04`** | `FacebookFeedSimulator` | Authentic Facebook desktop/mobile feed card: Author avatar, timestamp, privacy globe icon, post body, and like/comment/share action bar. |
+
+---
+
+### 2.8 Interactive Domain Pages (Prompt 06 Implementations)
+
+| Component ID | Component Name | Path | Description |
+| :--- | :--- | :--- | :--- |
+| **`PAGE-01`** | `OverviewPage` | `src/features/overview/OverviewPage.tsx` | Executive Bento Cockpit with 6 KPI stat cards, 90-day Recharts area gradient chart, platform donut chart, upcoming queue cards, channel telemetry, and audit feed. |
+| **`PAGE-02`** | `AnalyticsPage` | `src/features/analytics/AnalyticsPage.tsx` | Granular multi-metric reach velocity, demographic breakdown, and platform comparison graphs. |
+| **`PAGE-03`** | `ContentStudioPage` | `src/features/content/ContentStudioPage.tsx` | Multi-network post composer with character counters, hashtag chips, scheduler in `Asia/Kolkata`, and live phone simulator (`DevicePreviewSimulator.tsx`). |
+| **`PAGE-04`** | `CalendarPage` | `src/features/calendar/CalendarPage.tsx` | 35-day interactive publishing calendar with Month/Week/Day toggles, network-coded pills, date-click modal, and drawer inspection. |
+| **`PAGE-05`** | `PostsPage` | `src/features/content/PostsPage.tsx` | High-density post repository table with 6 status tabs, debounced search, network filter, column sorting, bulk checkbox selection, and batch actions. |
+| **`PAGE-06`** | `MediaLibraryPage` | `src/features/media/MediaLibraryPage.tsx` | Media Vault asset gallery with aspect ratio badges, upload progress simulation, and asset inspection modal. |
+| **`PAGE-07`** | `ApprovalsPage` | `src/features/approvals/ApprovalsPage.tsx` | Multi-tier approval gateway with Pending/Approved/Rejected queues, 1-click Approve & Schedule, and revision modal. |
+| **`PAGE-08`** | `AccountsPage` | `src/features/accounts/AccountsPage.tsx` | Channel connection hub with `SIMULATION / DEMO` banner, token health, API scopes, and simulated OAuth consent modal. |
+| **`PAGE-09`** | `TeamPage` | `src/features/team/TeamPage.tsx` | Team directory across 5 RBAC roles, 2FA badges, role switcher, and member invitation modal with copyable URL. |
+| **`PAGE-10`** | `ChatPage` | `src/features/chat/ChatPage.tsx` | Internal team chat with channel switcher, emoji reactions, message composer, and automated bot responses. |
+| **`PAGE-11`** | `ReportsPage` | `src/features/reports/ReportsPage.tsx` | Executive PDF document preview with watermark, CSV download, and native `window.print()` trigger. |
+| **`PAGE-12`** | `SettingsPage` | `src/features/settings/SettingsPage.tsx` | Workspace preferences, timezone selector (`Asia/Kolkata`), brand upload, and LocalStorage demo reset modal. |
+
+---
+
+### 2.9 State Management & Modals
+
+| Component ID | Component Name | Path | Description |
+| :--- | :--- | :--- | :--- |
+| **`STORE-01`** | `DemoStoreProvider` | `src/store/demo-store.tsx` | Reactive React context store backed by `localStorage` (`rexora_demo_store_v1`) providing full CRUD state mutations. |
+| **`MODAL-01`** | `MediaPickerModal` | `src/components/media/MediaPickerModal.tsx` | Vault asset picker modal with multi-asset selection and simulated upload. |
+| **`DRAWER-01`** | `ContextualDrawer` | `src/components/layout/ContextualDrawer.tsx` | 420px slide-over inspection panel supporting posts, assets, channels, and team members with actionable controls. |
