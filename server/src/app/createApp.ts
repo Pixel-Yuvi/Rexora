@@ -44,8 +44,9 @@ export function createApp(): Express {
   // 4. Request Logging & Correlation ID
   app.use(requestLogger);
 
-  // 5. System Health & Readiness (unthrottled, unauthenticated for Kubernetes / Netlify probes)
+  // 5. System Health & Readiness (unthrottled, unauthenticated for probes)
   app.use(healthRoutes);
+  app.use('/api', healthRoutes);
 
   // 6. API v1 Routing with Standard Rate Limiting
   app.use('/api/v1', standardRateLimiter, v1Router);
