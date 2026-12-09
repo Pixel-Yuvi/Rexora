@@ -1,4 +1,7 @@
+'use client';
+
 import { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '@/app/providers/AuthProvider';
 
 export interface PresenceUser {
   userId: string;
@@ -13,6 +16,7 @@ export interface PresenceUser {
 const channelPresenceRegistry = new Map<string, Map<string, PresenceUser>>();
 
 export function usePresence(channelName: string, currentUser?: Partial<PresenceUser>) {
+  const { authMode } = useAuth();
   const [activeUsers, setActiveUsers] = useState<PresenceUser[]>([]);
 
   const refreshUsers = useCallback(() => {
@@ -29,28 +33,33 @@ export function usePresence(channelName: string, currentUser?: Partial<PresenceU
 
   useEffect(() => {
     if (!currentUser?.userId) {
-      // Seed default presence avatars for demonstration
+      if (authMode !== 'demo_sandbox') {
+        refreshUsers();
+        return;
+      }
+
+      // Seed sandbox presence avatars only in explicit demo_sandbox mode
       const demoUsers: PresenceUser[] = [
         {
           userId: 'user-sarah',
-          name: 'Sarah Chen',
-          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100',
+          name: 'Kshitij',
+          avatar: '',
           role: 'Agency Lead',
           activeSection: 'Reviewing Drafts',
           lastActive: Date.now(),
         },
         {
           userId: 'user-marcus',
-          name: 'Marcus Vance',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100',
+          name: 'Utkarsh',
+          avatar: '',
           role: 'Content Creator',
           activeSection: 'Video Studio',
           lastActive: Date.now(),
         },
         {
           userId: 'user-elena',
-          name: 'Elena Rostova',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
+          name: 'Yuvraj',
+          avatar: '',
           role: 'Brand Editor',
           activeSection: 'Approval Queue',
           lastActive: Date.now(),
@@ -62,11 +71,14 @@ export function usePresence(channelName: string, currentUser?: Partial<PresenceU
       }
       const map = channelPresenceRegistry.get(channelName)!;
       demoUsers.forEach((u) => map.set(u.userId, u));
-      setActiveUsers(demoUsers);
+      refreshUsers();
 
       return () => {
-        // Clean unsubscribe on unmount
-        channelPresenceRegistry.delete(channelName);
+        demoUsers.forEach((u) => map.delete(u.userId));
+        if (map.size === 0) {
+          channelPresenceRegistry.delete(channelName);
+        }
+        refreshUsers();
       };
     }
 
@@ -77,8 +89,8 @@ export function usePresence(channelName: string, currentUser?: Partial<PresenceU
     const channelMap = channelPresenceRegistry.get(channelName)!;
     const userRecord: PresenceUser = {
       userId: currentUser.userId,
-      name: currentUser.name || 'Anonymous User',
-      avatar: currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100',
+      name: currentUser.name || 'Workspace Member',
+      avatar: currentUser.avatar || '',
       role: currentUser.role,
       activeSection: currentUser.activeSection,
       lastActive: Date.now(),
@@ -102,7 +114,7 @@ export function usePresence(channelName: string, currentUser?: Partial<PresenceU
       }
       refreshUsers();
     };
-  }, [channelName, currentUser?.userId, currentUser?.name, currentUser?.avatar, currentUser?.role, currentUser?.activeSection, refreshUsers]);
+  }, [authMode, channelName, currentUser?.userId, currentUser?.name, currentUser?.avatar, currentUser?.role, currentUser?.activeSection, refreshUsers]);
 
   return {
     activeUsers,

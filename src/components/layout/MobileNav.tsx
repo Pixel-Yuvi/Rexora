@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import {
   LayoutDashboard,
@@ -13,14 +16,17 @@ import {
   Users2,
   Bell,
   Settings,
+  ShieldCheck,
   BarChart3,
   FileCheck2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/app/providers/AuthProvider';
 
 export const MobileNav: React.FC = () => {
+  const { isOwnerOrAdmin } = useAuth();
   const { currentWorkspace } = useWorkspace();
-  const location = useLocation();
+  const pathname = usePathname() || '';
   const [menuOpen, setMenuOpen] = useState(false);
 
   const mainItems = [
@@ -31,6 +37,9 @@ export const MobileNav: React.FC = () => {
   ];
 
   const moreItems = [
+    ...(isOwnerOrAdmin
+      ? [{ label: 'Admin Control', href: `/app/${currentWorkspace.slug}/admin`, icon: ShieldCheck }]
+      : []),
     { label: 'Analytics', href: `/app/${currentWorkspace.slug}/analytics`, icon: BarChart3 },
     { label: 'Approvals', href: `/app/${currentWorkspace.slug}/approvals`, icon: FileCheck2 },
     { label: 'Connected Accounts', href: `/app/${currentWorkspace.slug}/accounts`, icon: Share2 },
@@ -66,11 +75,11 @@ export const MobileNav: React.FC = () => {
             <div className="grid grid-cols-2 gap-2 pt-2">
               {moreItems.map((item, idx) => {
                 const Icon = item.icon;
-                const isActive = location.pathname.startsWith(item.href);
+                const isActive = pathname.startsWith(item.href);
                 return (
-                  <NavLink
+                  <Link
                     key={idx}
-                    to={item.href}
+                    href={item.href}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       'flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium transition-colors',
@@ -81,7 +90,7 @@ export const MobileNav: React.FC = () => {
                   >
                     <Icon className="h-4 w-4" />
                     <span>{item.label}</span>
-                  </NavLink>
+                  </Link>
                 );
               })}
             </div>
@@ -96,25 +105,25 @@ export const MobileNav: React.FC = () => {
       >
         {mainItems.map((item, idx) => {
           const Icon = item.icon;
-          const isActive = location.pathname.startsWith(item.href);
+          const isActive = pathname.startsWith(item.href);
 
           if (item.isAction) {
             return (
-              <NavLink
+              <Link
                 key={idx}
-                to={item.href}
-                className="flex -mt-5 h-12 w-12 items-center justify-center rounded-full bg-primary text-background shadow-specular-teal transition-transform active:scale-95"
+                href={item.href}
+                className="flex -mt-5 h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-specular-teal transition-transform active:scale-95"
                 aria-label="Create Post"
               >
                 <Plus className="h-6 w-6 stroke-[2.5]" />
-              </NavLink>
+              </Link>
             );
           }
 
           return (
-            <NavLink
+            <Link
               key={idx}
-              to={item.href}
+              href={item.href}
               className={cn(
                 'flex flex-col items-center justify-center gap-1 py-1 px-3 text-[10px] font-medium transition-colors',
                 isActive ? 'text-primary' : 'text-muted hover:text-foreground'
@@ -122,7 +131,7 @@ export const MobileNav: React.FC = () => {
             >
               <Icon className="h-4 w-4" />
               <span>{item.label}</span>
-            </NavLink>
+            </Link>
           );
         })}
 

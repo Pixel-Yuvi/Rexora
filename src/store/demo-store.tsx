@@ -1,14 +1,19 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { Workspace } from '@/types/workspace';
 import type { ChannelAccount, SocialPlatform } from '@/types/channels';
 import type { Post, PostStatus } from '@/types/posts';
 import type { AnalyticsOverview } from '@/types/analytics';
+import type { AutomationCapability, MemberPermissions } from '@/services/auth';
 import {
   INITIAL_WORKSPACES,
   INITIAL_CHANNELS,
   INITIAL_POSTS,
   INITIAL_MEDIA,
   INITIAL_TEAM,
+  INITIAL_ACCESS_REQUESTS,
+  DEFAULT_CAPABILITIES_BY_ROLE,
   INITIAL_MESSAGES,
   INITIAL_CHANNELS_LIST,
   INITIAL_NOTIFICATIONS,
@@ -17,6 +22,7 @@ import {
   type MediaAsset,
   type TeamMember,
   type TeamRole,
+  type AccessRequestItem,
   type ChatMessage,
   type ChatChannel,
   type NotificationItem,
@@ -31,6 +37,9 @@ interface DemoStoreState {
   posts: Post[];
   media: MediaAsset[];
   team: TeamMember[];
+  accessRequests: AccessRequestItem[];
+  requireMemberApproval: boolean;
+  approvedAllowlist: string[];
   chatChannels: ChatChannel[];
   chatMessages: Record<string, ChatMessage[]>;
   notifications: NotificationItem[];
@@ -53,10 +62,22 @@ interface DemoStoreContextValue extends DemoStoreState {
   uploadMedia: (item: Partial<MediaAsset>) => MediaAsset;
   deleteMedia: (id: string) => void;
 
-  // Team Operations
+  // Team & Admin Control Operations
   inviteTeamMember: (email: string, role: TeamRole, name?: string) => TeamMember;
   updateMemberRole: (id: string, role: TeamRole) => void;
   removeMember: (id: string) => void;
+  approveAccessRequestDemo: (
+    requestId: string,
+    role: TeamRole,
+    permissions?: Partial<MemberPermissions>
+  ) => void;
+  rejectAccessRequestDemo: (requestId: string) => void;
+  updateMemberPermissionsDemo: (memberId: string, permissions: Partial<MemberPermissions>) => void;
+  updateAdminPolicyDemo: (updates: {
+    requireMemberApproval?: boolean;
+    approvedAllowlist?: string[];
+  }) => void;
+  getMemberPermissions: (member: TeamMember) => MemberPermissions;
 
   // Chat Operations
   sendMessage: (channelId: string, text: string, attachmentUrl?: string) => void;
@@ -72,6 +93,7 @@ interface DemoStoreContextValue extends DemoStoreState {
   syncChannelDemo: (channelId: string) => void;
 
   // Workspace Operations
+  createWorkspace: (data: { name: string; slug: string; timezone: string }) => Workspace;
   updateWorkspaceSettings: (slug: string, settings: Partial<Workspace>) => void;
   resetDemoData: () => void;
 
@@ -84,36 +106,15 @@ interface DemoStoreContextValue extends DemoStoreState {
 const DemoStoreContext = createContext<DemoStoreContextValue | null>(null);
 
 function getInitialState(): DemoStoreState {
-  if (typeof window === 'undefined') {
-    return {
-      workspaces: INITIAL_WORKSPACES,
-      channels: INITIAL_CHANNELS,
-      posts: INITIAL_POSTS,
-      media: INITIAL_MEDIA,
-      team: INITIAL_TEAM,
-      chatChannels: INITIAL_CHANNELS_LIST,
-      chatMessages: INITIAL_MESSAGES,
-      notifications: INITIAL_NOTIFICATIONS,
-      activity: INITIAL_ACTIVITY,
-      analytics: INITIAL_ANALYTICS,
-    };
-  }
-
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      return JSON.parse(raw);
-    }
-  } catch (err) {
-    console.warn('Failed to parse demo store from localStorage, using initial mock data.', err);
-  }
-
   return {
     workspaces: INITIAL_WORKSPACES,
     channels: INITIAL_CHANNELS,
     posts: INITIAL_POSTS,
     media: INITIAL_MEDIA,
     team: INITIAL_TEAM,
+    accessRequests: INITIAL_ACCESS_REQUESTS,
+    requireMemberApproval: true,
+    approvedAllowlist: ['yuvraj@rexora.io', 'yuvraj@rexora.io'],
     chatChannels: INITIAL_CHANNELS_LIST,
     chatMessages: INITIAL_MESSAGES,
     notifications: INITIAL_NOTIFICATIONS,
@@ -124,13 +125,36 @@ function getInitialState(): DemoStoreState {
 
 export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<DemoStoreState>(getInitialState);
+  const hasHydratedRef = React.useRef(false);
 
-  // Sync to localStorage on every state update
+  // Hydrate persisted store after SSR mount to guarantee zero React hydration mismatches
   useEffect(() => {
     try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setState({
+          ...getInitialState(),
+          ...parsed,
+          accessRequests: parsed.accessRequests ?? INITIAL_ACCESS_REQUESTS,
+          requireMemberApproval: parsed.requireMemberApproval ?? true,
+          approvedAllowlist: parsed.approvedAllowlist ?? ['yuvraj@rexora.io', 'yuvraj@rexora.io'],
+        });
+      }
+    } catch (err) {
+      console.warn('Failed to parse demo store from localStorage, using initial mock data.', err);
+    } finally {
+      hasHydratedRef.current = true;
+    }
+  }, []);
+
+  // Sync to localStorage on every state update after initial hydration
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error('LocalStorage write error in DemoStore:', e);
+    } catch {
+      // Ignore storage quota errors in restricted sandboxes
     }
   }, [state]);
 
@@ -139,10 +163,11 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const newPost: Post = {
       id: newId,
       workspaceId: 'ws_summit',
-      authorId: 'usr_elena',
-      authorName: 'Elena Rostova',
+      authorId: 'usr_yuvraj',
+      authorName: 'Yuvraj',
       authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       masterCaption: data.masterCaption || '',
+      platformOverrides: data.platformOverrides,
       mediaUrls: data.mediaUrls || [],
       thumbnailUrl: data.mediaUrls?.[0] || data.thumbnailUrl,
       targetChannels: data.targetChannels || [
@@ -161,8 +186,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const newActivity: ActivityLogEntry = {
       id: `act_${Date.now()}`,
       workspaceId: 'ws_summit',
-      actorId: 'usr_elena',
-      actorName: 'Elena Rostova',
+      actorId: 'usr_yuvraj',
+      actorName: 'Yuvraj',
       actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       action: newPost.status === 'scheduled' ? 'schedule' : 'create',
       category: 'content',
@@ -196,8 +221,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const newActivity: ActivityLogEntry = {
         id: `act_${Date.now()}`,
         workspaceId: 'ws_summit',
-        actorId: 'usr_elena',
-        actorName: 'Elena Rostova',
+        actorId: 'usr_yuvraj',
+        actorName: 'Yuvraj',
         actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'delete',
         category: 'content',
@@ -220,8 +245,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const newActivity: ActivityLogEntry = {
         id: `act_${Date.now()}`,
         workspaceId: 'ws_summit',
-        actorId: 'usr_elena',
-        actorName: 'Elena Rostova',
+        actorId: 'usr_yuvraj',
+        actorName: 'Yuvraj',
         actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'approve',
         category: 'approvals',
@@ -237,7 +262,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         id: `notif_${Date.now()}`,
         category: 'approvals',
         title: 'Post Approved',
-        message: `Post #${id} was approved by Elena Rostova and moved into the dispatch queue.`,
+        message: `Post #${id} was approved by Yuvraj and moved into the dispatch queue.`,
         timestamp: 'Just now',
         isRead: false,
         actionUrl: `/app/summit-agency/overview?drawer=${id}`,
@@ -266,8 +291,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const newActivity: ActivityLogEntry = {
         id: `act_${Date.now()}`,
         workspaceId: 'ws_summit',
-        actorId: 'usr_elena',
-        actorName: 'Elena Rostova',
+        actorId: 'usr_yuvraj',
+        actorName: 'Yuvraj',
         actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'reject',
         category: 'approvals',
@@ -385,8 +410,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const newActivity: ActivityLogEntry = {
       id: `act_${Date.now()}`,
       workspaceId: 'ws_summit',
-      actorId: 'usr_elena',
-      actorName: 'Elena Rostova',
+      actorId: 'usr_yuvraj',
+      actorName: 'Yuvraj',
       actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       action: 'invite',
       category: 'team',
@@ -419,12 +444,114 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }));
   }, []);
 
+  const getMemberPermissions = useCallback((member: TeamMember): MemberPermissions => {
+    const base = DEFAULT_CAPABILITIES_BY_ROLE[member.role] || DEFAULT_CAPABILITIES_BY_ROLE.viewer;
+    if (member.role === 'owner') return { ...DEFAULT_CAPABILITIES_BY_ROLE.owner };
+    return { ...base, ...(member.permissions || {}) };
+  }, []);
+
+  const approveAccessRequestDemo = useCallback(
+    (requestId: string, role: TeamRole, permissions?: Partial<MemberPermissions>) => {
+      setState((prev) => {
+        const reqItem = (prev.accessRequests || []).find((r) => r.id === requestId);
+        if (!reqItem) return prev;
+        const resolvedPerms: MemberPermissions = {
+          ...DEFAULT_CAPABILITIES_BY_ROLE[role],
+          ...(permissions || {}),
+        };
+        const newMember: TeamMember = {
+          id: `usr_${reqItem.userId}`,
+          workspaceId: 'ws_summit',
+          name: reqItem.fullName,
+          email: reqItem.email,
+          role,
+          avatarUrl:
+            reqItem.avatarUrl ||
+            `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(reqItem.email)}`,
+          twoFactorEnabled: reqItem.provider !== 'email',
+          status: 'active',
+          lastActiveAt: 'Verified just now',
+          joinedAt: new Date().toISOString(),
+          permissions: resolvedPerms,
+        };
+        const logEntry: ActivityLogEntry = {
+          id: `act_${Date.now()}`,
+          workspaceId: 'ws_summit',
+          actorId: 'usr_yuvraj',
+          actorName: 'Workspace Owner',
+          actorAvatar: INITIAL_TEAM[0]?.avatarUrl || '',
+          action: 'approve',
+          category: 'team',
+          description: `Verified and approved ${reqItem.email} (${reqItem.provider}) as '${role}'`,
+          targetEntityId: newMember.id,
+          targetEntityType: 'member',
+          timestamp: 'Just now',
+        };
+        return {
+          ...prev,
+          accessRequests: (prev.accessRequests || []).map((r) =>
+            r.id === requestId ? { ...r, status: 'approved' as const } : r
+          ),
+          team: prev.team.some((m) => m.email.toLowerCase() === reqItem.email.toLowerCase())
+            ? prev.team.map((m) =>
+                m.email.toLowerCase() === reqItem.email.toLowerCase()
+                  ? { ...m, role, status: 'active' as const, permissions: resolvedPerms }
+                  : m
+              )
+            : [...prev.team, newMember],
+          activity: [logEntry, ...prev.activity],
+        };
+      });
+    },
+    []
+  );
+
+  const rejectAccessRequestDemo = useCallback((requestId: string) => {
+    setState((prev) => ({
+      ...prev,
+      accessRequests: (prev.accessRequests || []).map((r) =>
+        r.id === requestId ? { ...r, status: 'rejected' as const } : r
+      ),
+    }));
+  }, []);
+
+  const updateMemberPermissionsDemo = useCallback(
+    (memberId: string, permissions: Partial<MemberPermissions>) => {
+      setState((prev) => ({
+        ...prev,
+        team: prev.team.map((m) => {
+          if (m.id !== memberId || m.role === 'owner') return m;
+          const current = { ...DEFAULT_CAPABILITIES_BY_ROLE[m.role], ...(m.permissions || {}) };
+          return {
+            ...m,
+            permissions: { ...current, ...permissions } as Record<AutomationCapability, boolean>,
+          };
+        }),
+      }));
+    },
+    []
+  );
+
+  const updateAdminPolicyDemo = useCallback(
+    (updates: { requireMemberApproval?: boolean; approvedAllowlist?: string[] }) => {
+      setState((prev) => ({
+        ...prev,
+        requireMemberApproval:
+          typeof updates.requireMemberApproval === 'boolean'
+            ? updates.requireMemberApproval
+            : prev.requireMemberApproval,
+        approvedAllowlist: updates.approvedAllowlist ?? prev.approvedAllowlist,
+      }));
+    },
+    []
+  );
+
   const sendMessage = useCallback((channelId: string, text: string, attachmentUrl?: string) => {
     const newMsg: ChatMessage = {
       id: `msg_${Date.now()}`,
       channelId,
-      senderId: 'usr_elena',
-      senderName: 'Elena Rostova',
+      senderId: 'usr_yuvraj',
+      senderName: 'Yuvraj',
       senderAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       text,
       timestamp: 'Just now',
@@ -448,12 +575,12 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const replyMsg: ChatMessage = {
         id: `msg_reply_${Date.now()}`,
         channelId,
-        senderId: 'usr_sarah',
-        senderName: 'Sarah Jenkins',
+        senderId: 'usr_kshitij',
+        senderName: 'Kshitij',
         senderAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
         text: `Got it! Synchronized with the campaign calendar and staging pipeline. 👍`,
         timestamp: 'Just now',
-        reactions: [{ emoji: '⚡', count: 1, userIds: ['usr_elena'] }],
+        reactions: [{ emoji: '⚡', count: 1, userIds: ['usr_yuvraj'] }],
       };
 
       setState((latest) => {
@@ -477,23 +604,23 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const existing = m.reactions.find((r) => r.emoji === emoji);
         let newReactions;
         if (existing) {
-          if (existing.userIds.includes('usr_elena')) {
+          if (existing.userIds.includes('usr_yuvraj')) {
             newReactions = m.reactions
               .map((r) =>
                 r.emoji === emoji
-                  ? { ...r, count: r.count - 1, userIds: r.userIds.filter((u) => u !== 'usr_elena') }
+                  ? { ...r, count: r.count - 1, userIds: r.userIds.filter((u) => u !== 'usr_yuvraj') }
                   : r
               )
               .filter((r) => r.count > 0);
           } else {
             newReactions = m.reactions.map((r) =>
               r.emoji === emoji
-                ? { ...r, count: r.count + 1, userIds: [...r.userIds, 'usr_elena'] }
+                ? { ...r, count: r.count + 1, userIds: [...r.userIds, 'usr_yuvraj'] }
                 : r
             );
           }
         } else {
-          newReactions = [...m.reactions, { emoji, count: 1, userIds: ['usr_elena'] }];
+          newReactions = [...m.reactions, { emoji, count: 1, userIds: ['usr_yuvraj'] }];
         }
         return { ...m, reactions: newReactions };
       });
@@ -572,6 +699,24 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }));
   }, []);
 
+  const createWorkspace = useCallback((data: { name: string; slug: string; timezone: string }): Workspace => {
+    const newWs: Workspace = {
+      id: `ws_${Date.now()}`,
+      name: data.name,
+      slug: data.slug,
+      timezone: data.timezone || 'UTC',
+      role: 'owner',
+      pendingApprovalsCount: 0,
+      channelsCount: 0,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      workspaces: [...prev.workspaces, newWs],
+    }));
+    return newWs;
+  }, []);
+
   const updateWorkspaceSettings = useCallback((slug: string, settings: Partial<Workspace>) => {
     setState((prev) => ({
       ...prev,
@@ -591,6 +736,9 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       posts: INITIAL_POSTS,
       media: INITIAL_MEDIA,
       team: INITIAL_TEAM,
+      accessRequests: INITIAL_ACCESS_REQUESTS,
+      requireMemberApproval: true,
+      approvedAllowlist: ['yuvraj@rexora.io', 'yuvraj@rexora.io'],
       chatChannels: INITIAL_CHANNELS_LIST,
       chatMessages: INITIAL_MESSAGES,
       notifications: INITIAL_NOTIFICATIONS,
@@ -619,6 +767,11 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       inviteTeamMember,
       updateMemberRole,
       removeMember,
+      approveAccessRequestDemo,
+      rejectAccessRequestDemo,
+      updateMemberPermissionsDemo,
+      updateAdminPolicyDemo,
+      getMemberPermissions,
       sendMessage,
       toggleReaction,
       markNotificationRead,
@@ -626,6 +779,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       connectChannelDemo,
       disconnectChannelDemo,
       syncChannelDemo,
+      createWorkspace,
       updateWorkspaceSettings,
       resetDemoData,
       getPostById,
@@ -647,6 +801,11 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       inviteTeamMember,
       updateMemberRole,
       removeMember,
+      approveAccessRequestDemo,
+      rejectAccessRequestDemo,
+      updateMemberPermissionsDemo,
+      updateAdminPolicyDemo,
+      getMemberPermissions,
       sendMessage,
       toggleReaction,
       markNotificationRead,
@@ -654,6 +813,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       connectChannelDemo,
       disconnectChannelDemo,
       syncChannelDemo,
+      createWorkspace,
       updateWorkspaceSettings,
       resetDemoData,
       getPostById,

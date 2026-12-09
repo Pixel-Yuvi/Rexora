@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, CheckCheck, Bell, CheckCircle2, AlertTriangle, MessageSquare, UserCheck } from 'lucide-react';

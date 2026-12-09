@@ -1,0 +1,118 @@
+{
+  "entries": [
+    {
+      "path": "reference-downloads/superpowers/skills"
+    },
+    {
+      "path": "reference-downloads/Understand-Anything/understand-anything-plugin/skills"
+    },
+    {
+      "path": "reference-downloads/CLI-Anything/cursor-plugin/skills"
+    },
+    {
+      "path": "reference-downloads/CLI-Anything/skills"
+    },
+    {
+      "path": "reference-downloads/Vibe-Trading/agent/src/skills"
+    },
+    {
+      "path": "reference-downloads/coolify/.agents/skills"
+    },
+    {
+      "path": "reference-downloads/OpenMontage/.agents/skills"
+    },
+    {
+      "path": "reference-downloads/VoiceStudio/skills"
+    },
+    {
+      "path": "reference-downloads/VoiceStudio/.agents/skills"
+    },
+    {
+      "path": "reference-downloads/OpenMAIC/skills",
+      "include_only": [
+        "openmaic"
+      ]
+    },
+    {
+      "path": "reference-downloads/OpenMAIC/skills/agent-runtime"
+    },
+    {
+      "path": "reference-downloads/OpenMAIC/skills/classroom"
+    },
+    {
+      "path": "reference-downloads/OpenMAIC/skills/pbl"
+    },
+    {
+      "path": "reference-downloads/paperclip/skills"
+    },
+    {
+      "path": "reference-downloads/paperclip/.agents/skills"
+    },
+    {
+      "path": "reference-downloads/paperclip/packages/plugins/plugin-llm-wiki/skills"
+    },
+    {
+      "path": "reference-downloads/andrej-karpathy-skills/skills"
+    },
+    {
+      "path": "reference-downloads/cloudflare-security-audit-skill/skills"
+    },
+    {
+      "path": "reference-downloads/hallmark"
+    },
+    {
+      "path": "reference-downloads/google-m3-expressive-design-skill/skills"
+    },
+    {
+      "path": "reference-downloads/fast-anything"
+    },
+    {
+      "path": "reference-downloads/pollinations/.claude/skills"
+    },
+    {
+      "path": "reference-downloads/dsh-wb-free-model"
+    },
+    {
+      "path": "reference-downloads/dsh-opencode-free-model"
+    },
+    {
+      "path": "reference-downloads/nod"
+    },
+    {
+      "path": "reference-downloads/n8n-skills/skills"
+    },
+    {
+      "path": "reference-downloads/mcollina-skills/skills"
+    },
+    {
+      "path": "reference-downloads/anthropics-skills/skills"
+    },
+    {
+      "path": "reference-downloads/vercel-agent-skills/skills"
+    },
+    {
+      "path": "reference-downloads/marketing-skills/skills"
+    },
+    {
+      "path": "reference-downloads/farmage-opencode-skills"
+    },
+    {
+      "path": "reference-downloads/unslop-skill"
+    },
+    {
+      "path": "reference-downloads/web-quality-skills/skills"
+    },
+    {
+      "path": "reference-downloads/cloudflare-skills/skills"
+    },
+    {
+      "path": "reference-downloads/trailofbits-skills/plugins"
+    },
+    {
+      "path": "reference-downloads/blender-agent-skills"
+    },
+    {
+      "path": "reference-downloads/blender-mcp-skill/skills"
+    }
+  ]
+}

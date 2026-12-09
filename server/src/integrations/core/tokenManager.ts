@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { env } from '../../config/env.js';
+import { env, isPersistentStoreRequired, isSupabaseConfigured } from '../../config/env.js';
 import { db } from '../../database/repository.js';
 import { getSupabaseAdmin } from '../supabase.js';
 import { logger } from '../../utils/logger.js';
@@ -10,10 +10,13 @@ export class TokenManager {
   private keyId = 'v1';
 
   constructor() {
-    this.encryptionKey = Buffer.from(
-      env.TOKEN_ENCRYPTION_KEY.padEnd(64, '0').slice(0, 64),
-      'hex'
-    );
+    const hexKey = env.TOKEN_ENCRYPTION_KEY.trim();
+    if (!/^[0-9a-fA-F]{64}$/.test(hexKey)) {
+      throw new Error(
+        'SECURITY VIOLATION: TOKEN_ENCRYPTION_KEY must be exactly 64 hexadecimal characters (32 bytes for AES-256-GCM).'
+      );
+    }
+    this.encryptionKey = Buffer.from(hexKey, 'hex');
   }
 
   /**
@@ -70,33 +73,57 @@ export class TokenManager {
     accessToken: string;
     refreshToken?: string;
     scopes?: string[];
+    tokenExpiresAt?: Date | string;
   }): Promise<void> {
     const accessTokenEncrypted = this.encryptToken(params.accessToken);
     const refreshTokenEncrypted = params.refreshToken
       ? this.encryptToken(params.refreshToken)
       : undefined;
 
-    // Check if in test/mock environment or using Supabase
-    if (!env.SUPABASE_URL.includes('mock-supabase')) {
+    if (isSupabaseConfigured()) {
       try {
         const client = getSupabaseAdmin();
-        const { error } = await client.from('encrypted_social_tokens').upsert({
+        const payload: Record<string, unknown> = {
           account_id: params.accountId,
           access_token_encrypted: accessTokenEncrypted,
           refresh_token_encrypted: refreshTokenEncrypted,
           encryption_key_id: this.keyId,
-          scopes: params.scopes ?? [],
           updated_at: new Date().toISOString(),
-        });
+        };
+        if (params.scopes !== undefined) {
+          payload.scopes = params.scopes;
+        }
+        const { error } = await client
+          .from('encrypted_social_tokens')
+          .upsert(payload, { onConflict: 'account_id' });
 
         if (error) {
           logger.error('Failed to store encrypted tokens in Supabase', { error });
           throw error;
         }
+
+        if (params.tokenExpiresAt) {
+          const expiresIso =
+            params.tokenExpiresAt instanceof Date
+              ? params.tokenExpiresAt.toISOString()
+              : params.tokenExpiresAt;
+          const { error: accErr } = await client
+            .from('social_accounts')
+            .update({ token_expires_at: expiresIso, status: 'active', updated_at: new Date().toISOString() })
+            .eq('id', params.accountId);
+          if (accErr) {
+            logger.warn('Failed to sync social_accounts.token_expires_at during token save', { accErr });
+          }
+        }
         return;
       } catch (err) {
-        logger.warn('Falling back to in-memory encrypted token storage', { err });
+        if (isPersistentStoreRequired()) {
+          throw err;
+        }
+        logger.warn('Falling back to in-memory encrypted token storage in non-production test/dev', { err });
       }
+    } else if (isPersistentStoreRequired()) {
+      throw new Error('SUPABASE_UNCONFIGURED: Cannot persist encrypted OAuth tokens without Supabase.');
     }
 
     // In-Memory store fallback
@@ -123,9 +150,8 @@ export class TokenManager {
   public async getDecryptedTokens(
     accountId: string
   ): Promise<{ accessToken: string; refreshToken?: string; scopes: string[] }> {
-    let encryptedRecord = db.encryptedTokens.find((t) => t.accountId === accountId);
-
-    if (!encryptedRecord && !env.SUPABASE_URL.includes('mock-supabase')) {
+    let encryptedRecord: (typeof db.encryptedTokens)[number] | undefined;
+    if (isSupabaseConfigured()) {
       try {
         const client = getSupabaseAdmin();
         const { data, error } = await client
@@ -133,6 +159,16 @@ export class TokenManager {
           .select('*')
           .eq('account_id', accountId)
           .single();
+
+        if (error && isPersistentStoreRequired()) {
+          throw new SocialIntegrationError({
+            message: `OAuth credential lookup failed for account ${accountId}: ${error.message}`,
+            code: 'ACCOUNT_NOT_FOUND',
+            platform: 'youtube',
+            statusCode: 404,
+            isRetryable: false,
+          });
+        }
 
         if (!error && data) {
           encryptedRecord = {
@@ -145,8 +181,21 @@ export class TokenManager {
           };
         }
       } catch (err) {
+        if (isPersistentStoreRequired()) {
+          throw err;
+        }
         logger.warn('Failed to query encrypted tokens from Supabase', { err });
       }
+    } else if (isPersistentStoreRequired()) {
+      throw new SocialIntegrationError({
+        message: 'Supabase must be configured to retrieve encrypted credentials in production.',
+        code: 'TOKEN_REVOKED',
+        platform: 'youtube',
+        statusCode: 503,
+        isRetryable: false,
+      });
+    } else {
+      encryptedRecord = db.encryptedTokens.find((t) => t.accountId === accountId);
     }
 
     if (!encryptedRecord) {
@@ -171,17 +220,16 @@ export class TokenManager {
   }
 
   public async deleteTokens(accountId: string): Promise<void> {
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseAdmin();
+      const { error } = await client.from('encrypted_social_tokens').delete().eq('account_id', accountId);
+      if (error && isPersistentStoreRequired()) {
+        throw new Error(`Failed to delete OAuth tokens from Supabase: ${error.message}`);
+      }
+    }
     const idx = db.encryptedTokens.findIndex((t) => t.accountId === accountId);
     if (idx >= 0) {
       db.encryptedTokens.splice(idx, 1);
-    }
-    if (!env.SUPABASE_URL.includes('mock-supabase')) {
-      try {
-        const client = getSupabaseAdmin();
-        await client.from('encrypted_social_tokens').delete().eq('account_id', accountId);
-      } catch (err) {
-        logger.warn('Failed to delete tokens from Supabase', { err });
-      }
     }
   }
 }

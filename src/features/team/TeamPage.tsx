@@ -1,5 +1,10 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { useDemoStore } from '@/store/demo-store';
+import { useWorkspace } from '@/app/providers/WorkspaceProvider';
+import { httpTeamService } from '@/adapters/http-api-adapter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -7,7 +12,12 @@ import { Modal } from '@/components/ui/modal';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/components/ui/toast';
-import type { TeamRole } from '@/mocks';
+import { useAnimeStagger } from '@/lib/motion';
+import { useProfileCustomization } from '@/lib/profile-customization';
+import { DiscordProfileCard, getAvatarFrameStyle } from '@/components/profile/DiscordProfileCard';
+import { ProfileCustomizerModal } from '@/components/profile/ProfileCustomizerModal';
+import { StatusIndicator } from '@/components/ui/status-indicator';
+import type { TeamMember, TeamRole } from '@/mocks';
 import {
   UserPlus,
   ShieldCheck,
@@ -15,32 +25,107 @@ import {
   Trash2,
   Copy,
   Check,
+  Sparkles,
 } from 'lucide-react';
 
 export const TeamPage: React.FC = () => {
-  const { team, inviteTeamMember, updateMemberRole, removeMember } = useDemoStore();
+  const { team: demoTeam, inviteTeamMember, updateMemberRole, removeMember } = useDemoStore();
+  const { authMode, user, membership, isOwnerOrAdmin } = useAuth();
+  const { currentWorkspace } = useWorkspace();
+  const { getProfile } = useProfileCustomization();
   const { addToast } = useToast();
+
+  const isAuthenticated = authMode === 'authenticated';
+  const canManageTeam = !isAuthenticated || isOwnerOrAdmin;
+
+  const [liveTeam, setLiveTeam] = useState<TeamMember[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isInviting, setIsInviting] = useState(false);
 
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteName, setInviteName] = useState('');
-  const [inviteRole, setInviteRole] = useState<TeamRole>('editor');
+  const [inviteRole, setInviteRole] = useState<Exclude<TeamRole, 'owner'>>('editor');
   const [generatedLink, setGeneratedLink] = useState<string | null>(null);
   const [hasCopied, setHasCopied] = useState(false);
+  const [customizingId, setCustomizingId] = useState<string | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
-  const handleInvite = () => {
+  const loadTeam = useCallback(async () => {
+    if (!isAuthenticated || !currentWorkspace?.id) return;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const members = await httpTeamService.listMembers(currentWorkspace.id);
+      setLiveTeam(members);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load workspace team directory.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isAuthenticated, currentWorkspace?.id]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadTeam();
+    } else {
+      setLiveTeam([]);
+      setError(null);
+      setIsLoading(false);
+    }
+  }, [isAuthenticated, loadTeam]);
+
+  const team = isAuthenticated ? liveTeam : demoTeam;
+  const featuredProfileId = isAuthenticated ? user?.id || 'usr_current' : 'usr_yuvraj';
+  const featuredName = isAuthenticated ? user?.fullName || user?.email || 'Workspace Member' : 'Yuvraj';
+  const featuredRoleLabel = isAuthenticated ? (membership?.role || 'viewer').toUpperCase() : 'OWNER';
+  const myProfile = getProfile(featuredProfileId, featuredName, isAuthenticated ? user?.avatarUrl : undefined);
+
+  useAnimeStagger(pageRef, '[data-anime-stagger]', []);
+
+  const handleInvite = async () => {
     if (!inviteEmail.trim()) {
       addToast({ type: 'error', title: 'Email Required', message: 'Enter a valid corporate email address.' });
       return;
     }
-    const member = inviteTeamMember(inviteEmail, inviteRole, inviteName);
-    const link = `https://app.rexora.io/invite?token=inv_${member.id}&ws=summit-agency`;
-    setGeneratedLink(link);
-    addToast({
-      type: 'success',
-      title: 'Invitation Dispatched',
-      message: `Invitation generated for ${inviteEmail} with '${inviteRole}' permissions.`,
-    });
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rexora-app.netlify.app';
+    if (!isAuthenticated) {
+      const member = inviteTeamMember(inviteEmail, inviteRole, inviteName);
+      const link = `${origin}/login?invite=inv_${member.id}&ws=${currentWorkspace.slug}`;
+      setGeneratedLink(link);
+      addToast({
+        type: 'success',
+        title: 'Invitation Dispatched',
+        message: `Invitation generated for ${inviteEmail} with '${inviteRole}' permissions.`,
+      });
+      return;
+    }
+
+    setIsInviting(true);
+    try {
+      const created = (await httpTeamService.inviteMember(currentWorkspace.id, {
+        email: inviteEmail.trim(),
+        role: inviteRole,
+      })) as unknown as { id?: string; token?: string; inviteUrl?: string };
+      const inviteToken = created?.token || created?.id || 'pending';
+      const link = created?.inviteUrl || `${origin}/login?invite=${inviteToken}&ws=${currentWorkspace.slug}`;
+      setGeneratedLink(link);
+      await loadTeam();
+      addToast({
+        type: 'success',
+        title: 'Invitation Dispatched',
+        message: `Invitation generated for ${inviteEmail} with '${inviteRole}' permissions.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Invitation Failed',
+        message: err instanceof Error ? err.message : 'Unable to send workspace invitation.',
+      });
+    } finally {
+      setIsInviting(false);
+    }
   };
 
   const handleCopyLink = () => {
@@ -52,44 +137,102 @@ export const TeamPage: React.FC = () => {
     }
   };
 
-  const handleRoleChange = (memberId: string, name: string, newRole: TeamRole) => {
-    updateMemberRole(memberId, newRole);
-    addToast({
-      type: 'success',
-      title: 'Role Updated',
-      message: `${name}'s role was updated to '${newRole.toUpperCase()}'.`,
-    });
+  const handleRoleChange = async (memberId: string, name: string, newRole: TeamRole) => {
+    if (!isAuthenticated) {
+      updateMemberRole(memberId, newRole);
+      addToast({
+        type: 'success',
+        title: 'Role Updated',
+        message: `${name}'s role was updated to '${newRole.toUpperCase()}'.`,
+      });
+      return;
+    }
+
+    try {
+      await httpTeamService.updateMemberRole(currentWorkspace.id, memberId, newRole);
+      setLiveTeam((prev) => prev.map((m) => (m.id === memberId ? { ...m, role: newRole } : m)));
+      addToast({
+        type: 'success',
+        title: 'Role Updated',
+        message: `${name}'s role was updated to '${newRole.toUpperCase()}'.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Role Update Failed',
+        message: err instanceof Error ? err.message : 'Unable to update member role.',
+      });
+    }
   };
 
-  const handleRemove = (memberId: string, name: string) => {
-    removeMember(memberId);
-    addToast({
-      type: 'info',
-      title: 'Member Removed',
-      message: `${name} was removed from the workspace directory.`,
-    });
+  const handleRemove = async (memberId: string, name: string) => {
+    if (!isAuthenticated) {
+      removeMember(memberId);
+      addToast({
+        type: 'info',
+        title: 'Member Removed',
+        message: `${name} was removed from the workspace directory.`,
+      });
+      return;
+    }
+
+    try {
+      await httpTeamService.removeMember(currentWorkspace.id, memberId);
+      setLiveTeam((prev) => prev.filter((m) => m.id !== memberId));
+      addToast({
+        type: 'info',
+        title: 'Member Removed',
+        message: `${name} was removed from the workspace directory.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Remove Failed',
+        message: err instanceof Error ? err.message : 'Unable to remove workspace member.',
+      });
+    }
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-sans">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             Team Members & Access Control (RBAC)
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
-            5 granular permission tiers • {team.length} members in Summit Agency
+            5 granular permission tiers • {team.length} members in {currentWorkspace.name}
           </p>
         </div>
 
-        <Button size="sm" onClick={() => {
-          setGeneratedLink(null);
-          setInviteModalOpen(true);
-        }} className="gap-1.5 shadow-sm">
-          <UserPlus className="h-3.5 w-3.5" />
-          Invite Team Member
-        </Button>
+        {canManageTeam && (
+          <Button size="sm" onClick={() => {
+            setGeneratedLink(null);
+            setInviteModalOpen(true);
+          }} className="gap-1.5 shadow-sm">
+            <UserPlus className="h-3.5 w-3.5" />
+            Invite Team Member
+          </Button>
+        )}
+      </div>
+
+      {error && (
+        <div role="alert" className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2">
+          <span>{error}</span>
+          <Button size="sm" variant="outline" onClick={loadTeam} className="text-xs">
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {/* Discord-style Featured Profile Card */}
+      <div data-anime-stagger>
+        <DiscordProfileCard
+          profile={myProfile}
+          roleLabel={featuredRoleLabel}
+          onCustomize={() => setCustomizingId(featuredProfileId)}
+        />
       </div>
 
       {/* Role Breakdown Info Card */}
@@ -126,86 +269,119 @@ export const TeamPage: React.FC = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {team.map((member) => (
-                <TableRow key={member.id} className="hover:bg-surface-elevated/40 transition-colors">
-                  {/* Member Name & Email */}
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={member.avatarUrl}
-                        alt={member.name}
-                        className="w-9 h-9 rounded-full object-cover border border-border"
+              {team.map((member) => {
+                const mp = getProfile(member.id, member.name, member.avatarUrl);
+                return (
+                  <TableRow key={member.id} className="hover:bg-surface-elevated/40 transition-colors">
+                    {/* Member Name & Email */}
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="rounded-full shrink-0" style={getAvatarFrameStyle(mp.avatarEffect)}>
+                          <img
+                            src={mp.avatarUrl || member.avatarUrl}
+                            alt={mp.displayName || member.name}
+                            className="w-9 h-9 rounded-full object-cover border border-surface"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-foreground">{mp.displayName || member.name}</span>
+                            <span className="text-[10px] font-mono text-muted">{mp.handle}</span>
+                          </div>
+                          <div className="text-[11px] font-mono text-muted truncate">{member.email}</div>
+                        </div>
+                      </div>
+                    </TableCell>
+
+                    {/* Role Selector */}
+                    <TableCell>
+                      {member.role === 'owner' ? (
+                        <Badge variant="primary" className="font-mono text-[10px] uppercase">
+                          Owner
+                        </Badge>
+                      ) : !canManageTeam ? (
+                        <Badge variant="outline" className="font-mono text-[10px] uppercase">
+                          {member.role}
+                        </Badge>
+                      ) : (
+                        <select
+                          value={member.role}
+                          onChange={(e) =>
+                            handleRoleChange(member.id, member.name, e.target.value as TeamRole)
+                          }
+                          className="px-2.5 py-1 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground focus:outline-hidden"
+                        >
+                          <option value="admin">ADMIN</option>
+                          <option value="editor">EDITOR</option>
+                          <option value="analyst">ANALYST</option>
+                          <option value="viewer">VIEWER</option>
+                        </select>
+                      )}
+                    </TableCell>
+
+                    {/* 2FA Status */}
+                    <TableCell>
+                      {member.twoFactorEnabled ? (
+                        <div className="flex items-center gap-1.5 text-xs text-success font-mono">
+                          <ShieldCheck className="w-4 h-4" />
+                          <span>Enabled</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5 text-xs text-warning font-mono">
+                          <ShieldAlert className="w-4 h-4" />
+                          <span>Disabled</span>
+                        </div>
+                      )}
+                    </TableCell>
+
+                    {/* Status */}
+                    <TableCell>
+                      <StatusIndicator
+                        status={member.status === 'active' ? 'active' : 'pending_approval'}
+                        label={member.status === 'active' ? 'Active' : 'Invited'}
                       />
-                      <div>
-                        <div className="text-xs font-semibold text-foreground">{member.name}</div>
-                        <div className="text-[11px] font-mono text-muted">{member.email}</div>
+                    </TableCell>
+
+                    {/* Last Active */}
+                    <TableCell>
+                      <span className="text-xs font-mono text-muted tabular-nums">{member.lastActiveAt}</span>
+                    </TableCell>
+
+                    {/* Style + Remove Action */}
+                    <TableCell className="text-center">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setCustomizingId(member.id)}
+                          className="p-1.5 hover:bg-primary/10 rounded text-muted hover:text-primary transition-colors"
+                          title={`Customize ${mp.displayName || member.name} avatar & banner`}
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                        </button>
+                        {canManageTeam &&
+                          member.role !== 'owner' &&
+                          (!isAuthenticated || (member.id !== user?.id && member.email !== user?.email)) && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemove(member.id, member.name)}
+                            className="p-1.5 hover:bg-danger/10 rounded text-muted hover:text-danger transition-colors"
+                            title="Remove Member"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
-                    </div>
-                  </TableCell>
-
-                  {/* Role Selector */}
-                  <TableCell>
-                    {member.role === 'owner' ? (
-                      <Badge variant="primary" className="font-mono text-[10px] uppercase">
-                        Owner
-                      </Badge>
-                    ) : (
-                      <select
-                        value={member.role}
-                        onChange={(e) =>
-                          handleRoleChange(member.id, member.name, e.target.value as TeamRole)
-                        }
-                        className="px-2.5 py-1 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground focus:outline-hidden"
-                      >
-                        <option value="admin">ADMIN</option>
-                        <option value="editor">EDITOR</option>
-                        <option value="analyst">ANALYST</option>
-                        <option value="viewer">VIEWER</option>
-                      </select>
-                    )}
-                  </TableCell>
-
-                  {/* 2FA Status */}
-                  <TableCell>
-                    {member.twoFactorEnabled ? (
-                      <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-mono">
-                        <ShieldCheck className="w-4 h-4" />
-                        <span>Enabled</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 text-xs text-amber-400 font-mono">
-                        <ShieldAlert className="w-4 h-4" />
-                        <span>Disabled</span>
-                      </div>
-                    )}
-                  </TableCell>
-
-                  {/* Status */}
-                  <TableCell>
-                    <Badge variant={member.status === 'active' ? 'success' : 'outline'}>
-                      {member.status.toUpperCase()}
-                    </Badge>
-                  </TableCell>
-
-                  {/* Last Active */}
-                  <TableCell>
-                    <span className="text-xs font-mono text-muted">{member.lastActiveAt}</span>
-                  </TableCell>
-
-                  {/* Delete / Remove Action */}
-                  <TableCell className="text-center">
-                    {member.role !== 'owner' && (
-                      <button
-                        onClick={() => handleRemove(member.id, member.name)}
-                        className="p-1 hover:bg-danger/10 rounded text-muted hover:text-danger transition-colors"
-                        title="Remove Member"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+              {isLoading && team.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="py-8 text-center text-xs font-mono text-muted">
+                    Loading workspace members...
                   </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -246,7 +422,7 @@ export const TeamPage: React.FC = () => {
                 <label className="text-xs font-medium text-muted block mb-1">Assigned Role</label>
                 <select
                   value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value as TeamRole)}
+                  onChange={(e) => setInviteRole(e.target.value as Exclude<TeamRole, 'owner'>)}
                   className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-xs font-mono text-foreground focus:outline-hidden"
                 >
                   <option value="admin">Admin — Manage channels, workflows, and members</option>
@@ -260,9 +436,9 @@ export const TeamPage: React.FC = () => {
                 <Button variant="outline" size="sm" onClick={() => setInviteModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button size="sm" onClick={handleInvite} className="gap-1.5">
+                <Button size="sm" onClick={handleInvite} disabled={isInviting} className="gap-1.5">
                   <UserPlus className="w-3.5 h-3.5" />
-                  Generate Invite
+                  {isInviting ? 'Generating...' : 'Generate Invite'}
                 </Button>
               </div>
             </>
@@ -291,6 +467,12 @@ export const TeamPage: React.FC = () => {
           )}
         </div>
       </Modal>
+
+      <ProfileCustomizerModal
+        open={Boolean(customizingId)}
+        onClose={() => setCustomizingId(null)}
+        profileId={customizingId || featuredProfileId}
+      />
     </div>
   );
 };

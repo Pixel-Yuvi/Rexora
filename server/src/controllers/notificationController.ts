@@ -13,9 +13,10 @@ export class NotificationController {
       const notifications = await notificationService.listNotifications(
         workspaceId,
         req.user.id,
-        unreadOnly
+        unreadOnly,
+        req.accessToken
       );
-      const unreadCount = await notificationService.getUnreadCount(workspaceId, req.user.id);
+      const unreadCount = await notificationService.getUnreadCount(workspaceId, req.user.id, req.accessToken);
 
       res.json({
         data: notifications,
@@ -32,7 +33,7 @@ export class NotificationController {
       const workspaceId = getWorkspaceId(req);
       const { id } = req.params;
 
-      const updated = await notificationService.markAsRead(workspaceId, req.user.id, id);
+      const updated = await notificationService.markAsRead(workspaceId, req.user.id, id, req.accessToken);
       res.json({ data: updated });
     } catch (err) {
       next(err);
@@ -44,7 +45,7 @@ export class NotificationController {
       if (!req.user) throw new UnauthorizedError();
       const workspaceId = getWorkspaceId(req);
 
-      const count = await notificationService.markAllAsRead(workspaceId, req.user.id);
+      const count = await notificationService.markAllAsRead(workspaceId, req.user.id, req.accessToken);
       res.json({ message: 'All notifications marked as read', count });
     } catch (err) {
       next(err);

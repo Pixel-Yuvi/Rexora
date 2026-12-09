@@ -1,4 +1,4 @@
-import { WorkspaceRole } from '../types/auth.js';
+import { WorkspaceRole, MemberAccessStatus, MemberPermissions } from '../types/auth.js';
 import { SocialPlatform, PlatformAccountType, SocialAccountStatus } from '../integrations/core/providerInterface.js';
 
 export interface WorkspaceRecord {
@@ -7,6 +7,8 @@ export interface WorkspaceRecord {
   slug: string;
   ownerId: string;
   plan: 'starter' | 'pro' | 'agency' | 'enterprise';
+  role?: WorkspaceRole;
+  timezone?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -16,7 +18,28 @@ export interface WorkspaceMemberRecord {
   workspaceId: string;
   userId: string;
   role: WorkspaceRole;
+  status?: MemberAccessStatus;
+  permissions?: MemberPermissions;
+  approvedBy?: string;
+  approvedAt?: string;
   createdAt: string;
+}
+
+export interface AccessRequestRecord {
+  id: string;
+  workspaceId: string;
+  userId: string;
+  email: string;
+  fullName: string;
+  avatarUrl?: string;
+  provider: 'email' | 'google' | 'github';
+  requestedRole: WorkspaceRole;
+  status: MemberAccessStatus;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  rejectionReason?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface WorkspaceInvitationRecord {
@@ -69,6 +92,13 @@ export interface PostTargetRecord {
   createdAt: string;
 }
 
+export interface PostVariationRecord {
+  title?: string;
+  content?: string;
+  tags?: string[];
+  firstComment?: string;
+}
+
 export interface PostRecord {
   id: string;
   workspaceId: string;
@@ -79,12 +109,14 @@ export interface PostRecord {
   scheduledAt?: string;
   publishedAt?: string;
   targetPlatforms: string[];
+  platformOverrides?: Partial<Record<SocialPlatform, PostVariationRecord>>;
   mediaIds: string[];
   tags: string[];
   approvedBy?: string;
   approvedAt?: string;
   rejectionReason?: string;
   retryCount?: number;
+  maxRetries?: number;
   lastError?: string;
   idempotencyKey?: string;
   leaseExpiresAt?: string;
@@ -144,8 +176,19 @@ export interface ChatChannelRecord {
   name: string;
   topic?: string;
   isPrivate: boolean;
+  memberIds?: string[];
   createdBy: string;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkspaceSettingsRecord {
+  workspaceId: string;
+  requireApproval: boolean;
+  requireMemberApproval?: boolean;
+  approvedEmailAllowlist?: string[];
+  defaultTimezone: string;
+  brandVoice: string;
   updatedAt: string;
 }
 
@@ -292,6 +335,7 @@ class InMemoryDatabase {
   ];
 
   public invitations: WorkspaceInvitationRecord[] = [];
+  public accessRequests: AccessRequestRecord[] = [];
 
   public socialAccounts: SocialAccountRecord[] = [
     {
@@ -300,7 +344,7 @@ class InMemoryDatabase {
       platform: 'youtube',
       accountName: 'Rexora Studios',
       platformAccountId: 'UC_rexora_official',
-      avatarUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100',
+      avatarUrl: undefined,
       accountType: 'channel',
       status: 'active',
       tokenExpiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
@@ -314,7 +358,7 @@ class InMemoryDatabase {
       platform: 'instagram',
       accountName: '@rexora_hq',
       platformAccountId: 'ig_178414000000001',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
+      avatarUrl: undefined,
       accountType: 'creator',
       status: 'active',
       tokenExpiresAt: new Date(Date.now() + 45 * 86400000).toISOString(),
@@ -328,7 +372,7 @@ class InMemoryDatabase {
       platform: 'facebook',
       accountName: 'Rexora Technologies',
       platformAccountId: 'fb_page_1092837465',
-      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100',
+      avatarUrl: undefined,
       accountType: 'page',
       status: 'active',
       tokenExpiresAt: new Date(Date.now() + 50 * 86400000).toISOString(),
@@ -416,6 +460,22 @@ class InMemoryDatabase {
   public analyticsSnapshots: AnalyticsSnapshotRecord[] = [];
   public analyticsMetrics: AnalyticsMetricRecord[] = [];
   public activityLogs: ActivityLogRecord[] = [];
+  public workspaceSettings: WorkspaceSettingsRecord[] = [
+    {
+      workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      requireApproval: true,
+      defaultTimezone: 'America/New_York',
+      brandVoice: 'Authoritative, precision-engineered agency strategist',
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      workspaceId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+      requireApproval: false,
+      defaultTimezone: 'Europe/London',
+      brandVoice: 'Bold editorial creative studio',
+      updatedAt: new Date().toISOString(),
+    },
+  ];
 }
 
 export const db = new InMemoryDatabase();

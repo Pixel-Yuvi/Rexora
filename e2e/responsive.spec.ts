@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Responsive Viewport Stability & Reflow', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('rexora_sandbox_active', '1');
+    });
+  });
+
   test('Desktop layout (1440x900) displays full 240px sidebar and Bento grid', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');

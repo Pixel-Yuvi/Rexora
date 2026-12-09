@@ -2,69 +2,157 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Rexora Montserrat';
+  src: url('/fonts/Montserrat-ExtraBold.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rexora Anton';
+  src: url('/fonts/Anton-Regular.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rexora Bebas';
+  src: url('/fonts/BebasNeue-Regular.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rexora Jakarta';
+  src: url('/fonts/PlusJakartaSans-Bold.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rexora Inter';
+  src: url('/fonts/Inter-Bold.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rexora JetBrains';
+  src: url('/fonts/JetBrainsMono-Bold.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rexora Oswald';
+  src: url('/fonts/Oswald-Bold.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
 @layer base {
   :root {
-    --color-background: #F4F8F7;
-    --color-sidebar: #EDF4F2;
+    --color-background: #F5F6F4;
+    --color-sidebar: #ECEEEB;
     --color-surface: #FFFFFF;
-    --color-surface-elevated: #F8FCFB;
-    --color-surface-active: #E3EDE9;
+    --color-surface-elevated: #F9FAF8;
+    --color-surface-active: #E4E8E3;
     --color-surface-drawer: #FFFFFF;
-    --color-border: #D1E0DD;
-    --color-border-specular: rgba(13, 148, 136, 0.30);
-    --color-border-focus: #0D9488;
-    --color-border-danger: #DC2626;
-    --color-foreground: #081314;
-    --color-muted: #4D6663;
-    --color-disabled: #92A8A4;
-    --color-primary: #0D9488;
-    --color-primary-strong: #059669;
-    --color-secondary: #0284C7;
-    --color-success: #16A34A;
-    --color-warning: #D97706;
-    --color-danger: #DC2626;
-    --color-brand-crimson: #DC2626;
+    --color-border: #D6DBD5;
+    --color-border-specular: rgba(72, 117, 108, 0.22);
+    --color-border-focus: #48756C;
+    --color-border-danger: #B84A52;
+    --color-foreground: #111317;
+    --color-muted: #5B626E;
+    --color-disabled: #9097A3;
+    --color-primary: #48756C;
+    --color-primary-strong: #385E56;
+    --color-primary-foreground: #FFFFFF;
+    --color-secondary: #546A84;
+    --color-success: #3B825B;
+    --color-warning: #A67B38;
+    --color-danger: #B84A52;
+    --color-brand-crimson: #B84A52;
 
     /* Motion Design Tokens (Emil Kowalski Standards) - Universal across Themes */
     --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --duration-instant: 100ms;
-    --duration-fast: 160ms;
-    --duration-moderate: 220ms;
-    --duration-drawer: 280ms;
+    --duration-fast: 150ms;
+    --duration-moderate: 210ms;
+    --duration-drawer: 260ms;
   }
 
   .dark {
-    --color-background: #05090B;
-    --color-sidebar: #030809;
-    --color-surface: #0A1415;
-    --color-surface-elevated: #101E1F;
-    --color-surface-active: #172A2B;
-    --color-surface-drawer: #0A1415;
-    --color-border: #1B3231;
-    --color-border-specular: rgba(35, 199, 173, 0.25);
-    --color-border-focus: #23C7AD;
-    --color-border-danger: #E65C69;
-    --color-foreground: #F5FAF9;
-    --color-muted: #92A8A4;
-    --color-disabled: #4D6663;
-    --color-primary: #23C7AD;
-    --color-primary-strong: #14B88A;
-    --color-secondary: #55A9DE;
-    --color-success: #20C878;
-    --color-warning: #EBAF54;
-    --color-danger: #E65C69;
-    --color-brand-crimson: #DC2626;
+    /* Obsidian Slate & Muted Sage Tonal Palette (WCAG AA >= 4.5:1 Contrast) */
+    --color-background: #090A0D;
+    --color-sidebar: #07080A;
+    --color-surface: #101217;
+    --color-surface-elevated: #161920;
+    --color-surface-active: #1D222B;
+    --color-surface-drawer: #0D0F13;
+    --color-border: #232834;
+    --color-border-specular: rgba(125, 166, 157, 0.22);
+    --color-border-focus: #6FA397;
+    --color-border-danger: #D16870;
+    --color-foreground: #EFF1F5;
+    --color-muted: #9EA6B3;
+    --color-disabled: #5C6473;
+    --color-primary: #6FA397;
+    --color-primary-strong: #58877C;
+    --color-primary-foreground: #090A0D;
+    --color-secondary: #8396B0;
+    --color-success: #64AF86;
+    --color-warning: #CEA562;
+    --color-danger: #D16870;
+    --color-brand-crimson: #C2555D;
 
-    /* Motion Design Tokens (Review Animations / Emil Kowalski Standards) */
-    --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+    /* Motion Design Tokens */
+    --ease-out-ui: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --duration-instant: 100ms;
-    --duration-fast: 160ms;
+    --duration-fast: 150ms;
     --duration-moderate: 220ms;
-    --duration-drawer: 280ms;
+    --duration-drawer: 260ms;
+  }
+
+  /* True AMOLED Black Theme Polarity */
+  .amoled {
+    --color-background: #000000;
+    --color-sidebar: #000000;
+    --color-surface: #050608;
+    --color-surface-elevated: #0B0E14;
+    --color-surface-active: #121721;
+    --color-surface-drawer: #040507;
+    --color-border: #1A1F29;
+    --color-foreground: #F4F6FA;
+    --color-muted: #9BA4B2;
+  }
+
+  /* Customizable Dual-Tone Green & Red Gradient Theme Effects */
+  [data-gradient="emerald-crimson"] {
+    --color-primary: #22C55E;
+    --color-primary-strong: #16A34A;
+    --color-secondary: #EF4444;
+    --color-border-focus: #22C55E;
+    --color-border-specular: rgba(34, 197, 94, 0.28);
+  }
+
+  [data-gradient="emerald"] {
+    --color-primary: #22C55E;
+    --color-primary-strong: #15803D;
+    --color-secondary: #10B981;
+    --color-border-focus: #22C55E;
+  }
+
+  [data-gradient="crimson"] {
+    --color-primary: #EF4444;
+    --color-primary-strong: #DC2626;
+    --color-secondary: #F97316;
+    --color-border-focus: #EF4444;
   }
 
   * {
@@ -73,7 +161,29 @@
 
   body {
     @apply bg-background text-foreground;
+    caret-color: var(--color-primary);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+/* Paperclip mobile ergonomics: prevent iOS/Android auto-zoom on touch form controls */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }
 
@@ -149,5 +259,136 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   Quiet Obsidian Tonal Surface System (Zero Decorative Grid-Line Wallpaper)
+   ============================================================================ */
+.spatial-canvas {
+  position: relative;
+  background-color: var(--color-background);
+}
+
+.dark .spatial-canvas {
+  background-image: linear-gradient(to bottom, rgba(16, 18, 23, 0.65), transparent 220px);
+}
+
+.amoled .spatial-canvas {
+  background-image: none;
+}
+
+/* Customizable Green & Red Gradient Theme Overlay */
+[data-gradient="emerald-crimson"] .spatial-canvas {
+  background-image:
+    radial-gradient(680px circle at 12% 0%, rgba(34, 197, 94, 0.14), transparent 62%),
+    radial-gradient(640px circle at 92% 4%, rgba(239, 68, 68, 0.13), transparent 60%);
+}
+
+[data-gradient="emerald-crimson"][data-gradient-intensity="vivid"] .spatial-canvas {
+  background-image:
+    radial-gradient(760px circle at 10% 0%, rgba(34, 197, 94, 0.24), transparent 60%),
+    radial-gradient(720px circle at 94% 6%, rgba(239, 68, 68, 0.22), transparent 58%);
+}
+
+[data-gradient="emerald"] .spatial-canvas {
+  background-image: radial-gradient(720px circle at 18% 0%, rgba(34, 197, 94, 0.15), transparent 64%);
+}
+
+[data-gradient="crimson"] .spatial-canvas {
+  background-image: radial-gradient(720px circle at 86% 0%, rgba(239, 68, 68, 0.15), transparent 64%);
+}
+
+@keyframes rexoraGradientDrift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes rexoraDiscordOrbit {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+[data-gradient-animated="1"] .discord-banner-animated {
+  background-size: 220% 220%;
+  animation: rexoraGradientDrift 9s ease infinite;
+}
+
+[data-gradient-animated="1"] .discord-frame-spin {
+  animation: rexoraDiscordOrbit 7s linear infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.perspective-stage {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.glass-3d {
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgba(17, 19, 23, 0.04);
+}
+
+.dark .glass-3d {
+  background: var(--color-surface);
+  box-shadow: inset 0 1px 0 rgba(236, 238, 242, 0.03);
+}
+
+.card-3d-lift {
+  transition: border-color var(--duration-fast, 150ms) var(--ease-out-ui, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-3d-lift:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 42%, var(--color-border));
+  }
+}
+
+.spotlight-surface {
+  --spot-x: 50%;
+  --spot-y: 0%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+    background: radial-gradient(
+      280px circle at var(--spot-x) var(--spot-y),
+      rgba(104, 154, 143, 0.07),
+      transparent 68%
+    );
+    z-index: 0;
+  }
+
+  .spotlight-surface:hover::before {
+    opacity: 1;
+  }
+}
+
+.border-beam-rim::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(104, 154, 143, 0.35), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-float-card,
+  .border-beam-rim::after {
+    animation: none;
   }
 }

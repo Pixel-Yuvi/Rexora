@@ -5,6 +5,7 @@ import { logger } from '../utils/logger.js';
 export class SchedulerWorker {
   private timer: NodeJS.Timeout | null = null;
   private isRunning = false;
+  private isTicking = false;
   private workerId: string;
   private intervalMs: number;
 
@@ -36,25 +37,31 @@ export class SchedulerWorker {
   }
 
   public async tick(): Promise<number> {
+    if (this.isTicking) return 0;
+    this.isTicking = true;
     try {
       // 1. First reap any stuck jobs (> 10 minutes)
-      jobReaper.reapStalePublishingJobs();
+      await jobReaper.reapStalePublishingJobsAsync();
 
-      // 2. Claim and dispatch due scheduled posts
+      // 2. Claim and dispatch due scheduled posts safely per post
       let claimedCount = 0;
-      let claimedPost = await publishingEngine.claimNextScheduledPost(this.workerId);
+      const claimedBatch = await publishingEngine.claimScheduledPosts(this.workerId, 5, 120);
 
-      while (claimedPost) {
+      for (const post of claimedBatch) {
         claimedCount++;
-        await publishingEngine.dispatchPost(claimedPost.id, this.workerId);
-        // Continue pulling if more due posts exist
-        claimedPost = await publishingEngine.claimNextScheduledPost(this.workerId);
+        try {
+          await publishingEngine.dispatchPost(post.id, this.workerId, { claimedPost: post });
+        } catch (postErr) {
+          logger.error('Error dispatching claimed scheduled post', { postId: post.id, err: postErr });
+        }
       }
 
       return claimedCount;
     } catch (err) {
       logger.error('Error occurred during scheduler tick', { err });
       return 0;
+    } finally {
+      this.isTicking = false;
     }
   }
 }

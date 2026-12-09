@@ -1,0 +1,16 @@
+# REXORA — Implementation Roadmap (GSD Milestones 1–8)
+
+**Baseline Date:** 2026-11-29  
+**Starting Audit Score:** `38.5%` Production Readiness (Nov 11 audit)  
+**Target:** Complete functional P0/P1 remediation, Premium UI upgrades, Creative Studio module, and verified test/build green gates.
+
+| Milestone | Scope | Key Deliverables & Acceptance Criteria |
+| :---: | :--- | :--- |
+| **M1** | **Research & Reference Lab** | Open-source trees/licenses inspected in `Rexora-Research`, commercial UX captured (`evidence/`), `REFERENCE_PROJECT_CATALOG.md`, `OPEN_SOURCE_LICENSE_AUDIT.md`, `COMPETITOR_UI_RESEARCH.md`, `ARCHITECTURE_RESEARCH.md`, `MOTION_VIDEO_ENGINE_RESEARCH.md`, `SOURCE_ATTRIBUTION.md`. |
+| **M2** | **Design Foundation** | `DESIGN.md`, `DESIGN_SYSTEM.md`, `DESIGN_REFERENCE_AUDIT.md`, `UI_COMPONENT_INVENTORY.md`, CSS variables & layout tokens verified with dark/light parity & WCAG AA contrast. |
+| **M3** | **Premium UI Upgrades** | Dedicated `LoginPage.tsx` (real sign-in + explicit Demo Sandbox trigger), **Content Studio v2** (master caption + per-platform variation overrides + capability matrix validation), **Dynamic Visual Calendar** (real multi-month/week/list date math + month steppers + drag/reschedule), **Creative Studio** (`src/features/creative/CreativeStudioPage.tsx` lazy-loaded route), **Truthful Provenance Badges** on Analytics/Overview/Reports/Accounts. |
+| **M4** | **Real Backend Persistence, Security & Auth (`P0`)** | Fix Netlify `scheduler.ts` (`dotenv` dependency + `netlify.toml` `[functions]` & `/api/*` rewrite); fix `SEC-01`..`SEC-11` (`socialAuthController`/`rbacGuard` tenant IDOR, `invitationService` email check, `chatService` + SQL `003` `is_private` + `chat_channel_members`, `comments_insert_member` role parity, `workspace_settings` trigger/API, real profile emails, 32-byte key enforcement + separate HMAC key); add optional Supabase DB Repository driver while keeping tests deterministic; wire `AuthProvider`, `WorkspaceProvider`, and feature services to backend/Supabase cleanly. |
+| **M5** | **Publishing & Social Connectors** | Upgrade `ISocialConnector` + YouTube/Instagram/Facebook connectors with structured two-phase publish validation, clear real-OAuth HTTP flows (active when Google/Meta credentials configured, clear unconfigured status instead of silent mock claims), race-safe token refresh, and Postgres `FOR UPDATE SKIP LOCKED` SQL RPC migration (`20261129000005`). |
+| **M6** | **Creative Studio Integration** | Parametric Bang Motion + HyperFrames seekable HTML promo templates inside lazy-loaded `CreativeStudioPage`, live timeline scrubber, and direct "Save to Media Library / Open in Studio" workflow. |
+| **M7** | **AI-Native Services & MCP Readiness** | Clean domain service actions (`draft`, `rewrite`, `schedule` respecting approval gates) + initial internal AI Assistant hookup and MCP tool specification (`docs`/server foundation). |
+| **M8** | **Verification & QA** | Root `tsc --noEmit` (`tsc -b`), `eslint --max-warnings 0`, `vite build`, server `tsc --noEmit`, all Jest tests + new security/authz regression tests, Playwright real browser UI + responsive verification, `npm audit`, and `IMPLEMENTATION_STATUS.md` + `TEST_AND_VERIFICATION_REPORT.md`. |

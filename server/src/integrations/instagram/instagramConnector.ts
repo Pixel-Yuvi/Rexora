@@ -66,7 +66,7 @@ export class InstagramConnector implements ISocialConnector {
       scopes: ['instagram_basic', 'instagram_content_publish', 'instagram_manage_insights'],
       platformAccountId: 'ig_178414000000001',
       accountName: '@rexora_hq',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120',
+      avatarUrl: undefined,
       accountType: 'business',
       metadata: {
         pageId: 'fb_page_1092837465',

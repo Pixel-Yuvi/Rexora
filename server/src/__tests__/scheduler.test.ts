@@ -1,5 +1,8 @@
 import { publishingEngine } from '../scheduler/publishingEngine.js';
 import { jobReaper } from '../scheduler/jobReaper.js';
+import { schedulerWorker } from '../scheduler/schedulerWorker.js';
+import { connectorRegistry } from '../integrations/core/connectorRegistry.js';
+import { SocialIntegrationError } from '../integrations/core/integrationErrors.js';
 import { db, PostRecord } from '../database/repository.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 
@@ -229,6 +232,308 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
 
       const post = db.posts.find((p) => p.id === nowPostId)!;
       expect(post.status).toBe('PUBLISHED');
+    });
+  });
+
+  describe('5. Phase A2 Durable Supabase RPC Contract, Failures, Retries & Cron Harness', () => {
+    function createSupabaseSchedulerHarness(initialPosts: Array<Record<string, unknown>> = [], initialTargets: Array<Record<string, unknown>> = []) {
+      const posts = initialPosts.map((p) => ({ ...p }));
+      const targets = initialTargets.map((t) => ({ ...t }));
+      const socialAccounts = [
+        {
+          id: 'sa-fb-dur-1',
+          workspace_id: testWorkspaceId,
+          platform: 'facebook',
+          platform_account_id: 'fb_dur_page_1',
+          token_expires_at: new Date(Date.now() + 86400_000).toISOString(),
+          status: 'active',
+        },
+      ];
+      let forceRpcError: string | null = null;
+      let claimMutex = false;
+
+      const client = {
+        setRpcError: (msg: string | null) => {
+          forceRpcError = msg;
+        },
+        posts,
+        targets,
+        async rpc(fn: string, params: Record<string, unknown> = {}) {
+          if (fn !== 'claim_next_scheduled_posts') {
+            return { data: null, error: { message: `Unknown RPC: ${fn}` } };
+          }
+          if (forceRpcError) {
+            return { data: null, error: { message: forceRpcError } };
+          }
+          while (claimMutex) await new Promise((r) => setTimeout(r, 2));
+          claimMutex = true;
+          try {
+            const batch = Number(params.p_batch_size || 5);
+            const lease = Number(params.p_lease_seconds || 120);
+            const workerId = String(params.p_worker_id);
+            const nowMs = Date.now();
+            const claimed: Array<Record<string, unknown>> = [];
+            for (const row of posts) {
+              if (claimed.length >= batch) break;
+              const schedMs = row.scheduled_at ? new Date(String(row.scheduled_at)).getTime() : 0;
+              const leaseMs = row.lease_expires_at ? new Date(String(row.lease_expires_at)).getTime() : 0;
+              if (row.status === 'SCHEDULED' && schedMs <= nowMs && leaseMs <= nowMs) {
+                row.status = 'PUBLISHING';
+                row.claimed_by_worker = workerId;
+                row.lease_expires_at = new Date(nowMs + lease * 1000).toISOString();
+                row.updated_at = new Date(nowMs).toISOString();
+                claimed.push({ ...row });
+              }
+            }
+            return { data: claimed, error: null };
+          } finally {
+            claimMutex = false;
+          }
+        },
+        from(table: string) {
+          const filters: Array<(r: Record<string, unknown>) => boolean> = [];
+          let updatePatch: Record<string, unknown> | null = null;
+          let upsertRow: Record<string, unknown> | null = null;
+          const rowsRef =
+            table === 'posts'
+              ? posts
+              : table === 'post_targets'
+                ? targets
+                : table === 'social_accounts'
+                  ? socialAccounts
+                  : [];
+
+          const executeSelect = () => rowsRef.filter((r) => filters.every((fn) => fn(r)));
+
+          const builder: Record<string, any> = {
+            select: () => builder,
+            update: (patch: Record<string, unknown>) => {
+              updatePatch = patch;
+              return builder;
+            },
+            upsert: async (row: Record<string, unknown>) => {
+              upsertRow = row;
+              const idx = rowsRef.findIndex((r) => r.id === upsertRow!.id);
+              if (idx >= 0) rowsRef[idx] = { ...rowsRef[idx], ...upsertRow };
+              else rowsRef.push({ ...upsertRow });
+              return { data: [upsertRow], error: null };
+            },
+            eq: (col: string, val: unknown) => {
+              filters.push((r) => r[col] === val);
+              if (updatePatch && col === 'id') {
+                // defer until await/then
+              }
+              return builder;
+            },
+            lt: (col: string, val: string) => {
+              filters.push((r) => String(r[col] || '') < val);
+              return builder;
+            },
+            in: (col: string, vals: unknown[]) => {
+              filters.push((r) => vals.includes(r[col]));
+              return builder;
+            },
+            limit: () => builder,
+            maybeSingle: async () => {
+              const matched = executeSelect();
+              return { data: matched[0] ?? null, error: null };
+            },
+            then: (resolve: (val: { data: unknown; error: null }) => void) => {
+              if (updatePatch) {
+                const matched = executeSelect();
+                for (const row of matched) Object.assign(row, updatePatch);
+                return resolve({ data: matched, error: null });
+              }
+              return resolve({ data: executeSelect(), error: null });
+            },
+          };
+          return builder;
+        },
+      };
+      return client;
+    }
+
+    it('handles 0, 1, and multiple eligible jobs cleanly via Postgres claim_next_scheduled_posts RPC contract', async () => {
+      const due = new Date(Date.now() - 5000).toISOString();
+      const emptyHarness = createSupabaseSchedulerHarness([]);
+      const none = await publishingEngine.claimScheduledPosts('cron-w1', 5, 120, { supabaseClient: emptyHarness });
+      expect(none).toEqual([]);
+
+      const multiHarness = createSupabaseSchedulerHarness(
+        Array.from({ length: 4 }, (_, i) => ({
+          id: `sql-post-${i + 1}`,
+          workspace_id: testWorkspaceId,
+          author_id: '11111111-1111-1111-1111-111111111111',
+          title: `SQL Post ${i + 1}`,
+          content: 'Due post',
+          status: 'SCHEDULED',
+          scheduled_at: due,
+          target_platforms: ['facebook'],
+          media_ids: [],
+          tags: [],
+          retry_count: 0,
+          max_retries: 3,
+          created_at: due,
+          updated_at: due,
+        }))
+      );
+
+      const one = await publishingEngine.claimScheduledPosts('cron-single', 1, 120, { supabaseClient: multiHarness });
+      expect(one).toHaveLength(1);
+      expect(one[0].status).toBe('PUBLISHING');
+
+      // Concurrent invocations over remaining 3 jobs never duplicate
+      const races = await Promise.all([
+        publishingEngine.claimScheduledPosts('cron-a', 5, 120, { supabaseClient: multiHarness }),
+        publishingEngine.claimScheduledPosts('cron-b', 5, 120, { supabaseClient: multiHarness }),
+      ]);
+      const allRemainingIds = races.flat().map((p) => p.id);
+      expect(allRemainingIds).toHaveLength(3);
+      expect(new Set(allRemainingIds).size).toBe(3);
+    });
+
+    it('rejects invalid worker config and surfaces database RPC failures explicitly', async () => {
+      await expect(publishingEngine.claimScheduledPosts('', 5, 120)).rejects.toThrow(/workerId is required/);
+
+      const errHarness = createSupabaseSchedulerHarness([]);
+      errHarness.setRpcError('connection refused to Supabase RPC');
+      await expect(
+        publishingEngine.claimScheduledPosts('cron-fail', 5, 120, { supabaseClient: errHarness })
+      ).rejects.toThrow(/Scheduler database failure/);
+    });
+
+    it('prevents duplicate publishing via SQL post_targets guard and records FAILED / expired-token failures honestly', async () => {
+      const nowIso = new Date().toISOString();
+      const dupHarness = createSupabaseSchedulerHarness(
+        [
+          {
+            id: 'sql-dup-post',
+            workspace_id: testWorkspaceId,
+            author_id: '11111111-1111-1111-1111-111111111111',
+            title: 'Already Published Target',
+            content: 'Idempotent check',
+            status: 'PUBLISHING',
+            target_platforms: ['facebook'],
+            media_ids: [],
+            tags: [],
+            retry_count: 0,
+            max_retries: 3,
+            created_at: nowIso,
+            updated_at: nowIso,
+          },
+          {
+            id: 'sql-missing-acc-post',
+            workspace_id: testWorkspaceId,
+            author_id: '11111111-1111-1111-1111-111111111111',
+            title: 'Missing Account Target',
+            content: 'Should mark FAILED cleanly',
+            status: 'PUBLISHING',
+            target_platforms: ['youtube'],
+            media_ids: [],
+            tags: [],
+            retry_count: 0,
+            max_retries: 3,
+            created_at: nowIso,
+            updated_at: nowIso,
+          },
+        ],
+        [
+          {
+            id: 't-existing-1',
+            post_id: 'sql-dup-post',
+            social_account_id: 'sa-fb-dur-1',
+            platform: 'facebook',
+            status: 'PUBLISHED',
+            platform_post_id: 'fb_sql_999',
+            platform_url: 'https://facebook.com/posts/999',
+          },
+        ]
+      );
+
+      const dupRes = await publishingEngine.dispatchPost('sql-dup-post', 'w-sql', { supabaseClient: dupHarness });
+      expect(dupRes.success).toBe(true);
+      expect(dupRes.targetResults[0].platformPostId).toBe('fb_sql_999');
+
+      // Non-existent connector / missing account fails explicitly and never marks PUBLISHED
+      const failRes = await publishingEngine.dispatchPost('sql-missing-acc-post', 'w-sql', { supabaseClient: dupHarness });
+      expect(failRes.success).toBe(false);
+      expect(failRes.overallStatus).toBe('FAILED');
+      expect(dupHarness.posts.find((p) => p.id === 'sql-missing-acc-post')?.status).toBe('FAILED');
+    });
+
+    it('re-queues retryable provider failures with exponential backoff and reaps stale Supabase leases', async () => {
+      const oldIso = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+      const retryHarness = createSupabaseSchedulerHarness([
+        {
+          id: 'sql-retry-post',
+          workspace_id: testWorkspaceId,
+          author_id: '11111111-1111-1111-1111-111111111111',
+          title: 'Rate Limited Post',
+          content: 'Should trigger exponential backoff retry',
+          status: 'PUBLISHING',
+          target_platforms: ['facebook'],
+          media_ids: [],
+          tags: [],
+          retry_count: 0,
+          max_retries: 3,
+          created_at: oldIso,
+          updated_at: new Date().toISOString(),
+        },
+        {
+          id: 'sql-stale-post',
+          workspace_id: testWorkspaceId,
+          author_id: '11111111-1111-1111-1111-111111111111',
+          title: 'Stale SQL Lease',
+          content: 'Stuck past 10 minutes',
+          status: 'PUBLISHING',
+          target_platforms: ['facebook'],
+          media_ids: [],
+          tags: [],
+          retry_count: 1,
+          max_retries: 3,
+          created_at: oldIso,
+          updated_at: oldIso,
+        },
+      ]);
+
+      await tokenManager.saveEncryptedTokens({
+        accountId: 'sa-fb-dur-1',
+        accessToken: 'valid_dur_token',
+        refreshToken: 'valid_dur_refresh',
+      });
+
+      const fbConn = connectorRegistry.get('facebook');
+      const origPublish = fbConn.publishPost.bind(fbConn);
+      fbConn.publishPost = async () => {
+        throw new SocialIntegrationError({
+          message: 'Upstream 429 rate limited',
+          code: 'RATE_LIMITED',
+          platform: 'facebook',
+          isRetryable: true,
+          statusCode: 429,
+        });
+      };
+
+      try {
+        const retryRes = await publishingEngine.dispatchPost('sql-retry-post', 'w-sql', { supabaseClient: retryHarness });
+        expect(retryRes.success).toBe(false);
+        expect(retryRes.overallStatus).toBe('SCHEDULED');
+        expect(retryRes.retryCount).toBe(1);
+        expect(retryRes.nextAttemptAt).toBeDefined();
+        expect(retryHarness.posts.find((p) => p.id === 'sql-retry-post')?.status).toBe('SCHEDULED');
+      } finally {
+        fbConn.publishPost = origPublish;
+      }
+
+      const reapRes = await jobReaper.reapStalePublishingJobsAsync(retryHarness);
+      expect(reapRes.recoveredCount).toBe(1);
+      expect(retryHarness.posts.find((p) => p.id === 'sql-stale-post')?.status).toBe('SCHEDULED');
+      expect(retryHarness.posts.find((p) => p.id === 'sql-stale-post')?.retry_count).toBe(2);
+    });
+
+    it('SchedulerWorker.tick executes durable reaper + claimScheduledPosts without error', async () => {
+      const count = await schedulerWorker.tick();
+      expect(typeof count).toBe('number');
     });
   });
 });

@@ -1,76 +1,307 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { authService, AuthUser } from '@/services/auth';
+'use client';
+
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import {
+  AccessStatus,
+  AuthSession,
+  AuthUser,
+  AutomationCapability,
+  MembershipSummary,
+  authService,
+} from '@/services/auth';
+import { DEFAULT_CAPABILITIES_BY_ROLE } from '@/mocks/team';
+
+export type AuthMode = 'authenticated' | 'demo_sandbox' | 'unauthenticated';
 
 interface AuthContextType {
   user: AuthUser | null;
+  authMode: AuthMode;
+  accessStatus: AccessStatus;
+  membership: MembershipSummary | null;
   isAuthenticated: boolean;
+  isOwnerOrAdmin: boolean;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, fullName: string) => Promise<void>;
-  signOut: () => void;
+  hasCapability: (capability: AutomationCapability) => boolean;
+  signIn: (email: string, password: string) => Promise<AuthSession>;
+  signUp: (email: string, password: string, fullName: string) => Promise<AuthSession>;
+  sendMagicLink: (email: string) => Promise<{ message: string }>;
+  requestPasswordReset: (email: string) => Promise<{ message: string }>;
+  updatePassword: (password: string) => Promise<{ message: string }>;
+  updateProfile: (updates: {
+    fullName?: string;
+    avatarUrl?: string;
+    timezone?: string;
+    preferredTheme?: 'dark' | 'light' | 'system';
+  }) => Promise<void>;
+  completeOAuthCode: (authCode: string) => Promise<AuthSession>;
+  completeSupabaseSession: (accessToken: string, refreshToken?: string) => Promise<AuthSession>;
+  refreshMembership: () => Promise<void>;
+  enterDemoSandbox: () => void;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const SANDBOX_STORAGE_KEY = 'rexora_sandbox_active';
+
+const SANDBOX_USER: AuthUser = {
+  id: '11111111-1111-1111-1111-111111111111',
+  email: 'yuvraj@rexora.io',
+  fullName: 'Yuvraj Verma (Sandbox)',
+  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
+  provider: 'email',
+};
+
+const SANDBOX_MEMBERSHIP: MembershipSummary = {
+  workspaceId: 'ws_summit',
+  workspaceName: 'Summit Agency',
+  workspaceSlug: 'summit-agency',
+  role: 'owner',
+  status: 'approved',
+  permissions: { ...DEFAULT_CAPABILITIES_BY_ROLE.owner },
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [authMode, setAuthMode] = useState<AuthMode>('unauthenticated');
+  const [accessStatus, setAccessStatus] = useState<AccessStatus>('approved');
+  const [membership, setMembership] = useState<MembershipSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const storedUser = authService.getCurrentUser();
-    const storedToken = authService.getAccessToken();
-    if (storedUser && storedToken) {
-      setUser(storedUser);
-    } else {
-      // Seed consistent demo session with valid mock token
-      const demoUser: AuthUser = {
-        id: '11111111-1111-1111-1111-111111111111',
-        email: 'yuvraj@rexora.io',
-        fullName: 'Yuvraj Verma',
-        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
-      };
-      setUser(demoUser);
-      localStorage.setItem('rexora_user', JSON.stringify(demoUser));
-      if (!storedToken) {
-        localStorage.setItem('rexora_access_token', 'demo-token-active-session');
-      }
+  const applySession = useCallback((session: AuthSession) => {
+    try {
+      sessionStorage.removeItem(SANDBOX_STORAGE_KEY);
+    } catch {
+      // ignore
     }
-    setIsLoading(false);
+    setUser(session.user);
+    setAuthMode('authenticated');
+    setAccessStatus(session.accessStatus ?? 'approved');
+    setMembership(session.membership ?? null);
   }, []);
 
-  const signIn = async (email: string, password: string) => {
+  const refreshMembership = useCallback(async () => {
+    const refreshed = await authService.refreshMe();
+    if (refreshed) {
+      setUser(refreshed.user);
+      setAuthMode('authenticated');
+      setAccessStatus(refreshed.accessStatus);
+      setMembership(refreshed.membership);
+    } else {
+      setUser(null);
+      setAuthMode('unauthenticated');
+      setMembership(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const bootstrapSession = async () => {
+      // Purge any legacy forged localStorage token if left behind
+      if (typeof window !== 'undefined' && localStorage.getItem('rexora_access_token') === 'demo-token-active-session') {
+        authService.clearClientState();
+      }
+
+      const isSandbox =
+        typeof window !== 'undefined' && sessionStorage.getItem(SANDBOX_STORAGE_KEY) === '1';
+
+      if (isSandbox) {
+        if (!active) return;
+        setUser(SANDBOX_USER);
+        setAuthMode('demo_sandbox');
+        setAccessStatus('approved');
+        setMembership(SANDBOX_MEMBERSHIP);
+        setIsLoading(false);
+        return;
+      }
+
+      // Restore authenticated session cleanly via GET /auth/session (no 401 noise on unauthenticated visits)
+      try {
+        const sessionInfo = await authService.getBootstrapSession();
+        if (!active) return;
+        if (sessionInfo?.authenticated && sessionInfo.user) {
+          setUser(sessionInfo.user);
+          setAuthMode('authenticated');
+          setAccessStatus(sessionInfo.accessStatus);
+          setMembership(sessionInfo.membership);
+        } else {
+          setUser(null);
+          setAuthMode('unauthenticated');
+          setMembership(null);
+        }
+      } catch {
+        if (!active) return;
+        // Fail closed on verification error: never trust writable localStorage cache as authenticated
+        authService.clearClientState();
+        setUser(null);
+        setAuthMode('unauthenticated');
+        setMembership(null);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    bootstrapSession();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const signIn = async (email: string, password: string): Promise<AuthSession> => {
     setIsLoading(true);
     try {
       const session = await authService.signIn(email, password);
-      setUser(session.user);
+      applySession(session);
+      return session;
     } finally {
       setIsLoading(false);
     }
   };
 
-  const signUp = async (email: string, password: string, fullName: string) => {
+  const signUp = async (email: string, password: string, fullName: string): Promise<AuthSession> => {
     setIsLoading(true);
     try {
       const session = await authService.signUp(email, password, fullName);
-      setUser(session.user);
+      if (!session.requiresEmailConfirmation && session.accessToken) {
+        applySession(session);
+      }
+      return session;
     } finally {
       setIsLoading(false);
     }
   };
 
-  const signOut = () => {
-    authService.signOut();
-    setUser(null);
+  const sendMagicLink = async (email: string) => {
+    setIsLoading(true);
+    try {
+      return await authService.sendMagicLink(email);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const requestPasswordReset = async (email: string) => {
+    setIsLoading(true);
+    try {
+      return await authService.requestPasswordReset(email);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const updatePassword = async (password: string) => {
+    setIsLoading(true);
+    try {
+      return await authService.updatePassword(password);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const updateProfile = async (updates: {
+    fullName?: string;
+    avatarUrl?: string;
+    timezone?: string;
+    preferredTheme?: 'dark' | 'light' | 'system';
+  }) => {
+    const res = await authService.updateProfile(updates);
+    if (res.user) {
+      setUser(res.user);
+    }
+  };
+
+  const completeOAuthCode = useCallback(
+    async (authCode: string): Promise<AuthSession> => {
+      setIsLoading(true);
+      try {
+        const session = await authService.exchangeOAuthCode(authCode);
+        applySession(session);
+        return session;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [applySession]
+  );
+
+  const completeSupabaseSession = useCallback(
+    async (accessToken: string, refreshToken?: string): Promise<AuthSession> => {
+      setIsLoading(true);
+      try {
+        const session = await authService.verifySupabaseSession(accessToken, refreshToken);
+        applySession(session);
+        return session;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [applySession]
+  );
+
+  const enterDemoSandbox = () => {
+    authService.clearClientState();
+    try {
+      sessionStorage.setItem(SANDBOX_STORAGE_KEY, '1');
+    } catch {
+      // ignore
+    }
+    setUser(SANDBOX_USER);
+    setAuthMode('demo_sandbox');
+    setAccessStatus('approved');
+    setMembership(SANDBOX_MEMBERSHIP);
+  };
+
+  const signOut = async () => {
+    try {
+      sessionStorage.removeItem(SANDBOX_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    setUser(null);
+    setAuthMode('unauthenticated');
+    setAccessStatus('approved');
+    setMembership(null);
+    await authService.signOut();
+  };
+
+  const hasCapability = useCallback(
+    (capability: AutomationCapability): boolean => {
+      if (authMode === 'demo_sandbox') return true;
+      if (!membership) return false;
+      if (membership.role === 'owner') return true;
+      return Boolean(membership.permissions?.[capability]);
+    },
+    [authMode, membership]
+  );
+
+  const isOwnerOrAdmin =
+    authMode === 'demo_sandbox' ||
+    membership?.role === 'owner' ||
+    membership?.role === 'admin' ||
+    Boolean(membership?.permissions?.admin_control);
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        authMode,
+        accessStatus,
+        membership,
         isAuthenticated: !!user,
+        isOwnerOrAdmin,
         isLoading,
+        hasCapability,
         signIn,
         signUp,
+        sendMagicLink,
+        requestPasswordReset,
+        updatePassword,
+        updateProfile,
+        completeOAuthCode,
+        completeSupabaseSession,
+        refreshMembership,
+        enterDemoSandbox,
         signOut,
       }}
     >

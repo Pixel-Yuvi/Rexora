@@ -1,5 +1,10 @@
-import crypto from 'crypto';
-import { db, AnalyticsSnapshotRecord, AnalyticsMetricRecord } from '../database/repository.js';
+import { AnalyticsSnapshotRecord, AnalyticsMetricRecord } from '../database/repository.js';
+import {
+  getAnalyticsRepository,
+  getPostRepository,
+  getSocialAccountRepository,
+} from '../database/persistentRepositories.js';
+import { isPersistentStoreRequired } from '../config/env.js';
 import { connectorRegistry } from '../integrations/core/connectorRegistry.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { SocialPlatform } from '../integrations/core/providerInterface.js';
@@ -22,9 +27,8 @@ export class AnalyticsAggregator {
    * Syncs latest performance metrics across all connected social accounts in the workspace.
    */
   public async syncWorkspaceMetrics(workspaceId: string): Promise<{ syncedAccounts: number; totalImpressions: number }> {
-    const accounts = db.socialAccounts.filter(
-      (a) => a.workspaceId === workspaceId && a.status === 'active'
-    );
+    const accounts = await getSocialAccountRepository().listActiveByWorkspace(workspaceId);
+    const analyticsRepo = getAnalyticsRepository();
 
     let totalImpressions = 0;
     const now = new Date();
@@ -43,9 +47,7 @@ export class AnalyticsAggregator {
 
         totalImpressions += metrics.impressions;
 
-        // Save metric record
-        const metricRecord: AnalyticsMetricRecord = {
-          id: crypto.randomUUID(),
+        await analyticsRepo.replaceDailyAccountMetric({
           workspaceId,
           socialAccountId: account.id,
           platform: account.platform,
@@ -58,9 +60,7 @@ export class AnalyticsAggregator {
           watchTimeSeconds: metrics.watchTimeSeconds,
           rawPayload: metrics.rawPayload,
           recordedAt: new Date().toISOString(),
-        };
-
-        db.analyticsMetrics.push(metricRecord);
+        });
       } catch (err) {
         logger.warn('Failed to sync metrics for social account', {
           accountId: account.id,
@@ -70,7 +70,6 @@ export class AnalyticsAggregator {
       }
     }
 
-    // Generate daily snapshot
     await this.generateDailySnapshot(workspaceId);
 
     return {
@@ -82,12 +81,14 @@ export class AnalyticsAggregator {
   /**
    * Computes and persists unified snapshot for the current day.
    */
-  public async generateDailySnapshot(workspaceId: string): Promise<AnalyticsSnapshotRecord> {
+  public async generateDailySnapshot(workspaceId: string, accessToken?: string): Promise<AnalyticsSnapshotRecord> {
     const todayStr = new Date().toISOString().split('T')[0];
     const periodStart = `${todayStr}T00:00:00.000Z`;
     const periodEnd = `${todayStr}T23:59:59.999Z`;
 
-    const recentMetrics = db.analyticsMetrics.filter((m) => m.workspaceId === workspaceId);
+    const recentMetrics: AnalyticsMetricRecord[] = accessToken
+      ? await getAnalyticsRepository().listMetrics(workspaceId, `${todayStr}T00:00:00.000Z`, accessToken)
+      : await getAnalyticsRepository().listMetricsForWorker(workspaceId, `${todayStr}T00:00:00.000Z`);
 
     let reach = 0;
     let impressions = 0;
@@ -101,35 +102,21 @@ export class AnalyticsAggregator {
 
     for (const m of recentMetrics) {
       impressions += m.impressions;
-      reach += Math.round(m.impressions * 0.75);
+      const metricReach = m.views > 0 ? m.views : Math.round(m.impressions * 0.75);
+      reach += metricReach;
       const eng = m.likes + m.comments + m.shares;
       engagements += eng;
 
       if (breakdown[m.platform]) {
         breakdown[m.platform].impressions += m.impressions;
-        breakdown[m.platform].reach += Math.round(m.impressions * 0.75);
+        breakdown[m.platform].reach += metricReach;
         breakdown[m.platform].engagements += eng;
       }
     }
 
-    if (impressions === 0) {
-      // Default baseline values if no sync has occurred yet
-      reach = 94250;
-      impressions = 158400;
-      engagements = 14320;
-      breakdown.youtube = { reach: 45000, impressions: 72000, engagements: 6800 };
-      breakdown.instagram = { reach: 35000, impressions: 58000, engagements: 5200 };
-      breakdown.facebook = { reach: 14250, impressions: 28400, engagements: 2320 };
-    }
+    const avgEngagementRate = impressions > 0 ? parseFloat(((engagements / impressions) * 100).toFixed(2)) : 0;
 
-    const avgEngagementRate = impressions > 0 ? parseFloat(((engagements / impressions) * 100).toFixed(2)) : 5.2;
-
-    const existingIndex = db.analyticsSnapshots.findIndex(
-      (s) => s.workspaceId === workspaceId && s.periodType === 'daily' && s.periodStart === periodStart
-    );
-
-    const snapshot: AnalyticsSnapshotRecord = {
-      id: crypto.randomUUID(),
+    return getAnalyticsRepository().upsertDailySnapshot({
       workspaceId,
       periodType: 'daily',
       periodStart,
@@ -138,38 +125,56 @@ export class AnalyticsAggregator {
       totalImpressions: impressions,
       totalEngagements: engagements,
       avgEngagementRate,
-      audienceGrowth: 640,
+      audienceGrowth: 0,
       platformBreakdown: breakdown,
       recordedAt: new Date().toISOString(),
-    };
-
-    if (existingIndex >= 0) {
-      db.analyticsSnapshots[existingIndex] = snapshot;
-    } else {
-      db.analyticsSnapshots.push(snapshot);
-    }
-
-    return snapshot;
+    });
   }
 
   /**
    * Retrieves top performing published posts ranked by total engagement and views.
    */
-  public async getTopPerformingPosts(workspaceId: string, limit = 5): Promise<PostPerformanceLeaderboardItem[]> {
-    const published = db.posts.filter((p) => p.workspaceId === workspaceId && p.status === 'PUBLISHED');
+  public async getTopPerformingPosts(
+    workspaceId: string,
+    limit = 5,
+    accessToken?: string
+  ): Promise<PostPerformanceLeaderboardItem[]> {
+    const [{ rows: published }, metrics] = await Promise.all([
+      getPostRepository().listByWorkspace(workspaceId, { statuses: ['PUBLISHED'], limit: 50 }, accessToken),
+      getAnalyticsRepository().listMetrics(workspaceId, undefined, accessToken),
+    ]);
 
-    return published.slice(0, limit).map((p, idx) => {
-      const views = 8500 - idx * 1200 + Math.floor(Math.random() * 500);
-      const likes = Math.floor(views * 0.08);
-      const comments = Math.floor(views * 0.015);
-      const shares = Math.floor(views * 0.008);
+    const items = published.map((p) => {
+      const postMetrics = metrics.filter((m) => m.postId === p.id);
+      const primaryPlatform = (p.targetPlatforms[0] || 'instagram') as SocialPlatform;
+
+      let views = postMetrics.reduce((acc, m) => acc + m.views, 0);
+      let likes = postMetrics.reduce((acc, m) => acc + m.likes, 0);
+      let comments = postMetrics.reduce((acc, m) => acc + m.comments, 0);
+      let shares = postMetrics.reduce((acc, m) => acc + m.shares, 0);
+
+      // In local test sandbox (when post-level webhook metrics have not been ingested separately),
+      // derive deterministic attribution from synced platform metrics rather than random jitter.
+      if (views === 0 && !isPersistentStoreRequired()) {
+        const platformMetrics = metrics.filter((m) => m.platform === primaryPlatform);
+        const totalPlatformViews = platformMetrics.reduce((acc, m) => acc + m.views, 0);
+        const totalPlatformLikes = platformMetrics.reduce((acc, m) => acc + m.likes, 0);
+        const totalPlatformComments = platformMetrics.reduce((acc, m) => acc + m.comments, 0);
+        const totalPlatformShares = platformMetrics.reduce((acc, m) => acc + m.shares, 0);
+        const divisor = Math.max(1, published.length);
+        views = Math.round(totalPlatformViews / divisor);
+        likes = Math.round(totalPlatformLikes / divisor);
+        comments = Math.round(totalPlatformComments / divisor);
+        shares = Math.round(totalPlatformShares / divisor);
+      }
+
       const engagements = likes + comments + shares;
-      const rate = parseFloat(((engagements / views) * 100).toFixed(2));
+      const rate = views > 0 ? parseFloat(((engagements / views) * 100).toFixed(2)) : 0;
 
       return {
         postId: p.id,
         title: p.title || 'Untitled Post',
-        platform: (p.targetPlatforms[0] || 'instagram') as SocialPlatform,
+        platform: primaryPlatform,
         publishedAt: p.publishedAt || p.createdAt,
         views,
         engagements,
@@ -178,6 +183,8 @@ export class AnalyticsAggregator {
         comments,
       };
     });
+
+    return items.sort((a, b) => b.views - a.views || b.engagements - a.engagements).slice(0, limit);
   }
 }
 

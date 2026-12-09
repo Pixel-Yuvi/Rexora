@@ -1,7 +1,13 @@
-import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { useDemoStore } from '@/store/demo-store';
+import { API_BASE, authService, type AutomationCapability } from '@/services/auth';
+import { httpNotificationService, httpPostService } from '@/adapters/http-api-adapter';
 import {
   LayoutDashboard,
   BarChart3,
@@ -16,9 +22,11 @@ import {
   FileSpreadsheet,
   History,
   Settings,
+  ShieldCheck,
   ChevronLeft,
   ChevronRight,
   Layers,
+  Clapperboard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -30,45 +38,129 @@ export interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse }) => {
+  const { authMode, isOwnerOrAdmin, hasCapability } = useAuth();
   const { currentWorkspace } = useWorkspace();
-  const { posts, notifications } = useDemoStore();
-  const location = useLocation();
+  const { posts, notifications, accessRequests } = useDemoStore();
+  const pathname = usePathname() || '';
 
-  const pendingApprovalsCount = posts.filter((p) => p.status === 'pending_approval').length;
-  const unreadNotificationsCount = notifications.filter((n) => !n.isRead).length;
+  const isAuthenticated = authMode === 'authenticated';
+  const [liveApprovalsCount, setLiveApprovalsCount] = useState(0);
+  const [livePendingAccessCount, setLivePendingAccessCount] = useState(0);
+  const [liveUnreadNotificationsCount, setLiveUnreadNotificationsCount] = useState(0);
 
-  const navSections = [
+  const canApproveContent = isOwnerOrAdmin || hasCapability('approve_content');
+
+  useEffect(() => {
+    if (!isAuthenticated || !currentWorkspace?.id) {
+      setLiveApprovalsCount(0);
+      setLivePendingAccessCount(0);
+      setLiveUnreadNotificationsCount(0);
+      return;
+    }
+
+    let active = true;
+    const wsId = currentWorkspace.id;
+
+    if (canApproveContent) {
+      httpPostService
+        .listPosts(wsId, { status: 'PENDING_APPROVAL' })
+        .then((items) => {
+          if (active) setLiveApprovalsCount(items.length);
+        })
+        .catch(() => {
+          // ignore sidebar badge fetch failure
+        });
+    }
+
+    httpNotificationService
+      .listNotifications(wsId)
+      .then((res) => {
+        if (active) setLiveUnreadNotificationsCount(res.unreadCount);
+      })
+      .catch(() => {
+        // ignore sidebar badge fetch failure
+      });
+
+    if (isOwnerOrAdmin) {
+      const token = authService.getAccessToken();
+      const headers: Record<string, string> = { 'X-Workspace-ID': wsId };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      fetch(`${API_BASE}/workspaces/${wsId}/admin/overview`, {
+        credentials: 'include',
+        headers,
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (active && json?.data) {
+            setLivePendingAccessCount((json.data.pendingRequests || []).length);
+          }
+        })
+        .catch(() => {
+          // ignore sidebar admin badge fetch failure
+        });
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, currentWorkspace?.id, canApproveContent, isOwnerOrAdmin]);
+
+  const pendingApprovalsCount = isAuthenticated
+    ? liveApprovalsCount
+    : posts.filter((p) => p.status === 'pending_approval').length;
+  const pendingAccessCount = isAuthenticated
+    ? livePendingAccessCount
+    : (accessRequests || []).filter((r) => r.status === 'pending').length;
+  const unreadNotificationsCount = isAuthenticated
+    ? liveUnreadNotificationsCount
+    : notifications.filter((n) => !n.isRead).length;
+
+  type NavItem = {
+    label: string;
+    href: string;
+    icon: typeof LayoutDashboard;
+    badge?: string | number;
+    capability?: AutomationCapability;
+    adminOnly?: boolean;
+  };
+
+  const rawSections: Array<{ title: string; items: NavItem[] }> = [
     {
       title: 'WORKSPACE',
       items: [
         { label: 'Overview', href: `/app/${currentWorkspace.slug}/overview`, icon: LayoutDashboard },
-        { label: 'Analytics', href: `/app/${currentWorkspace.slug}/analytics`, icon: BarChart3 },
+        { label: 'Analytics', href: `/app/${currentWorkspace.slug}/analytics`, icon: BarChart3, capability: 'view_analytics' },
+        { label: 'Connected Accounts', href: `/app/${currentWorkspace.slug}/accounts`, icon: Share2, capability: 'manage_channels' },
       ],
     },
     {
       title: 'PUBLISHING',
       items: [
-        { label: 'Content Studio', href: `/app/${currentWorkspace.slug}/studio`, icon: PenSquare },
-        { label: 'Posts Repository', href: `/app/${currentWorkspace.slug}/posts`, icon: Layers },
+        { label: 'Content Studio', href: `/app/${currentWorkspace.slug}/studio`, icon: PenSquare, capability: 'publish_posts' },
         { label: 'Content Calendar', href: `/app/${currentWorkspace.slug}/calendar`, icon: Calendar },
+        { label: 'Posts Repository', href: `/app/${currentWorkspace.slug}/posts`, icon: Layers },
         {
           label: 'Approvals',
           href: `/app/${currentWorkspace.slug}/approvals`,
           icon: FileCheck2,
           badge: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
+          capability: 'approve_content',
         },
-      ],
-    },
-    {
-      title: 'SOCIAL',
-      items: [
-        { label: 'Connected Accounts', href: `/app/${currentWorkspace.slug}/accounts`, icon: Share2 },
       ],
     },
     {
       title: 'ASSETS',
       items: [
-        { label: 'Media Library', href: `/app/${currentWorkspace.slug}/media`, icon: FolderOpen },
+        { label: 'Media Library', href: `/app/${currentWorkspace.slug}/media`, icon: FolderOpen, capability: 'manage_media' },
+        {
+          label: 'Creative Studio',
+          href: `/app/${currentWorkspace.slug}/creative-studio`,
+          icon: Clapperboard,
+          badge: 'WebCodecs',
+          capability: 'use_creative_studio',
+        },
       ],
     },
     {
@@ -76,23 +168,41 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
       items: [
         { label: 'Team', href: `/app/${currentWorkspace.slug}/team`, icon: Users2 },
         { label: 'Team Chat', href: `/app/${currentWorkspace.slug}/chat`, icon: MessageSquare, badge: 'Live' },
-      ],
-    },
-    {
-      title: 'MANAGEMENT',
-      items: [
         {
           label: 'Notifications',
           href: `/app/${currentWorkspace.slug}/notifications`,
           icon: Bell,
           badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
         },
-        { label: 'Reports', href: `/app/${currentWorkspace.slug}/reports`, icon: FileSpreadsheet },
         { label: 'Activity Log', href: `/app/${currentWorkspace.slug}/activity`, icon: History },
+      ],
+    },
+    {
+      title: 'MANAGEMENT',
+      items: [
+        { label: 'Reports', href: `/app/${currentWorkspace.slug}/reports`, icon: FileSpreadsheet, capability: 'view_analytics' },
+        {
+          label: 'Admin Control',
+          href: `/app/${currentWorkspace.slug}/admin`,
+          icon: ShieldCheck,
+          badge: pendingAccessCount > 0 ? pendingAccessCount : undefined,
+          adminOnly: true,
+        },
         { label: 'Settings', href: `/app/${currentWorkspace.slug}/settings`, icon: Settings },
       ],
     },
   ];
+
+  const navSections = rawSections
+    .map((sec) => ({
+      ...sec,
+      items: sec.items.filter((item) => {
+        if (item.adminOnly && !isOwnerOrAdmin) return false;
+        if (item.capability && !isOwnerOrAdmin && !hasCapability(item.capability)) return false;
+        return true;
+      }),
+    }))
+    .filter((sec) => sec.items.length > 0);
 
   return (
     <aside
@@ -104,24 +214,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
     >
       {/* Brand Header */}
       <div className="flex h-16 items-center px-4 border-b border-border/80 justify-between">
-        <NavLink
-          to={`/app/${currentWorkspace.slug}/overview`}
+        <Link
+          href={`/app/${currentWorkspace.slug}/overview`}
           className="flex items-center gap-2.5 overflow-hidden focus:outline-hidden"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-crimson/10 border border-brand-crimson/30">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-elevated border border-border">
             <img src="/assets/branding/rexora-mark.svg" alt="Rexora" className="h-5 w-5" />
           </div>
           {!isCollapsed && (
             <div className="flex flex-col">
-              <span className="font-heading font-bold text-sm tracking-wide text-foreground leading-none">
-                REXORA
+              <span className="font-heading font-semibold text-sm tracking-tight text-foreground leading-none">
+                Rexora
               </span>
               <span className="text-[10px] font-mono text-muted tracking-tight mt-0.5">
-                v1.2.0 • Pro
+                Studio Workspace
               </span>
             </div>
           )}
-        </NavLink>
+        </Link>
 
         {/* Collapse toggle */}
         <button
@@ -138,23 +248,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
         {navSections.map((section, idx) => (
           <div key={idx} className="space-y-1">
             {!isCollapsed && (
-              <h3 className="px-3 text-[10px] font-mono font-semibold tracking-wider text-muted uppercase mb-1">
+              <h3 className="px-3 text-[10px] font-mono font-medium tracking-wider text-muted/80 uppercase mb-1">
                 {section.title}
               </h3>
             )}
             <div className="space-y-0.5">
               {section.items.map((item) => {
                 const Icon = item.icon;
-                const isActive = location.pathname.startsWith(item.href);
+                const isActive = pathname.startsWith(item.href);
 
                 const linkContent = (
-                  <NavLink
-                    to={item.href}
+                  <Link
+                    href={item.href}
                     className={cn(
-                      'group flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150',
+                      'group flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors duration-150',
                       isActive
-                        ? 'bg-primary/10 text-primary font-semibold'
-                        : 'text-muted hover:bg-surface-elevated hover:text-foreground',
+                        ? 'bg-surface-active text-foreground font-semibold border border-border'
+                        : 'text-muted hover:bg-surface-elevated/80 hover:text-foreground border border-transparent',
                       isCollapsed && 'justify-center px-0'
                     )}
                   >
@@ -177,7 +287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
                         )}
                       </div>
                     )}
-                  </NavLink>
+                  </Link>
                 );
 
                 if (isCollapsed) {
@@ -198,8 +308,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
       {/* Sidebar Footer with Workspace info */}
       {!isCollapsed && (
         <div className="p-3 border-t border-border/80 bg-surface/40">
-          <div className="flex items-center gap-2 p-2 rounded-lg bg-surface-elevated/60 border border-border/40">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="flex items-center gap-2.5 p-2 rounded-lg bg-surface-elevated/60 border border-border/60">
+            <div className="w-2 h-2 rounded-full bg-primary shrink-0" />
             <div className="flex flex-col min-w-0">
               <span className="text-[11px] font-semibold text-foreground truncate">
                 {currentWorkspace.name}

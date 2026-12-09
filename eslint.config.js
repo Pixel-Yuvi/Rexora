@@ -6,6 +6,17 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
 
 export default [
+  {
+    ignores: [
+      '.next/**',
+      'dist/**',
+      'out/**',
+      'server/**',
+      'playwright-report/**',
+      'reference-downloads/**',
+      'next-env.d.ts',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

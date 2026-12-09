@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rexora — 30s Motion Graphic Video Player</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05090B;
+    --card: #0A1415;
+    --border: #1B3231;
+    --teal: #23C7AD;
+    --teal-lit: #5EF4DE;
+    --fg: #F5FAF9;
+    --muted: #92A8A4;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: radial-gradient(circle at 50% 120%, rgba(35, 199, 173, 0.15) 0%, var(--bg) 60%);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--fg);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .header {
+    text-align: center; margin-bottom: 24px;
+  }
+  .brand-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--teal);
+    background: rgba(35, 199, 173, 0.1); border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 20px; margin-bottom: 12px;
+  }
+  .title {
+    font-size: 38px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px;
+  }
+  .player-box {
+    width: 100%; max-width: 1120px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(35, 199, 173, 0.15);
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+  }
+  video {
+    width: 100%; height: auto; display: block;
+    aspect-ratio: 16/9;
+    background: #000;
+  }
+  .actions {
+    display: flex; gap: 16px; justify-content: center; margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 26px; border-radius: 12px;
+    font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--teal), #14B88A);
+    color: #030809;
+    box-shadow: 0 8px 24px rgba(35, 199, 173, 0.35);
+  }
+  .btn-secondary {
+    background: #101E1F; border: 1px solid var(--border);
+    color: #FFF;
+  }
+  .btn:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand-badge">REXORA // PROMO SHOWCASE 2026</div>
+    <h1 class="title">Rexora Official Product Promo</h1>
+    <p style="color: var(--muted); font-size: 16px;">1280&times;720 HD H.264 MP4 &middot; Real App Screenshots &middot; Ready to Post Online</p>
+  </div>
+
+  <div class="player-box">
+    <video src="rexora-promo.mp4" autoplay loop controls playsinline poster="assets/promo/01-dark-overview.png"></video>
+  </div>
+
+  <div class="actions">
+    <a href="rexora-promo.mp4" download="rexora-promo.mp4" class="btn btn-primary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download MP4 Promo Video
+    </a>
+    <a href="rexora-promo.html" class="btn btn-secondary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Open Live HTML Motion Cut
+    </a>
+    <a href="rexora-motion.webm" download class="btn btn-secondary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Vector Motion WebM
+    </a>
+  </div>
+</body>
+</html>

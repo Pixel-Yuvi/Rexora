@@ -1,7 +1,8 @@
-import { db, WorkspaceInvitationRecord, WorkspaceMemberRecord } from '../database/repository.js';
+import { WorkspaceInvitationRecord } from '../database/repository.js';
+import { getInvitationRepository } from '../database/persistentRepositories.js';
 import { WorkspaceRole } from '../types/auth.js';
 import { generateSecureToken, hashToken } from '../utils/crypto.js';
-import { BadRequestError, NotFoundError } from '../utils/problemDetails.js';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/problemDetails.js';
 
 export interface CreateInvitationResult {
   invitation: WorkspaceInvitationRecord;
@@ -13,27 +14,34 @@ export class InvitationService {
   async createInvitation(params: {
     workspaceId: string;
     invitedBy: string;
+    actorRole?: WorkspaceRole;
     email: string;
     role: WorkspaceRole;
+    accessToken?: string;
   }): Promise<CreateInvitationResult> {
+    if (params.role === 'owner') {
+      throw new ForbiddenError('Cannot create invitations with the owner role.');
+    }
+    if (params.role === 'admin' && params.actorRole && params.actorRole !== 'owner') {
+      throw new ForbiddenError('Only the Workspace Owner can invite members with the admin role.');
+    }
+
     const rawToken = generateSecureToken(32);
     const tokenHash = hashToken(rawToken);
-
-    // 7-day expiration
     const expiresAt = new Date(Date.now() + 7 * 86400000).toISOString();
 
-    const record: WorkspaceInvitationRecord = {
-      id: crypto.randomUUID(),
-      workspaceId: params.workspaceId,
-      invitedBy: params.invitedBy,
-      email: params.email.toLowerCase(),
-      role: params.role,
-      tokenHash,
-      expiresAt,
-      createdAt: new Date().toISOString(),
-    };
-
-    db.invitations.push(record);
+    const repo = getInvitationRepository();
+    const record = await repo.create(
+      {
+        workspaceId: params.workspaceId,
+        invitedBy: params.invitedBy,
+        email: params.email.trim().toLowerCase(),
+        role: params.role,
+        tokenHash,
+        expiresAt,
+      },
+      params.accessToken
+    );
 
     return {
       invitation: record,
@@ -43,8 +51,12 @@ export class InvitationService {
   }
 
   async verifyInvitation(rawToken: string): Promise<WorkspaceInvitationRecord> {
-    const tokenHash = hashToken(rawToken);
-    const invitation = db.invitations.find((inv) => inv.tokenHash === tokenHash);
+    if (!rawToken || !rawToken.trim()) {
+      throw new NotFoundError('Invalid invitation token or invite no longer exists');
+    }
+    const tokenHash = hashToken(rawToken.trim());
+    const repo = getInvitationRepository();
+    const invitation = await repo.findByTokenHash(tokenHash);
 
     if (!invitation) {
       throw new NotFoundError('Invalid invitation token or invite no longer exists');
@@ -65,47 +77,43 @@ export class InvitationService {
     return invitation;
   }
 
-  async acceptInvitation(rawToken: string, userId: string): Promise<{ workspaceId: string; role: WorkspaceRole }> {
+  async acceptInvitation(
+    rawToken: string,
+    userId: string,
+    userEmail?: string,
+    accessToken?: string
+  ): Promise<{ workspaceId: string; role: WorkspaceRole }> {
     const invitation = await this.verifyInvitation(rawToken);
 
-    // Create or update workspace member
-    const existingMember = db.members.find(
-      (m) => m.workspaceId === invitation.workspaceId && m.userId === userId
-    );
+    // SEC-05: Strict non-empty verified email match required
+    const normalizedUserEmail = (userEmail || '').trim().toLowerCase();
+    if (!normalizedUserEmail || invitation.email.trim().toLowerCase() !== normalizedUserEmail) {
+      throw new ForbiddenError('Invitation email does not match your authenticated account');
+    }
 
-    if (existingMember) {
-      existingMember.role = invitation.role;
-    } else {
-      const newMember: WorkspaceMemberRecord = {
-        id: crypto.randomUUID(),
+    const repo = getInvitationRepository();
+    return repo.acceptAtomic(
+      {
+        invitationId: invitation.id,
+        tokenHash: invitation.tokenHash,
         workspaceId: invitation.workspaceId,
         userId,
+        userEmail: normalizedUserEmail,
         role: invitation.role,
-        createdAt: new Date().toISOString(),
-      };
-      db.members.push(newMember);
-    }
-
-    invitation.acceptedAt = new Date().toISOString();
-
-    return {
-      workspaceId: invitation.workspaceId,
-      role: invitation.role,
-    };
-  }
-
-  async revokeInvitation(invitationId: string, workspaceId: string): Promise<void> {
-    const invite = db.invitations.find((i) => i.id === invitationId && i.workspaceId === workspaceId);
-    if (!invite) {
-      throw new NotFoundError('Invitation record not found');
-    }
-    invite.revokedAt = new Date().toISOString();
-  }
-
-  async listPending(workspaceId: string): Promise<WorkspaceInvitationRecord[]> {
-    return db.invitations.filter(
-      (i) => i.workspaceId === workspaceId && !i.acceptedAt && !i.revokedAt
+        invitedBy: invitation.invitedBy,
+      },
+      accessToken
     );
+  }
+
+  async revokeInvitation(invitationId: string, workspaceId: string, accessToken?: string): Promise<void> {
+    const repo = getInvitationRepository();
+    await repo.revoke(invitationId, workspaceId, accessToken);
+  }
+
+  async listPending(workspaceId: string, accessToken?: string): Promise<WorkspaceInvitationRecord[]> {
+    const repo = getInvitationRepository();
+    return repo.listPending(workspaceId, accessToken);
   }
 }
 

@@ -4,8 +4,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8821',
     workspaceId: 'ws_summit',
-    authorId: 'usr_elena',
-    authorName: 'Elena Rostova',
+    authorId: 'usr_yuvraj',
+    authorName: 'Yuvraj',
     authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'The new alpine series drops tomorrow at dawn. Engineered for extremes, built for the summit. #alpinelife #outdoorclimbing #rexora',
     mediaUrls: [
@@ -28,8 +28,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8822',
     workspaceId: 'ws_summit',
-    authorId: 'usr_david',
-    authorName: 'David Kim',
+    authorId: 'usr_adhyayan',
+    authorName: 'Adhyayan',
     authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Testing the ultra-light ripstop windproof shell at 14,000 feet in the Rockies. Zero draft penetration. #rockies #gearreview #verticalclimb',
     mediaUrls: [
@@ -52,8 +52,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8823',
     workspaceId: 'ws_summit',
-    authorId: 'usr_marcus',
-    authorName: 'Marcus Vance',
+    authorId: 'usr_utkarsh',
+    authorName: 'Utkarsh',
     authorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Weekend expedition announcement! Check our bio link for the winter pack list and hydration protocol. #summitapparel #wintertrail #trekking',
     mediaUrls: [
@@ -77,8 +77,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8824',
     workspaceId: 'ws_summit',
-    authorId: 'usr_sarah',
-    authorName: 'Sarah Jenkins',
+    authorId: 'usr_kshitij',
+    authorName: 'Kshitij',
     authorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Glacier traverse training video now live on YouTube! Learn how 3-point ice anchoring saves lives. #glacierclimbing #iceclimbing #mountaineering',
     mediaUrls: [
@@ -100,8 +100,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8825',
     workspaceId: 'ws_summit',
-    authorId: 'usr_priya',
-    authorName: 'Priya Sharma',
+    authorId: 'usr_utkarsh',
+    authorName: 'Utkarsh',
     authorAvatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Sunrise over Mont Blanc captured with the Apex Pro camera rig. What summit is on your bucket list this season? #montblanc #alps #summitvibes',
     mediaUrls: [
@@ -124,8 +124,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8826',
     workspaceId: 'ws_summit',
-    authorId: 'usr_elena',
-    authorName: 'Elena Rostova',
+    authorId: 'usr_yuvraj',
+    authorName: 'Yuvraj',
     authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Craftsmanship in every millimeter. Our new aerospace titanium carabiners weigh 38% less than traditional alloy. #titanium #climbequipment #gearporn',
     mediaUrls: [
@@ -146,8 +146,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8827',
     workspaceId: 'ws_summit',
-    authorId: 'usr_david',
-    authorName: 'David Kim',
+    authorId: 'usr_adhyayan',
+    authorName: 'Adhyayan',
     authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Customer appreciation giveaway: We are gifting 3 lucky followers the complete Winter Expedition Kit. Tag 2 climbing buddies to enter! #giveaway #climbinggear',
     mediaUrls: [
@@ -170,8 +170,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8828',
     workspaceId: 'ws_summit',
-    authorId: 'usr_marcus',
-    authorName: 'Marcus Vance',
+    authorId: 'usr_utkarsh',
+    authorName: 'Utkarsh',
     authorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Basecamp dusk at 12,000 feet. Fire, tea, and route planning for tomorrow morning summit assault. #basecamp #nightsky #alpineadventure',
     mediaUrls: [
@@ -196,8 +196,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8829',
     workspaceId: 'ws_summit',
-    authorId: 'usr_priya',
-    authorName: 'Priya Sharma',
+    authorId: 'usr_utkarsh',
+    authorName: 'Utkarsh',
     authorAvatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Trail running intervals on vertical granite. Tested the new hydration vest ergonomics. No bounce, zero friction. #trailrunning #skyrunning #endurance',
     mediaUrls: [
@@ -219,8 +219,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8830',
     workspaceId: 'ws_summit',
-    authorId: 'usr_david',
-    authorName: 'David Kim',
+    authorId: 'usr_adhyayan',
+    authorName: 'Adhyayan',
     authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Livestream Q&A tomorrow: Ask our lead gear designers anything about cold weather thermal layering. #askusanything #geartech',
     mediaUrls: [],
@@ -242,8 +242,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8831',
     workspaceId: 'ws_summit',
-    authorId: 'usr_sarah',
-    authorName: 'Sarah Jenkins',
+    authorId: 'usr_kshitij',
+    authorName: 'Kshitij',
     authorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Early concept draft: Winter Solstice brand film announcement teaser. Needs executive sign-off on music rights.',
     mediaUrls: [],
@@ -262,8 +262,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8832',
     workspaceId: 'ws_summit',
-    authorId: 'usr_elena',
-    authorName: 'Elena Rostova',
+    authorId: 'usr_yuvraj',
+    authorName: 'Yuvraj',
     authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Summit Series 2027 R&D Sneak Peek. Feedback loop closed.',
     mediaUrls: [],

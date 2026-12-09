@@ -1,55 +1,144 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, ImagePlus, Send, Clock, CheckCircle2, AlertCircle, X, Hash } from 'lucide-react';
+import { useAnimeStagger } from '@/lib/motion';
+import { Sparkles, ImagePlus, Send, Clock, CheckCircle2, AlertCircle, X, Hash, Wand2 } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
-import { useDemoStore } from '@/store/demo-store';
+import { useWorkspacePosts } from '@/hooks/useWorkspacePosts';
+import { useWorkspaceMedia } from '@/hooks/useWorkspaceMedia';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { DevicePreviewSimulator } from '@/components/composer/DevicePreviewSimulator';
+import { StudioAssistantPanel } from '@/components/composer/StudioAssistantPanel';
 import { MediaPickerModal } from '@/components/media/MediaPickerModal';
 import type { SocialPlatform } from '@/types/channels';
 import type { MediaAsset } from '@/mocks';
 
 export const ContentStudioPage: React.FC = () => {
-  const { createPost } = useDemoStore();
+  const { createPost, updatePost, getPostById, isAuthenticated } = useWorkspacePosts();
+  const { getMediaById } = useWorkspaceMedia();
   const { currentWorkspace } = useWorkspace();
   const { addToast } = useToast();
+  const searchParams = useSearchParams();
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [caption, setCaption] = useState(
     'The new alpine series drops tomorrow at dawn. Engineered for extremes, built for the summit. #alpinelife #outdoorclimbing #rexora'
   );
+  const [platformOverrides, setPlatformOverrides] = useState<
+    Partial<Record<SocialPlatform, { customCaption?: string }>>
+  >({});
+  const [editorTab, setEditorTab] = useState<'master' | SocialPlatform>('master');
+  const [aiTone, setAiTone] = useState<'launch' | 'executive' | 'punchy' | 'educational'>('launch');
   const [firstComment, setFirstComment] = useState('#climbing #gearporn #mountaineering #hardshell');
   const [selectedPlatforms, setSelectedPlatforms] = useState<SocialPlatform[]>(['instagram', 'youtube']);
   const [activePreviewPlatform, setActivePreviewPlatform] = useState<SocialPlatform>('instagram');
-  const [attachedMedia, setAttachedMedia] = useState<MediaAsset | null>({
-    id: 'media_01',
-    workspaceId: 'ws_summit',
-    title: 'Alpine Peak Sunrise 4K',
-    filename: 'alpine-peak-sunrise.jpg',
-    fileType: 'image',
-    mimeType: 'image/jpeg',
-    sizeBytes: 3450000,
-    width: 3840,
-    height: 2160,
-    aspectRatio: '16:9',
-    url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1600&auto=format&fit=crop&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
-    tags: ['landscape', 'mountain'],
-    usedInPostIds: [],
-    createdAt: '2026-11-01T09:30:00Z',
-  });
-  const [scheduleDate, setScheduleDate] = useState('2026-11-15');
+  const [attachedMedia, setAttachedMedia] = useState<MediaAsset | null>(() =>
+    isAuthenticated
+      ? null
+      : {
+          id: 'media_01',
+          workspaceId: 'ws_summit',
+          title: 'Alpine Peak Sunrise 4K',
+          filename: 'alpine-peak-sunrise.jpg',
+          fileType: 'image',
+          mimeType: 'image/jpeg',
+          sizeBytes: 3450000,
+          width: 3840,
+          height: 2160,
+          aspectRatio: '16:9',
+          url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1600&auto=format&fit=crop&q=80',
+          thumbnailUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
+          tags: ['landscape', 'mountain'],
+          usedInPostIds: [],
+          createdAt: '2026-11-01T09:30:00Z',
+        }
+  );
+  const [scheduleDate, setScheduleDate] = useState(() =>
+    isAuthenticated ? new Date().toISOString().slice(0, 10) : '2026-11-15'
+  );
   const [scheduleTime, setScheduleTime] = useState('18:00');
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useAnimeStagger(pageRef, '[data-anime-stagger]', []);
+
+  const hydratedPostRef = useRef<string | null>(null);
+  const hydratedMediaForPostRef = useRef<string | null>(null);
+
+  // Pick up handoff media generated in Creative Studio (?mediaId=...)
+  useEffect(() => {
+    const mediaId = searchParams?.get('mediaId');
+    if (mediaId) {
+      const found = getMediaById(mediaId);
+      if (found) {
+        setAttachedMedia(found);
+      }
+    }
+  }, [searchParams, getMediaById]);
+
+  // Load existing post (?postId=...) when editing
+  useEffect(() => {
+    const postId = searchParams?.get('postId');
+    if (postId) {
+      let cancelled = false;
+      getPostById(postId)
+        .then((existing) => {
+          if (cancelled || !existing) return;
+          if (hydratedPostRef.current !== postId) {
+            hydratedPostRef.current = postId;
+            setEditingPostId(existing.id);
+            setCaption(existing.masterCaption);
+            if (existing.platformOverrides) {
+              setPlatformOverrides(existing.platformOverrides);
+            }
+            if (existing.targetChannels?.length) {
+              const nextPlatforms = existing.targetChannels.map((c) => c.platform);
+              setSelectedPlatforms(nextPlatforms);
+              setActivePreviewPlatform(nextPlatforms[0]!);
+            }
+            if (existing.scheduledAt) {
+              const d = new Date(existing.scheduledAt);
+              if (!Number.isNaN(d.getTime())) {
+                setScheduleDate(d.toISOString().slice(0, 10));
+                setScheduleTime(d.toISOString().slice(11, 16));
+              }
+            }
+          }
+          const existingMediaId = existing.mediaUrls?.[0];
+          if (existingMediaId && hydratedMediaForPostRef.current !== postId) {
+            const mediaFound = getMediaById(existingMediaId);
+            if (mediaFound) {
+              hydratedMediaForPostRef.current = postId;
+              setAttachedMedia(mediaFound);
+            }
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setSaveError(err instanceof Error ? err.message : 'Unable to load draft from database.');
+          }
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [searchParams, getPostById, getMediaById]);
 
   const togglePlatform = (p: SocialPlatform) => {
     setSelectedPlatforms((prev) => {
       const next = prev.includes(p) ? prev.filter((item) => item !== p) : [...prev, p];
       if (next.length > 0 && !next.includes(activePreviewPlatform)) {
         setActivePreviewPlatform(next[0]!);
+      }
+      if (editorTab !== 'master' && !next.includes(editorTab)) {
+        setEditorTab('master');
       }
       return next.length === 0 ? [p] : next;
     });
@@ -62,117 +151,179 @@ export const ContentStudioPage: React.FC = () => {
     facebook: 63206,
   };
 
-  const activeLimit = Math.min(...selectedPlatforms.map((p) => limits[p]));
-  const isOverLimit = caption.length > activeLimit;
+  const getEffectiveCaption = (platform: SocialPlatform): string =>
+    platformOverrides[platform]?.customCaption ?? caption;
+
+  const activeEditorText = editorTab === 'master' ? caption : getEffectiveCaption(editorTab);
+  const activeLimit =
+    editorTab === 'master'
+      ? Math.min(...selectedPlatforms.map((p) => limits[p]))
+      : limits[editorTab];
+  const isOverLimit = activeEditorText.length > activeLimit;
+
+  // Platform capability validation warnings (real-time compliance check)
+  const capabilityWarnings: string[] = [];
+  if (selectedPlatforms.includes('youtube') && attachedMedia?.fileType !== 'video') {
+    capabilityWarnings.push('YouTube requires a video or Shorts upload — attach a video clip before live dispatch.');
+  }
+  if (selectedPlatforms.includes('instagram') && !attachedMedia) {
+    capabilityWarnings.push('Instagram Feed & Reels require at least one image or video asset.');
+  }
 
   const hashtagPresets = ['#alpinelife', '#summitgear', '#outdooradventure', '#extremeclimb', '#rexora'];
 
-  const addHashtag = (tag: string) => {
-    if (!caption.includes(tag)) {
-      setCaption((prev) => (prev ? `${prev} ${tag}` : tag));
+  const setActiveEditorText = (nextVal: string) => {
+    if (editorTab === 'master') {
+      setCaption(nextVal);
+    } else {
+      setPlatformOverrides((prev) => ({
+        ...prev,
+        [editorTab]: { ...prev[editorTab], customCaption: nextVal },
+      }));
     }
   };
 
-  const handleAiHook = () => {
-    const hooks = [
-      '\n\n🔥 Pro tip: High-altitude breathability separates summit gear from standard layers. Tap the bio for our lab tests.',
-      '\n\n⛰️ Question for the community: What is your #1 summit goal for 2027? Drop your dream coordinates below 👇',
-      '\n\n⚡ Engineered with ripstop micro-mesh and sealed storm zips. Ready for zero-visibility ascents.',
-    ];
-    const picked = hooks[Math.floor(Math.random() * hooks.length)];
-    setCaption((prev) => prev + picked);
+  const addHashtag = (tag: string) => {
+    if (!activeEditorText.includes(tag)) {
+      setActiveEditorText(activeEditorText ? `${activeEditorText} ${tag}` : tag);
+    }
+  };
+
+  const handleAiAssist = (mode: 'hook' | 'adapt_all' | 'tighten') => {
+    const firstSentence = caption.split(/[.!?]/)[0]?.trim() || 'Campaign Release';
+    const toneLead = {
+      launch: 'Now Live:',
+      executive: 'Strategic Briefing:',
+      punchy: 'Ship faster.',
+      educational: 'Field Breakdown:',
+    }[aiTone];
+
+    if (mode === 'hook') {
+      const hookLine = `${toneLead} ${firstSentence} — engineered for measurable reach.`;
+      setActiveEditorText(`${hookLine}\n\n${activeEditorText}`);
+      addToast({ type: 'info', title: 'AI Hook Added', message: `Applied '${aiTone}' opening hook.` });
+      return;
+    }
+
+    if (mode === 'tighten') {
+      setActiveEditorText(`${toneLead} ${firstSentence}. #rexora #launch`);
+      addToast({ type: 'info', title: 'Copy Tightened', message: 'Condensed draft into high-velocity punchy copy.' });
+      return;
+    }
+
+    setPlatformOverrides({
+      instagram: {
+        customCaption: `${toneLead} ${caption}\n\nSave this drop for your next sprint. #reels #rexora`,
+      },
+      youtube: {
+        customCaption: `${toneLead} ${caption}\n\n00:00 Launch Overview\n00:20 Field Performance\n\nSubscribe for weekly dispatches.`,
+      },
+      facebook: {
+        customCaption: `${toneLead} ${caption}\n\nShare your team workflow takeaways below.`,
+      },
+    });
     addToast({
-      type: 'info',
-      title: 'AI Hook Added',
-      message: 'Generated dynamic engagement hook based on alpine campaign tone.',
+      type: 'success',
+      title: 'Platform Variations Generated',
+      message: 'Adapted copy for Instagram, YouTube, and Facebook tabs.',
     });
   };
 
-  const handleSaveDraft = () => {
+  const buildPostPayload = (status: 'draft' | 'pending_approval' | 'scheduled') => {
+    const overridesWithComments: Partial<
+      Record<SocialPlatform, { customCaption?: string; firstComment?: string }>
+    > = {};
+    for (const p of selectedPlatforms) {
+      const existing = platformOverrides[p];
+      if (existing?.customCaption || (firstComment.trim() && p === 'instagram')) {
+        overridesWithComments[p] = {
+          ...(existing || {}),
+          ...(p === 'instagram' && firstComment.trim() ? { firstComment: firstComment.trim() } : {}),
+        };
+      }
+    }
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const mediaRefs = attachedMedia
+      ? [isAuthenticated && uuidPattern.test(attachedMedia.id) ? attachedMedia.id : attachedMedia.url]
+      : [];
+
+    return {
+      masterCaption: caption,
+      platformOverrides: overridesWithComments,
+      mediaUrls: isAuthenticated && attachedMedia && !uuidPattern.test(attachedMedia.id) ? [] : mediaRefs,
+      thumbnailUrl: attachedMedia ? attachedMedia.thumbnailUrl : undefined,
+      status,
+      scheduledAt: status === 'draft' ? undefined : `${scheduleDate}T${scheduleTime}:00Z`,
+      targetChannels: selectedPlatforms.map((p) => ({
+        channelId: `chan_${p}_1`,
+        platform: p,
+        handle: p === 'youtube' ? '@SummitHQ' : p === 'instagram' ? '@summitgear' : 'SummitApparelPage',
+      })),
+    };
+  };
+
+  const persistStudioPost = async (status: 'draft' | 'pending_approval' | 'scheduled') => {
+    setSaveError(null);
+    if (!caption.trim() || caption.trim().length < 5) {
+      const msg = 'Enter at least 5 characters of post copy before saving.';
+      setSaveError(msg);
+      addToast({ type: 'error', title: 'Caption Required', message: msg });
+      return;
+    }
+
     setIsSubmitting(true);
-    setTimeout(() => {
-      createPost({
-        masterCaption: caption,
-        mediaUrls: attachedMedia ? [attachedMedia.url] : [],
-        thumbnailUrl: attachedMedia ? attachedMedia.thumbnailUrl : undefined,
-        status: 'draft',
-        targetChannels: selectedPlatforms.map((p) => ({
-          channelId: `chan_${p}_1`,
-          platform: p,
-          handle: p === 'youtube' ? '@SummitHQ' : p === 'instagram' ? '@summitgear' : 'SummitApparelPage',
-        })),
-      });
-      setIsSubmitting(false);
+    try {
+      const payload = buildPostPayload(status);
+      const saved = editingPostId
+        ? await updatePost(editingPostId, payload)
+        : await createPost(payload);
+      setEditingPostId(saved.id);
+      const actualStatus = saved.status || status;
       addToast({
         type: 'success',
-        title: 'Draft Saved',
-        message: 'Post successfully saved to Drafts and synchronized with your workspace.',
+        title:
+          actualStatus === 'draft'
+            ? editingPostId
+              ? 'Draft Updated'
+              : 'Draft Saved'
+            : actualStatus === 'pending_approval'
+              ? 'Submitted for Approval'
+              : 'Post Scheduled',
+        message: isAuthenticated
+          ? `Saved to PostgreSQL (${saved.id.slice(0, 8)}…) as ${actualStatus.toUpperCase()}.`
+          : status === 'draft'
+            ? 'Post and platform variations saved to Drafts.'
+            : status === 'pending_approval'
+              ? 'Post dispatched to Approvals Gateway with platform overrides.'
+              : `Scheduled for ${scheduleDate} at ${scheduleTime} (${currentWorkspace.timezone || 'Asia/Kolkata'}).`,
       });
-    }, 400);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Database save failed.';
+      setSaveError(msg);
+      addToast({ type: 'error', title: 'Save Failed', message: msg });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSaveDraft = () => {
+    void persistStudioPost('draft');
   };
 
   const handleSubmitForReview = () => {
-    if (!caption.trim()) {
-      addToast({ type: 'error', title: 'Caption Required', message: 'Please enter post copy before submitting.' });
-      return;
-    }
-    setIsSubmitting(true);
-    setTimeout(() => {
-      createPost({
-        masterCaption: caption,
-        mediaUrls: attachedMedia ? [attachedMedia.url] : [],
-        thumbnailUrl: attachedMedia ? attachedMedia.thumbnailUrl : undefined,
-        status: 'pending_approval',
-        scheduledAt: `${scheduleDate}T${scheduleTime}:00Z`,
-        targetChannels: selectedPlatforms.map((p) => ({
-          channelId: `chan_${p}_1`,
-          platform: p,
-          handle: p === 'youtube' ? '@SummitHQ' : p === 'instagram' ? '@summitgear' : 'SummitApparelPage',
-        })),
-      });
-      setIsSubmitting(false);
-      addToast({
-        type: 'success',
-        title: 'Submitted for Approval',
-        message: 'Post dispatched to Approvals Gateway. Reviewers have been notified.',
-      });
-    }, 400);
+    void persistStudioPost('pending_approval');
   };
 
   const handleSchedulePost = () => {
-    if (!caption.trim()) {
-      addToast({ type: 'error', title: 'Caption Required', message: 'Please enter post copy before scheduling.' });
-      return;
-    }
-    setIsSubmitting(true);
-    setTimeout(() => {
-      createPost({
-        masterCaption: caption,
-        mediaUrls: attachedMedia ? [attachedMedia.url] : [],
-        thumbnailUrl: attachedMedia ? attachedMedia.thumbnailUrl : undefined,
-        status: 'scheduled',
-        scheduledAt: `${scheduleDate}T${scheduleTime}:00Z`,
-        targetChannels: selectedPlatforms.map((p) => ({
-          channelId: `chan_${p}_1`,
-          platform: p,
-          handle: p === 'youtube' ? '@SummitHQ' : p === 'instagram' ? '@summitgear' : 'SummitApparelPage',
-        })),
-      });
-      setIsSubmitting(false);
-      addToast({
-        type: 'success',
-        title: 'Post Scheduled',
-        message: `Scheduled for ${scheduleDate} at ${scheduleTime} (${currentWorkspace.timezone || 'Asia/Kolkata'}).`,
-      });
-    }, 400);
+    void persistStudioPost('scheduled');
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-sans">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             Content Studio & Composer
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
@@ -205,10 +356,20 @@ export const ContentStudioPage: React.FC = () => {
             className="gap-1.5 shadow-sm"
           >
             <Clock className="h-3.5 w-3.5" />
-            Schedule Post
+            {isSubmitting ? 'Saving...' : 'Schedule Post'}
           </Button>
         </div>
       </div>
+
+      {saveError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-2.5 text-xs font-mono text-danger flex items-center gap-2"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{saveError}</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* COMPOSER FORM (7 cols) */}
@@ -259,44 +420,149 @@ export const ContentStudioPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          {/* Master Caption Textarea */}
+          {/* Master & Per-Platform Override Composer */}
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <div>
-                <CardTitle className="text-sm font-semibold">Master Caption</CardTitle>
-                <CardDescription>Universal text adapted to each network</CardDescription>
+            <CardHeader className="pb-2 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-sm font-semibold">
+                    {editorTab === 'master' ? 'Master Caption' : `${editorTab.toUpperCase()} Custom Variation`}
+                  </CardTitle>
+                  <CardDescription>
+                    {editorTab === 'master'
+                      ? 'Universal draft inherited by channels unless overridden'
+                      : `Channel-specific override (${limits[editorTab].toLocaleString()} char limit)`}
+                  </CardDescription>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <select
+                    value={aiTone}
+                    onChange={(e) => setAiTone(e.target.value as typeof aiTone)}
+                    aria-label="AI tone"
+                    className="px-2 py-1 rounded-lg border border-border bg-surface-elevated text-[11px] font-mono text-foreground"
+                  >
+                    <option value="launch">Tone: Launch</option>
+                    <option value="executive">Tone: Executive</option>
+                    <option value="punchy">Tone: Punchy</option>
+                    <option value="educational">Tone: Educational</option>
+                  </select>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleAiAssist('hook')}
+                    className="text-xs text-primary gap-1 hover:bg-primary/10"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    AI Hook
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleAiAssist('adapt_all')}
+                    className="text-xs gap-1"
+                  >
+                    <Wand2 className="h-3.5 w-3.5 text-primary" />
+                    Adapt All Channels
+                  </Button>
+                </div>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleAiHook}
-                className="text-xs text-primary gap-1.5 hover:bg-primary/10"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                AI Hook Suggestions
-              </Button>
+
+              {/* Mixpost-inspired Master + Per-Platform Tabs */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-border/60">
+                <button
+                  type="button"
+                  onClick={() => setEditorTab('master')}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    editorTab === 'master'
+                      ? 'bg-primary text-primary-foreground font-semibold'
+                      : 'bg-surface-elevated text-muted hover:text-foreground'
+                  }`}
+                >
+                  Master Draft
+                </button>
+                {selectedPlatforms.map((p) => {
+                  const hasCustom = Boolean(platformOverrides[p]?.customCaption);
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => {
+                        setEditorTab(p);
+                        setActivePreviewPlatform(p);
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-medium capitalize transition-colors flex items-center gap-1.5 ${
+                        editorTab === p
+                          ? 'bg-primary text-primary-foreground font-semibold'
+                          : 'bg-surface-elevated text-muted hover:text-foreground'
+                      }`}
+                    >
+                      <span>{p}</span>
+                      {hasCustom && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Custom variation active" />
+                      )}
+                    </button>
+                  );
+                })}
+                {editorTab !== 'master' && platformOverrides[editorTab]?.customCaption && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPlatformOverrides((prev) => {
+                        const copy = { ...prev };
+                        delete copy[editorTab];
+                        return copy;
+                      })
+                    }
+                    className="ml-auto text-[11px] font-mono text-muted hover:text-danger"
+                  >
+                    Reset to Master
+                  </button>
+                )}
+              </div>
             </CardHeader>
+
             <CardContent className="space-y-3">
               <Textarea
                 placeholder="Compose captivating caption, announcement, or question..."
-                value={caption}
-                onChange={(e) => setCaption(e.target.value)}
+                value={activeEditorText}
+                onChange={(e) => setActiveEditorText(e.target.value)}
                 className="min-h-[140px] text-sm leading-relaxed"
               />
+
+              {/* Capability Compliance Warnings */}
+              {capabilityWarnings.length > 0 && (
+                <div className="p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs space-y-1">
+                  {capabilityWarnings.map((warn) => (
+                    <div key={warn} className="flex items-start gap-2">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <span>{warn}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Character Limit and Counter */}
               <div className="flex items-center justify-between text-xs font-mono">
                 <div className="flex items-center gap-2">
                   <span className={isOverLimit ? 'text-danger font-bold' : 'text-muted'}>
-                    {caption.length} / {activeLimit.toLocaleString()} characters
+                    {activeEditorText.length} / {activeLimit.toLocaleString()} characters
                   </span>
                   {isOverLimit && (
                     <span className="text-danger flex items-center gap-1 font-sans text-[11px]">
-                      <AlertCircle className="w-3.5 h-3.5" /> Exceeds {selectedPlatforms[0]} limit
+                      <AlertCircle className="w-3.5 h-3.5" /> Exceeds limit
                     </span>
                   )}
                 </div>
-                <span className="text-muted text-[11px]">Markdown & Hashtags supported</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleAiAssist('tighten')}
+                  className="h-6 px-2 text-[11px] text-muted hover:text-primary"
+                >
+                  Tighten Copy
+                </Button>
               </div>
 
               {/* Hashtag Quick Chips */}
@@ -318,6 +584,21 @@ export const ContentStudioPage: React.FC = () => {
                   ))}
                 </div>
               </div>
+
+              {/* Assistant-UI Inspired Interactive Drafting Thread */}
+              <StudioAssistantPanel
+                activeTone={aiTone}
+                currentCaption={activeEditorText}
+                onApplyCaption={(nextText) => {
+                  setActiveEditorText(nextText);
+                  addToast({
+                    type: 'success',
+                    title: 'Draft Applied',
+                    message: 'Updated editor copy from Studio Assistant.',
+                  });
+                }}
+                onAdaptAll={() => handleAiAssist('adapt_all')}
+              />
             </CardContent>
           </Card>
 
@@ -413,12 +694,59 @@ export const ContentStudioPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-elevated border border-border text-xs">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-muted">Optimal engagement window recommended for your followers:</span>
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-surface-elevated border border-border text-xs">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
+                    <span className="text-muted">Best-time competitor slots:</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { label: '09:00 Peak', val: '09:00' },
+                      { label: '18:00 Reels Rush', val: '18:00' },
+                      { label: '20:30 Shorts Prime', val: '20:30' },
+                    ].map((slot) => (
+                      <button
+                        key={slot.val}
+                        type="button"
+                        onClick={() => setScheduleTime(slot.val)}
+                        className={`px-2 py-0.5 rounded font-mono text-[10px] border transition-colors ${
+                          scheduleTime === slot.val
+                            ? 'bg-primary text-background border-primary font-semibold'
+                            : 'bg-surface border-border text-muted hover:text-foreground'
+                        }`}
+                      >
+                        {slot.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <span className="font-mono font-semibold text-primary">18:00 – 19:30</span>
+
+                {/* One-click Viral Hashtag Vault (Buffer/Later feature) */}
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="text-muted font-mono flex items-center gap-1 mr-1">
+                    <Hash className="w-3 h-3 text-primary" />
+                    Hashtag Packs:
+                  </span>
+                  {[
+                    { name: 'Creator Shorts', tags: '#shorts #creator #aitools #viralclips' },
+                    { name: 'Podcast Hook', tags: '#podcastclips #founders #growth #mindset' },
+                    { name: 'SaaS Launch', tags: '#saas #productlaunch #buildinpublic #tech' },
+                  ].map((pack) => (
+                    <button
+                      key={pack.name}
+                      type="button"
+                      onClick={() =>
+                        setCaption((prev) =>
+                          prev.includes(pack.tags) ? prev : `${prev.trim()} ${pack.tags}`
+                        )
+                      }
+                      className="px-2 py-0.5 rounded-md border border-border bg-surface-elevated text-muted hover:text-foreground text-[10px] font-mono"
+                    >
+                      + {pack.name}
+                    </button>
+                  ))}
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -464,7 +792,7 @@ export const ContentStudioPage: React.FC = () => {
 
           <DevicePreviewSimulator
             platform={activePreviewPlatform}
-            caption={caption}
+            caption={getEffectiveCaption(activePreviewPlatform)}
             mediaUrls={attachedMedia ? [attachedMedia.url] : []}
             accountHandle={
               activePreviewPlatform === 'youtube'

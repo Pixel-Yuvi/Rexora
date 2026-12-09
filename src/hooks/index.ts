@@ -1,3 +1,5 @@
+'use client';
+
 export * from './useMediaQuery';
 export * from './useDrawer';
 export * from './useKeyboardShortcuts';

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -14,12 +16,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { PresenceCluster } from '@/components/collaboration/PresenceCluster';
 import { NotificationCenterDrawer } from '@/components/collaboration/NotificationCenterDrawer';
 import { useNotifications } from '@/hooks/useNotifications';
+import { Badge } from '@/components/ui/badge';
+import { useProfileCustomization } from '@/lib/profile-customization';
+import { getAvatarFrameStyle } from '@/components/profile/DiscordProfileCard';
+import { ProfileCustomizerModal } from '@/components/profile/ProfileCustomizerModal';
 
 export interface TopHeaderProps {
   onToggleSidebar?: () => void;
@@ -29,9 +36,23 @@ export interface TopHeaderProps {
 export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
   const [commandOpen, setCommandOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const navigate = useNavigate();
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const router = useRouter();
   const { currentWorkspace } = useWorkspace();
+  const { user, authMode, signOut } = useAuth();
   const { unreadCount } = useNotifications(currentWorkspace.id);
+  const { getProfile } = useProfileCustomization();
+  const profileKey = user?.id || 'usr_yuvraj';
+  const customProfile = getProfile(profileKey, user?.fullName || (authMode === 'demo_sandbox' ? 'Yuvraj' : 'Member'), user?.avatarUrl);
+  const displayName = user?.fullName || customProfile.displayName || 'Member';
+  const displayEmail = user?.email || (authMode === 'demo_sandbox' ? 'yuvraj@rexora.io' : '');
+  const avatarSrc = customProfile.avatarUrl || user?.avatarUrl;
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
 
   useKeyboardShortcuts({
     onToggleCommandPalette: () => setCommandOpen((prev) => !prev),
@@ -41,21 +62,21 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
     <>
       <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-background/85 px-4 md:px-6 backdrop-blur-md transition-colors">
         {/* Left Section: Workspace Switcher + Breadcrumbs */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 shrink-0">
           <WorkspaceSwitcher />
           <div className="hidden sm:block h-4 w-px bg-border" />
-          <div className="hidden sm:block">
+          <div className="hidden xl:block">
             <Breadcrumbs />
           </div>
         </div>
 
         {/* Center: Command Palette Trigger & Realtime Presence */}
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-3 min-w-0">
           <button
             onClick={() => setCommandOpen(true)}
             aria-label="Search everything"
             aria-keyshortcuts="Control+K Meta+K"
-            className="flex h-9 w-64 items-center justify-between rounded-lg border border-border bg-surface px-3 text-xs text-muted hover:border-primary/40 hover:bg-surface-elevated transition-colors"
+            className="flex h-9 w-44 xl:w-52 items-center justify-between rounded-lg border border-border bg-surface px-3 text-xs text-muted hover:border-primary/40 hover:bg-surface-elevated transition-colors whitespace-nowrap"
           >
             <span className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" />
@@ -66,18 +87,47 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
             </kbd>
           </button>
 
-          <PresenceCluster channelName={`workspace:${currentWorkspace.id}`} />
+          <PresenceCluster
+            channelName={`workspace:${currentWorkspace.id}`}
+            currentUser={
+              authMode === 'authenticated' && user
+                ? {
+                    userId: user.id,
+                    name: displayName,
+                    avatar: avatarSrc || '',
+                    role: currentWorkspace.role,
+                    activeSection: 'Workspace',
+                  }
+                : undefined
+            }
+          />
         </div>
 
-        {/* Right Section: Header Action + Theme + Notifications + User Avatar */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Right Section: Sandbox Indicator + Header Action + Theme + Notifications + User Avatar */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {authMode === 'demo_sandbox' && (
+            <button
+              type="button"
+              onClick={() => router.push('/login')}
+              title="Viewing Interactive Demo Sandbox — click to Sign In"
+              className="hidden md:inline-flex items-center shrink-0"
+            >
+              <Badge
+                variant="outline"
+                className="text-[10px] font-mono whitespace-nowrap border-border bg-surface-elevated text-muted hover:text-foreground"
+              >
+                SANDBOX MODE
+              </Badge>
+            </button>
+          )}
+
           {headerAction || (
             <Button
               size="sm"
-              onClick={() => navigate(`/app/${currentWorkspace.slug}/studio`)}
-              className="gap-1.5 shadow-sm"
+              onClick={() => router.push(`/app/${currentWorkspace.slug}/studio`)}
+              className="gap-1.5 shadow-sm whitespace-nowrap shrink-0"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline">Create Post</span>
             </Button>
           )}
@@ -107,34 +157,42 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               aria-label="Open user profile menu"
               className="focus:outline-none rounded-full ring-offset-background focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
-              <Avatar
-                fallback="SJ"
-                size="sm"
-                className="cursor-pointer ring-1 ring-border hover:ring-primary/50 transition-all"
-              />
+              <div
+                className="rounded-full"
+                style={getAvatarFrameStyle(customProfile.avatarEffect)}
+              >
+                <Avatar
+                  src={avatarSrc}
+                  alt={displayName}
+                  fallback={initials || 'RX'}
+                  size="sm"
+                  className="cursor-pointer border-0"
+                />
+              </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>
                 <div className="flex flex-col space-y-1">
-                  <p className="text-xs font-semibold text-foreground">Sarah Jenkins</p>
-                  <p className="text-[10px] text-muted font-mono">sarah@summitagency.com</p>
+                  <p className="text-xs font-semibold text-foreground">{displayName}</p>
+                  <p className="text-[10px] text-muted font-mono">{displayEmail}</p>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate('/settings/profile')}>
-                Profile Settings
+              <DropdownMenuItem onClick={() => setProfileModalOpen(true)}>
+                Customize Avatar &amp; Banner
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate('/settings/security')}>
-                Security & 2FA
+              <DropdownMenuItem onClick={() => router.push(`/app/${currentWorkspace.slug}/settings`)}>
+                Profile &amp; Workspace Settings
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate(`/app/${currentWorkspace.slug}/settings`)}>
-                Workspace Configuration
+              <DropdownMenuItem onClick={() => router.push('/login')}>
+                {authMode === 'demo_sandbox' ? 'Sign In with Account' : 'Switch Account'}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-danger focus:text-danger cursor-pointer"
-                onClick={() => {
-                  alert('Session signed out.');
+                onClick={async () => {
+                  await signOut();
+                  router.push('/login');
                 }}
               >
                 Sign Out
@@ -149,6 +207,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
         isOpen={notificationsOpen}
         onClose={() => setNotificationsOpen(false)}
         workspaceId={currentWorkspace.id}
+      />
+      <ProfileCustomizerModal
+        open={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        profileId={user?.id || 'usr_yuvraj'}
       />
     </>
   );

@@ -16,7 +16,10 @@ export class YouTubeConnector implements ISocialConnector {
   private clientId: string;
   private clientSecret: string;
 
-  constructor(clientId = 'mock-google-client-id', clientSecret = 'mock-google-client-secret') {
+  constructor(
+    clientId = process.env.GOOGLE_CLIENT_ID || 'mock-google-client-id',
+    clientSecret = process.env.GOOGLE_CLIENT_SECRET || 'mock-google-client-secret'
+  ) {
     this.clientId = clientId;
     this.clientSecret = clientSecret;
   }
@@ -72,7 +75,7 @@ export class YouTubeConnector implements ISocialConnector {
       scopes: ['youtube.upload', 'youtube.readonly', 'yt-analytics.readonly'],
       platformAccountId: 'UC_rexora_official',
       accountName: 'Rexora Studios',
-      avatarUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=120',
+      avatarUrl: undefined,
       accountType: 'channel',
       metadata: {
         channelId: 'UC_rexora_official',

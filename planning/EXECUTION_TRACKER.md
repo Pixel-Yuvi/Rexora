@@ -1,32 +1,38 @@
 # REXORA — Execution Tracker
 
 **Project:** REXORA  
-**Engine:** GSD Core v1.20.1  
-**Runtime:** Google Antigravity 2.0  
-**Last Updated:** 2026-11-10  
+**Active Path:** `C:\Users\Yuvraj\Desktop\Project\Rexora`  
+**Engine:** GSD Core Active | **Gravitas:** Active (`gravitas_core_detected: true` verified 2026-12-07)  
+**Last Audited:** 2026-12-07 (**Phase B Completed & Locally Verified; preserves Phase A & Nov 2026 historical logs below**)
+
+> **Phase B Authentication, Persistence & Tenant Security Update (`2026-12-07`):** Completed across [PHASE_B_EXECUTION_REPORT.md](../PHASE_B_EXECUTION_REPORT.md), [PHASE_B_VERIFICATION_REPORT.md](../PHASE_B_VERIFICATION_REPORT.md), [PHASE_B_DATA_MODEL_AND_AUTH_AUDIT.md](../PHASE_B_DATA_MODEL_AND_AUTH_AUDIT.md), [PHASE_B_SUPABASE_ARCHITECTURE.md](../PHASE_B_SUPABASE_ARCHITECTURE.md), [PHASE_B_RLS_AND_TENANT_SECURITY_REPORT.md](../PHASE_B_RLS_AND_TENANT_SECURITY_REPORT.md), [PHASE_B_API_PERSISTENCE_REPORT.md](../PHASE_B_API_PERSISTENCE_REPORT.md), [PHASE_B_FRONTEND_INTEGRATION_MATRIX.md](../PHASE_B_FRONTEND_INTEGRATION_MATRIX.md), and [PHASE_B_MIGRATION_AND_DATA_SAFETY.md](../PHASE_B_MIGRATION_AND_DATA_SAFETY.md). Post-final-edit verified: Server `tsc` (`0`), Server Jest `11/11` (`81/81`), Root `tsc` (`0`), ESLint (`0`), `npm run build` (`0`), Playwright (`54 passed, 2 skipped`), Gravitas `doctor.py` (`0`), `npm audit` `0` criticals (Root `2`, Server `20`). Live Postgres RLS execution remains **BLOCKED** locally (no Docker), and zero remote Supabase mutations or Netlify deployments were performed.
+
+> **Phase A Stabilisation Update (`2026-12-06`):** Completed critical remediation without deployment across [PHASE_A_EXECUTION_REPORT.md](../PHASE_A_EXECUTION_REPORT.md), [PHASE_A_ARCHITECTURE_BASELINE.md](../PHASE_A_ARCHITECTURE_BASELINE.md), [PHASE_A_SECURITY_REVIEW.md](../PHASE_A_SECURITY_REVIEW.md), [PHASE_A_DEPENDENCY_SECURITY_REPORT.md](../PHASE_A_DEPENDENCY_SECURITY_REPORT.md), [FFMPEG_LICENSE_AND_DISTRIBUTION_DECISION.md](../FFMPEG_LICENSE_AND_DISTRIBUTION_DECISION.md), [PHASE_A_REPOSITORY_HYGIENE_REPORT.md](../PHASE_A_REPOSITORY_HYGIENE_REPORT.md), and [PHASE_A_VERIFICATION_REPORT.md](../PHASE_A_VERIFICATION_REPORT.md). Post-edit verified: Server Jest `10/10` (`74/74`), Server & Root `tsc --noEmit` (`EXIT=0`), ESLint (`EXIT=0`), `npm run build` (`EXIT=0`), Netlify scheduler harness (`EXIT=0`), Playwright (`48 passed, 2 skipped`), and `npm audit` criticals reduced `2 -> 0`. Live Netlify deployment intentionally withheld for Phase B authorization.
+
+> **Audit Correction Notice:** Direct inspection on `2026-11-11` found **38.5% weighted true SaaS readiness** (~85% interactive frontend demo prototype). Checklists in Sections 2–12 below remain preserved as historical 2026-11-09/10 logs alongside the corrected reality table below; see [../PROJECT_STATUS_REPORT.md](../PROJECT_STATUS_REPORT.md) and [../DEVELOPMENT_MILESTONE_STATUS.md](../DEVELOPMENT_MILESTONE_STATUS.md).
 
 ---
 
-## 1. Master Stage Progress Overview
+## 1. Master Stage Progress Overview (Audited 2026-11-11)
 
-| Stage | Name | Target Deliverables | Status | Blockers / Dependencies | Next Action |
-| :---: | :--- | :--- | :---: | :---: | :--- |
-| **00** | **Bootstrap & Skill Intelligence** | Workspace audit, GSD setup, 20-skill research, UI UX Pro Max install, 16 prompts | **PASSED & VERIFIED (100%)** | None | Stage 00 Complete |
-| **01** | **Product Discovery & Requirements** | Market positioning, competitor analysis, personas, scoped PRD | **PASSED & VERIFIED (100%)** | Stage 00 Complete | Stage 01 Complete |
-| **02** | **Design Reverse Engineering** | Aniq-UI analysis, layout tokens, dashboard breakdown | **PASSED & VERIFIED (100%)** | References Ingested | Stage 02 Complete |
-| **03** | **Brand Identity & Design System** | Universal Bull Logo integration, color tokens, typography | **PASSED & VERIFIED (100%)** | Stage 02 Complete | Stage 03 Complete |
-| **04** | **Information Architecture & Journeys** | Site map, user flows, route definitions | **PASSED & VERIFIED (100%)** | Stage 03 Complete | Stage 04 Complete |
-| **05** | **Frontend Foundation** | React 19 + Vite + TS + Tailwind shell | **PASSED & VERIFIED (100%)** | Stage 04 Complete | Stage 05 Complete |
-| **06** | **Interactive Frontend Implementation** | Complete dashboard, tables, bento analytics | **PASSED & VERIFIED (100%)** | Stage 05 Complete | Stage 06 Complete |
-| **07** | **Animation, Accessibility & Visual QA** | Motion transitions, WCAG 2.2 AA audit, Playwright tests | **PASSED & VERIFIED (100%)** | Stage 06 Complete | Stage 07 Complete |
-| **08** | **Node.js & Express Backend** | Express TypeScript server, middleware, error handling | **PASSED & VERIFIED (100%)** | Part 01 Consolidation | Final Part 01 Complete |
-| **09** | **Supabase Schema & Migrations** | PostgreSQL DDL, foreign keys, RLS security policies | **PASSED & VERIFIED (100%)** | Part 01 Consolidation | Final Part 01 Complete |
-| **10** | **Authentication & RBAC** | Supabase Auth, JWT verification, role-based guards | **PASSED & VERIFIED (100%)** | Part 01 Consolidation | Final Part 01 Complete |
-| **11** | **Core Backend APIs & Storage** | Media upload to Supabase Storage, CRUD endpoints | **PASSED & VERIFIED (100%)** | Part 01 Consolidation | Final Part 01 Complete |
-| **12** | **Realtime & Collaboration** | Supabase Realtime channels, presence tracking | **PASSED & VERIFIED (100%)** | Part 02 Consolidation | Final Part 02 Complete |
-| **13** | **Social Platform Integrations** | YouTube, Instagram, Facebook OAuth & API wrappers | **PASSED & VERIFIED (100%)** | Part 02 Consolidation | Final Part 02 Complete |
-| **14** | **Publishing & Scheduler Engine** | Job queue, retry backoff, post state machine | **PASSED & VERIFIED (100%)** | Part 02 Consolidation | Final Part 02 Complete |
-| **15** | **Production Hardening & Deployment** | Netlify build & deploy, security headers, E2E suite | **PASSED & VERIFIED (100%)** | Final Part 03 Complete | Production Cleared & Ready |
+| Stage | Name | Target Deliverables | Audited Reality Status | Blockers / Gaps Identified | Next Action |
+| :---: | :--- | :--- | :---: | :--- | :--- |
+| **00** | **Bootstrap & Skill Intelligence** | Workspace audit, GSD setup, skills, Gravitas Golden Rule | **PARTIAL / BLOCKED** | Gravitas NOT installed; `.agents/gsd-core/package.json` & `.planning/ROADMAP.md` missing; `PROJECT.md` at Stage 00 | Re-open IDE on relocated path & install Gravitas |
+| **01** | **Product Discovery & Requirements** | Market positioning, personas, PRD, `.planning/REQUIREMENTS.md` | **DOCS COMPLETE / UNRECONCILED** | 0/40 v1 requirements checked off (`Pending`) | Reconcile `.planning/REQUIREMENTS.md` |
+| **02** | **Design Reverse Engineering** | Aniq-UI analysis, layout tokens, dashboard breakdown | **SPEC COMPLETE** | None | Maintain spec alignment |
+| **03** | **Brand Identity & Design System** | Universal Bull Logo, color tokens, typography | **COMPLETE** | None | Maintain tokens |
+| **04** | **Information Architecture & Journeys** | Site map, user flows, route definitions | **SPEC COMPLETE (Scope Reduced)** | 30-screen spec vs 14 routes implemented | Document login/onboarding routes |
+| **05** | **Frontend Foundation** | React 19 + Vite + TS + Tailwind shell | **COMPLETE WITH DRIFT** | `AGENTS.md`/`ARCHITECTURE.md` cite `client/`; `REQUIREMENTS` cites monorepo | Reconcile architecture docs |
+| **06** | **Interactive Frontend Implementation** | Complete dashboard, tables, bento analytics | **DEMO COMPLETE (Browser-Only)** | `useDemoStore()` only; `src/pages/*` & `client/src/pages/*` absent; `createWorkspace` fails to save; `ReportsPage` hardcoded | Wire `HttpApiAdapter` & fix workspace creation |
+| **07** | **Animation, Accessibility & Visual QA** | Motion transitions, WCAG 2.2 AA audit, Playwright tests | **IMPLEMENTED / CLI UNVERIFIED** | Shell CLI checks blocked by stale host CWD | Re-run Playwright, tsc & eslint on active path |
+| **08** | **Node.js & Express Backend** | Express TypeScript server, middleware, error handling | **IN-MEMORY SCAFFOLD** | `InMemoryDatabase` RAM arrays; `/ready` hardcoded `'connected'`; `AnalyticsService` fake/random | Replace RAM arrays with Postgres data access |
+| **09** | **Supabase Schema & Migrations** | PostgreSQL DDL, foreign keys, RLS security policies | **SQL ON DISK / 0% CORE WIRING** | Zero CRUD queries Postgres; `chat_channels`/`chat_messages` RLS leaks `is_private`; remote DB unverified | Verify remote DB & patch SQL RLS gaps |
+| **10** | **Authentication & RBAC** | Supabase Auth, JWT verification, role-based guards | **CRITICAL & HIGH GAPS** | Client auto-seeds `demo-token-active-session`; server hardcodes `'password123'`; IDOR on `/social/accounts/:id/refresh`; invite email bypass | Wire Supabase GoTrue & fix IDOR / RBAC |
+| **11** | **Core Backend APIs & Storage** | Media upload to Supabase Storage, CRUD endpoints | **PARTIAL / IN-MEMORY** | `confirmUpload` stores RAM-only metadata; missing `activity_logs`/`settings`/`tasks` routes | Persist `media_assets` & add missing APIs |
+| **12** | **Realtime & Collaboration** | Supabase Realtime channels, presence tracking, chat | **DEMO + IN-MEMORY / PRIVACY LEAK** | UI chat auto-bot 1.4s; private chat channels unprotected; `listMembers` hardcodes emails | Add `chat_channel_members` + wire Realtime |
+| **13** | **Social Platform Integrations** | YouTube, Instagram, Facebook OAuth & API wrappers | **CRYPTO DONE / MOCK CONNECTORS** | Connectors make 0 HTTP calls; missing Google/Meta env vars in `env.ts`; live UI shows Simulation banner | Implement real Google & Meta HTTP connectors |
+| **14** | **Publishing & Scheduler Engine** | Job queue, retry backoff, post state machine, Netlify cron | **BROKEN IN PRODUCTION (`502`)** | Uses JS array filter not `SKIP LOCKED`; Netlify `scheduler.mjs` crashes every 5m (`missing dotenv`) | Fix Netlify bundling & SQL `SKIP LOCKED` |
+| **15** | **Production Hardening & Deployment** | Netlify build & deploy, security headers, E2E suite | **FAILED PRODUCTION GATE** | Live SPA is demo-only; `scheduler` returns `502`; `netlify.toml` vs `_redirects` drift; GitHub MCP auth failed | Fix P0s, unify config, verify live build/tests |
 
 ---
 

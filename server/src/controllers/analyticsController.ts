@@ -1,11 +1,16 @@
 import { Request, Response, NextFunction } from 'express';
+import { z } from 'zod';
 import { analyticsService } from '../services/analyticsService.js';
 import { analyticsAggregator } from '../services/analyticsAggregator.js';
+import { getWorkspaceId } from '../utils/workspaceHelper.js';
+
+const daysQuerySchema = z.coerce.number().int().min(1).max(90).default(7);
+const limitQuerySchema = z.coerce.number().int().min(1).max(50).default(5);
 
 export async function getSummary(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const workspaceId = req.workspace?.workspaceId || (req.headers['x-workspace-id'] as string);
-    const summary = await analyticsService.getSummary(workspaceId);
+    const workspaceId = getWorkspaceId(req);
+    const summary = await analyticsService.getSummary(workspaceId, req.accessToken);
     res.status(200).json({ data: summary });
   } catch (err) {
     next(err);
@@ -14,9 +19,9 @@ export async function getSummary(req: Request, res: Response, next: NextFunction
 
 export async function getTrends(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const workspaceId = req.workspace?.workspaceId || (req.headers['x-workspace-id'] as string);
-    const days = req.query.days ? parseInt(req.query.days as string, 10) : 7;
-    const trends = await analyticsService.getTrends(workspaceId, days);
+    const workspaceId = getWorkspaceId(req);
+    const days = daysQuerySchema.parse(req.query.days);
+    const trends = await analyticsService.getTrends(workspaceId, days, req.accessToken);
     res.status(200).json({ data: trends });
   } catch (err) {
     next(err);
@@ -25,8 +30,8 @@ export async function getTrends(req: Request, res: Response, next: NextFunction)
 
 export async function getBreakdown(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const workspaceId = req.workspace?.workspaceId || (req.headers['x-workspace-id'] as string);
-    const breakdown = await analyticsService.getPlatformBreakdown(workspaceId);
+    const workspaceId = getWorkspaceId(req);
+    const breakdown = await analyticsService.getPlatformBreakdown(workspaceId, req.accessToken);
     res.status(200).json({ data: breakdown });
   } catch (err) {
     next(err);
@@ -35,9 +40,9 @@ export async function getBreakdown(req: Request, res: Response, next: NextFuncti
 
 export async function getLeaderboard(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const workspaceId = req.workspace?.workspaceId || (req.headers['x-workspace-id'] as string);
-    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 5;
-    const leaderboard = await analyticsAggregator.getTopPerformingPosts(workspaceId, limit);
+    const workspaceId = getWorkspaceId(req);
+    const limit = limitQuerySchema.parse(req.query.limit);
+    const leaderboard = await analyticsAggregator.getTopPerformingPosts(workspaceId, limit, req.accessToken);
     res.status(200).json({ data: leaderboard });
   } catch (err) {
     next(err);
@@ -46,7 +51,7 @@ export async function getLeaderboard(req: Request, res: Response, next: NextFunc
 
 export async function syncMetrics(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const workspaceId = req.workspace?.workspaceId || (req.headers['x-workspace-id'] as string);
+    const workspaceId = getWorkspaceId(req);
     const result = await analyticsAggregator.syncWorkspaceMetrics(workspaceId);
     res.status(200).json({ data: result, message: 'Analytics metrics synced successfully' });
   } catch (err) {

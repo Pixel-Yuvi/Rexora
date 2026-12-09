@@ -1,8 +1,17 @@
-export type Theme = 'dark' | 'light' | 'system';
+export type Theme = 'dark' | 'amoled' | 'light' | 'system';
+export type ResolvedTheme = 'dark' | 'amoled' | 'light';
+export type GradientTheme = 'sage' | 'emerald-crimson' | 'emerald' | 'crimson' | 'none';
+export type GradientIntensity = 'subtle' | 'vivid';
 
 export interface ThemeContextType {
   theme: Theme;
-  resolvedTheme: 'dark' | 'light';
+  resolvedTheme: ResolvedTheme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
+  gradientTheme: GradientTheme;
+  setGradientTheme: (preset: GradientTheme) => void;
+  gradientIntensity: GradientIntensity;
+  setGradientIntensity: (intensity: GradientIntensity) => void;
+  gradientAnimated: boolean;
+  setGradientAnimated: (animated: boolean) => void;
 }

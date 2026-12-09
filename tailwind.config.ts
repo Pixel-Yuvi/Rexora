@@ -3,8 +3,10 @@ import type { Config } from 'tailwindcss';
 export default {
   darkMode: 'class',
   content: [
-    './index.html',
-    './src/**/*.{js,ts,jsx,tsx}',
+    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/features/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/lib/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
@@ -29,6 +31,7 @@ export default {
         primary: {
           DEFAULT: 'var(--color-primary)',
           strong: 'var(--color-primary-strong)',
+          foreground: 'var(--color-primary-foreground)',
         },
         secondary: 'var(--color-secondary)',
         success: 'var(--color-success)',
@@ -44,8 +47,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        heading: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
+        sans: ['var(--font-sans)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderRadius: {
         sm: '4px',
@@ -57,8 +61,8 @@ export default {
         full: '9999px',
       },
       boxShadow: {
-        'specular-teal': '0 0 20px -2px rgba(35, 199, 173, 0.25)',
-        'specular-glow': '0 0 35px -5px rgba(20, 184, 166, 0.20)',
+        'specular-teal': '0 0 0 1px rgba(94, 140, 130, 0.22), 0 10px 24px -10px rgba(0, 0, 0, 0.45)',
+        'specular-glow': '0 14px 32px -12px rgba(0, 0, 0, 0.50)',
         'elevated-card': '0 8px 30px rgba(0, 0, 0, 0.35)',
         'drawer-dark': '-10px 0 30px rgba(0, 0, 0, 0.50)',
       },
@@ -69,12 +73,12 @@ export default {
         },
         'pulse-subtle': {
           '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.6' },
+          '50%': { opacity: '0.65' },
         },
       },
       animation: {
         'shimmer': 'shimmer 2s infinite linear',
-        'pulse-subtle': 'pulse-subtle 2s ease-in-out infinite',
+        'pulse-subtle': 'pulse-subtle 2.4s ease-in-out infinite',
       },
     },
   },

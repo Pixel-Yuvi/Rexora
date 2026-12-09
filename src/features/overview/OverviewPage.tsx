@@ -1,25 +1,31 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useDrawer } from '@/hooks/useDrawer';
-import { useDemoStore } from '@/store/demo-store';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
-import { StatisticCard, Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useDemoStore } from '@/store/demo-store';
+import { useWorkspacePosts } from '@/hooks/useWorkspacePosts';
+import { useWorkspaceChannels } from '@/hooks/useWorkspaceChannels';
+import { useWorkspaceAnalytics } from '@/hooks/useWorkspaceAnalytics';
+import { httpActivityService } from '@/adapters/http-api-adapter';
+import type { ActivityLogEntry } from '@/mocks';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
-import { useNavigate } from 'react-router-dom';
 import {
-  Eye,
-  Heart,
-  Users,
-  Clock,
-  Activity,
-  Plus,
-  CalendarClock,
   ArrowUpRight,
-  TrendingUp,
+  CalendarClock,
+  Clock,
+  Plus,
   RefreshCw,
-  Sparkles,
+  Scissors,
+  ShieldCheck,
 } from 'lucide-react';
+import { AnimatedTabs } from '@/components/ui/MotionPrimitives';
+import { AnimeCounter, OrbitalPulseBadge, useAnimeStagger } from '@/lib/motion';
 import {
   AreaChart,
   Area,
@@ -27,185 +33,270 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
 } from 'recharts';
 
 export const OverviewPage: React.FC = () => {
   const { openDrawer } = useDrawer();
-  const { posts, channels, activity, analytics, syncChannelDemo } = useDemoStore();
+  const { authMode } = useAuth();
+  const { activity: demoActivity } = useDemoStore();
   const { currentWorkspace } = useWorkspace();
-  const { addToast } = useToast();
-  const navigate = useNavigate();
-
+  const { posts } = useWorkspacePosts();
+  const { channels, syncChannel } = useWorkspaceChannels();
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('7d');
+  const { analytics, provenance } = useWorkspaceAnalytics(timeRange);
+  const { addToast } = useToast();
+  const router = useRouter();
+
+  const isAuthenticated = authMode === 'authenticated';
+  const [liveActivity, setLiveActivity] = useState<ActivityLogEntry[]>([]);
   const [isSyncing, setIsSyncing] = useState<string | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
-  // Filter upcoming scheduled posts
-  const upcomingPosts = posts
-    .filter((p) => p.status === 'scheduled')
-    .slice(0, 3);
+  useAnimeStagger(pageRef, '[data-anime-stagger]', []);
 
-  // Platform donut distribution
-  const platformPieData = [
-    { name: 'YouTube', value: 142800, color: '#ef4444' },
-    { name: 'Instagram', value: 84350, color: '#ec4899' },
-    { name: 'Facebook', value: 39520, color: '#3b82f6' },
-  ];
+  useEffect(() => {
+    if (!isAuthenticated || !currentWorkspace?.id) {
+      setLiveActivity([]);
+      return;
+    }
+    let cancelled = false;
+    httpActivityService
+      .listActivity(currentWorkspace.id, 5)
+      .then((rows) => {
+        if (!cancelled) setLiveActivity(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setLiveActivity([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, currentWorkspace?.id]);
 
-  const handleSync = (channelId: string, handle: string) => {
+  const upcomingPosts = posts.filter((p) => p.status === 'scheduled').slice(0, 4);
+
+  const rangeFactor = isAuthenticated ? 1 : timeRange === '7d' ? 1 : timeRange === '30d' ? 1.18 : 1.36;
+  const growthData = analytics.growthHistory.map((pt) => ({
+    ...pt,
+    youtube: Math.round(pt.youtube * rangeFactor),
+    instagram: Math.round(pt.instagram * rangeFactor),
+    facebook: Math.round(pt.facebook * rangeFactor),
+  }));
+
+  const ytFollowers = channels
+    .filter((c) => c.platform === 'youtube')
+    .reduce((acc, c) => acc + c.followersCount, 0);
+  const igFollowers = channels
+    .filter((c) => c.platform === 'instagram')
+    .reduce((acc, c) => acc + c.followersCount, 0);
+  const fbFollowers = channels
+    .filter((c) => c.platform === 'facebook')
+    .reduce((acc, c) => acc + c.followersCount, 0);
+  const rawTotalFollowers = ytFollowers + igFollowers + fbFollowers;
+  const totalFollowers = isAuthenticated ? rawTotalFollowers : Math.max(1, rawTotalFollowers);
+
+  const channelShares = isAuthenticated
+    ? [
+        { name: 'YouTube', value: ytFollowers, color: '#6FA397' },
+        { name: 'Instagram', value: igFollowers, color: '#8396B0' },
+        { name: 'Facebook', value: fbFollowers, color: '#58877C' },
+      ]
+    : [
+        { name: 'YouTube', value: ytFollowers || 142800, color: '#6FA397' },
+        { name: 'Instagram', value: igFollowers || 84350, color: '#8396B0' },
+        { name: 'Facebook', value: fbFollowers || 39520, color: '#58877C' },
+      ];
+
+  const activeChannelsCount = channels.filter((c) => c.status === 'active').length;
+  const activity = isAuthenticated ? liveActivity : demoActivity;
+
+  const handleSync = async (channelId: string, handle: string) => {
     setIsSyncing(channelId);
-    setTimeout(() => {
-      syncChannelDemo(channelId);
-      setIsSyncing(null);
+    try {
+      await syncChannel(channelId);
       addToast({
         type: 'success',
         title: 'Channel Synchronized',
         message: `Telemetry and tokens updated for ${handle}.`,
       });
-    }, 600);
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Sync Failed',
+        message: err instanceof Error ? err.message : `Unable to sync ${handle}.`,
+      });
+    } finally {
+      setIsSyncing(null);
+    }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner & Quick Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground font-sans">
+    <div ref={pageRef} className="space-y-6">
+      {/* Header Row — Clear Hierarchy + Primary Action */}
+      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <OrbitalPulseBadge className="w-8 h-8 hidden sm:block shrink-0" />
+          <div>
+            <h1 className="font-heading text-2xl sm:text-[1.75rem] font-bold tracking-tight text-foreground">
               Operations Cockpit
             </h1>
-            <Badge variant="outline" className="border-primary/40 text-primary font-mono text-[10px]">
-              LIVE DEMO STORE
-            </Badge>
+            <p className="text-xs text-muted mt-0.5">
+              {currentWorkspace.name} &middot; {currentWorkspace.timezone || 'Asia/Kolkata'}
+            </p>
           </div>
-          <p className="text-xs text-muted font-mono mt-0.5">
-            Active Workspace: {currentWorkspace.name} • Timezone: {currentWorkspace.timezone || 'Asia/Kolkata'}
-          </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => navigate(`/app/${currentWorkspace.slug}/calendar`)}
+            onClick={() => router.push(`/app/${currentWorkspace.slug}/calendar`)}
             className="gap-1.5"
           >
             <CalendarClock className="h-3.5 w-3.5" />
-            Calendar Grid
+            <span>Calendar Queue</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push(`/app/${currentWorkspace.slug}/studio`)}
+            className="gap-1.5"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>New Post</span>
           </Button>
           <Button
             size="sm"
-            onClick={() => navigate(`/app/${currentWorkspace.slug}/studio`)}
-            className="gap-1.5 shadow-sm"
+            onClick={() => router.push(`/app/${currentWorkspace.slug}/creative-studio`)}
+            className="gap-1.5"
           >
-            <Plus className="h-3.5 w-3.5" />
-            Draft Post
+            <Scissors className="h-3.5 w-3.5" />
+            <span>Clip Short</span>
           </Button>
         </div>
       </div>
 
-      {/* 6 Bento KPI Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        <StatisticCard
-          title="Total Net Reach"
-          value={analytics.totalReach.value}
-          changePercent={analytics.totalReach.changePercent}
-          isPositive={analytics.totalReach.isPositive}
-          icon={<Eye className="h-4 w-4 text-primary" />}
-        />
-        <StatisticCard
-          title="Total Audience"
-          value="266.6K"
-          changePercent={5.2}
-          isPositive={true}
-          icon={<Users className="h-4 w-4 text-primary" />}
-        />
-        <StatisticCard
-          title="Total Engagements"
-          value={analytics.totalEngagement.value}
-          changePercent={analytics.totalEngagement.changePercent}
-          isPositive={analytics.totalEngagement.isPositive}
-          icon={<Heart className="h-4 w-4 text-primary" />}
-        />
-        <StatisticCard
-          title="Scheduled Queue"
-          value={`${posts.filter((p) => p.status === 'scheduled').length} Posts`}
-          timeframe="Next dispatch: 18:00 UTC"
-          icon={<Clock className="h-4 w-4 text-primary" />}
-        />
-        <StatisticCard
-          title="Avg Engagement Rate"
-          value={analytics.averageEngagementRate.value}
-          changePercent={analytics.averageEngagementRate.changePercent}
-          isPositive={true}
-          icon={<TrendingUp className="h-4 w-4 text-primary" />}
-        />
-        <StatisticCard
-          title="Active Channels"
-          value={`${channels.filter((c) => c.status === 'active').length} / ${channels.length}`}
-          timeframe="1 expiring soon"
-          icon={<Activity className="h-4 w-4 text-primary" />}
-        />
-      </div>
+      {/* Unified Metric Hairline Band */}
+      <section
+        data-anime-stagger
+        aria-label="Workspace Key Metrics"
+        className="rounded-xl border border-border bg-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border"
+      >
+        <div className="p-4 sm:p-5 space-y-1">
+          <div className="text-xs text-muted font-medium">Total Net Reach</div>
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="font-heading text-2xl font-bold tracking-tight text-foreground">
+              <AnimeCounter value={String(analytics.totalReach.value)} />
+            </div>
+            <span className="text-xs font-mono text-success">
+              {isAuthenticated
+                ? provenance === 'live_synced'
+                  ? 'LIVE'
+                  : 'UNCONNECTED'
+                : `+${analytics.totalReach.changePercent}%`}
+            </span>
+          </div>
+          <div className="text-xs text-muted">
+            {isAuthenticated && provenance === 'unconnected'
+              ? 'Sync connected channels for metrics'
+              : '30-day cumulative delivery'}
+          </div>
+        </div>
 
-      {/* Primary Bento Row: Performance Curve + Audience Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Chart (8 cols) */}
+        <div className="p-4 sm:p-5 space-y-1">
+          <div className="text-xs text-muted font-medium">Total Audience</div>
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="font-heading text-2xl font-bold tracking-tight text-foreground">
+              <AnimeCounter
+                value={
+                  totalFollowers >= 1000
+                    ? `${(totalFollowers / 1000).toFixed(1)}K`
+                    : String(totalFollowers)
+                }
+              />
+            </div>
+            <span className="text-xs font-mono text-success">
+              {isAuthenticated ? `${channels.length} linked` : '+5.2%'}
+            </span>
+          </div>
+          <div className="text-xs text-muted">Across {channels.length} connected properties</div>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-1">
+          <div className="text-xs text-muted font-medium">Engagement Rate</div>
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="font-heading text-2xl font-bold tracking-tight text-foreground">
+              <AnimeCounter value={String(analytics.averageEngagementRate.value)} />
+            </div>
+            <span className="text-xs font-mono text-success">
+              {isAuthenticated ? 'SYNCED' : `+${analytics.averageEngagementRate.changePercent}%`}
+            </span>
+          </div>
+          <div className="text-xs text-muted">{analytics.totalEngagement.value} total interactions</div>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-1">
+          <div className="text-xs text-muted font-medium">Dispatch &amp; Health</div>
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="font-heading text-2xl font-bold tracking-tight text-foreground tabular-nums">
+              {upcomingPosts.length} Queued
+            </div>
+            <span className="text-xs font-mono text-primary">
+              {activeChannelsCount}/{channels.length} live
+            </span>
+          </div>
+          <div className="text-xs text-muted">
+            {channels.length === 0
+              ? 'No channels connected yet'
+              : channels.length - activeChannelsCount > 0
+              ? `${channels.length - activeChannelsCount} channel needs attention`
+              : 'All OAuth tokens healthy'}
+          </div>
+        </div>
+      </section>
+
+      {/* Primary Asymmetric Workspace Focus */}
+      <div data-anime-stagger className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <Card className="lg:col-span-8 border-border bg-surface">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-border/60">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
             <div>
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <span>Audience Reach & Growth Trajectory</span>
-                <span className="text-xs font-mono text-emerald-400 font-normal">(+18.4% vs last week)</span>
-              </CardTitle>
-              <p className="text-xs text-muted font-mono mt-0.5">
-                Daily cumulative reach across YouTube, Instagram, and Facebook
+              <CardTitle className="text-base font-semibold">Audience Reach Trajectory</CardTitle>
+              <p className="text-xs text-muted mt-0.5">
+                Daily reach distribution by channel ({timeRange.toUpperCase()} window)
               </p>
             </div>
-            <div className="flex items-center gap-1.5 bg-surface-elevated p-1 rounded-lg border border-border">
-              {(['7d', '30d', '90d'] as const).map((r) => (
-                <button
-                  key={r}
-                  onClick={() => setTimeRange(r)}
-                  className={`px-2.5 py-0.5 rounded text-xs font-mono font-medium uppercase transition-colors ${
-                    timeRange === r
-                      ? 'bg-primary text-primary-foreground font-semibold'
-                      : 'text-muted hover:text-foreground'
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
+            <AnimatedTabs
+              layoutId="overview-time-range"
+              value={timeRange}
+              onChange={setTimeRange}
+              options={[
+                { id: '7d', label: <span className="font-mono uppercase">7D</span> },
+                { id: '30d', label: <span className="font-mono uppercase">30D</span> },
+                { id: '90d', label: <span className="font-mono uppercase">90D</span> },
+              ]}
+            />
           </CardHeader>
-          <CardContent className="pt-4">
-            <div className="h-[280px] w-full">
+          <CardContent className="pt-4 space-y-4">
+            <div className="h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={analytics.growthHistory}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
+                <AreaChart data={growthData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <defs>
-                    <linearGradient id="colorTeal" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#23C7AD" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#23C7AD" stopOpacity={0.0} />
+                    <linearGradient id="sageReach" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#6FA397" stopOpacity={0.32} />
+                      <stop offset="95%" stopColor="#6FA397" stopOpacity={0.0} />
                     </linearGradient>
-                    <linearGradient id="colorEmerald" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#14B88A" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#14B88A" stopOpacity={0.0} />
+                    <linearGradient id="slateReach" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#8396B0" stopOpacity={0.24} />
+                      <stop offset="95%" stopColor="#8396B0" stopOpacity={0.0} />
+                    </linearGradient>
+                    <linearGradient id="deepSageReach" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#58877C" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#58877C" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <XAxis
-                    dataKey="date"
-                    stroke="#525252"
-                    fontSize={11}
-                    fontFamily="monospace"
-                    tickLine={false}
-                  />
+                  <XAxis dataKey="date" stroke="#9EA6B3" fontSize={11} fontFamily="monospace" tickLine={false} />
                   <YAxis
-                    stroke="#525252"
+                    stroke="#9EA6B3"
                     fontSize={11}
                     fontFamily="monospace"
                     tickLine={false}
@@ -213,10 +304,10 @@ export const OverviewPage: React.FC = () => {
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0A1415',
-                      borderColor: '#1e293b',
-                      borderRadius: '8px',
-                      color: '#fff',
+                      backgroundColor: 'var(--color-surface-elevated)',
+                      borderColor: 'var(--color-border)',
+                      borderRadius: '10px',
+                      color: 'var(--color-foreground)',
                       fontSize: '12px',
                     }}
                   />
@@ -224,149 +315,196 @@ export const OverviewPage: React.FC = () => {
                     type="monotone"
                     dataKey="youtube"
                     name="YouTube"
-                    stroke="#23C7AD"
+                    stroke="#6FA397"
                     strokeWidth={2}
                     fillOpacity={1}
-                    fill="url(#colorTeal)"
+                    fill="url(#sageReach)"
+                    isAnimationActive={false}
                   />
                   <Area
                     type="monotone"
                     dataKey="instagram"
                     name="Instagram"
-                    stroke="#14B88A"
-                    strokeWidth={2}
+                    stroke="#8396B0"
+                    strokeWidth={1.75}
                     fillOpacity={1}
-                    fill="url(#colorEmerald)"
+                    fill="url(#slateReach)"
+                    isAnimationActive={false}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="facebook"
+                    name="Facebook"
+                    stroke="#58877C"
+                    strokeWidth={1.5}
+                    fillOpacity={1}
+                    fill="url(#deepSageReach)"
+                    isAnimationActive={false}
                   />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
 
-            <div className="flex items-center justify-center gap-6 pt-2 border-t border-border/40 text-xs font-mono">
-              <span className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#23C7AD]" /> YouTube (142.8k)
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#14B88A]" /> Instagram (84.3k)
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" /> Facebook (39.5k)
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Right Platform Split Bento Card (4 cols) */}
-        <Card className="lg:col-span-4 border-border bg-surface flex flex-col justify-between">
-          <CardHeader className="pb-2 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold">Audience Distribution</CardTitle>
-            <p className="text-xs text-muted font-mono">Share of total connected followers</p>
-          </CardHeader>
-          <CardContent className="pt-2 flex-1 flex flex-col items-center justify-center">
-            <div className="h-[200px] w-full relative flex items-center justify-center">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={platformPieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={55}
-                    outerRadius={80}
-                    paddingAngle={3}
-                    dataKey="value"
-                  >
-                    {platformPieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#0A1415',
-                      borderColor: '#1e293b',
-                      borderRadius: '8px',
-                      color: '#fff',
-                      fontSize: '11px',
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="absolute text-center select-none pointer-events-none">
-                <div className="text-xl font-bold font-mono text-foreground">266.6K</div>
-                <div className="text-[10px] text-muted uppercase font-mono tracking-wider">Followers</div>
-              </div>
-            </div>
-
-            <div className="w-full space-y-2 pt-2 border-t border-border/40 text-xs font-mono">
-              {platformPieData.map((item) => (
-                <div key={item.name} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                    <span className="text-muted">{item.name}</span>
-                  </div>
-                  <span className="font-semibold text-foreground">
-                    {item.value.toLocaleString()} ({((item.value / 266670) * 100).toFixed(0)}%)
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border/60 text-xs font-mono">
+              {channelShares.map((item) => (
+                <div key={item.name} className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                  <span className="text-muted">{item.name}</span>
+                  <span className="text-foreground font-semibold tabular-nums">
+                    {(item.value / 1000).toFixed(1)}k (
+                    {totalFollowers > 0 ? Math.round((item.value / totalFollowers) * 100) : 0}%)
                   </span>
                 </div>
               ))}
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      {/* Secondary Bento Row: Upcoming Queue + Connected Channel Health + Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* 1. Upcoming Publishing Queue (5 cols) */}
-        <Card className="lg:col-span-5 border-border bg-surface flex flex-col justify-between">
-          <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-border/60">
+        {/* Right Column: Scheduled Queue + Tools */}
+        <Card className="lg:col-span-4 border-border bg-surface flex flex-col justify-between">
+          <CardHeader className="pb-3 border-b border-border/70 flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <CardTitle className="text-base font-semibold flex items-center gap-2">
                 <Clock className="w-4 h-4 text-primary" />
-                <span>Next Scheduled Dispatches</span>
+                <span>Next Dispatches</span>
               </CardTitle>
-              <p className="text-xs text-muted font-mono mt-0.5">Automated publishing queue</p>
+              <p className="text-xs text-muted mt-0.5">Inspect queued posts or jump to tools</p>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => navigate(`/app/${currentWorkspace.slug}/calendar`)}
-              className="text-xs gap-1 text-primary"
+              onClick={() => router.push(`/app/${currentWorkspace.slug}/calendar`)}
+              className="text-xs gap-1 text-primary px-2"
             >
-              <span>View All</span>
+              <span>All</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Button>
           </CardHeader>
-          <CardContent className="pt-3 space-y-3 flex-1">
-            {upcomingPosts.length === 0 ? (
-              <p className="text-xs text-muted font-mono py-8 text-center">Queue is currently clear.</p>
-            ) : (
-              upcomingPosts.map((post) => (
-                <div
-                  key={post.id}
-                  onClick={() => openDrawer(post.id)}
-                  className="p-3 rounded-xl border border-border bg-surface-elevated hover:border-primary/60 transition-all cursor-pointer space-y-2 group"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      {post.targetChannels.map((c) => (
-                        <Badge
-                          key={c.channelId}
-                          variant="outline"
-                          className="text-[10px] font-mono px-1.5 py-0 border-white/20"
-                        >
-                          {c.platform === 'youtube' ? 'YT' : c.platform === 'instagram' ? 'IG' : 'FB'}
-                        </Badge>
-                      ))}
+
+          <CardContent className="pt-0 flex-1 flex flex-col justify-between divide-y divide-border/70">
+            <div className="divide-y divide-border/70">
+              {upcomingPosts.length === 0 ? (
+                <p className="text-xs text-muted font-mono py-8 text-center">Queue is currently clear.</p>
+              ) : (
+                upcomingPosts.map((post) => (
+                  <button
+                    key={post.id}
+                    type="button"
+                    onClick={() => openDrawer(post.id)}
+                    className="w-full text-left py-3.5 px-1 hover:bg-surface-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors space-y-1.5 group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        {post.targetChannels.map((c) => (
+                          <Badge
+                            key={c.channelId}
+                            variant="outline"
+                            className="text-[11px] font-mono px-1.5 py-0 border-border text-muted"
+                          >
+                            {c.platform === 'youtube' ? 'YT' : c.platform === 'instagram' ? 'IG' : 'FB'}
+                          </Badge>
+                        ))}
+                      </div>
+                      <span className="text-xs font-mono text-primary tabular-nums">
+                        {post.scheduledAt
+                          ? new Date(post.scheduledAt).toLocaleString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })
+                          : 'Queued'}
+                      </span>
                     </div>
-                    <span className="text-[11px] font-mono text-primary font-semibold">
-                      Nov 12 • 18:00 UTC
-                    </span>
+                    <p className="text-[13px] text-foreground font-medium line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                      {post.masterCaption}
+                    </p>
+                  </button>
+                ))
+              )}
+            </div>
+
+            <div className="pt-3 divide-y divide-border/60">
+              <button
+                type="button"
+                onClick={() => router.push(`/app/${currentWorkspace.slug}/creative-studio`)}
+                className="w-full py-2.5 flex items-center justify-between text-xs hover:text-primary transition-colors group"
+              >
+                <span className="flex items-center gap-2 font-medium text-foreground group-hover:text-primary">
+                  <Scissors className="w-3.5 h-3.5 text-primary" />
+                  <span>Open Creative Studio Video Clipper</span>
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-muted group-hover:text-primary" />
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push(`/app/${currentWorkspace.slug}/admin`)}
+                className="w-full py-2.5 flex items-center justify-between text-xs hover:text-primary transition-colors group"
+              >
+                <span className="flex items-center gap-2 font-medium text-foreground group-hover:text-primary">
+                  <ShieldCheck className="w-3.5 h-3.5 text-warning" />
+                  <span>Owner &amp; Admin Access Control</span>
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-muted group-hover:text-primary" />
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Bottom Row: Connected Channels & Activity Stream */}
+      <div data-anime-stagger className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <Card className="lg:col-span-5 border-border bg-surface">
+          <CardHeader className="pb-3 border-b border-border/70">
+            <CardTitle className="text-base font-semibold">Connected Channel Status</CardTitle>
+            <p className="text-xs text-muted">OAuth token health and manual telemetry sync</p>
+          </CardHeader>
+          <CardContent className="pt-0 divide-y divide-border/70">
+            {channels.length === 0 ? (
+              <p className="text-xs text-muted font-mono py-8 text-center">
+                No channels linked. Visit Connected Accounts to connect YouTube, Instagram, or Facebook.
+              </p>
+            ) : (
+              channels.map((chan) => (
+                <div key={chan.id} className="py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {chan.avatarUrl ? (
+                      <img
+                        src={chan.avatarUrl}
+                        alt={chan.displayName}
+                        className="w-8 h-8 rounded-full object-cover border border-border shrink-0"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-primary/15 border border-border flex items-center justify-center text-[10px] font-bold text-primary shrink-0">
+                        {chan.platform.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold text-foreground truncate">{chan.handle}</div>
+                      <div className="text-xs font-mono text-muted tabular-nums">
+                        {chan.followersCount.toLocaleString()} followers
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-xs text-foreground font-medium line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                    {post.masterCaption}
-                  </p>
-                  <div className="flex items-center justify-between text-[10px] text-muted font-mono pt-1 border-t border-border/40">
-                    <span>By {post.authorName}</span>
-                    <span className="text-primary group-hover:underline">Click to Inspect →</span>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span
+                      className={`text-xs font-mono ${
+                        chan.status === 'active' ? 'text-success' : 'text-warning'
+                      }`}
+                    >
+                      {chan.status === 'active' ? 'Healthy' : 'Attention'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleSync(chan.id, chan.handle)}
+                      disabled={isSyncing === chan.id}
+                      className="p-1.5 rounded-lg hover:bg-surface-elevated text-muted hover:text-primary transition-colors"
+                      aria-label={`Sync ${chan.handle}`}
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${isSyncing === chan.id ? 'animate-spin text-primary' : ''}`}
+                      />
+                    </button>
                   </div>
                 </div>
               ))
@@ -374,85 +512,38 @@ export const OverviewPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* 2. Connected Channel Telemetry (3 cols) */}
-        <Card className="lg:col-span-3 border-border bg-surface flex flex-col justify-between">
-          <CardHeader className="pb-3 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Activity className="w-4 h-4 text-primary" />
-              <span>Channel Telemetry</span>
-            </CardTitle>
-            <p className="text-xs text-muted font-mono">Live OAuth & API Status</p>
+        <Card className="lg:col-span-7 border-border bg-surface">
+          <CardHeader className="pb-3 border-b border-border/70">
+            <CardTitle className="text-base font-semibold">Recent Team Activity</CardTitle>
+            <p className="text-xs text-muted">Audit events and workspace actions</p>
           </CardHeader>
-          <CardContent className="pt-3 space-y-3 flex-1">
-            {channels.map((chan) => (
-              <div
-                key={chan.id}
-                className="p-2.5 rounded-xl border border-border bg-surface-elevated space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+          <CardContent className="pt-0 divide-y divide-border/70">
+            {activity.length === 0 ? (
+              <p className="text-xs text-muted font-mono py-8 text-center">No recent audit events recorded.</p>
+            ) : (
+              activity.slice(0, 5).map((act) => (
+                <div key={act.id} className="py-3 flex items-start gap-3 text-xs">
+                  {act.actorAvatar ? (
                     <img
-                      src={chan.avatarUrl}
-                      alt={chan.displayName}
-                      className="w-7 h-7 rounded-full object-cover border border-border"
+                      src={act.actorAvatar}
+                      alt={act.actorName}
+                      className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5"
                     />
-                    <div>
-                      <div className="text-xs font-semibold text-foreground leading-tight">
-                        {chan.handle}
-                      </div>
-                      <div className="text-[10px] font-mono text-muted">
-                        {chan.followersCount.toLocaleString()} followers
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleSync(chan.id, chan.handle)}
-                    disabled={isSyncing === chan.id}
-                    className="p-1.5 hover:bg-surface rounded-lg text-muted hover:text-primary transition-colors"
-                    title="Sync Telemetry"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncing === chan.id ? 'animate-spin text-primary' : ''}`} />
-                  </button>
-                </div>
-                <div className="flex items-center justify-between pt-1 border-t border-border/40 text-[10px] font-mono">
-                  <span className="text-muted">Token Status</span>
-                  {chan.status === 'active' ? (
-                    <span className="text-emerald-400 font-bold">100% HEALTHY</span>
                   ) : (
-                    <span className="text-amber-400 font-bold">EXPIRING SOON</span>
+                    <div className="w-6 h-6 rounded-full bg-surface-elevated border border-border flex items-center justify-center text-[9px] font-bold text-primary shrink-0 mt-0.5">
+                      {act.actorName.slice(0, 2).toUpperCase()}
+                    </div>
                   )}
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* 3. Live Team Activity Stream (4 cols) */}
-        <Card className="lg:col-span-4 border-border bg-surface flex flex-col justify-between">
-          <CardHeader className="pb-3 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span>Audit & Team Stream</span>
-            </CardTitle>
-            <p className="text-xs text-muted font-mono">Real-time workspace activity</p>
-          </CardHeader>
-          <CardContent className="pt-3 space-y-3 flex-1 overflow-y-auto max-h-[320px]">
-            {activity.slice(0, 5).map((act) => (
-              <div key={act.id} className="flex items-start gap-2.5 text-xs">
-                <img
-                  src={act.actorAvatar}
-                  alt={act.actorName}
-                  className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5"
-                />
-                <div className="space-y-0.5 flex-1 min-w-0">
-                  <div className="text-foreground leading-snug">
-                    <span className="font-semibold text-primary">{act.actorName}</span>{' '}
-                    <span className="text-muted">{act.description}</span>
+                  <div className="space-y-0.5 flex-1 min-w-0">
+                    <div className="text-foreground leading-snug">
+                      <span className="font-semibold text-primary">{act.actorName}</span>{' '}
+                      <span className="text-muted">{act.description}</span>
+                    </div>
+                    <div className="text-xs font-mono text-muted">{act.timestamp}</div>
                   </div>
-                  <div className="text-[10px] font-mono text-muted/70">{act.timestamp}</div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </CardContent>
         </Card>
       </div>

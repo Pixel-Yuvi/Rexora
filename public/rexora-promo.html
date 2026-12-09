@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rexora — Official Product Promo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #000000;
+    --surface: #0a0c0e;
+    --border: rgba(255, 255, 255, 0.12);
+    --green: #10b981;
+    --red: #ef4444;
+    --fg: #f8fafc;
+    --muted: #94a3b8;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    background: #000000;
+    overflow: hidden;
+    transform-origin: center center;
+  }
+  .ambient-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at 55% 45%, #000 30%, transparent 85%);
+    pointer-events: none;
+  }
+  .glow-green {
+    position: absolute;
+    width: 680px;
+    height: 680px;
+    left: -180px;
+    top: -160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, transparent 68%);
+    filter: blur(28px);
+    pointer-events: none;
+  }
+  .glow-red {
+    position: absolute;
+    width: 640px;
+    height: 640px;
+    right: -140px;
+    bottom: -180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, transparent 68%);
+    filter: blur(32px);
+    pointer-events: none;
+  }
+  .topbar {
+    position: absolute;
+    top: 28px;
+    left: 48px;
+    right: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(239, 68, 68, 0.22));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.04em;
+    color: #fff;
+  }
+  .brand-name {
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: 0.08em;
+    color: #f8fafc;
+  }
+  .progress-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-bar {
+    width: 84px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), var(--red));
+    border-radius: 999px;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    padding: 96px 48px 44px;
+    display: grid;
+    grid-template-columns: 500px 1fr;
+    gap: 36px;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .scene-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    z-index: 10;
+  }
+  .step-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .step-tag.crimson {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.38);
+    color: #fca5a5;
+  }
+  .headline {
+    font-size: 46px;
+    line-height: 1.07;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+  .subcopy {
+    font-size: 17px;
+    line-height: 1.55;
+    color: #94a3b8;
+    max-width: 460px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 4px;
+  }
+  .chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+
+  .media-stage {
+    position: relative;
+    width: 100%;
+    height: 492px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .frame-main {
+    width: 100%;
+    height: 430px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #050709;
+    box-shadow:
+      0 26px 70px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(16, 185, 129, 0.18);
+    overflow: hidden;
+    position: relative;
+  }
+  .frame-chrome {
+    height: 28px;
+    background: #0d1117;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .dots span:first-child { background: #ef4444; }
+  .dots span:nth-child(2) { background: #f59e0b; }
+  .dots span:nth-child(3) { background: #10b981; }
+  .frame-img-wrap {
+    width: 100%;
+    height: calc(100% - 28px);
+    overflow: hidden;
+    background: #000;
+  }
+  .frame-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    transform-origin: center center;
+  }
+  .frame-inset {
+    position: absolute;
+    right: -12px;
+    bottom: 6px;
+    width: 280px;
+    height: 174px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #050709;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.92);
+    overflow: hidden;
+    z-index: 12;
+  }
+  .frame-inset img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  /* Finale CTA scene */
+  .scene-finale {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+    padding-top: 110px;
+  }
+  .finale-box {
+    max-width: 880px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .finale-title {
+    font-size: 62px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+  .finale-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 196px);
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .mini-card {
+    height: 118px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+    background: #090b0d;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+  }
+  .mini-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .cta-url {
+    margin-top: 10px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(239, 68, 68, 0.22));
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="ambient-grid"></div>
+  <div class="glow-green" id="glowGreen"></div>
+  <div class="glow-red" id="glowRed"></div>
+
+  <header class="topbar">
+    <div class="brand-lockup">
+      <div class="brand-mark">R</div>
+      <span class="brand-name">REXORA STUDIO</span>
+    </div>
+    <div class="progress-pill">
+      <span id="sceneCode">01 / 06</span>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="timeLabel">00.0s</span>
+    </div>
+  </header>
+
+  <!-- SCENE 1: Command Center & Login -->
+  <section class="scene" id="scene-0">
+    <div class="scene-copy">
+      <span class="step-tag">01 // CREATOR OPS COMMAND CENTER</span>
+      <h1 class="headline">One studio.<br />Zero channel chaos.</h1>
+      <p class="subcopy">Manage YouTube, Instagram, and Facebook pipelines from one Obsidian dark command workspace built for fast creative teams.</p>
+      <div class="chips">
+        <span class="chip">Google OAuth Ready</span>
+        <span class="chip">Workspace RBAC</span>
+        <span class="chip">Live KPI Telemetry</span>
+      </div>
+    </div>
+    <div class="media-stage">
+      <div class="frame-main">
+        <div class="frame-chrome"><div class="dots"><span></span><span></span><span></span></div><span>rexora-app.netlify.app/overview</span><span>LIVE</span></div>
+        <div class="frame-img-wrap"><img src="/assets/promo/01-dark-overview.png" alt="Rexora dark overview dashboard" /></div>
+      </div>
+      <div class="frame-inset"><img src="/assets/promo/12-login-desktop.png" alt="Minimal Obsidian login page" /></div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: AMOLED & Green/Red Theme -->
+  <section class="scene" id="scene-1">
+    <div class="scene-copy">
+      <span class="step-tag crimson">02 // AMOLED + GRADIENT ENGINE</span>
+      <h1 class="headline">Pure pitch-black.<br />Custom green &amp; red.</h1>
+      <p class="subcopy">Switch to true zero-glare AMOLED OLED mode and tune Emerald × Crimson gradient themes live from Studio Settings.</p>
+      <div class="chips">
+        <span class="chip">#000000 True OLED</span>
+        <span class="chip">Live Accent Mixer</span>
+        <span class="chip">Zero Restart</span>
+      </div>
+    </div>
+    <div class="media-stage">
+      <div class="frame-main">
+        <div class="frame-chrome"><div class="dots"><span></span><span></span><span></span></div><span>rexora-app.netlify.app/settings</span><span>THEME ENGINE</span></div>
+        <div class="frame-img-wrap"><img src="/assets/promo/17-amoled-green-red-theme.png" alt="AMOLED green red gradient theme customization" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: FFmpeg WASM Auto-Clipper v2 -->
+  <section class="scene" id="scene-2">
+    <div class="scene-copy">
+      <span class="step-tag">03 // FFMPEG WASM CLIPPER v2</span>
+      <h1 class="headline">Trim &amp; clip locally.<br />Zero server queue.</h1>
+      <p class="subcopy">Drop raw footage, scrub exact timestamps, and export ready-to-post vertical or widescreen MP4 clips directly inside your browser.</p>
+      <div class="chips">
+        <span class="chip">@ffmpeg/core WASM</span>
+        <span class="chip">9:16 &middot; 1:1 &middot; 16:9</span>
+        <span class="chip">Instant Preview</span>
+      </div>
+    </div>
+    <div class="media-stage">
+      <div class="frame-main">
+        <div class="frame-chrome"><div class="dots"><span></span><span></span><span></span></div><span>rexora-app.netlify.app/studio</span><span>WASM RENDERER</span></div>
+        <div class="frame-img-wrap"><img src="/assets/promo/16-ffmpeg-clipper-v2-rendered.png" alt="FFmpeg WASM Clipper v2 interface" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: Content Studio + Free No-Login AI Agent -->
+  <section class="scene" id="scene-3">
+    <div class="scene-copy">
+      <span class="step-tag">04 // CONTENT STUDIO + FREE AI</span>
+      <h1 class="headline">Free AI assistant.<br />Per-platform copy.</h1>
+      <p class="subcopy">Draft hooks and platform captions instantly with Rexora's keyless Free AI Agent—zero login or third-party API key setup required.</p>
+      <div class="chips">
+        <span class="chip">Free AI &middot; No Login</span>
+        <span class="chip">Per-Account Overrides</span>
+        <span class="chip">Auto Hashtags</span>
+      </div>
+    </div>
+    <div class="media-stage">
+      <div class="frame-main">
+        <div class="frame-chrome"><div class="dots"><span></span><span></span><span></span></div><span>rexora-app.netlify.app/content</span><span>AI STUDIO</span></div>
+        <div class="frame-img-wrap"><img src="/assets/promo/05-content-studio.png" alt="Rexora multi-platform Content Studio" /></div>
+      </div>
+      <div class="frame-inset"><img src="/assets/promo/14-content-studio-overrides.png" alt="Per-channel post overrides" /></div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: Discord Profile Customizer + Team & Analytics -->
+  <section class="scene" id="scene-4">
+    <div class="scene-copy">
+      <span class="step-tag crimson">05 // TEAM PROFILES &amp; ANALYTICS</span>
+      <h1 class="headline">Discord-style banners.<br />Real team velocity.</h1>
+      <p class="subcopy">Customize animated profile banners, avatar rings, and workspace approvals across Yuvraj, Utkarsh, Kshitij, Adhyayan &amp; live metrics.</p>
+      <div class="chips">
+        <span class="chip">Animated Banners</span>
+        <span class="chip">Avatar Customizer</span>
+        <span class="chip">Approval Gates</span>
+      </div>
+    </div>
+    <div class="media-stage">
+      <div class="frame-main">
+        <div class="frame-chrome"><div class="dots"><span></span><span></span><span></span></div><span>rexora-app.netlify.app/team</span><span>PROFILES</span></div>
+        <div class="frame-img-wrap"><img src="/assets/promo/18-discord-profile-team.png" alt="Discord style profile customizer and team view" /></div>
+      </div>
+      <div class="frame-inset"><img src="/assets/promo/03-analytics.png" alt="Cross-channel analytics view" /></div>
+    </div>
+  </section>
+
+  <!-- SCENE 6: Brand Finale -->
+  <section class="scene scene-finale" id="scene-5">
+    <div class="finale-box">
+      <span class="step-tag">06 // LAUNCH YOUR STUDIO</span>
+      <h1 class="finale-title">Create. Clip. Publish.<br />Faster with Rexora.</h1>
+      <p class="subcopy" style="max-width: 640px;">All your social channels, local WASM video clipping, keyless Free AI drafting, and custom team profiles unified in one workspace.</p>
+      <div class="finale-strip">
+        <div class="mini-card"><img src="/assets/promo/01-dark-overview.png" alt="Overview" /></div>
+        <div class="mini-card"><img src="/assets/promo/17-amoled-green-red-theme.png" alt="AMOLED Theme" /></div>
+        <div class="mini-card"><img src="/assets/promo/16-ffmpeg-clipper-v2-rendered.png" alt="Clipper v2" /></div>
+        <div class="mini-card"><img src="/assets/promo/18-discord-profile-team.png" alt="Team Profiles" /></div>
+      </div>
+      <div class="cta-url">https://rexora-app.netlify.app</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const DURATION = 24; // seconds total
+  const SCENE_LEN = 4; // 6 scenes * 4s
+  const stage = document.getElementById('stage');
+  const scenes = Array.from({ length: 6 }, (_, i) => document.getElementById('scene-' + i));
+  const sceneCode = document.getElementById('sceneCode');
+  const progressFill = document.getElementById('progressFill');
+  const timeLabel = document.getElementById('timeLabel');
+  const glowGreen = document.getElementById('glowGreen');
+  const glowRed = document.getElementById('glowRed');
+
+  function fitStage() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + scale + ')';
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  // M3 Expressive spatial ease-out (smooth, responsive overshoot-free settle for video cuts)
+  function easeOutExpo(x) {
+    return x >= 1 ? 1 : 1 - Math.pow(2, -10 * Math.max(0, x));
+  }
+
+  function renderAt(tSec) {
+    const t = Math.max(0, Math.min(DURATION - 0.001, tSec));
+    const idx = Math.min(5, Math.floor(t / SCENE_LEN));
+    const localT = (t - idx * SCENE_LEN) / SCENE_LEN; // 0..1 within scene
+
+    const enter = easeOutExpo(Math.min(1, localT / 0.16));
+    const exit = localT > 0.88 ? Math.max(0, (1 - localT) / 0.12) : 1;
+    const vis = Math.min(enter, exit);
+
+    sceneCode.textContent = String(idx + 1).padStart(2, '0') + ' / 06';
+    progressFill.style.width = ((t / DURATION) * 100).toFixed(2) + '%';
+    timeLabel.textContent = t.toFixed(1) + 's';
+
+    // Subtle organic ambient motion matching green/red AMOLED theme
+    glowGreen.style.transform = 'translate(' + (Math.sin(t * 0.7) * 42).toFixed(1) + 'px,' + (Math.cos(t * 0.5) * 28).toFixed(1) + 'px)';
+    glowRed.style.transform = 'translate(' + (Math.cos(t * 0.6) * -36).toFixed(1) + 'px,' + (Math.sin(t * 0.8) * 32).toFixed(1) + 'px)';
+
+    scenes.forEach((sc, i) => {
+      if (i !== idx) {
+        sc.style.opacity = '0';
+        return;
+      }
+      sc.style.opacity = String(vis.toFixed(3));
+      const copy = sc.querySelector('.scene-copy, .finale-box');
+      const mainFrame = sc.querySelector('.frame-main');
+      const insetFrame = sc.querySelector('.frame-inset');
+      const img = sc.querySelector('.frame-img-wrap img');
+
+      if (copy) {
+        const yOff = (1 - enter) * 24;
+        copy.style.transform = 'translateY(' + yOff.toFixed(2) + 'px)';
+      }
+      if (mainFrame) {
+        const xOff = (1 - enter) * 34;
+        const scVal = 0.965 + 0.035 * enter;
+        mainFrame.style.transform = 'translateX(' + xOff.toFixed(2) + 'px) scale(' + scVal.toFixed(4) + ')';
+      }
+      if (img) {
+        const zoom = 1 + localT * 0.045;
+        img.style.transform = 'scale(' + zoom.toFixed(4) + ')';
+      }
+      if (insetFrame) {
+        const insetEnter = easeOutExpo(Math.max(0, Math.min(1, (localT - 0.1) / 0.2)));
+        insetFrame.style.opacity = String(Math.min(insetEnter, exit).toFixed(3));
+        insetFrame.style.transform = 'translateY(' + ((1 - insetEnter) * 26).toFixed(2) + 'px)';
+      }
+    });
+  }
+
+  // Deterministic HyperFrames seek hook (?capture=1 freezes autoplay for exact frame export)
+  window.__hf = {
+    duration: DURATION,
+    seek: function (t) { renderAt(t); },
+  };
+  renderAt(0);
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('capture') !== '1') {
+    let start = performance.now();
+    function tick(now) {
+      const elapsed = ((now - start) / 1000) % DURATION;
+      renderAt(elapsed);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>

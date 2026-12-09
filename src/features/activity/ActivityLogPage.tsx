@@ -1,5 +1,12 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '@/app/providers/AuthProvider';
+import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { useDemoStore } from '@/store/demo-store';
+import { httpActivityService } from '@/adapters/http-api-adapter';
+
+type ActivityItem = Awaited<ReturnType<typeof httpActivityService.listActivity>>[number];
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,29 +20,77 @@ import {
 } from 'lucide-react';
 
 export const ActivityLogPage: React.FC = () => {
-  const { activity } = useDemoStore();
+  const { activity: demoActivity } = useDemoStore();
+  const { authMode } = useAuth();
+  const { currentWorkspace } = useWorkspace();
   const { addToast } = useToast();
+
+  const isAuthenticated = authMode === 'authenticated';
+  const [liveActivity, setLiveActivity] = useState<ActivityItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+
+  const loadActivity = useCallback(async () => {
+    if (!isAuthenticated || !currentWorkspace?.id) return;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const rows = await httpActivityService.listActivity(currentWorkspace.id, 100);
+      setLiveActivity(rows);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load workspace audit activity trail.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isAuthenticated, currentWorkspace?.id]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadActivity();
+    } else {
+      setLiveActivity([]);
+      setError(null);
+      setIsLoading(false);
+    }
+  }, [isAuthenticated, loadActivity]);
+
+  const activity = isAuthenticated ? liveActivity : demoActivity;
 
   const filtered = activity.filter((item) => {
     if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchDesc = item.description.toLowerCase().includes(q);
-      const matchActor = item.actorName.toLowerCase().includes(q);
+      const matchDesc = (item.description || '').toLowerCase().includes(q);
+      const matchActor = (item.actorName || '').toLowerCase().includes(q);
       if (!matchDesc && !matchActor) return false;
     }
     return true;
   });
 
+  const escapeCsvCell = (raw: unknown): string => {
+    let str = String(raw ?? '');
+    if (/^[=+\-@\t\r]/.test(str)) {
+      str = `'${str}`;
+    }
+    return `"${str.replace(/"/g, '""')}"`;
+  };
+
   const handleDownloadCsv = () => {
     const headers = 'ID,Actor,Action,Category,Description,Target ID,Timestamp\n';
     const rows = filtered
-      .map(
-        (a) =>
-          `"${a.id}","${a.actorName}","${a.action}","${a.category}","${a.description.replace(/"/g, '""')}","${a.targetEntityId}","${a.timestamp}"`
+      .map((a) =>
+        [
+          escapeCsvCell(a.id),
+          escapeCsvCell(a.actorName),
+          escapeCsvCell(a.action),
+          escapeCsvCell(a.category),
+          escapeCsvCell(a.description),
+          escapeCsvCell(a.targetEntityId),
+          escapeCsvCell(a.timestamp),
+        ].join(',')
       )
       .join('\n');
 
@@ -47,6 +102,7 @@ export const ActivityLogPage: React.FC = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 
     addToast({
       type: 'success',
@@ -93,6 +149,15 @@ export const ActivityLogPage: React.FC = () => {
         </Button>
       </div>
 
+      {error && (
+        <div role="alert" className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2">
+          <span>{error}</span>
+          <Button size="sm" variant="outline" onClick={loadActivity} className="text-xs">
+            Retry
+          </Button>
+        </div>
+      )}
+
       {/* Filter Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-3 rounded-xl border border-border">
         <div className="flex items-center gap-2 flex-1 max-w-md">
@@ -134,6 +199,15 @@ export const ActivityLogPage: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
+          {isLoading && activity.length === 0 ? (
+            <div className="py-10 text-center text-xs font-mono text-muted">
+              Loading workspace audit activity...
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="py-10 text-center text-xs font-mono text-muted">
+              No audit activity entries found matching your filters.
+            </div>
+          ) : (
           <div className="divide-y divide-border">
             {filtered.map((item) => (
               <div
@@ -141,11 +215,20 @@ export const ActivityLogPage: React.FC = () => {
                 className="p-4 flex items-start justify-between gap-4 hover:bg-surface-elevated/40 transition-colors"
               >
                 <div className="flex items-start gap-3">
-                  <img
-                    src={item.actorAvatar}
-                    alt={item.actorName}
-                    className="w-8 h-8 rounded-full object-cover border border-border shrink-0 mt-0.5"
-                  />
+                  {item.actorAvatar ? (
+                    <img
+                      src={item.actorAvatar}
+                      alt={item.actorName}
+                      className="w-8 h-8 rounded-full object-cover border border-border shrink-0 mt-0.5"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="w-8 h-8 rounded-full border border-border bg-surface-elevated text-foreground text-xs font-mono font-semibold flex items-center justify-center shrink-0 mt-0.5"
+                    >
+                      {(item.actorName || 'R').slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-foreground">{item.actorName}</span>
@@ -166,6 +249,7 @@ export const ActivityLogPage: React.FC = () => {
               </div>
             ))}
           </div>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('WCAG 2.2 AA Accessibility & Keyboard Navigation', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('rexora_sandbox_active', '1');
+    });
+  });
+
   test('Command Palette opens with keyboard shortcut and dismisses with Escape', async ({ page, isMobile }) => {
     test.skip(Boolean(isMobile), 'Command Palette keyboard shortcut is desktop-only');
     await page.setViewportSize({ width: 1440, height: 900 });

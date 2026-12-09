@@ -3,20 +3,29 @@ import { env } from '../../config/env.js';
 import { SocialPlatform } from './providerInterface.js';
 import { SocialIntegrationError } from './integrationErrors.js';
 
+export type OAuthProvider = SocialPlatform | 'google' | 'github';
+
 export interface OAuthStatePayload {
   workspaceId: string;
-  platform: SocialPlatform;
+  platform: OAuthProvider;
   redirectUri: string;
   nonce: string;
   expiresAt: number;
   codeVerifier?: string;
+  intent?: 'login' | 'authorize';
 }
 
 export class OAuthManager {
-  private secret: string;
+  private secret: Buffer;
 
   constructor() {
-    this.secret = env.TOKEN_ENCRYPTION_KEY;
+    // Domain-separate OAuth HMAC state key from AES-256-GCM token key via HKDF-SHA256
+    const baseMaterial = process.env.OAUTH_STATE_SECRET
+      ? Buffer.from(process.env.OAUTH_STATE_SECRET, 'utf8')
+      : Buffer.from(env.TOKEN_ENCRYPTION_KEY, 'utf8');
+    this.secret = Buffer.from(
+      crypto.hkdfSync('sha256', baseMaterial, Buffer.alloc(0), Buffer.from('rexora-oauth-state-v1'), 32)
+    );
   }
 
   /**
@@ -25,10 +34,11 @@ export class OAuthManager {
    */
   public generateState(
     workspaceId: string,
-    platform: SocialPlatform,
+    platform: OAuthProvider,
     redirectUri: string,
     codeVerifierOrTtl?: string | number,
-    ttlMs = 15 * 60 * 1000
+    ttlMs = 15 * 60 * 1000,
+    intent?: 'login' | 'authorize'
   ): string {
     let codeVerifier: string | undefined;
     let actualTtlMs = ttlMs;
@@ -47,6 +57,7 @@ export class OAuthManager {
       nonce: crypto.randomBytes(16).toString('hex'),
       expiresAt: Date.now() + actualTtlMs,
       codeVerifier,
+      intent,
     };
 
     const payloadStr = JSON.stringify(payload);
@@ -100,10 +111,14 @@ export class OAuthManager {
     }
 
     if (Date.now() > payload.expiresAt) {
+      const errorPlatform: SocialPlatform =
+        payload.platform === 'youtube' || payload.platform === 'instagram' || payload.platform === 'facebook'
+          ? payload.platform
+          : 'youtube';
       throw new SocialIntegrationError({
         message: 'OAuth state token has expired. Please initiate connection again.',
         code: 'TOKEN_EXPIRED',
-        platform: payload.platform,
+        platform: errorPlatform,
         statusCode: 400,
       });
     }

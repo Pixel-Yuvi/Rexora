@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { usePresence, PresenceUser } from '../../hooks/usePresence';
 
@@ -22,19 +24,33 @@ export const PresenceCluster: React.FC<PresenceClusterProps> = ({
   const overflowCount = Math.max(0, activeUsers.length - maxDisplay);
 
   return (
-    <div className={`flex items-center space-x-1.5 ${className}`} aria-label="Active teammates currently present">
-      <div className="flex -space-x-2 overflow-hidden items-center">
+    <div className={`flex items-center space-x-1.5 shrink-0 whitespace-nowrap ${className}`} aria-label="Active teammates currently present">
+      <div className="flex -space-x-2 overflow-hidden items-center shrink-0">
         {displayUsers.map((user) => (
           <div
             key={user.userId}
             className="relative group cursor-pointer inline-block"
             title={`${user.name}${user.activeSection ? ` (${user.activeSection})` : ''}`}
           >
-            <img
-              src={user.avatar}
-              alt={user.name}
-              className="w-7 h-7 rounded-full border-2 border-surface-card object-cover transition-transform group-hover:scale-110 group-hover:z-10 relative"
-            />
+            {user.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name}
+                className="w-7 h-7 rounded-full border-2 border-surface-card object-cover transition-transform group-hover:scale-110 group-hover:z-10 relative"
+              />
+            ) : (
+              <div
+                aria-label={user.name}
+                className="w-7 h-7 rounded-full border-2 border-surface-card bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold transition-transform group-hover:scale-110 group-hover:z-10 relative"
+              >
+                {user.name
+                  .split(' ')
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((p) => p[0]?.toUpperCase() ?? '')
+                  .join('') || 'M'}
+              </div>
+            )}
             <span
               className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-surface-card"
               aria-label="Online"

@@ -11,19 +11,33 @@ import {
   publishNow,
 } from '../controllers/postController.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
-import { requireRole } from '../middlewares/rbacGuard.js';
+import { requireCapability, requireRole } from '../middlewares/rbacGuard.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
 
 export const postRoutes = Router();
 
+const platformVariationSchema = z.object({
+  title: z.string().max(150).optional(),
+  content: z.string().max(63206).optional(),
+  tags: z.array(z.string()).optional(),
+  firstComment: z.string().max(2200).optional(),
+});
+
 const createPostSchema = z.object({
-  title: z.string().min(3, 'Post title must be at least 3 characters'),
+  title: z.string().min(3, 'Post title must be at least 3 characters').optional(),
   content: z.string().min(5, 'Content must be at least 5 characters'),
   status: z
-    .enum(['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'PUBLISHING', 'PUBLISHED', 'FAILED', 'CANCELLED'])
+    .enum(['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'CANCELLED'])
     .optional(),
   scheduledAt: z.string().datetime().optional(),
   targetPlatforms: z.array(z.enum(['youtube', 'instagram', 'facebook'])).min(1, 'Select at least one platform'),
+  platformOverrides: z
+    .object({
+      youtube: platformVariationSchema.optional(),
+      instagram: platformVariationSchema.optional(),
+      facebook: platformVariationSchema.optional(),
+    })
+    .optional(),
   tags: z.array(z.string()).optional(),
   mediaIds: z.array(z.string()).optional(),
 });
@@ -65,4 +79,10 @@ postRoutes.post(
   rejectPost
 );
 
-postRoutes.post('/:id/publish-now', authMiddleware, requireRole(['owner', 'admin', 'editor']), publishNow);
+postRoutes.post(
+  '/:id/publish-now',
+  authMiddleware,
+  requireRole(['owner', 'admin', 'editor']),
+  requireCapability('publish_posts'),
+  publishNow
+);

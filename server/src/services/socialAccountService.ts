@@ -1,11 +1,50 @@
-import crypto from 'crypto';
-import { db, SocialAccountRecord } from '../database/repository.js';
+import { SocialAccountRecord } from '../database/repository.js';
+import { getSocialAccountRepository } from '../database/persistentRepositories.js';
+import { allowedOrigins, isPersistentStoreRequired } from '../config/env.js';
 import { connectorRegistry } from '../integrations/core/connectorRegistry.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { oauthManager } from '../integrations/core/oauthManager.js';
 import { SocialPlatform } from '../integrations/core/providerInterface.js';
-import { NotFoundError, BadRequestError } from '../utils/problemDetails.js';
+import { NotFoundError, BadRequestError, ServiceUnavailableError } from '../utils/problemDetails.js';
 import { logger } from '../utils/logger.js';
+
+function assertRedirectUriAllowed(redirectUri: string): void {
+  if (!isPersistentStoreRequired() || process.env.NODE_ENV === 'test') {
+    return;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(redirectUri);
+  } catch {
+    throw new BadRequestError('Invalid OAuth redirectUri format.');
+  }
+  if (!allowedOrigins.includes(parsed.origin)) {
+    throw new BadRequestError(`OAuth redirectUri origin '${parsed.origin}' is not in ALLOWED_ORIGINS.`);
+  }
+}
+
+function assertProviderOAuthConfigured(platform: SocialPlatform): void {
+  if (!isPersistentStoreRequired() || process.env.NODE_ENV === 'test') {
+    return;
+  }
+  if (platform === 'youtube') {
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+      throw new ServiceUnavailableError(
+        'YouTube OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET environment variables on the backend.'
+      );
+    }
+    return;
+  }
+  const hasMeta = Boolean(
+    (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID) &&
+    (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET)
+  );
+  if (!hasMeta) {
+    throw new ServiceUnavailableError(
+      `${platform} OAuth requires META_APP_ID/META_APP_SECRET (or FACEBOOK_APP_ID/FACEBOOK_APP_SECRET) configured on the backend.`
+    );
+  }
+}
 
 export class SocialAccountService {
   public initiateOAuth(params: {
@@ -13,6 +52,8 @@ export class SocialAccountService {
     platform: SocialPlatform;
     redirectUri: string;
   }): { authorizationUrl: string; state: string } {
+    assertProviderOAuthConfigured(params.platform);
+    assertRedirectUriAllowed(params.redirectUri);
     const connector = connectorRegistry.get(params.platform);
     const { codeVerifier, codeChallenge } = oauthManager.generatePkcePair();
     const state = oauthManager.generateState(
@@ -32,12 +73,27 @@ export class SocialAccountService {
   public async completeOAuthCallback(params: {
     code: string;
     state: string;
+    expectedPlatform?: SocialPlatform;
   }): Promise<SocialAccountRecord> {
     const statePayload = oauthManager.verifyState(params.state);
-    const connector = connectorRegistry.get(statePayload.platform);
+    if (
+      statePayload.platform !== 'youtube' &&
+      statePayload.platform !== 'instagram' &&
+      statePayload.platform !== 'facebook'
+    ) {
+      throw new BadRequestError(`Unsupported social channel platform '${statePayload.platform}'.`);
+    }
+    if (params.expectedPlatform && params.expectedPlatform !== statePayload.platform) {
+      throw new BadRequestError(
+        `OAuth callback platform '${params.expectedPlatform}' does not match signed state platform '${statePayload.platform}'.`
+      );
+    }
+    const platform: SocialPlatform = statePayload.platform;
+    assertProviderOAuthConfigured(platform);
+    const connector = connectorRegistry.get(platform);
 
     logger.info('Completing OAuth callback for platform', {
-      platform: statePayload.platform,
+      platform,
       workspaceId: statePayload.workspaceId,
     });
 
@@ -47,97 +103,113 @@ export class SocialAccountService {
       statePayload.codeVerifier
     );
 
-    // Upsert social account in repository
-    let account = db.socialAccounts.find(
-      (a) =>
-        a.workspaceId === statePayload.workspaceId &&
-        a.platform === statePayload.platform &&
-        a.platformAccountId === tokenResult.platformAccountId
+    const repo = getSocialAccountRepository();
+    const existing = await repo.findByPlatformAccount(
+      statePayload.workspaceId,
+      platform,
+      tokenResult.platformAccountId
     );
-
-    const now = new Date().toISOString();
-
-    if (account) {
-      account.accountName = tokenResult.accountName;
-      account.avatarUrl = tokenResult.avatarUrl || account.avatarUrl;
-      account.status = 'active';
-      account.tokenExpiresAt = tokenResult.tokenExpiresAt ? tokenResult.tokenExpiresAt.toISOString() : undefined;
-      account.metadata = { ...account.metadata, ...tokenResult.metadata };
-      account.updatedAt = now;
-    } else {
-      account = {
-        id: crypto.randomUUID(),
-        workspaceId: statePayload.workspaceId,
-        platform: statePayload.platform,
-        accountName: tokenResult.accountName,
-        platformAccountId: tokenResult.platformAccountId,
-        avatarUrl: tokenResult.avatarUrl,
-        accountType: tokenResult.accountType,
-        status: 'active',
-        tokenExpiresAt: tokenResult.tokenExpiresAt ? tokenResult.tokenExpiresAt.toISOString() : undefined,
-        metadata: tokenResult.metadata || {},
-        createdAt: now,
-        updatedAt: now,
-      };
-      db.socialAccounts.push(account);
-    }
-
-    // Encrypt and persist tokens into secure token table
-    await tokenManager.saveEncryptedTokens({
-      accountId: account.id,
-      accessToken: tokenResult.accessToken,
-      refreshToken: tokenResult.refreshToken,
-      scopes: tokenResult.scopes,
+    const account = await repo.upsert({
+      workspaceId: statePayload.workspaceId,
+      platform,
+      accountName: tokenResult.accountName,
+      platformAccountId: tokenResult.platformAccountId,
+      avatarUrl: tokenResult.avatarUrl,
+      accountType: tokenResult.accountType,
+      status: 'active',
+      tokenExpiresAt: tokenResult.tokenExpiresAt ? tokenResult.tokenExpiresAt.toISOString() : undefined,
+      metadata: tokenResult.metadata || {},
     });
+
+    try {
+      await tokenManager.saveEncryptedTokens({
+        accountId: account.id,
+        accessToken: tokenResult.accessToken,
+        refreshToken: tokenResult.refreshToken,
+        scopes: tokenResult.scopes,
+        tokenExpiresAt: account.tokenExpiresAt,
+      });
+    } catch (err) {
+      if (!existing) {
+        await repo.delete(account.id, statePayload.workspaceId).catch(() => undefined);
+      }
+      throw err;
+    }
 
     return account;
   }
 
-  public async listAccounts(workspaceId: string): Promise<SocialAccountRecord[]> {
-    return db.socialAccounts.filter((a) => a.workspaceId === workspaceId);
+  public async listAccounts(workspaceId: string, accessToken?: string): Promise<SocialAccountRecord[]> {
+    return getSocialAccountRepository().listByWorkspace(workspaceId, accessToken);
   }
 
-  public async getAccountById(workspaceId: string, accountId: string): Promise<SocialAccountRecord> {
-    const account = db.socialAccounts.find((a) => a.id === accountId && a.workspaceId === workspaceId);
+  public async getAccountById(
+    workspaceId: string,
+    accountId: string,
+    accessToken?: string
+  ): Promise<SocialAccountRecord> {
+    const account = await getSocialAccountRepository().getById(accountId, workspaceId, accessToken);
     if (!account) {
       throw new NotFoundError(`Social account ${accountId} not found in workspace.`);
     }
     return account;
   }
 
-  public async disconnectAccount(workspaceId: string, accountId: string): Promise<void> {
-    const idx = db.socialAccounts.findIndex((a) => a.id === accountId && a.workspaceId === workspaceId);
-    if (idx < 0) {
+  public async disconnectAccount(workspaceId: string, accountId: string, accessToken?: string): Promise<void> {
+    const deleted = await getSocialAccountRepository().delete(accountId, workspaceId, accessToken);
+    if (!deleted) {
       throw new NotFoundError(`Social account ${accountId} not found.`);
     }
-
-    db.socialAccounts.splice(idx, 1);
     await tokenManager.deleteTokens(accountId);
   }
 
-  public async refreshAccountToken(accountId: string): Promise<void> {
-    const account = db.socialAccounts.find((a) => a.id === accountId);
+  private refreshLocks = new Map<string, Promise<void>>();
+
+  public async refreshAccountToken(
+    accountId: string,
+    workspaceId?: string,
+    accessToken?: string
+  ): Promise<void> {
+    const repo = getSocialAccountRepository();
+    const account = workspaceId
+      ? await repo.getById(accountId, workspaceId, accessToken)
+      : await repo.getByIdForWorker(accountId);
     if (!account) {
-      throw new NotFoundError(`Account not found: ${accountId}`);
+      throw new NotFoundError(
+        workspaceId ? `Social account ${accountId} not found in workspace.` : `Account not found: ${accountId}`
+      );
     }
 
-    const { refreshToken } = await tokenManager.getDecryptedTokens(accountId);
-    if (!refreshToken) {
-      throw new BadRequestError(`No refresh token available for account ${accountId}. Please reconnect.`);
+    const inFlight = this.refreshLocks.get(accountId);
+    if (inFlight) {
+      return inFlight;
     }
 
-    const connector = connectorRegistry.get(account.platform);
-    const refreshed = await connector.refreshToken(refreshToken);
+    const refreshTask = (async () => {
+      const { refreshToken, scopes } = await tokenManager.getDecryptedTokens(accountId);
+      if (!refreshToken) {
+        throw new BadRequestError(`No refresh token available for account ${accountId}. Please reconnect.`);
+      }
 
-    await tokenManager.saveEncryptedTokens({
-      accountId,
-      accessToken: refreshed.accessToken,
-      refreshToken: refreshed.refreshToken || refreshToken,
+      const connector = connectorRegistry.get(account.platform);
+      const refreshed = await connector.refreshToken(refreshToken);
+
+      await tokenManager.saveEncryptedTokens({
+        accountId,
+        accessToken: refreshed.accessToken,
+        refreshToken: refreshed.refreshToken || refreshToken,
+        scopes,
+        tokenExpiresAt: refreshed.tokenExpiresAt,
+      });
+
+      const expiryIso = refreshed.tokenExpiresAt ? refreshed.tokenExpiresAt.toISOString() : account.tokenExpiresAt;
+      await repo.updateStatusAndExpiry(accountId, 'active', expiryIso);
+    })().finally(() => {
+      this.refreshLocks.delete(accountId);
     });
 
-    account.status = 'active';
-    account.tokenExpiresAt = refreshed.tokenExpiresAt ? refreshed.tokenExpiresAt.toISOString() : account.tokenExpiresAt;
-    account.updatedAt = new Date().toISOString();
+    this.refreshLocks.set(accountId, refreshTask);
+    return refreshTask;
   }
 }
 

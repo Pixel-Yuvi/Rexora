@@ -1,7 +1,7 @@
 import express, { Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { allowedOrigins } from '../config/env.js';
+import { allowedOrigins, env } from '../config/env.js';
 import { requestLogger } from '../middlewares/requestLogger.js';
 import { errorHandler } from '../middlewares/errorHandler.js';
 import { standardRateLimiter } from '../middlewares/rateLimiter.js';
@@ -11,12 +11,16 @@ import { NotFoundError } from '../utils/problemDetails.js';
 
 export function createApp(): Express {
   const app = express();
+  app.set('trust proxy', 1);
 
-  // 1. Enterprise Security Headers
+  // 1. Enterprise Security Headers (aligned with next.config.mjs & netlify.toml)
   app.use(
     helmet({
       contentSecurityPolicy: process.env.NODE_ENV === 'production' ? undefined : false,
       crossOriginEmbedderPolicy: false,
+      xFrameOptions: { action: 'deny' },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true, preload: true },
     })
   );
 
@@ -26,7 +30,7 @@ export function createApp(): Express {
       origin: (origin, callback) => {
         // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
         if (!origin) return callback(null, true);
-        if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+        if ((env.NODE_ENV !== 'production' && allowedOrigins.includes('*')) || allowedOrigins.includes(origin)) {
           return callback(null, true);
         }
         return callback(new Error(`CORS blocked for unauthorized origin: ${origin}`));

@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { Modal } from '@/components/ui/modal';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useDemoStore } from '@/store/demo-store';
+import { Modal } from '@/components/ui/modal';
+import { useWorkspaceMedia } from '@/hooks/useWorkspaceMedia';
 import type { MediaAsset } from '@/mocks';
-import { UploadCloud, CheckCircle2 } from 'lucide-react';
+import { UploadCloud, CheckCircle2, Film } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 
 interface MediaPickerModalProps {
@@ -20,17 +22,24 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
   onSelectMedia,
   selectedUrl,
 }) => {
-  const { media, uploadMedia } = useDemoStore();
+  const { media, isAuthenticated, isLoading, error, refreshMedia, uploadFile, uploadDemoMedia } = useWorkspaceMedia();
   const { addToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [filterType, setFilterType] = useState<'all' | 'image' | 'video'>('all');
   const [isUploading, setIsUploading] = useState(false);
+
+  useEffect(() => {
+    if (open && isAuthenticated) {
+      refreshMedia();
+    }
+  }, [open, isAuthenticated, refreshMedia]);
 
   const filtered = media.filter((m) => filterType === 'all' || m.fileType === filterType);
 
   const handleSimulatedUpload = () => {
     setIsUploading(true);
     setTimeout(() => {
-      const newAsset = uploadMedia({
+      const newAsset = uploadDemoMedia({
         title: 'New Staging Camera Asset',
         filename: `camera-shoot-${Date.now().toString().slice(-4)}.jpg`,
         fileType: 'image',
@@ -48,6 +57,31 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
       onSelectMedia(newAsset);
       onClose();
     }, 800);
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const uploaded = await uploadFile(file);
+      addToast({
+        type: 'success',
+        title: 'Media Uploaded',
+        message: `"${uploaded.title}" saved into workspace Media Vault.`,
+      });
+      onSelectMedia(uploaded);
+      onClose();
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Upload Failed',
+        message: err instanceof Error ? err.message : 'Unable to upload asset to workspace vault.',
+      });
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -82,10 +116,17 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
             </button>
           </div>
 
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf"
+            className="hidden"
+            onChange={handleFileChange}
+          />
           <Button
             size="sm"
             variant="outline"
-            onClick={handleSimulatedUpload}
+            onClick={() => (isAuthenticated ? fileInputRef.current?.click() : handleSimulatedUpload())}
             disabled={isUploading}
             className="gap-1.5"
           >
@@ -94,10 +135,20 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
           </Button>
         </div>
 
+        {error && (
+          <div role="alert" className="p-2.5 rounded-lg border border-danger/40 bg-danger/10 text-xs text-danger">
+            {error}
+          </div>
+        )}
+
         {/* Media Grid */}
+        {isLoading && filtered.length === 0 ? (
+          <div className="py-12 text-center text-xs font-mono text-muted">Loading workspace assets...</div>
+        ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[380px] overflow-y-auto pr-1">
           {filtered.map((item) => {
             const isSelected = selectedUrl === item.url;
+            const isRawVideoThumb = item.fileType === 'video' && (!item.thumbnailUrl || item.thumbnailUrl === item.url);
             return (
               <div
                 key={item.id}
@@ -111,11 +162,17 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
                     : 'border-border hover:border-primary/60'
                 }`}
               >
-                <img
-                  src={item.thumbnailUrl}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
+                {isRawVideoThumb ? (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-surface-elevated to-surface">
+                    <Film className="w-8 h-8 text-primary/70" />
+                  </div>
+                ) : (
+                  <img
+                    src={item.thumbnailUrl}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity p-2 flex flex-col justify-between">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="bg-black/60 text-[9px] font-mono px-1.5 py-0 border-white/20">
@@ -134,6 +191,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
             );
           })}
         </div>
+        )}
       </div>
     </Modal>
   );

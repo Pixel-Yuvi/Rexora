@@ -132,3 +132,15 @@ export class InternalServerError extends HttpError {
     });
   }
 }
+
+export class ServiceUnavailableError extends HttpError {
+  constructor(detail = 'Service configuration is incomplete or temporarily unavailable') {
+    super({
+      status: 503,
+      title: 'Service Unavailable',
+      detail,
+      type: 'https://api.rexora.io/errors/service-unavailable',
+      code: 'SERVICE_UNAVAILABLE',
+    });
+  }
+}

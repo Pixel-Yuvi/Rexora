@@ -7,6 +7,9 @@ test-results/
 .env
 .env.*
 !.env.example
+server/.env
+server/.env.*
+!server/.env.example
 .secrets
 *.pem
 
@@ -45,3 +48,27 @@ Desktop.ini
 *.zip
 
 .netlify/
+
+# Next.js & Server Build Outputs
+.next/
+server/dist/
+server/coverage/
+
+# Downloaded Reference Repositories & Local Research Caches (untracked, preserved on disk)
+reference-downloads/
+mixpost/
+postiz-app/
+trypost/
+Socioboard-5.0/
+hyperframes/
+motion-canvas/
+bang-motion/
+bang_motion/
+Gravitas/
+evidence/
+_api_trees/
+"Images se download kro/"
+.agents/skills/
+!.agents/skills/gravitas/
+!.agents/skills/bang-motion/
+!.agents/skills/ui-ux-pro-max/

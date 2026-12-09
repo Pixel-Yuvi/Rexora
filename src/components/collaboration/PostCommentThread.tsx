@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { Send, Trash2, MessageSquare } from 'lucide-react';
 import { useRealtime, emitRealtimeEvent } from '../../hooks/useRealtime';
@@ -41,7 +43,7 @@ export const PostCommentThread: React.FC<PostCommentThreadProps> = ({
         id: 'c-1',
         postId,
         authorId: 'user-elena',
-        authorName: 'Elena Rostova',
+        authorName: 'Yuvraj',
         authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
         content: 'Please double-check the thumbnail aspect ratio before scheduling to YouTube Shorts.',
         createdAt: new Date(Date.now() - 3600000).toISOString(),
@@ -50,7 +52,7 @@ export const PostCommentThread: React.FC<PostCommentThreadProps> = ({
         id: 'c-2',
         postId,
         authorId: 'user-marcus',
-        authorName: 'Marcus Vance',
+        authorName: 'Utkarsh',
         authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100',
         content: 'Updated to vertical 9:16 format with high contrast subtitle overlays!',
         createdAt: new Date(Date.now() - 1800000).toISOString(),

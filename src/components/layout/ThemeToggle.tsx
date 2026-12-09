@@ -1,14 +1,18 @@
+'use client';
+
 import React from 'react';
 import { useTheme } from '@/app/providers/ThemeProvider';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Contrast } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 
 export const ThemeToggle: React.FC = () => {
   const { resolvedTheme, toggleTheme } = useTheme();
+  const nextLabel =
+    resolvedTheme === 'dark' ? 'AMOLED Black' : resolvedTheme === 'amoled' ? 'Light' : 'Obsidian Dark';
 
   return (
-    <Tooltip content={`Switch to ${resolvedTheme === 'dark' ? 'Light' : 'Dark'} Mode`}>
+    <Tooltip content={`Switch to ${nextLabel} Mode`}>
       <Button
         variant="ghost"
         size="icon"
@@ -16,10 +20,12 @@ export const ThemeToggle: React.FC = () => {
         aria-label="Toggle theme mode"
         className="text-muted hover:text-foreground hover:bg-surface-elevated"
       >
-        {resolvedTheme === 'dark' ? (
+        {resolvedTheme === 'light' ? (
+          <Moon className="h-4 w-4 text-foreground" />
+        ) : resolvedTheme === 'amoled' ? (
           <Sun className="h-4 w-4 text-warning" />
         ) : (
-          <Moon className="h-4 w-4 text-foreground" />
+          <Contrast className="h-4 w-4 text-primary" />
         )}
       </Button>
     </Tooltip>

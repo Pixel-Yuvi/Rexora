@@ -27,22 +27,16 @@ test.describe('Visual Quality & Route Verification', () => {
 
   for (const route of routes) {
     test(`Capture route ${route.name} (${route.path})`, async ({ page }) => {
+      await page.addInitScript((isDark: boolean) => {
+        sessionStorage.setItem('rexora_sandbox_active', '1');
+        localStorage.setItem('rexora-theme-preference', isDark ? 'dark' : 'light');
+      }, route.dark);
+
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(route.path, { waitUntil: 'domcontentloaded' });
-      await page.waitForLoadState('domcontentloaded');
+      await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
 
-      // Set theme mode
-      if (!route.dark) {
-        await page.evaluate(() => {
-          document.documentElement.classList.remove('dark');
-        });
-      } else {
-        await page.evaluate(() => {
-          document.documentElement.classList.add('dark');
-        });
-      }
-
-      await page.waitForTimeout(300); // Allow theme/motion to settle
+      await page.waitForTimeout(450); // Allow Anime.js stagger & theme/charts to settle
       const fileTarget = path.join(screenshotDir, `${route.name}.png`);
       await page.screenshot({ path: fileTarget, fullPage: false });
 

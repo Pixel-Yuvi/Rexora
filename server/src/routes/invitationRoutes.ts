@@ -9,6 +9,7 @@ import {
 import { authMiddleware } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/rbacGuard.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
+import { authRateLimiter } from '../middlewares/rateLimiter.js';
 
 export const invitationRoutes = Router();
 
@@ -30,6 +31,6 @@ invitationRoutes.post(
   createInvitation
 );
 
-invitationRoutes.get('/verify', verifyInvitation);
+invitationRoutes.get('/verify', authRateLimiter, verifyInvitation);
 invitationRoutes.post('/accept', authMiddleware, validateRequest({ body: acceptInvitationSchema }), acceptInvitation);
 invitationRoutes.delete('/:id', authMiddleware, requireRole(['owner', 'admin']), revokeInvitation);

@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useAuth } from '@/app/providers/AuthProvider';
+import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { useDemoStore } from '@/store/demo-store';
+import { httpPostService } from '@/adapters/http-api-adapter';
 import { useDrawer } from '@/hooks/useDrawer';
+import type { Post } from '@/types/posts';
+import { useAnimeStagger } from '@/lib/motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { StatusIndicator } from '@/components/ui/status-indicator';
 import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -12,24 +20,60 @@ import {
   CheckCircle2,
   XCircle,
   Eye,
-  Clock,
   Send,
 } from 'lucide-react';
 
 export const ApprovalsPage: React.FC = () => {
-  const { posts, approvePost, rejectPost } = useDemoStore();
+  const { posts: demoPosts, approvePost, rejectPost } = useDemoStore();
+  const { authMode, isOwnerOrAdmin, hasCapability } = useAuth();
+  const { currentWorkspace } = useWorkspace();
   const { openDrawer } = useDrawer();
   const { addToast } = useToast();
+
+  const isAuthenticated = authMode === 'authenticated';
+  const canApprove = !isAuthenticated || isOwnerOrAdmin || hasCapability('approve_content');
+  const [livePosts, setLivePosts] = useState<Post[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'pending' | 'approved' | 'rejected'>('pending');
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [commentsMap, setCommentsMap] = useState<Record<string, string>>({});
+  const pageRef = useRef<HTMLDivElement>(null);
 
+  const loadPosts = useCallback(async () => {
+    if (!isAuthenticated || !currentWorkspace?.id) return;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const items = await httpPostService.listPosts(currentWorkspace.id);
+      setLivePosts(items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load workspace approval queue.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isAuthenticated, currentWorkspace?.id]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadPosts();
+    } else {
+      setLivePosts([]);
+      setError(null);
+      setIsLoading(false);
+    }
+  }, [isAuthenticated, loadPosts]);
+
+  useAnimeStagger(pageRef, '[data-anime-stagger]', [activeTab]);
+
+  const posts = isAuthenticated ? livePosts : demoPosts;
   const pendingPosts = posts.filter((p) => p.status === 'pending_approval');
-  const approvedPosts = posts.filter((p) => p.status === 'scheduled');
-  const rejectedPosts = posts.filter((p) => p.status === 'draft' && p.failureReason);
+  const approvedPosts = posts.filter((p) => p.status === 'approved' || p.status === 'scheduled');
+  const rejectedPosts = posts.filter((p) => p.status === 'rejected' || (p.status === 'draft' && Boolean(p.failureReason)));
 
   const displayedPosts =
     activeTab === 'pending'
@@ -38,13 +82,35 @@ export const ApprovalsPage: React.FC = () => {
       ? approvedPosts
       : rejectedPosts;
 
-  const handleApprove = (id: string) => {
-    approvePost(id);
-    addToast({
-      type: 'success',
-      title: 'Post Approved',
-      message: `Post #${id} has been approved and moved into the automated publishing pipeline.`,
-    });
+  const handleApprove = async (id: string) => {
+    if (!isAuthenticated) {
+      approvePost(id);
+      addToast({
+        type: 'success',
+        title: 'Post Approved',
+        message: `Post #${id} has been approved and moved into the automated publishing pipeline.`,
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await httpPostService.approvePost(id, currentWorkspace.id);
+      await loadPosts();
+      addToast({
+        type: 'success',
+        title: 'Post Approved',
+        message: `Post #${id} has been approved and moved into the automated publishing pipeline.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Approval Failed',
+        message: err instanceof Error ? err.message : 'Unable to approve post.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleOpenReject = (id: string) => {
@@ -53,15 +119,39 @@ export const ApprovalsPage: React.FC = () => {
     setRejectModalOpen(true);
   };
 
-  const handleConfirmReject = () => {
+  const handleConfirmReject = async () => {
     if (!selectedPostId) return;
-    rejectPost(selectedPostId, rejectReason || 'Revisions requested by lead editor.');
-    setRejectModalOpen(false);
-    addToast({
-      type: 'info',
-      title: 'Changes Requested',
-      message: `Post #${selectedPostId} was returned to the author with your revision notes.`,
-    });
+    const reasonText = rejectReason || 'Revisions requested by lead editor.';
+    if (!isAuthenticated) {
+      rejectPost(selectedPostId, reasonText);
+      setRejectModalOpen(false);
+      addToast({
+        type: 'info',
+        title: 'Changes Requested',
+        message: `Post #${selectedPostId} was returned to the author with your revision notes.`,
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await httpPostService.rejectPost(selectedPostId, reasonText, currentWorkspace.id);
+      setRejectModalOpen(false);
+      await loadPosts();
+      addToast({
+        type: 'info',
+        title: 'Changes Requested',
+        message: `Post #${selectedPostId} was returned to the author with your revision notes.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Rejection Failed',
+        message: err instanceof Error ? err.message : 'Unable to request revisions on post.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCommentChange = (id: string, text: string) => {
@@ -69,11 +159,11 @@ export const ApprovalsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-sans">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Client & Multi-Person Approvals Gateway
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
@@ -106,8 +196,19 @@ export const ApprovalsPage: React.FC = () => {
         ))}
       </div>
 
+      {error && (
+        <div role="alert" className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2">
+          <span>{error}</span>
+          <Button size="sm" variant="outline" onClick={loadPosts} className="text-xs">
+            Retry
+          </Button>
+        </div>
+      )}
+
       {/* Posts List */}
-      {displayedPosts.length === 0 ? (
+      {isLoading && posts.length === 0 ? (
+        <div className="py-12 text-center text-xs font-mono text-muted">Loading approval queue...</div>
+      ) : displayedPosts.length === 0 ? (
         <EmptyState
           title={activeTab === 'pending' ? 'All approvals cleared' : 'No posts in this queue'}
           description={
@@ -143,53 +244,60 @@ export const ApprovalsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <div className="flex items-center gap-1.5">
-                      {post.targetChannels.map((c) => (
+                      {(post.targetChannels || []).map((c) => (
                         <Badge
                           key={c.channelId}
                           variant="outline"
-                          className="text-[10px] font-mono px-2 py-0.5 border-white/20"
+                          className="text-[10px] font-mono px-2 py-0.5"
                         >
                           {c.platform.toUpperCase()} ({c.handle})
                         </Badge>
                       ))}
                     </div>
 
-                    <div className="text-xs font-mono text-primary flex items-center gap-1 pl-2 border-l border-border">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>{post.scheduledAt ? 'Scheduled' : 'Draft'}</span>
+                    <div className="pl-2 border-l border-border">
+                      <StatusIndicator
+                        status={
+                          post.status === 'pending_approval'
+                            ? 'pending_approval'
+                            : post.status === 'approved' || post.status === 'scheduled'
+                            ? 'scheduled'
+                            : 'draft'
+                        }
+                      />
                     </div>
                   </div>
                 </div>
 
-                {/* Body: Caption + Media Preview */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                  <div className="md:col-span-8 space-y-3">
-                    <div className="p-3.5 rounded-xl border border-border bg-surface-elevated text-xs leading-relaxed text-foreground whitespace-pre-wrap font-sans">
+                {/* Body: Caption + Compact Preview */}
+                <div className="flex flex-col md:flex-row gap-4 items-stretch justify-between">
+                  <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
+                    <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap font-sans">
                       {post.masterCaption}
-                    </div>
+                    </p>
 
                     {post.failureReason && (
-                      <div className="p-3 rounded-lg border border-amber-500/40 bg-amber-500/10 text-xs text-amber-300">
-                        <span className="font-semibold">Reviewer Feedback: </span>
+                      <div className="p-3 rounded-lg border border-warning/40 bg-warning/10 text-xs text-foreground">
+                        <span className="font-semibold text-warning">Reviewer Feedback: </span>
                         {post.failureReason}
                       </div>
                     )}
 
-                    {/* Inline Comment Input */}
-                    {activeTab === 'pending' && (
-                      <div className="flex items-center gap-2">
+                    {/* Inline Comment Input (Demo Sandbox local note) */}
+                    {!isAuthenticated && activeTab === 'pending' && (
+                      <div className="flex items-center gap-2 pt-1">
                         <input
                           type="text"
                           placeholder="Add editorial review note or request edits..."
                           value={commentsMap[post.id] || ''}
                           onChange={(e) => handleCommentChange(post.id, e.target.value)}
-                          className="flex-1 px-3 py-1.5 rounded-lg border border-border bg-surface-elevated text-xs text-foreground focus:outline-hidden"
+                          className="flex-1 h-9 px-3 rounded-lg border border-border bg-surface-elevated text-base md:text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
                         />
                         <Button
                           size="sm"
-                          variant="ghost"
+                          variant="outline"
                           onClick={() => {
                             addToast({
                               type: 'info',
@@ -197,54 +305,55 @@ export const ApprovalsPage: React.FC = () => {
                               message: 'Review note attached to submission thread.',
                             });
                           }}
-                          className="gap-1 text-xs text-primary"
+                          className="gap-1.5 text-xs shrink-0 h-9"
                         >
-                          <Send className="w-3 h-3" /> Note
+                          <Send className="w-3 h-3 text-primary" /> Note
                         </Button>
                       </div>
                     )}
                   </div>
 
-                  {/* Media Thumbnail */}
-                  <div className="md:col-span-4">
+                  {/* Compact Media Thumbnail */}
+                  <div className="md:w-56 shrink-0">
                     {post.thumbnailUrl ? (
                       <div
                         onClick={() => openDrawer(post.id)}
-                        className="rounded-xl overflow-hidden border border-border bg-surface-elevated aspect-video sm:aspect-square relative group/media cursor-pointer"
+                        className="rounded-lg overflow-hidden border border-border bg-surface-elevated aspect-video md:aspect-[4/3] relative group/media cursor-pointer"
                       >
                         <img
                           src={post.thumbnailUrl}
                           alt="Asset"
                           className="w-full h-full object-cover group-hover/media:scale-105 transition-transform"
                         />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/media:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-mono gap-1">
-                          <Eye className="w-4 h-4" /> Inspect Asset
+                        <div className="absolute inset-0 bg-background/60 opacity-0 group-hover/media:opacity-100 transition-opacity flex items-center justify-center text-foreground text-xs font-mono gap-1">
+                          <Eye className="w-3.5 h-3.5" /> Inspect
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-dashed border-border p-6 text-center text-muted text-xs font-mono bg-surface-elevated">
-                        Text-Only Publication
+                      <div className="rounded-lg border border-dashed border-border p-4 text-center text-muted text-xs font-mono bg-surface-elevated h-full flex items-center justify-center">
+                        Text-Only Post
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Actions Footer */}
-                <div className="flex items-center justify-between pt-3 border-t border-border/60">
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-border/60">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => openDrawer(post.id)}
                     className="text-xs gap-1.5 text-muted hover:text-foreground"
                   >
-                    <Eye className="w-3.5 h-3.5" /> Full Inspection Drawer
+                    <Eye className="w-3.5 h-3.5" /> Inspect Post
                   </Button>
 
-                  {activeTab === 'pending' && (
+                  {activeTab === 'pending' && canApprove && (
                     <div className="flex items-center gap-2">
                       <Button
                         variant="outline"
                         size="sm"
+                        disabled={isSubmitting}
                         onClick={() => handleOpenReject(post.id)}
                         className="text-danger hover:bg-danger/10 border-danger/30 text-xs gap-1.5"
                       >
@@ -252,10 +361,11 @@ export const ApprovalsPage: React.FC = () => {
                       </Button>
                       <Button
                         size="sm"
+                        disabled={isSubmitting}
                         onClick={() => handleApprove(post.id)}
-                        className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm"
+                        className="gap-1.5 text-xs"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> 1-Click Approve & Schedule
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Approve &amp; Queue
                       </Button>
                     </div>
                   )}
@@ -280,6 +390,7 @@ export const ApprovalsPage: React.FC = () => {
             <Button
               size="sm"
               variant="outline"
+              disabled={isSubmitting}
               onClick={handleConfirmReject}
               className="text-danger hover:bg-danger/10 border-danger/40 gap-1.5"
             >

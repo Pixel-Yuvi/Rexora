@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
-import { useDemoStore } from '@/store/demo-store';
+'use client';
+
+import React, { useState, useRef } from 'react';
+import { useWorkspaceMedia } from '@/hooks/useWorkspaceMedia';
+import { useAnimeStagger } from '@/lib/motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,8 +22,9 @@ import {
 } from 'lucide-react';
 
 export const MediaLibraryPage: React.FC = () => {
-  const { media, uploadMedia, deleteMedia } = useDemoStore();
+  const { media, isAuthenticated, isLoading, error, refreshMedia, uploadFile, uploadDemoMedia, deleteMedia } = useWorkspaceMedia();
   const { addToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [viewLayout, setViewLayout] = useState<'grid' | 'list'>('grid');
   const [filterType, setFilterType] = useState<'all' | 'image' | 'video'>('all');
@@ -28,6 +32,8 @@ export const MediaLibraryPage: React.FC = () => {
   const [inspectAsset, setInspectAsset] = useState<MediaAsset | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useAnimeStagger(pageRef, '[data-anime-stagger]', [filterType, viewLayout]);
 
   const filtered = media.filter((item) => {
     if (filterType !== 'all' && item.fileType !== filterType) return false;
@@ -49,7 +55,7 @@ export const MediaLibraryPage: React.FC = () => {
         if (prev >= 100) {
           clearInterval(interval);
           setIsUploading(false);
-          const newAsset = uploadMedia({
+          const newAsset = uploadDemoMedia({
             title: '4K Glacier Ascender Drone Footage',
             filename: `glacier-drone-${Date.now().toString().slice(-4)}.mp4`,
             fileType: 'video',
@@ -58,8 +64,8 @@ export const MediaLibraryPage: React.FC = () => {
             width: 1080,
             height: 1920,
             durationSeconds: 45,
-            url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1080&auto=format&fit=crop&q=80',
-            thumbnailUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&auto=format&fit=crop&q=80',
+            url: '/assets/promo/05-content-studio.png',
+            thumbnailUrl: '/assets/promo/05-content-studio.png',
             tags: ['drone', 'video', 'glacier'],
           });
           addToast({
@@ -74,22 +80,64 @@ export const MediaLibraryPage: React.FC = () => {
     }, 150);
   };
 
-  const handleDelete = (id: string, title: string) => {
-    deleteMedia(id);
-    if (inspectAsset?.id === id) setInspectAsset(null);
-    addToast({
-      type: 'info',
-      title: 'Asset Deleted',
-      message: `"${title}" was removed from the Media Vault.`,
-    });
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setIsUploading(true);
+    setUploadProgress(35);
+    try {
+      const uploaded = await uploadFile(file);
+      setUploadProgress(100);
+      addToast({
+        type: 'success',
+        title: 'Asset Uploaded',
+        message: `"${uploaded.title}" uploaded and cataloged in workspace Media Vault.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Upload Failed',
+        message: err instanceof Error ? err.message : 'Unable to upload asset to workspace bucket.',
+      });
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const handleUploadTrigger = () => {
+    if (isAuthenticated) {
+      fileInputRef.current?.click();
+      return;
+    }
+    handleSimulateUpload();
+  };
+
+  const handleDelete = async (id: string, title: string) => {
+    try {
+      await deleteMedia(id);
+      if (inspectAsset?.id === id) setInspectAsset(null);
+      addToast({
+        type: 'info',
+        title: 'Asset Deleted',
+        message: `"${title}" was removed from the Media Vault.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Delete Failed',
+        message: err instanceof Error ? err.message : 'Unable to delete workspace asset.',
+      });
+    }
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Banner & Upload Simulator */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-sans">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Media Vault & Asset Gallery
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
@@ -98,17 +146,37 @@ export const MediaLibraryPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf"
+            className="hidden"
+            onChange={handleFileChange}
+          />
           <Button
             size="sm"
-            onClick={handleSimulateUpload}
+            onClick={handleUploadTrigger}
             disabled={isUploading}
             className="gap-1.5 shadow-sm"
           >
             <UploadCloud className="h-3.5 w-3.5" />
-            {isUploading ? `Uploading (${uploadProgress}%)...` : 'Simulate Upload Asset'}
+            {isUploading
+              ? `Uploading (${uploadProgress}%)...`
+              : isAuthenticated
+              ? 'Upload Asset'
+              : 'Simulate Upload Asset'}
           </Button>
         </div>
       </div>
+
+      {error && (
+        <div role="alert" className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2">
+          <span>{error}</span>
+          <Button size="sm" variant="outline" onClick={refreshMedia} className="text-xs">
+            Retry
+          </Button>
+        </div>
+      )}
 
       {/* Upload Progress Bar if active */}
       {isUploading && (
@@ -125,6 +193,32 @@ export const MediaLibraryPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Supabase Storage Quota & Bucket Telemetry Strip (06-media-library-reference.png parity) */}
+      <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1 flex-1 max-w-md">
+          <div className="flex items-center justify-between text-xs font-mono">
+            <span className="font-semibold text-foreground">S3 Media Vault Bucket</span>
+            <span className="text-primary">
+              {(media.reduce((acc, m) => acc + m.sizeBytes, 0) / 1000000).toFixed(1)} MB / 10,000 MB
+            </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-surface-elevated overflow-hidden">
+            <div
+              className="h-full bg-primary rounded-full transition-all duration-300"
+              style={{
+                width: `${Math.min(100, Math.max(4, Math.round((media.reduce((acc, m) => acc + m.sizeBytes, 0) / 1000000000) * 100)))}%`,
+              }}
+            />
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-[11px] font-mono text-muted">
+          <Badge variant="outline" className="text-[10px] font-mono border-primary/40 text-primary">
+            RLS Policy Active
+          </Badge>
+          <span>CDN Edge Cached</span>
+        </div>
+      </div>
 
       {/* Search & Filter Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-3 rounded-xl border border-border">
@@ -181,11 +275,15 @@ export const MediaLibraryPage: React.FC = () => {
       </div>
 
       {/* Assets View */}
-      {filtered.length === 0 ? (
+      {isLoading && filtered.length === 0 ? (
+        <div className="py-12 text-center text-xs font-mono text-muted">
+          Loading workspace media vault...
+        </div>
+      ) : filtered.length === 0 ? (
         <EmptyState
           title="No assets found"
           description="No media assets match your query. Upload new photography or reels to get started."
-          action={<Button size="sm" onClick={handleSimulateUpload}>Upload First Asset</Button>}
+          action={<Button size="sm" onClick={handleUploadTrigger}>Upload First Asset</Button>}
         />
       ) : viewLayout === 'grid' ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -198,11 +296,17 @@ export const MediaLibraryPage: React.FC = () => {
                 className="relative aspect-square overflow-hidden bg-surface-elevated cursor-pointer"
                 onClick={() => setInspectAsset(item)}
               >
-                <img
-                  src={item.thumbnailUrl}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
+                {item.fileType === 'video' && (!item.thumbnailUrl || item.thumbnailUrl === item.url) ? (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-surface-elevated to-surface">
+                    <Film className="w-10 h-10 text-primary/70" />
+                  </div>
+                ) : (
+                  <img
+                    src={item.thumbnailUrl}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                )}
                 <div className="absolute top-2 left-2 flex items-center gap-1">
                   <Badge variant="outline" className="bg-black/60 backdrop-blur-xs text-[10px] font-mono px-1.5 py-0 border-white/20">
                     {item.aspectRatio}
@@ -271,12 +375,21 @@ export const MediaLibraryPage: React.FC = () => {
                 className="p-3 flex items-center justify-between gap-4 hover:bg-surface-elevated/40 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <img
-                    src={item.thumbnailUrl}
-                    alt={item.title}
-                    className="w-12 h-12 rounded-lg object-cover border border-border shrink-0 cursor-pointer"
-                    onClick={() => setInspectAsset(item)}
-                  />
+                  {item.fileType === 'video' && (!item.thumbnailUrl || item.thumbnailUrl === item.url) ? (
+                    <div
+                      onClick={() => setInspectAsset(item)}
+                      className="w-12 h-12 rounded-lg border border-border shrink-0 cursor-pointer flex items-center justify-center bg-surface-elevated"
+                    >
+                      <Film className="w-5 h-5 text-primary/70" />
+                    </div>
+                  ) : (
+                    <img
+                      src={item.thumbnailUrl}
+                      alt={item.title}
+                      className="w-12 h-12 rounded-lg object-cover border border-border shrink-0 cursor-pointer"
+                      onClick={() => setInspectAsset(item)}
+                    />
+                  )}
                   <div className="space-y-0.5">
                     <h4
                       onClick={() => setInspectAsset(item)}
@@ -337,11 +450,19 @@ export const MediaLibraryPage: React.FC = () => {
         >
           <div className="space-y-4">
             <div className="w-full max-h-[380px] rounded-xl overflow-hidden bg-black flex items-center justify-center border border-border">
-              <img
-                src={inspectAsset.url}
-                alt={inspectAsset.title}
-                className="max-h-[380px] w-auto object-contain"
-              />
+              {inspectAsset.fileType === 'video' && (inspectAsset.mimeType?.startsWith('video/') || /\.(mp4|mov|webm)(\?|$)/i.test(inspectAsset.url)) ? (
+                <video
+                  src={inspectAsset.url}
+                  controls
+                  className="max-h-[380px] w-auto object-contain"
+                />
+              ) : (
+                <img
+                  src={inspectAsset.url}
+                  alt={inspectAsset.title}
+                  className="max-h-[380px] w-auto object-contain"
+                />
+              )}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded-xl bg-surface-elevated border border-border text-xs font-mono">

@@ -1,3 +1,5 @@
+'use client';
+
 export * from './button';
 export * from './input';
 export * from './textarea';

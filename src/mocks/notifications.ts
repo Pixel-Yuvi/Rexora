@@ -15,7 +15,7 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif_01',
     category: 'approvals',
     title: 'New Post Awaiting Approval',
-    message: 'David Kim submitted "Testing ultra-light ripstop windproof shell" for YouTube & Instagram.',
+    message: 'Adhyayan submitted "Testing ultra-light ripstop windproof shell" for YouTube & Instagram.',
     timestamp: '15 mins ago',
     isRead: false,
     actionUrl: '/app/summit-agency/approvals',
@@ -47,7 +47,7 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
     id: 'notif_04',
     category: 'approvals',
-    title: 'Sarah Jenkins Approved Post',
+    title: 'Kshitij Approved Post',
     message: 'Post #post-8821 (Alpine Series Drops) was approved and moved into the automated publishing pipeline.',
     timestamp: 'Yesterday at 4:10 PM',
     isRead: true,

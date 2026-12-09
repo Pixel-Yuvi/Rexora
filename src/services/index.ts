@@ -17,7 +17,7 @@ import type {
   IAnalyticsService,
 } from './types';
 
-const isLiveMode = import.meta.env.VITE_API_MODE === 'live';
+const isLiveMode = process.env.NEXT_PUBLIC_API_MODE === 'live';
 
 export const workspaceService: IWorkspaceService = isLiveMode
   ? new HttpWorkspaceService()

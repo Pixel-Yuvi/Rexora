@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { socialAuthController } from '../controllers/socialAuthController.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
-import { requireRole } from '../middlewares/rbacGuard.js';
+import { requireCapability, requireRole } from '../middlewares/rbacGuard.js';
 
 const router = Router();
 
@@ -10,6 +10,7 @@ router.get(
   '/auth/social/:platform/connect',
   authMiddleware,
   requireRole(['owner', 'admin']),
+  requireCapability('manage_channels'),
   (req, res, next) => socialAuthController.connect(req, res, next)
 );
 
@@ -30,6 +31,7 @@ router.delete(
   '/social/accounts/:id',
   authMiddleware,
   requireRole(['owner', 'admin']),
+  requireCapability('manage_channels'),
   (req, res, next) => socialAuthController.disconnect(req, res, next)
 );
 
@@ -37,6 +39,7 @@ router.post(
   '/social/accounts/:id/refresh',
   authMiddleware,
   requireRole(['owner', 'admin']),
+  requireCapability('manage_channels'),
   (req, res, next) => socialAuthController.refresh(req, res, next)
 );
 

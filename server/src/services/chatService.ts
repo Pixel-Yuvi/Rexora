@@ -1,11 +1,17 @@
-import crypto from 'crypto';
-import { db, ChatChannelRecord, ChatMessageRecord } from '../database/repository.js';
+import { ChatChannelRecord, ChatMessageRecord } from '../database/repository.js';
+import { getChatRepository } from '../database/persistentRepositories.js';
 import { realtimeService } from './realtimeService.js';
-import { NotFoundError, BadRequestError } from '../utils/problemDetails.js';
+import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/problemDetails.js';
 
 export class ChatService {
-  public async listChannels(workspaceId: string): Promise<ChatChannelRecord[]> {
-    return db.chatChannels.filter((c) => c.workspaceId === workspaceId);
+  private canAccessChannel(channel: ChatChannelRecord, userId?: string): boolean {
+    if (!channel.isPrivate) return true;
+    if (!userId) return false;
+    return channel.createdBy === userId || (channel.memberIds?.includes(userId) ?? false);
+  }
+
+  public async listChannels(workspaceId: string, userId?: string, accessToken?: string): Promise<ChatChannelRecord[]> {
+    return getChatRepository().listChannels(workspaceId, userId, accessToken);
   }
 
   public async createChannel(params: {
@@ -14,44 +20,44 @@ export class ChatService {
     name: string;
     topic?: string;
     isPrivate?: boolean;
+    memberIds?: string[];
+    accessToken?: string;
   }): Promise<ChatChannelRecord> {
     const cleanName = params.name.toLowerCase().replace(/[^a-z0-9-_]/g, '-');
-    const existing = db.chatChannels.find(
-      (c) => c.workspaceId === params.workspaceId && c.name === cleanName
-    );
-
+    const existing = await getChatRepository().findChannelByName(params.workspaceId, cleanName, params.accessToken);
     if (existing) {
       throw new BadRequestError(`Channel #${cleanName} already exists in this workspace.`);
     }
 
-    const channel: ChatChannelRecord = {
-      id: `ch-${crypto.randomUUID().slice(0, 8)}`,
-      workspaceId: params.workspaceId,
-      name: cleanName,
-      topic: params.topic,
-      isPrivate: params.isPrivate ?? false,
-      createdBy: params.createdBy,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    db.chatChannels.push(channel);
-    return channel;
+    return getChatRepository().createChannel(
+      {
+        workspaceId: params.workspaceId,
+        createdBy: params.createdBy,
+        name: cleanName,
+        topic: params.topic,
+        isPrivate: params.isPrivate ?? false,
+        memberIds: params.memberIds,
+      },
+      params.accessToken
+    );
   }
 
   public async listMessages(
     workspaceId: string,
     channelId: string,
-    limit = 50
+    limit = 50,
+    userId?: string,
+    accessToken?: string
   ): Promise<ChatMessageRecord[]> {
-    const channel = db.chatChannels.find((c) => c.id === channelId && c.workspaceId === workspaceId);
+    const channel = await getChatRepository().getChannel(channelId, workspaceId, accessToken);
     if (!channel) {
       throw new NotFoundError(`Channel ${channelId} not found.`);
     }
+    if (!this.canAccessChannel(channel, userId)) {
+      throw new ForbiddenError('You are not a member of this private channel.');
+    }
 
-    return db.chatMessages
-      .filter((m) => m.channelId === channelId && m.workspaceId === workspaceId)
-      .slice(-limit);
+    return getChatRepository().listMessages(channelId, workspaceId, limit, accessToken);
   }
 
   public async sendMessage(params: {
@@ -62,31 +68,30 @@ export class ChatService {
     authorAvatar?: string;
     message: string;
     attachments?: Record<string, unknown>[];
+    accessToken?: string;
   }): Promise<ChatMessageRecord> {
-    const channel = db.chatChannels.find(
-      (c) => c.id === params.channelId && c.workspaceId === params.workspaceId
-    );
+    const repo = getChatRepository();
+    const channel = await repo.getChannel(params.channelId, params.workspaceId, params.accessToken);
     if (!channel) {
       throw new NotFoundError(`Channel ${params.channelId} not found.`);
     }
+    if (!this.canAccessChannel(channel, params.authorId)) {
+      throw new ForbiddenError('You are not a member of this private channel.');
+    }
 
-    const chatMessage: ChatMessageRecord = {
-      id: crypto.randomUUID(),
-      channelId: params.channelId,
-      workspaceId: params.workspaceId,
-      authorId: params.authorId,
-      authorName: params.authorName || 'Teammate',
-      authorAvatar: params.authorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
-      message: params.message,
-      attachments: params.attachments || [],
-      isEdited: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    const chatMessage = await repo.createMessage(
+      {
+        channelId: params.channelId,
+        workspaceId: params.workspaceId,
+        authorId: params.authorId,
+        authorName: params.authorName || 'Teammate',
+        authorAvatar: params.authorAvatar,
+        message: params.message,
+        attachments: params.attachments || [],
+      },
+      params.accessToken
+    );
 
-    db.chatMessages.push(chatMessage);
-
-    // Broadcast across chat channel and workspace
     const channelName = realtimeService.getChatChannel(params.channelId);
     await realtimeService.broadcast(channelName, 'message:new', {
       message: chatMessage,

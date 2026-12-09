@@ -3,6 +3,8 @@ import type { SocialPlatform } from './channels';
 export type PostStatus =
   | 'draft'
   | 'pending_approval'
+  | 'approved'
+  | 'rejected'
   | 'scheduled'
   | 'publishing'
   | 'published'
@@ -24,6 +26,11 @@ export interface Post {
   authorName: string;
   authorAvatar?: string;
   masterCaption: string;
+  platformOverrides?: Partial<Record<SocialPlatform, {
+    customCaption?: string;
+    title?: string;
+    firstComment?: string;
+  }>>;
   mediaUrls: string[];
   thumbnailUrl?: string;
   targetChannels: Array<{

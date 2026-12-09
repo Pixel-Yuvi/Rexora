@@ -1,3 +1,5 @@
+'use client';
+
 export * from './TopHeader';
 export * from './Sidebar';
 export * from './Breadcrumbs';

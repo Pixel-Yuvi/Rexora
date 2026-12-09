@@ -1,11 +1,14 @@
+'use client';
+
 import React, { useState } from 'react';
-import { useDemoStore } from '@/store/demo-store';
+import { useNotifications } from '@/hooks/useNotifications';
+import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useToast } from '@/components/ui/toast';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -16,13 +19,12 @@ import {
 } from 'lucide-react';
 
 export const NotificationsPage: React.FC = () => {
-  const { notifications, markNotificationRead, markAllNotificationsRead } = useDemoStore();
+  const { currentWorkspace } = useWorkspace();
+  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications(currentWorkspace.id);
   const { addToast } = useToast();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [activeCategory, setActiveCategory] = useState<string>('all');
-
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const filtered = notifications.filter((n) => {
     if (activeCategory === 'all') return true;
@@ -30,13 +32,21 @@ export const NotificationsPage: React.FC = () => {
     return n.category === activeCategory;
   });
 
-  const handleMarkAll = () => {
-    markAllNotificationsRead();
-    addToast({
-      type: 'success',
-      title: 'All Alerts Marked as Read',
-      message: 'Notification center cleared.',
-    });
+  const handleMarkAll = async () => {
+    try {
+      await markAllAsRead();
+      addToast({
+        type: 'success',
+        title: 'All Alerts Marked as Read',
+        message: 'Notification center cleared.',
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Update Failed',
+        message: err instanceof Error ? err.message : 'Unable to mark notifications as read.',
+      });
+    }
   };
 
   const getSeverityIcon = (sev: string) => {
@@ -54,11 +64,10 @@ export const NotificationsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground font-sans">
-            Alert & Notification Center
+            Alert &amp; Notification Center
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
             System notifications, publishing confirmations, and workflow triggers ({unreadCount} unread)
@@ -73,7 +82,6 @@ export const NotificationsPage: React.FC = () => {
         )}
       </div>
 
-      {/* Tabs */}
       <div className="flex items-center gap-1.5 border-b border-border pb-1 overflow-x-auto no-scrollbar">
         {[
           { id: 'all', label: 'All Alerts', count: notifications.length },
@@ -100,8 +108,9 @@ export const NotificationsPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Notification Cards List */}
-      {filtered.length === 0 ? (
+      {isLoading && notifications.length === 0 ? (
+        <div className="py-12 text-center text-xs font-mono text-muted">Loading workspace notifications...</div>
+      ) : filtered.length === 0 ? (
         <EmptyState
           title="No alerts in this category"
           description="You are completely up to date with workspace notifications and publishing alerts."
@@ -111,7 +120,7 @@ export const NotificationsPage: React.FC = () => {
           {filtered.map((item) => (
             <Card
               key={item.id}
-              onClick={() => markNotificationRead(item.id)}
+              onClick={() => void markAsRead(item.id)}
               className={`border-border transition-all cursor-pointer ${
                 item.isRead
                   ? 'bg-surface/50 opacity-80'
@@ -132,7 +141,7 @@ export const NotificationsPage: React.FC = () => {
                       )}
                     </div>
                     <p className="text-xs text-muted leading-relaxed max-w-2xl">{item.message}</p>
-                    <div className="text-[10px] font-mono text-muted/70">{item.timestamp}</div>
+                    <div className="text-[10px] font-mono text-muted/70">{item.createdAt}</div>
                   </div>
                 </div>
 
@@ -142,8 +151,8 @@ export const NotificationsPage: React.FC = () => {
                     size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
-                      markNotificationRead(item.id);
-                      navigate(item.actionUrl!);
+                      void markAsRead(item.id);
+                      router.push(item.actionUrl!);
                     }}
                     className="shrink-0 text-xs gap-1"
                   >

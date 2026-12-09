@@ -3,7 +3,24 @@
 **Target Audience:** Google Antigravity 2.0 Agents & GSD Subagents  
 **Project:** REXORA  
 **Engine:** GSD Core v1.20.1  
+**Reliability Runtime:** GRAVITAS (`https://github.com/udaysharmadev/Gravitas`) — Mandatory Golden Rule  
 **Operating System:** Windows  
+
+---
+
+## 0. GRAVITAS — Mandatory Golden Rule
+
+**GRAVITAS IS THE MANDATORY GOLDEN RULE FOR EVERY REXORA DEVELOPMENT TASK.**  
+Before modifying files or claiming completion in any Rexora task:
+
+1. **Ground Before Mutating:** Read the target file, its tests, and its callers first. Never act on assumed state.
+2. **Stay in Declared Scope:** Keep writes strictly inside the authorized write scope.
+3. **Completion Needs Fresh Evidence:** A criterion is only complete when real validators (`tsc`, `eslint`, tests, Playwright, `doctor.py`, live HTTP checks) pass *after* the final relevant edit and the exact output was observed in the current session.
+4. **Never Exact-Retry a Failure:** Change diagnosis, context, or strategy before retrying a failed command.
+5. **Preserve Constraints & Attribution:** Inspect open-source licenses (`OPEN_SOURCE_LICENSE_AUDIT.md`) before reusing code; preserve attribution notices.
+6. **Transparent Verification Reporting:** Explicitly mark anything unverified or blocked rather than extrapolating or repeating stale reports.
+
+Core skill location: `.agents/skills/gravitas/SKILL.md` (diagnostic script: `.agents/skills/gravitas/scripts/doctor.py`).
 
 ---
 
@@ -63,3 +80,26 @@ When executing tasks, activate skills progressively as defined in [AGENT_SKILL_P
 2. When creating Cloud Firestore security rules (if any), delegate strictly to `firestore-rules-author`.
 3. Never use `send_message` to communicate with the human user; output visible text directly.
 4. Maintain clean workspace isolation when branching subagents.
+
+---
+
+## 5. Cross-Agent & Cross-Device Reference Ecosystem (`reference-downloads/`)
+
+To make downloaded skills, plugins, and reference repositories usable across **any AI coding agent** (Google Antigravity 2.0, Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Windsurf) and **across devices** (Windows, macOS, Linux):
+
+1. **Workspace Auto-Discovery:** `.agents/skills.json` and `.agents/plugins.json` register workspace-relative skill and plugin paths inside `reference-downloads/` for Antigravity 2.0 without duplicating files.
+2. **Root Agent Entrypoints:** [GEMINI.md](./GEMINI.md) and [CLAUDE.md](./CLAUDE.md) chain into this `AGENTS.md` so Gemini CLI, Antigravity 2.0, and Claude Code load the same operational rules and skill pointers automatically.
+3. **Cross-Device Global Bootstrap:** On any new device, run `scripts/setup-agents.ps1` (Windows) or `scripts/setup-agents.sh` (macOS/Linux) to register these skills and plugins globally for Antigravity (`~/.gemini/config/`), Claude Code (`~/.claude/skills/`), Codex (`~/.codex/skills/`), Cursor (`~/.cursor/skills/`), and generic `.agents` (`~/.agents/skills/`).
+
+---
+
+## 6. AI Council, Our Free Model (OFM) & Multi-Agent Parallel Counselling
+
+Rexora includes workspace-level MCP wiring ([.mcp.json](./.mcp.json) and [.cursor/mcp.json](./.cursor/mcp.json)) plus a CLI runner ([scripts/ai-council.mjs](./scripts/ai-council.mjs)) connecting **Our Free Model** (`http://127.0.0.1:18900/v1`, `26` models) and **OpenCode CLI** alongside Antigravity subagents:
+
+- **MCP Tools (`ai-council`):** `ofm_list_models`, `ofm_subagent`, `ai_council_parallel`, and `opencode_subagent` (no API keys committed; reads `OFM_API_KEY` or `~/.our-free-model/settings.json` dynamically).
+- **CLI Usage inside Rexora:**
+  - `npm run council -- "Review Phase C media persistence architecture"`
+  - `node scripts/ai-council.mjs --opencode "Inspect server/src/routes/mediaRoutes.ts"`
+- **Local Dev Backend Opt-in (`server/src/services/aiAssistantService.ts`):** When `OFM_BASE_URL` and `OFM_API_KEY` are explicitly configured in local `server/.env`, `/api/v1/ai/free-agent` tries local OFM (`ofm_local_live`) before falling back to Kilo's anonymous gateway (`kilo_free_live`) and offline heuristics (`free_agent_fallback`). Unconfigured production builds never call `127.0.0.1`.
+

@@ -32,9 +32,17 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run preview -- --port 4173',
+    command: 'npx next start -p 4173',
     port: 4173,
     reuseExistingServer: true,
-    timeout: 30000,
+    timeout: 45000,
+    env: {
+      ...process.env,
+      SUPABASE_JWT_SECRET:
+        process.env.SUPABASE_JWT_SECRET || 'playwright-local-test-secret-minimum-32-chars',
+      TOKEN_ENCRYPTION_KEY:
+        process.env.TOKEN_ENCRYPTION_KEY ||
+        'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210',
+    },
   },
 });

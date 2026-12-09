@@ -1,24 +1,25 @@
-import { useSearchParams } from 'react-router-dom';
+'use client';
+
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export function useDrawer() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const drawerId = searchParams.get('drawer');
+  const searchParams = useSearchParams();
+  const pathname = usePathname() || '/app/summit-agency/overview';
+  const router = useRouter();
+  const drawerId = searchParams?.get('drawer') ?? null;
   const isOpen = Boolean(drawerId);
 
   const openDrawer = (id: string) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('drawer', id);
-      return next;
-    });
+    const next = new URLSearchParams(searchParams?.toString() ?? '');
+    next.set('drawer', id);
+    router.push(`${pathname}?${next.toString()}`, { scroll: false });
   };
 
   const closeDrawer = () => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.delete('drawer');
-      return next;
-    });
+    const next = new URLSearchParams(searchParams?.toString() ?? '');
+    next.delete('drawer');
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
   return {

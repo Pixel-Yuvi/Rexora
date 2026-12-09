@@ -1,0 +1,84 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const WORKSPACE_SHORTCUTS = [
+  ['overview', 'overview'],
+  ['analytics', 'analytics'],
+  ['accounts', 'accounts'],
+  ['content', 'studio'],
+  ['studio', 'studio'],
+  ['posts', 'posts'],
+  ['calendar', 'calendar'],
+  ['media', 'media'],
+  ['approvals', 'approvals'],
+  ['team', 'team'],
+  ['chat', 'chat'],
+  ['notifications', 'notifications'],
+  ['reports', 'reports'],
+  ['activity', 'activity'],
+  ['settings', 'settings'],
+  ['admin', 'admin'],
+  ['creative-studio', 'creative-studio'],
+];
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  serverExternalPackages: ['serverless-http', 'express', '@supabase/supabase-js', 'bcryptjs', 'jsonwebtoken'],
+  outputFileTracingRoot: path.resolve(__dirname),
+  outputFileTracingIncludes: {
+    '/api/[[...slug]]': ['./server/dist/**/*', './server/node_modules/**/*'],
+  },
+  images: {
+    unoptimized: true,
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-XSS-Protection', value: '1; mode=block' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; media-src 'self' data: https: blob:; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://graph.facebook.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self';",
+          },
+        ],
+      },
+    ];
+  },
+  env: {
+    NEXT_PUBLIC_SUPABASE_URL:
+      process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      process.env.VITE_SUPABASE_URL ||
+      'https://kndyzyvzsflqywygqgep.supabase.co',
+    NEXT_PUBLIC_SUPABASE_ANON_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.VITE_SUPABASE_ANON_KEY ||
+      '',
+    NEXT_PUBLIC_API_BASE_URL:
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      process.env.VITE_API_BASE_URL ||
+      '',
+    NEXT_PUBLIC_API_MODE:
+      process.env.NEXT_PUBLIC_API_MODE ||
+      process.env.VITE_API_MODE ||
+      'demo',
+  },
+  async redirects() {
+    return WORKSPACE_SHORTCUTS.map(([src, dest]) => ({
+      source: `/${src}`,
+      destination: `/app/summit-agency/${dest}`,
+      permanent: false,
+    }));
+  },
+};
+
+export default nextConfig;

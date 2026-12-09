@@ -1,15 +1,20 @@
-import React, { useState, useMemo } from 'react';
-import { useDemoStore } from '@/store/demo-store';
+'use client';
+
+import React, { useState, useMemo, useRef } from 'react';
+import { useWorkspacePosts } from '@/hooks/useWorkspacePosts';
 import { useDrawer } from '@/hooks/useDrawer';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
+import { useAnimeStagger } from '@/lib/motion';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuItem } from '@/components/ui/dropdown';
 import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import type { PostStatus } from '@/types/posts';
 import {
   Search,
@@ -19,24 +24,27 @@ import {
   MoreVertical,
   Eye,
   Copy,
+  Edit3,
   Calendar,
   Heart,
   MessageCircle,
 } from 'lucide-react';
 
 export const PostsPage: React.FC = () => {
-  const { posts, deletePost, approvePost, bulkApprovePosts, bulkDeletePosts, createPost } =
-    useDemoStore();
+  const { posts, isLoading, error, refreshPosts, deletePost, approvePost, createPost } =
+    useWorkspacePosts();
   const { currentWorkspace } = useWorkspace();
   const { openDrawer } = useDrawer();
   const { addToast } = useToast();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [platformFilter, setPlatformFilter] = useState<string>('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
+  const pageRef = useRef<HTMLDivElement>(null);
+  useAnimeStagger(pageRef, '[data-anime-stagger]', [activeTab, platformFilter]);
 
   // Filter and sort posts
   const filteredPosts = useMemo(() => {
@@ -84,39 +92,64 @@ export const PostsPage: React.FC = () => {
     );
   };
 
-  const handleBulkApprove = () => {
-    bulkApprovePosts(selectedIds);
-    addToast({
-      type: 'success',
-      title: 'Batch Approved',
-      message: `${selectedIds.length} posts have been approved and moved into the publishing queue.`,
-    });
-    setSelectedIds([]);
+  const handleBulkApprove = async () => {
+    try {
+      await Promise.all(selectedIds.map((id) => approvePost(id)));
+      addToast({
+        type: 'success',
+        title: 'Batch Approved',
+        message: `${selectedIds.length} posts have been approved and moved into the publishing queue.`,
+      });
+      setSelectedIds([]);
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Batch Approval Failed',
+        message: err instanceof Error ? err.message : 'Unable to approve selected posts.',
+      });
+    }
   };
 
-  const handleBulkDelete = () => {
-    bulkDeletePosts(selectedIds);
-    addToast({
-      type: 'info',
-      title: 'Batch Deleted',
-      message: `${selectedIds.length} posts have been removed from the repository.`,
-    });
-    setSelectedIds([]);
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(selectedIds.map((id) => deletePost(id)));
+      addToast({
+        type: 'info',
+        title: 'Batch Deleted',
+        message: `${selectedIds.length} posts have been removed from the repository.`,
+      });
+      setSelectedIds([]);
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Batch Delete Failed',
+        message: err instanceof Error ? err.message : 'Unable to delete selected posts.',
+      });
+    }
   };
 
-  const handleDuplicate = (post: typeof posts[0]) => {
-    createPost({
-      masterCaption: `Copy of ${post.masterCaption}`,
-      mediaUrls: post.mediaUrls,
-      thumbnailUrl: post.thumbnailUrl,
-      targetChannels: post.targetChannels,
-      status: 'draft',
-    });
-    addToast({
-      type: 'success',
-      title: 'Post Duplicated',
-      message: 'Created a new draft copy of this post.',
-    });
+  const handleDuplicate = async (post: (typeof posts)[0]) => {
+    try {
+      await createPost({
+        masterCaption: `Copy of ${post.masterCaption}`,
+        platformOverrides: post.platformOverrides,
+        mediaUrls: post.mediaUrls,
+        thumbnailUrl: post.thumbnailUrl,
+        targetChannels: post.targetChannels,
+        status: 'draft',
+      });
+      addToast({
+        type: 'success',
+        title: 'Post Duplicated',
+        message: 'Created a new draft copy of this post.',
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Duplicate Failed',
+        message: err instanceof Error ? err.message : 'Unable to duplicate post.',
+      });
+    }
   };
 
   const getStatusBadge = (status: PostStatus) => {
@@ -127,6 +160,10 @@ export const PostsPage: React.FC = () => {
         return <Badge variant="info">Scheduled</Badge>;
       case 'pending_approval':
         return <Badge variant="warning">Pending Review</Badge>;
+      case 'approved':
+        return <Badge variant="success">Approved</Badge>;
+      case 'rejected':
+        return <Badge variant="danger">Rejected</Badge>;
       case 'draft':
         return <Badge variant="outline">Draft</Badge>;
       case 'failed':
@@ -139,11 +176,11 @@ export const PostsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-sans">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Posts Repository & Publishing Stream
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
@@ -153,7 +190,7 @@ export const PostsPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            onClick={() => navigate(`/app/${currentWorkspace.slug}/studio`)}
+            onClick={() => router.push(`/app/${currentWorkspace.slug}/studio`)}
             className="gap-1.5 shadow-sm"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -253,7 +290,19 @@ export const PostsPage: React.FC = () => {
       </div>
 
       {/* High-Density Posts Table */}
-      {filteredPosts.length === 0 ? (
+      {isLoading ? (
+        <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </div>
+      ) : error ? (
+        <ErrorState
+          title="Unable to Load Workspace Posts"
+          message={error}
+          onRetry={() => void refreshPosts()}
+        />
+      ) : filteredPosts.length === 0 ? (
         <EmptyState
           title="No posts found"
           description={
@@ -262,7 +311,7 @@ export const PostsPage: React.FC = () => {
               : 'No posts currently exist in this status view.'
           }
           action={
-            <Button size="sm" onClick={() => navigate(`/app/${currentWorkspace.slug}/studio`)}>
+            <Button size="sm" onClick={() => router.push(`/app/${currentWorkspace.slug}/studio`)}>
               Compose First Post
             </Button>
           }
@@ -401,20 +450,21 @@ export const PostsPage: React.FC = () => {
 
                     {/* Performance Metrics */}
                     <TableCell className="text-right">
-                      {post.status === 'published' ? (
+                      {post.status === 'published' &&
+                      (post.viewsCount !== undefined || post.likesCount !== undefined) ? (
                         <div className="text-xs font-mono space-y-0.5">
                           <div className="flex items-center justify-end gap-1 text-emerald-400 font-semibold">
                             <Eye className="w-3 h-3" />
-                            <span>{post.viewsCount?.toLocaleString() || '14.2K'}</span>
+                            <span>{post.viewsCount !== undefined ? post.viewsCount.toLocaleString() : '—'}</span>
                           </div>
                           <div className="flex items-center justify-end gap-2 text-[10px] text-muted">
                             <span className="flex items-center gap-0.5">
                               <Heart className="w-2.5 h-2.5" />
-                              {post.likesCount || 890}
+                              {post.likesCount ?? 0}
                             </span>
                             <span className="flex items-center gap-0.5">
                               <MessageCircle className="w-2.5 h-2.5" />
-                              {post.commentsCount || 12}
+                              {post.commentsCount ?? 0}
                             </span>
                           </div>
                         </div>
@@ -435,31 +485,56 @@ export const PostsPage: React.FC = () => {
                         <DropdownMenuItem onClick={() => openDrawer(post.id)}>
                           <Eye className="w-3.5 h-3.5 mr-2" /> Inspect Details
                         </DropdownMenuItem>
+                        {post.status !== 'published' && (
+                          <DropdownMenuItem
+                            onClick={() =>
+                              router.push(`/app/${currentWorkspace.slug}/studio?postId=${encodeURIComponent(post.id)}`)
+                            }
+                          >
+                            <Edit3 className="w-3.5 h-3.5 mr-2" /> Edit in Studio
+                          </DropdownMenuItem>
+                        )}
                         {post.status === 'pending_approval' && (
                           <DropdownMenuItem
-                            onClick={() => {
-                              approvePost(post.id);
-                              addToast({
-                                type: 'success',
-                                title: 'Post Approved',
-                                message: `Post #${post.id} is now scheduled.`,
-                              });
+                            onClick={async () => {
+                              try {
+                                await approvePost(post.id);
+                                addToast({
+                                  type: 'success',
+                                  title: 'Post Approved',
+                                  message: `Post #${post.id} is now scheduled.`,
+                                });
+                              } catch (err) {
+                                addToast({
+                                  type: 'error',
+                                  title: 'Approval Failed',
+                                  message: err instanceof Error ? err.message : 'Unable to approve post.',
+                                });
+                              }
                             }}
                           >
                             <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-emerald-400" /> Approve Post
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem onClick={() => handleDuplicate(post)}>
+                        <DropdownMenuItem onClick={() => void handleDuplicate(post)}>
                           <Copy className="w-3.5 h-3.5 mr-2" /> Duplicate Post
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() => {
-                            deletePost(post.id);
-                            addToast({
-                              type: 'info',
-                              title: 'Post Deleted',
-                              message: `Post #${post.id} was deleted.`,
-                            });
+                          onClick={async () => {
+                            try {
+                              await deletePost(post.id);
+                              addToast({
+                                type: 'info',
+                                title: 'Post Deleted',
+                                message: `Post #${post.id} was deleted.`,
+                              });
+                            } catch (err) {
+                              addToast({
+                                type: 'error',
+                                title: 'Delete Failed',
+                                message: err instanceof Error ? err.message : 'Unable to delete post.',
+                              });
+                            }
                           }}
                           className="text-danger focus:text-danger"
                         >

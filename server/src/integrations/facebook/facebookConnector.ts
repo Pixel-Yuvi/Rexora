@@ -64,7 +64,7 @@ export class FacebookConnector implements ISocialConnector {
       scopes: ['pages_manage_posts', 'pages_read_engagement', 'read_insights'],
       platformAccountId: 'fb_page_1092837465',
       accountName: 'Rexora Technologies',
-      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120',
+      avatarUrl: undefined,
       accountType: 'page',
       metadata: {
         pageId: '1092837465',

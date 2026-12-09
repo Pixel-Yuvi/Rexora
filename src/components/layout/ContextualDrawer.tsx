@@ -1,6 +1,9 @@
+'use client';
+
 import React from 'react';
 import { useDrawer } from '@/hooks/useDrawer';
 import { useDemoStore } from '@/store/demo-store';
+import { useWorkspacePosts } from '@/hooks/useWorkspacePosts';
 import { Drawer } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,38 +16,55 @@ import {
 
 export const ContextualDrawer: React.FC = () => {
   const { isOpen, drawerId, closeDrawer } = useDrawer();
-  const { posts, media, channels, team, approvePost, deletePost } = useDemoStore();
+  const { media, channels, team } = useDemoStore();
+  const { posts, isAuthenticated, approvePost, deletePost } = useWorkspacePosts();
   const { addToast } = useToast();
 
   if (!isOpen || !drawerId) return null;
 
-  // Drawer ID format: post-8821, media_01, chan_yt_1, usr_elena
+  // Drawer ID format: post UUID, media_01, chan_yt_1, usr_elena
   const post = posts.find((p) => p.id === drawerId);
-  const mediaAsset = media.find((m) => m.id === drawerId);
-  const channel = channels.find((c) => c.id === drawerId);
-  const member = team.find((t) => t.id === drawerId);
+  const mediaAsset = isAuthenticated ? undefined : media.find((m) => m.id === drawerId);
+  const channel = isAuthenticated ? undefined : channels.find((c) => c.id === drawerId);
+  const member = isAuthenticated ? undefined : team.find((t) => t.id === drawerId);
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     if (post) {
-      approvePost(post.id);
-      addToast({
-        type: 'success',
-        title: 'Post Approved',
-        message: `Post #${post.id} approved and placed in the automated publishing queue.`,
-      });
-      closeDrawer();
+      try {
+        await approvePost(post.id);
+        addToast({
+          type: 'success',
+          title: 'Post Approved',
+          message: `Post #${post.id} approved and placed in the automated publishing queue.`,
+        });
+        closeDrawer();
+      } catch (err) {
+        addToast({
+          type: 'error',
+          title: 'Approval Failed',
+          message: err instanceof Error ? err.message : 'Unable to approve post.',
+        });
+      }
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (post) {
-      deletePost(post.id);
-      addToast({
-        type: 'info',
-        title: 'Post Deleted',
-        message: `Post #${post.id} was removed.`,
-      });
-      closeDrawer();
+      try {
+        await deletePost(post.id);
+        addToast({
+          type: 'info',
+          title: 'Post Deleted',
+          message: `Post #${post.id} was removed.`,
+        });
+        closeDrawer();
+      } catch (err) {
+        addToast({
+          type: 'error',
+          title: 'Delete Failed',
+          message: err instanceof Error ? err.message : 'Unable to delete post.',
+        });
+      }
     }
   };
 
@@ -147,15 +167,21 @@ export const ContextualDrawer: React.FC = () => {
               <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-surface-elevated border border-border text-xs font-mono text-center">
                 <div>
                   <span className="text-muted text-[10px] block">Views</span>
-                  <span className="font-bold text-emerald-400">{post.viewsCount?.toLocaleString() || '18.4K'}</span>
+                  <span className="font-bold text-emerald-400">
+                    {post.viewsCount !== undefined ? post.viewsCount.toLocaleString() : '—'}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted text-[10px] block">Likes</span>
-                  <span className="font-bold text-foreground">{post.likesCount?.toLocaleString() || '1,420'}</span>
+                  <span className="font-bold text-foreground">
+                    {post.likesCount !== undefined ? post.likesCount.toLocaleString() : '—'}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted text-[10px] block">Comments</span>
-                  <span className="font-bold text-foreground">{post.commentsCount || 24}</span>
+                  <span className="font-bold text-foreground">
+                    {post.commentsCount !== undefined ? post.commentsCount : '—'}
+                  </span>
                 </div>
               </div>
             )}

@@ -1,13 +1,21 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { env } from '../config/env.js';
-import { BadRequestError } from '../utils/problemDetails.js';
+import { env, isPersistentStoreRequired, isSupabaseConfigured } from '../config/env.js';
+import { BadRequestError, ServiceUnavailableError } from '../utils/problemDetails.js';
 import { logger } from '../utils/logger.js';
 
 let supabaseAdmin: SupabaseClient | null = null;
+let supabaseAnon: SupabaseClient | null = null;
 
 export function getSupabaseAdmin(): SupabaseClient {
   if (!supabaseAdmin) {
-    supabaseAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+    const hasServiceKey =
+      Boolean(env.SUPABASE_SERVICE_ROLE_KEY) &&
+      env.SUPABASE_SERVICE_ROLE_KEY !== 'mock-service-role-key-development';
+    if (!hasServiceKey && isPersistentStoreRequired()) {
+      throw new ServiceUnavailableError('SUPABASE_SERVICE_ROLE_KEY is required for privileged server database operations.');
+    }
+    const key = hasServiceKey ? env.SUPABASE_SERVICE_ROLE_KEY : env.SUPABASE_ANON_KEY;
+    supabaseAdmin = createClient(env.SUPABASE_URL, key, {
       auth: {
         autoRefreshToken: false,
         persistSession: false,
@@ -15,6 +23,32 @@ export function getSupabaseAdmin(): SupabaseClient {
     });
   }
   return supabaseAdmin;
+}
+
+export function getSupabaseAnon(): SupabaseClient {
+  if (!supabaseAnon) {
+    supabaseAnon = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    });
+  }
+  return supabaseAnon;
+}
+
+export function getSupabaseForUser(accessToken: string): SupabaseClient {
+  return createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
 }
 
 export const ALLOWED_MIME_TYPES: Record<string, 'image' | 'video' | 'document'> = {
@@ -41,6 +75,10 @@ export interface PresignedUploadResponse {
 
 export class SupabaseStorageService {
   private bucketName = 'rexora-media';
+
+  protected getAdminClient(): SupabaseClient {
+    return getSupabaseAdmin();
+  }
 
   validateFileParams(mimeType: string, fileSizeBytes: number): 'image' | 'video' | 'document' {
     const mediaType = ALLOWED_MIME_TYPES[mimeType];
@@ -70,22 +108,21 @@ export class SupabaseStorageService {
   }): Promise<PresignedUploadResponse> {
     this.validateFileParams(params.mimeType, params.fileSizeBytes);
 
-    const ext = params.fileName.split('.').pop() || 'bin';
+    const rawExt = (params.fileName.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
     const assetId = crypto.randomUUID();
-    const folderPath = params.folderId ? params.folderId : 'root';
-    const storagePath = `workspaces/${params.workspaceId}/${folderPath}/${assetId}.${ext}`;
+    const safeFolder = params.folderId ? params.folderId.replace(/[^a-zA-Z0-9_-]/g, '') : 'root';
+    const storagePath = `workspaces/${params.workspaceId}/${safeFolder || 'root'}/${assetId}.${rawExt}`;
 
-    // If using real Supabase credentials
-    if (!env.SUPABASE_URL.includes('mock-supabase')) {
+    if (isSupabaseConfigured()) {
       try {
-        const client = getSupabaseAdmin();
+        const client = this.getAdminClient();
         const { data, error } = await client.storage
           .from(this.bucketName)
           .createSignedUploadUrl(storagePath);
 
         if (error || !data) {
           logger.error('Failed to create Supabase signed upload URL', { error });
-          throw new Error(error?.message || 'Failed to create signed upload URL');
+          throw new ServiceUnavailableError(error?.message || 'Failed to create signed upload URL');
         }
 
         return {
@@ -95,8 +132,15 @@ export class SupabaseStorageService {
           expiresInSeconds: 300,
         };
       } catch (err) {
+        if (isPersistentStoreRequired()) {
+          throw err;
+        }
         logger.warn('Falling back to local presigned URL generation', { err });
       }
+    } else if (isPersistentStoreRequired()) {
+      throw new ServiceUnavailableError(
+        'STORAGE_UNCONFIGURED: Supabase storage credentials are required outside sandbox/test mode.'
+      );
     }
 
     // Mock / Local Test Presigned URL
@@ -106,6 +150,51 @@ export class SupabaseStorageService {
       bucket: this.bucketName,
       expiresInSeconds: 300,
     };
+  }
+
+  async deleteObject(storagePath: string): Promise<void> {
+    if (!isSupabaseConfigured()) {
+      if (isPersistentStoreRequired()) {
+        throw new ServiceUnavailableError('STORAGE_UNCONFIGURED: Supabase storage credentials are required.');
+      }
+      return;
+    }
+    const client = this.getAdminClient();
+    const { error } = await client.storage.from(this.bucketName).remove([storagePath]);
+    if (error && !/not found/i.test(error.message || '')) {
+      logger.warn('Failed to remove media object from Supabase Storage', { storagePath, error: error.message });
+    }
+  }
+
+  async createSignedReadUrls(
+    storagePaths: string[],
+    expiresInSeconds = 3600
+  ): Promise<Record<string, string>> {
+    if (!isSupabaseConfigured() || storagePaths.length === 0) {
+      return {};
+    }
+    try {
+      const client = this.getAdminClient();
+      const { data, error } = await client.storage
+        .from(this.bucketName)
+        .createSignedUrls(storagePaths, expiresInSeconds);
+
+      if (error || !data) {
+        logger.warn('Failed to generate signed media read URLs', { error: error?.message });
+        return {};
+      }
+
+      const signedMap: Record<string, string> = {};
+      for (const entry of data) {
+        if (entry.path && entry.signedUrl) {
+          signedMap[entry.path] = entry.signedUrl;
+        }
+      }
+      return signedMap;
+    } catch (err) {
+      logger.warn('Error creating signed media read URLs', { err });
+      return {};
+    }
   }
 
   getPublicUrl(storagePath: string): string {

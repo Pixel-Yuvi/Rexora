@@ -1,5 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { useDemoStore } from '@/store/demo-store';
+'use client';
+
+import React, { useState, useMemo, useRef } from 'react';
+import { useWorkspacePosts } from '@/hooks/useWorkspacePosts';
 import { useDrawer } from '@/hooks/useDrawer';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,6 +11,7 @@ import { Modal } from '@/components/ui/modal';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
+import { useAnimeStagger } from '@/lib/motion';
 import type { SocialPlatform } from '@/types/channels';
 import {
   ChevronLeft,
@@ -18,8 +21,17 @@ import {
   Eye,
 } from 'lucide-react';
 
+const DAYS_OF_WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+function formatIsoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 export const CalendarPage: React.FC = () => {
-  const { posts, createPost } = useDemoStore();
+  const { posts, isAuthenticated, error: postsError, refreshPosts, createPost, schedulePost } = useWorkspacePosts();
   const { currentWorkspace } = useWorkspace();
   const { openDrawer } = useDrawer();
   const { addToast } = useToast();
@@ -27,37 +39,99 @@ export const CalendarPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
   const [platformFilter, setPlatformFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [selectedDay, setSelectedDay] = useState<number>(14);
+  const [currentMonthDate, setCurrentMonthDate] = useState<Date>(() =>
+    isAuthenticated ? new Date(new Date().getFullYear(), new Date().getMonth(), 1) : new Date(2026, 10, 1)
+  );
+  const [selectedDateStr, setSelectedDateStr] = useState<string>(() =>
+    isAuthenticated ? formatIsoDate(new Date()) : '2026-11-14'
+  );
+  const [draggedPostId, setDraggedPostId] = useState<string | null>(null);
 
   // Quick Create Modal State
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
-  const [quickDate, setQuickDate] = useState('2026-11-15');
+  const [isQuickSubmitting, setIsQuickSubmitting] = useState(false);
+  const [quickDate, setQuickDate] = useState(() =>
+    isAuthenticated ? formatIsoDate(new Date()) : '2026-11-15'
+  );
   const [quickTime, setQuickTime] = useState('18:00');
   const [quickCaption, setQuickCaption] = useState('');
   const [quickPlatform, setQuickPlatform] = useState<SocialPlatform>('instagram');
+  const pageRef = useRef<HTMLDivElement>(null);
 
-  const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  useAnimeStagger(pageRef, '[data-anime-stagger]', [viewMode]);
 
-  // 35-day grid for November 2026 (Nov 1 is Sunday; in Mon-start calendar, row 1 has 6 days from Oct + Nov 1)
-  // Let's create a realistic calendar matrix for Nov 2026:
-  // Days 1 through 30
+  const monthLabel = currentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const todayStr = formatIsoDate(new Date());
+
+  // Real dynamic Mon-Sun month matrix (padded to 35 or 42 cells)
   const calendarCells = useMemo(() => {
+    const year = currentMonthDate.getFullYear();
+    const month = currentMonthDate.getMonth();
+    const firstOfMonth = new Date(year, month, 1);
+    const startOffset = (firstOfMonth.getDay() + 6) % 7; // Mon = 0, Sun = 6
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const totalCells = startOffset + daysInMonth > 35 ? 42 : 35;
+
     const list: Array<{ day: number; isCurrentMonth: boolean; dateStr: string }> = [];
-    // Oct overflow: 26, 27, 28, 29, 30, 31
-    for (let d = 26; d <= 31; d++) {
-      list.push({ day: d, isCurrentMonth: false, dateStr: `2026-10-${d}` });
-    }
-    // Nov 1 to 30
-    for (let d = 1; d <= 30; d++) {
-      const padded = d < 10 ? `0${d}` : `${d}`;
-      list.push({ day: d, isCurrentMonth: true, dateStr: `2026-11-${padded}` });
-    }
-    // Dec overflow
-    for (let d = 1; d <= 6; d++) {
-      list.push({ day: d, isCurrentMonth: false, dateStr: `2026-12-0${d}` });
+    for (let idx = 0; idx < totalCells; idx++) {
+      const cellDate = new Date(year, month, 1 - startOffset + idx);
+      list.push({
+        day: cellDate.getDate(),
+        isCurrentMonth: cellDate.getMonth() === month && cellDate.getFullYear() === year,
+        dateStr: formatIsoDate(cellDate),
+      });
     }
     return list;
-  }, []);
+  }, [currentMonthDate]);
+
+  // Real 7-day Mon-Sun window centered on selectedDateStr for Week View
+  const weekDays = useMemo(() => {
+    const base = new Date(`${selectedDateStr}T12:00:00`);
+    const offset = (base.getDay() + 6) % 7;
+    const monday = new Date(base);
+    monday.setDate(base.getDate() - offset);
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      return {
+        label: DAYS_OF_WEEK[i]!,
+        shortDate: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        dateStr: formatIsoDate(d),
+      };
+    });
+  }, [selectedDateStr]);
+
+  const handleStepPeriod = (delta: number) => {
+    setCurrentMonthDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));
+  };
+
+  const handleGoToday = () => {
+    const now = new Date();
+    setCurrentMonthDate(new Date(now.getFullYear(), now.getMonth(), 1));
+    setSelectedDateStr(formatIsoDate(now));
+  };
+
+  const handleDropOnDate = async (targetDateStr: string) => {
+    if (!draggedPostId) return;
+    const postId = draggedPostId;
+    const targetPost = posts.find((p) => p.id === postId);
+    const timePart = targetPost?.scheduledAt?.split('T')[1] || '18:00:00Z';
+    setDraggedPostId(null);
+    try {
+      await schedulePost(postId, `${targetDateStr}T${timePart}`);
+      addToast({
+        type: 'success',
+        title: 'Post Rescheduled',
+        message: `Moved dispatch to ${targetDateStr}.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Reschedule Failed',
+        message: err instanceof Error ? err.message : 'Unable to reschedule post.',
+      });
+    }
+  };
 
   // Filter posts
   const filteredPosts = useMemo(() => {
@@ -79,37 +153,63 @@ export const CalendarPage: React.FC = () => {
     setQuickCreateOpen(true);
   };
 
-  const handleQuickCreateSubmit = () => {
-    if (!quickCaption.trim()) {
-      addToast({ type: 'error', title: 'Caption Required', message: 'Enter a brief caption for this post.' });
+  const handleQuickCreateSubmit = async () => {
+    if (!quickCaption.trim() || quickCaption.trim().length < 5) {
+      addToast({
+        type: 'error',
+        title: 'Caption Required',
+        message: 'Enter at least 5 characters for this post.',
+      });
       return;
     }
-    createPost({
-      masterCaption: quickCaption,
-      status: 'scheduled',
-      scheduledAt: `${quickDate}T${quickTime}:00Z`,
-      targetChannels: [
-        {
-          channelId: `chan_${quickPlatform}_1`,
-          platform: quickPlatform,
-          handle: quickPlatform === 'youtube' ? '@SummitHQ' : quickPlatform === 'instagram' ? '@summitgear' : 'SummitApparelPage',
-        },
-      ],
-    });
-    setQuickCreateOpen(false);
-    addToast({
-      type: 'success',
-      title: 'Scheduled Post Created',
-      message: `Post placed on calendar for ${quickDate} at ${quickTime}.`,
-    });
+    setIsQuickSubmitting(true);
+    try {
+      await createPost({
+        masterCaption: quickCaption,
+        status: 'scheduled',
+        scheduledAt: `${quickDate}T${quickTime}:00Z`,
+        targetChannels: [
+          {
+            channelId: `chan_${quickPlatform}_1`,
+            platform: quickPlatform,
+            handle: quickPlatform === 'youtube' ? '@SummitHQ' : quickPlatform === 'instagram' ? '@summitgear' : 'SummitApparelPage',
+          },
+        ],
+      });
+      setQuickCreateOpen(false);
+      addToast({
+        type: 'success',
+        title: 'Scheduled Post Created',
+        message: `Post placed on calendar for ${quickDate} at ${quickTime}.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Schedule Failed',
+        message: err instanceof Error ? err.message : 'Unable to schedule post in database.',
+      });
+    } finally {
+      setIsQuickSubmitting(false);
+    }
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Top Banner & Calendar Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {postsError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-2.5 text-xs font-mono text-danger flex items-center justify-between gap-2"
+        >
+          <span>{postsError}</span>
+          <Button size="sm" variant="outline" onClick={() => void refreshPosts()}>
+            Retry
+          </Button>
+        </div>
+      )}
+      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-sans">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             Visual Publishing Calendar
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
@@ -137,13 +237,28 @@ export const CalendarPage: React.FC = () => {
 
           {/* Month Stepper */}
           <div className="flex items-center border border-border rounded-lg bg-surface">
-            <button className="p-1.5 hover:bg-surface-elevated text-muted hover:text-foreground transition-colors">
+            <button
+              type="button"
+              onClick={() => handleStepPeriod(-1)}
+              aria-label="Previous month"
+              className="p-1.5 hover:bg-surface-elevated text-muted hover:text-foreground transition-colors"
+            >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="px-3 text-xs font-semibold font-mono text-foreground whitespace-nowrap">
-              November 2026
-            </span>
-            <button className="p-1.5 hover:bg-surface-elevated text-muted hover:text-foreground transition-colors">
+            <button
+              type="button"
+              onClick={handleGoToday}
+              className="px-3 text-xs font-semibold font-mono text-foreground whitespace-nowrap hover:text-primary transition-colors"
+              title="Jump to current month"
+            >
+              {monthLabel}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStepPeriod(1)}
+              aria-label="Next month"
+              className="p-1.5 hover:bg-surface-elevated text-muted hover:text-foreground transition-colors"
+            >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -209,25 +324,30 @@ export const CalendarPage: React.FC = () => {
           <CardContent className="p-0">
             {/* Weekday Headers */}
             <div className="grid grid-cols-7 border-b border-border bg-surface-elevated/60 text-center font-mono text-xs font-semibold text-muted py-2.5">
-              {daysOfWeek.map((d) => (
+              {DAYS_OF_WEEK.map((d) => (
                 <div key={d}>{d}</div>
               ))}
             </div>
 
             {/* Month Day Grid */}
             <div className="grid grid-cols-7 divide-x divide-y divide-border min-h-[640px]">
-              {calendarCells.map((cell, idx) => {
+              {calendarCells.map((cell) => {
                 const cellPosts = filteredPosts.filter((p) => {
                   const pDate = p.scheduledAt || p.createdAt;
                   return pDate && pDate.startsWith(cell.dateStr);
                 });
 
-                const isToday = cell.dateStr === '2026-11-10';
+                const isToday = cell.dateStr === todayStr;
 
                 return (
                   <div
-                    key={idx}
-                    onClick={() => handleCellClick(cell.dateStr)}
+                    key={cell.dateStr}
+                    onClick={() => {
+                      setSelectedDateStr(cell.dateStr);
+                      handleCellClick(cell.dateStr);
+                    }}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => handleDropOnDate(cell.dateStr)}
                     className={`p-2 min-h-[120px] transition-colors flex flex-col justify-between group cursor-pointer ${
                       cell.isCurrentMonth
                         ? 'bg-surface/50 hover:bg-surface-elevated/40'
@@ -269,6 +389,9 @@ export const CalendarPage: React.FC = () => {
                         return (
                           <div
                             key={post.id}
+                            draggable
+                            onDragStart={() => setDraggedPostId(post.id)}
+                            onDragEnd={() => setDraggedPostId(null)}
                             onClick={(e) => {
                               e.stopPropagation();
                               openDrawer(post.id);
@@ -311,31 +434,35 @@ export const CalendarPage: React.FC = () => {
         <Card className="border-border bg-surface overflow-hidden">
           <CardContent className="p-0">
             <div className="grid grid-cols-7 border-b border-border bg-surface-elevated/60 text-center font-mono text-xs font-semibold text-muted py-2.5">
-              {daysOfWeek.map((d, i) => (
-                <div key={d}>
-                  {d} <span className="text-foreground font-bold">Nov {10 + i}</span>
+              {weekDays.map((wd) => (
+                <div key={wd.dateStr}>
+                  {wd.label} <span className="text-foreground font-bold">{wd.shortDate}</span>
                 </div>
               ))}
             </div>
 
             <div className="grid grid-cols-7 divide-x divide-border min-h-[460px]">
-              {[10, 11, 12, 13, 14, 15, 16].map((dayNum) => {
-                const dayDateStr = `2026-11-${dayNum}`;
+              {weekDays.map((wd) => {
                 const dayPosts = filteredPosts.filter((p) => {
                   const pDate = p.scheduledAt || p.createdAt;
-                  return pDate && pDate.startsWith(dayDateStr);
+                  return pDate && pDate.startsWith(wd.dateStr);
                 });
 
                 return (
                   <div
-                    key={dayNum}
-                    onClick={() => handleCellClick(dayDateStr)}
+                    key={wd.dateStr}
+                    onClick={() => handleCellClick(wd.dateStr)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => handleDropOnDate(wd.dateStr)}
                     className="p-2 space-y-2 hover:bg-surface-elevated/30 transition-colors cursor-pointer"
                   >
-                    <div className="text-right text-xs font-mono text-muted mb-2">Nov {dayNum}</div>
+                    <div className="text-right text-xs font-mono text-muted mb-2">{wd.shortDate}</div>
                     {dayPosts.map((p) => (
                       <div
                         key={p.id}
+                        draggable
+                        onDragStart={() => setDraggedPostId(p.id)}
+                        onDragEnd={() => setDraggedPostId(null)}
                         onClick={(e) => {
                           e.stopPropagation();
                           openDrawer(p.id);
@@ -346,7 +473,9 @@ export const CalendarPage: React.FC = () => {
                           <Badge variant="outline" className="px-1 py-0">
                             {p.targetChannels[0]?.platform.toUpperCase()}
                           </Badge>
-                          <span className="text-primary font-semibold">18:00</span>
+                          <span className="text-primary font-semibold">
+                            {p.scheduledAt ? p.scheduledAt.slice(11, 16) : '18:00'}
+                          </span>
                         </div>
                         <p className="line-clamp-3 text-muted text-[11px] leading-snug">
                           {p.masterCaption}
@@ -367,24 +496,24 @@ export const CalendarPage: React.FC = () => {
           <div className="flex items-center justify-between pb-3 border-b border-border">
             <div>
               <h3 className="text-base font-bold text-foreground">
-                Detailed Timeline: November {selectedDay}, 2026
+                Detailed Timeline: {selectedDateStr}
               </h3>
               <p className="text-xs text-muted font-mono">
                 Showing scheduled dispatches and pending approvals for this date
               </p>
             </div>
             <div className="flex items-center gap-1.5">
-              {[12, 13, 14, 15, 16].map((d) => (
+              {weekDays.slice(0, 5).map((wd) => (
                 <button
-                  key={d}
-                  onClick={() => setSelectedDay(d)}
+                  key={wd.dateStr}
+                  onClick={() => setSelectedDateStr(wd.dateStr)}
                   className={`px-3 py-1 rounded-lg text-xs font-mono transition-colors ${
-                    selectedDay === d
+                    selectedDateStr === wd.dateStr
                       ? 'bg-primary text-primary-foreground font-bold'
                       : 'bg-surface-elevated text-muted hover:text-foreground'
                   }`}
                 >
-                  Nov {d}
+                  {wd.shortDate}
                 </button>
               ))}
             </div>
@@ -394,7 +523,7 @@ export const CalendarPage: React.FC = () => {
             {filteredPosts
               .filter((p) => {
                 const date = p.scheduledAt || p.createdAt;
-                return date && date.includes(`2026-11-${selectedDay < 10 ? '0' + selectedDay : selectedDay}`);
+                return date && date.startsWith(selectedDateStr);
               })
               .map((post) => (
                 <div
@@ -412,12 +541,20 @@ export const CalendarPage: React.FC = () => {
                     )}
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <Badge variant={post.status === 'scheduled' ? 'info' : 'warning'}>
+                        <Badge
+                          variant={
+                            post.status === 'published'
+                              ? 'success'
+                              : post.status === 'scheduled'
+                                ? 'info'
+                                : 'warning'
+                          }
+                        >
                           {post.status.toUpperCase()}
                         </Badge>
                         <span className="text-xs font-mono text-muted flex items-center gap-1">
                           <Clock className="w-3 h-3 text-primary" />
-                          18:00 UTC
+                          {post.scheduledAt ? `${post.scheduledAt.slice(11, 16)} UTC` : 'Unscheduled'}
                         </span>
                       </div>
                       <p className="text-xs text-foreground font-medium max-w-xl">
@@ -445,9 +582,9 @@ export const CalendarPage: React.FC = () => {
             <Button variant="outline" size="sm" onClick={() => setQuickCreateOpen(false)}>
               Cancel
             </Button>
-            <Button size="sm" onClick={handleQuickCreateSubmit} className="gap-1.5">
+            <Button size="sm" onClick={handleQuickCreateSubmit} disabled={isQuickSubmitting} className="gap-1.5">
               <Plus className="w-3.5 h-3.5" />
-              Place on Calendar
+              {isQuickSubmitting ? 'Scheduling...' : 'Place on Calendar'}
             </Button>
           </div>
         }

@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import {
   Search,
@@ -25,7 +27,7 @@ export interface CommandPaletteProps {
 export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const navigate = useNavigate();
+  const router = useRouter();
   const { currentWorkspace } = useWorkspace();
   const inputRef = useRef<HTMLInputElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
@@ -50,18 +52,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
     if (open) {
       previousActiveElementRef.current = document.activeElement as HTMLElement | null;
       setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 10);
+      requestAnimationFrame(() => inputRef.current?.focus());
+
+      const handleGlobalEscape = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onClose();
+        }
+      };
+      window.addEventListener('keydown', handleGlobalEscape);
+      return () => window.removeEventListener('keydown', handleGlobalEscape);
     } else {
       previousActiveElementRef.current?.focus();
     }
-  }, [open]);
+  }, [open, onClose]);
 
   useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
 
   const handleSelect = (href: string) => {
-    navigate(href);
+    router.push(href);
     onClose();
     setQuery('');
   };

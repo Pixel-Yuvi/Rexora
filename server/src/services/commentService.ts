@@ -36,7 +36,7 @@ export class CommentService {
       postId: params.postId,
       authorId: params.authorId,
       authorName: params.authorName || 'Teammate',
-      authorAvatar: params.authorAvatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100',
+      authorAvatar: params.authorAvatar || '',
       content: params.content,
       parentId: params.parentId,
       createdAt: new Date().toISOString(),

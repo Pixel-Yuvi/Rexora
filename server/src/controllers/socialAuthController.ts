@@ -40,7 +40,8 @@ export class SocialAuthController {
   public async callback(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { code, state } = callbackQuerySchema.parse(req.query);
-      const account = await socialAccountService.completeOAuthCallback({ code, state });
+      const expectedPlatform = req.params.platform as SocialPlatform | undefined;
+      const account = await socialAccountService.completeOAuthCallback({ code, state, expectedPlatform });
 
       res.status(200).json({
         message: 'Social account connected successfully',
@@ -63,7 +64,7 @@ export class SocialAuthController {
   public async listAccounts(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const workspaceId = getWorkspaceId(req);
-      const accounts = await socialAccountService.listAccounts(workspaceId);
+      const accounts = await socialAccountService.listAccounts(workspaceId, req.accessToken);
 
       const sanitized = accounts.map((a) => ({
         id: a.id,
@@ -89,7 +90,7 @@ export class SocialAuthController {
       const workspaceId = getWorkspaceId(req);
       const { id } = req.params;
 
-      await socialAccountService.disconnectAccount(workspaceId, id);
+      await socialAccountService.disconnectAccount(workspaceId, id, req.accessToken);
       res.status(204).send();
     } catch (err) {
       next(err);
@@ -98,8 +99,9 @@ export class SocialAuthController {
 
   public async refresh(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+      const workspaceId = getWorkspaceId(req);
       const { id } = req.params;
-      await socialAccountService.refreshAccountToken(id);
+      await socialAccountService.refreshAccountToken(id, workspaceId, req.accessToken);
 
       res.json({ message: 'Token refreshed successfully' });
     } catch (err) {

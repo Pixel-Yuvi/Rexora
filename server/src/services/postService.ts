@@ -1,6 +1,10 @@
-import { db, PostRecord } from '../database/repository.js';
+import { PostRecord, PostVariationRecord } from '../database/repository.js';
+import { getPostRepository } from '../database/persistentRepositories.js';
+import { SocialPlatform } from '../integrations/core/providerInterface.js';
+import { WorkspaceRole } from '../types/auth.js';
 import { decodeCursor, encodeCursor } from '../utils/pagination.js';
-import { NotFoundError, BadRequestError } from '../utils/problemDetails.js';
+import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/problemDetails.js';
+import { workspaceService } from './workspaceService.js';
 
 export interface ListPostsFilter {
   limit?: number;
@@ -18,48 +22,36 @@ export interface PaginatedPostsResult {
 }
 
 export class PostService {
-  async listPosts(workspaceId: string, filter: ListPostsFilter): Promise<PaginatedPostsResult> {
+  async listPosts(
+    workspaceId: string,
+    filter: ListPostsFilter,
+    accessToken?: string
+  ): Promise<PaginatedPostsResult> {
     const limit = Math.min(Math.max(filter.limit || 10, 1), 50);
+    const statuses = filter.status
+      ? filter.status.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+      : undefined;
+    const platforms = filter.platform
+      ? filter.platform.split(',').map((pl) => pl.trim().toLowerCase()).filter(Boolean)
+      : undefined;
+    const decoded = filter.cursor ? decodeCursor(filter.cursor) : null;
 
-    let matching = db.posts.filter((p) => p.workspaceId === workspaceId);
+    const repo = getPostRepository();
+    const { rows, totalCount } = await repo.listByWorkspace(
+      workspaceId,
+      {
+        limit: limit + 1,
+        cursorCreatedAt: decoded?.createdAt,
+        cursorId: decoded?.id,
+        statuses,
+        platforms,
+        search: filter.search,
+      },
+      accessToken
+    );
 
-    // Apply filters
-    if (filter.status) {
-      const statuses = filter.status.split(',').map((s) => s.trim().toUpperCase());
-      matching = matching.filter((p) => statuses.includes(p.status));
-    }
-
-    if (filter.platform) {
-      const platforms = filter.platform.split(',').map((pl) => pl.trim().toLowerCase());
-      matching = matching.filter((p) => p.targetPlatforms.some((tp) => platforms.includes(tp.toLowerCase())));
-    }
-
-    if (filter.search) {
-      const q = filter.search.toLowerCase();
-      matching = matching.filter(
-        (p) => p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q)
-      );
-    }
-
-    // Sort descending by createdAt, then id
-    matching.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-
-    const totalCount = matching.length;
-
-    // Apply Keyset / Cursor Pagination
-    let startIndex = 0;
-    if (filter.cursor) {
-      const decoded = decodeCursor(filter.cursor);
-      if (decoded) {
-        const foundIndex = matching.findIndex((p) => p.id === decoded.id);
-        if (foundIndex !== -1) {
-          startIndex = foundIndex + 1;
-        }
-      }
-    }
-
-    const sliced = matching.slice(startIndex, startIndex + limit);
-    const hasMore = startIndex + limit < totalCount;
+    const hasMore = rows.length > limit;
+    const sliced = hasMore ? rows.slice(0, limit) : rows;
 
     let nextCursor: string | null = null;
     if (hasMore && sliced.length > 0) {
@@ -78,8 +70,9 @@ export class PostService {
     };
   }
 
-  async getPostById(postId: string, workspaceId: string): Promise<PostRecord> {
-    const post = db.posts.find((p) => p.id === postId && p.workspaceId === workspaceId);
+  async getPostById(postId: string, workspaceId: string, accessToken?: string): Promise<PostRecord> {
+    const repo = getPostRepository();
+    const post = await repo.getById(postId, workspaceId, accessToken);
     if (!post) {
       throw new NotFoundError(`Post with ID '${postId}' not found in this workspace.`);
     }
@@ -95,74 +88,151 @@ export class PostService {
       status?: PostRecord['status'];
       scheduledAt?: string;
       targetPlatforms?: string[];
+      platformOverrides?: Partial<Record<SocialPlatform, PostVariationRecord>>;
       tags?: string[];
       mediaIds?: string[];
-    }
+    },
+    options?: { accessToken?: string; actorRole?: WorkspaceRole }
   ): Promise<PostRecord> {
-    const newPost: PostRecord = {
-      id: crypto.randomUUID(),
-      workspaceId,
-      authorId,
-      title: data.title || 'Untitled Post',
-      content: data.content,
-      status: data.status || 'DRAFT',
-      scheduledAt: data.scheduledAt,
-      targetPlatforms: data.targetPlatforms || ['youtube'],
-      tags: data.tags || [],
-      mediaIds: data.mediaIds || [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    const actorRole = options?.actorRole || 'editor';
+    const accessToken = options?.accessToken;
 
-    db.posts.unshift(newPost);
-    return newPost;
+    let initialStatus: PostRecord['status'] = data.status || 'DRAFT';
+    if (actorRole === 'editor' && (initialStatus === 'APPROVED' || initialStatus === 'PUBLISHED' || initialStatus === 'PUBLISHING')) {
+      throw new ForbiddenError('Editors cannot create pre-approved, publishing, or published posts directly.');
+    }
+
+    // Enforce workspace approval policy if direct scheduling attempted while requireApproval is enabled
+    if (initialStatus === 'SCHEDULED') {
+      const settings = await workspaceService.getSettings(workspaceId, accessToken);
+      if (settings.requireApproval && actorRole === 'editor') {
+        initialStatus = 'PENDING_APPROVAL';
+      }
+    }
+
+    const derivedTitle =
+      data.title && data.title.trim().length >= 3
+        ? data.title.trim()
+        : data.content.trim().slice(0, 72) || 'Untitled Draft';
+
+    const repo = getPostRepository();
+    return repo.create(
+      {
+        workspaceId,
+        authorId,
+        title: derivedTitle,
+        content: data.content,
+        status: initialStatus,
+        scheduledAt: data.scheduledAt,
+        targetPlatforms: data.targetPlatforms || ['youtube'],
+        platformOverrides: data.platformOverrides,
+        tags: data.tags || [],
+        mediaIds: data.mediaIds || [],
+      },
+      accessToken
+    );
   }
 
   async updatePost(
     postId: string,
     workspaceId: string,
-    data: Partial<Omit<PostRecord, 'id' | 'workspaceId' | 'authorId' | 'createdAt'>>
+    data: Partial<Omit<PostRecord, 'id' | 'workspaceId' | 'authorId' | 'createdAt'>>,
+    options?: { accessToken?: string; actorRole?: WorkspaceRole }
   ): Promise<PostRecord> {
-    const post = await this.getPostById(postId, workspaceId);
+    const accessToken = options?.accessToken;
+    const actorRole = options?.actorRole || 'editor';
+    const post = await this.getPostById(postId, workspaceId, accessToken);
 
-    if (post.status === 'PUBLISHED') {
-      throw new BadRequestError('Cannot modify a post that has already been published');
+    if (post.status === 'PUBLISHED' || post.status === 'PUBLISHING') {
+      throw new BadRequestError(`Cannot modify a post in '${post.status}' status`);
     }
 
-    Object.assign(post, data, { updatedAt: new Date().toISOString() });
-    return post;
+    if (
+      actorRole === 'editor' &&
+      (data.status === 'APPROVED' || data.status === 'PUBLISHED' || data.status === 'PUBLISHING' || data.status === 'REJECTED')
+    ) {
+      throw new ForbiddenError('Editors cannot approve, reject, or manually set publishing/published status.');
+    }
+
+    let nextStatus = data.status;
+    if (nextStatus === 'SCHEDULED' && actorRole === 'editor') {
+      const settings = await workspaceService.getSettings(workspaceId, accessToken);
+      if (settings.requireApproval) {
+        nextStatus = 'PENDING_APPROVAL';
+      }
+    }
+
+    const repo = getPostRepository();
+    return repo.update(
+      postId,
+      workspaceId,
+      {
+        ...(data.title !== undefined ? { title: data.title } : {}),
+        ...(data.content !== undefined ? { content: data.content } : {}),
+        ...(nextStatus !== undefined ? { status: nextStatus } : {}),
+        ...(data.scheduledAt !== undefined ? { scheduledAt: data.scheduledAt } : {}),
+        ...(data.targetPlatforms !== undefined ? { targetPlatforms: data.targetPlatforms } : {}),
+        ...(data.platformOverrides !== undefined ? { platformOverrides: data.platformOverrides } : {}),
+        ...(data.tags !== undefined ? { tags: data.tags } : {}),
+        ...(data.mediaIds !== undefined ? { mediaIds: data.mediaIds } : {}),
+      },
+      accessToken
+    );
   }
 
-  async deletePost(postId: string, workspaceId: string): Promise<void> {
-    const index = db.posts.findIndex((p) => p.id === postId && p.workspaceId === workspaceId);
-    if (index === -1) {
+  async deletePost(postId: string, workspaceId: string, accessToken?: string): Promise<void> {
+    const repo = getPostRepository();
+    const deleted = await repo.delete(postId, workspaceId, accessToken);
+    if (!deleted) {
       throw new NotFoundError(`Post with ID '${postId}' not found.`);
     }
-    db.posts.splice(index, 1);
   }
 
-  async approvePost(postId: string, workspaceId: string, approverId: string): Promise<PostRecord> {
-    const post = await this.getPostById(postId, workspaceId);
+  async approvePost(
+    postId: string,
+    workspaceId: string,
+    approverId: string,
+    accessToken?: string
+  ): Promise<PostRecord> {
+    const post = await this.getPostById(postId, workspaceId, accessToken);
     if (post.status !== 'PENDING_APPROVAL') {
       throw new BadRequestError(`Cannot approve post with status '${post.status}'. Must be PENDING_APPROVAL.`);
     }
-    post.status = post.scheduledAt ? 'SCHEDULED' : 'APPROVED';
-    post.approvedBy = approverId;
-    post.approvedAt = new Date().toISOString();
-    post.updatedAt = new Date().toISOString();
-    return post;
+    const repo = getPostRepository();
+    return repo.update(
+      postId,
+      workspaceId,
+      {
+        status: post.scheduledAt ? 'SCHEDULED' : 'APPROVED',
+        approvedBy: approverId,
+        approvedAt: new Date().toISOString(),
+      },
+      accessToken
+    );
   }
 
-  async rejectPost(postId: string, workspaceId: string, approverId: string, reason: string): Promise<PostRecord> {
-    const post = await this.getPostById(postId, workspaceId);
+  async rejectPost(
+    postId: string,
+    workspaceId: string,
+    approverId: string,
+    reason: string,
+    accessToken?: string
+  ): Promise<PostRecord> {
+    const post = await this.getPostById(postId, workspaceId, accessToken);
     if (post.status !== 'PENDING_APPROVAL') {
       throw new BadRequestError(`Cannot reject post with status '${post.status}'. Must be PENDING_APPROVAL.`);
     }
-    post.status = 'REJECTED';
-    post.rejectionReason = reason;
-    post.approvedBy = approverId;
-    post.updatedAt = new Date().toISOString();
-    return post;
+    const repo = getPostRepository();
+    return repo.update(
+      postId,
+      workspaceId,
+      {
+        status: 'REJECTED',
+        rejectionReason: reason,
+        approvedBy: approverId,
+      },
+      accessToken
+    );
   }
 }
 

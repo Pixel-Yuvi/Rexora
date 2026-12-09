@@ -30,4 +30,9 @@ export interface WorkspaceContextType {
   isLoading: boolean;
   switchWorkspace: (slug: string) => void;
   createWorkspace: (data: { name: string; slug: string; timezone: string }) => Promise<Workspace>;
+  refreshWorkspaces?: () => Promise<void>;
+  updateWorkspaceSettings?: (
+    workspaceId: string,
+    updates: { name?: string; slug?: string; timezone?: string; requireApproval?: boolean; brandVoice?: string }
+  ) => Promise<Workspace>;
 }
