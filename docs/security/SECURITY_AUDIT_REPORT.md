@@ -3,7 +3,7 @@
 ## 1. Audit Scope & Engagement Details
 
 **System Under Test:** Rexora Social Media Operations Platform  
-**Target URL / Repository:** `C:\Users\Yuvraj\Desktop\Rexora-GroundUp`  
+**Target URL / Repository:** `C:\Users\<user>\Desktop\Rexora-GroundUp`  
 **Classification:** Pre-Deployment Production Security Audit (Final Development Part 03)  
 **Standard:** OWASP ASVS v5.0.0 Level 2, OWASP Top 10 (2021/2025), SOC 2 Type II Multi-Tenancy  
 **Methodology:** White-Box Static Analysis, Dynamic API Fault Injection, Role Matrix Verification, Automated Jest Test Suites  

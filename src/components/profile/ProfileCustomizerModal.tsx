@@ -27,7 +27,7 @@ export interface ProfileCustomizerModalProps {
 export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
   open,
   onClose,
-  profileId = 'usr_yuvraj',
+  profileId = 'usr_owner',
 }) => {
   const { getProfile, updateProfile } = useProfileCustomization();
   const { authMode, user, updateProfile: updateBackendProfile } = useAuth();
@@ -125,7 +125,7 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
           <div className="text-[11px] font-mono text-muted uppercase">Live Card Preview</div>
           <DiscordProfileCard
             profile={draft}
-            roleLabel={profileId === 'usr_yuvraj' ? 'OWNER' : 'TEAM'}
+            roleLabel={profileId === 'usr_owner' ? 'OWNER' : 'TEAM'}
           />
         </div>
 

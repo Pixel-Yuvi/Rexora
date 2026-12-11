@@ -1,7 +1,7 @@
 # REXORA — Creative Studio Reference Inventory (Phase E1)
 
 **Audit Date:** 2026-12-09  
-**Workspace:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`main` @ `0dd2124`)
+**Workspace:** `C:\Users\<user>\Desktop\Project\Rexora` (`main` @ `0dd2124`)
 
 ---
 
@@ -20,4 +20,4 @@
 | **OpenMontage** | `OpenMontageInc/OpenMontage` | `reference-downloads/OpenMontage/` | Commit `ba0f204` | **`AGPL-3.0`** | Remotion/video timeline studio reference | **No** | **No** | **Code NOT reusable (AGPL-3.0)** | **Study timeline UX only — zero source copied** |
 | **CLI-Anything** | `HKUDS/CLI-Anything` | `reference-downloads/CLI-Anything/{audacity,blender}` | Commit `34f5195` | **Apache-2.0** | Agent harness patterns for Audacity audio & Blender CLI pipelines | No | No | **Yes (Apache-2.0 patterns)** | Reference patterns for structured audio operations & optional Blender asset pipeline |
 | **Blender Agent & MCP Skills** | `oh-ashen-one/blender-agent-skills` & `zq940222/blender-mcp-skill` | `reference-downloads/blender-*` + `REXORA_BLENDER_AGENT_SETUP.md` | Checked in M3 | Check per-repo | 3D scene/GLB generation for Blender | Skill configured; `blender.exe` **NOT FOUND** on host | Blocked on host binary | Optional external workflow | Document as optional external pipeline; never block web Creative Studio |
-| **Host `whisper` CLI** | `openai-whisper` Python CLI | `C:\Users\Yuvraj\AppData\Local\Programs\Python\Python315\Scripts\whisper.exe` | Local Python 3.15 | Open-source | Local speech-to-text CLI (requires native `ffmpeg` binary, which is `NOT FOUND` on host) | No | Not wired | Reference / Optional Local Companion | Document cleanly; in-browser AI Media works via Web Speech API + AI Council / OFM + explicit Beichen opt-in |
+| **Host `whisper` CLI** | `openai-whisper` Python CLI | `C:\Users\<user>\AppData\Local\Programs\Python\Python315\Scripts\whisper.exe` | Local Python 3.15 | Open-source | Local speech-to-text CLI (requires native `ffmpeg` binary, which is `NOT FOUND` on host) | No | Not wired | Reference / Optional Local Companion | Document cleanly; in-browser AI Media works via Web Speech API + AI Council / OFM + explicit Beichen opt-in |

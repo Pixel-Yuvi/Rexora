@@ -7,7 +7,7 @@ describe('Posts CRUD, Zod Validation & Cursor Pagination', () => {
   const app = createApp();
   const workspaceId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
   const ownerToken = jwt.sign(
-    { sub: '11111111-1111-1111-1111-111111111111', email: 'yuvraj@rexora.io' },
+    { sub: '11111111-1111-1111-1111-111111111111', email: 'owner@example.com' },
     env.SUPABASE_JWT_SECRET,
   );
 

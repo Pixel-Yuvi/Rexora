@@ -14,7 +14,7 @@ Ground State Prompt 06 transforms the verified React 19 application foundation f
 The frontend follows a modular, feature-based architecture that cleanly isolates domain logic, reactive store state, and UI primitives:
 
 ```
-C:\Users\Yuvraj\Desktop\Rexora-GroundUp\
+C:\Users\<user>\Desktop\Rexora-GroundUp\
 ├── src\
 │   ├── app\
 │   │   ├── layouts\

@@ -2,8 +2,8 @@
 
 **Status:** **VERIFIED WORKING** (Desktop & Mobile Playwright WAV import, mic permission denial, silence removal, WAV export, and Content Studio handoff passing)  
 **Primary Modules:**  
-- [voiceStudioAudio.ts](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/services/voiceStudioAudio.ts)  
-- [VoiceStudioPanel.tsx](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/features/creative/VoiceStudioPanel.tsx)
+- [voiceStudioAudio.ts](src/services/voiceStudioAudio.ts)  
+- [VoiceStudioPanel.tsx](src/features/creative/VoiceStudioPanel.tsx)
 
 ---
 

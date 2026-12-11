@@ -1,5 +1,11 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { LoginPage } from '@/features/auth/LoginPage';
+
+export const metadata: Metadata = {
+  title: 'Sign in — Rexora',
+  robots: { index: false, follow: false },
+};
 
 export default function LoginRoutePage() {
   return (

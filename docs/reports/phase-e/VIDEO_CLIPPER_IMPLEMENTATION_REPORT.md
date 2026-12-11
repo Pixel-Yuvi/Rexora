@@ -2,14 +2,14 @@
 
 **Status:** **VERIFIED WORKING** (Desktop Chrome Playwright E2E + TypeScript + ESLint + Build verified)  
 **Primary Modules:**  
-- [localAutoClipper.ts](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/services/localAutoClipper.ts)  
-- [localAutoClipperWebCodecs.ts](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/services/localAutoClipperWebCodecs.ts)  
-- [localAutoClipperPresets.ts](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/services/localAutoClipperPresets.ts)  
-- [localAutoClipperSubtitles.ts](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/services/localAutoClipperSubtitles.ts)  
-- [mediaAnalyzer.worker.ts](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/workers/mediaAnalyzer.worker.ts)  
-- [ClipperIngestPanel.tsx](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/features/creative/ClipperIngestPanel.tsx)  
-- [VideoTimelineEditor.tsx](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/features/creative/VideoTimelineEditor.tsx)  
-- [CreativeStudioPage.tsx](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/features/creative/CreativeStudioPage.tsx)
+- [localAutoClipper.ts](src/services/localAutoClipper.ts)  
+- [localAutoClipperWebCodecs.ts](src/services/localAutoClipperWebCodecs.ts)  
+- [localAutoClipperPresets.ts](src/services/localAutoClipperPresets.ts)  
+- [localAutoClipperSubtitles.ts](src/services/localAutoClipperSubtitles.ts)  
+- [mediaAnalyzer.worker.ts](src/workers/mediaAnalyzer.worker.ts)  
+- [ClipperIngestPanel.tsx](src/features/creative/ClipperIngestPanel.tsx)  
+- [VideoTimelineEditor.tsx](src/features/creative/VideoTimelineEditor.tsx)  
+- [CreativeStudioPage.tsx](src/features/creative/CreativeStudioPage.tsx)
 
 ---
 

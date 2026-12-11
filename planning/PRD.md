@@ -4,7 +4,7 @@
 **Document Version:** 1.0.0  
 **Status:** Approved Architectural Contract  
 **Generated Date:** 2026-11-09  
-**Product Directory:** `C:\Users\Yuvraj\Desktop\Rexora-GroundUp`  
+**Product Directory:** `C:\Users\<user>\Desktop\Rexora-GroundUp`  
 **Governing Prompt:** Ground State Prompt 01  
 
 ---

@@ -26,6 +26,7 @@ const WORKSPACE_SHORTCUTS = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   serverExternalPackages: [
     'serverless-http',
     'express',
@@ -67,10 +68,10 @@ const nextConfig = {
     ];
   },
   env: {
+    // No project reference or key is baked into the build. Empty values keep the
+    // app in the labelled demo workspace; real values come from the environment.
     NEXT_PUBLIC_SUPABASE_URL:
-      process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      process.env.VITE_SUPABASE_URL ||
-      'https://kndyzyvzsflqywygqgep.supabase.co',
+      process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || '',
     NEXT_PUBLIC_SUPABASE_ANON_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '',
     NEXT_PUBLIC_API_BASE_URL:

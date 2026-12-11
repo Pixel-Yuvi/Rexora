@@ -47,7 +47,7 @@ const SANDBOX_INITIAL_NOTIFICATIONS: AppNotification[] = [
     id: 'n-2',
     type: 'approval_requested',
     title: 'Approval Requested',
-    message: "Yuvraj submitted 'Holiday Campaign Teaser Reel' for executive sign-off.",
+    message: "the owner submitted 'Holiday Campaign Teaser Reel' for executive sign-off.",
     severity: 'warning',
     category: 'approvals',
     entityType: 'post',

@@ -1,8 +1,8 @@
 # REXORA — Phase B Data Model & Authentication Architecture Audit
 
 **Audit Date:** 2026-12-06  
-**Repository:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`main`, HEAD `b12c4f8`)  
-**Remote Supabase Project:** `kndyzyvzsflqywygqgep` (`rexora`, region `ap-south-1`, PostgreSQL `17.12.0.002`, `ACTIVE_HEALTHY`) — *Read-only inspection via `supabase_mcp` only; no remote mutations executed.*
+**Repository:** `C:\Users\<user>\Desktop\Project\Rexora` (`main`, HEAD `b12c4f8`)  
+**Remote Supabase Project:** `your-project-ref` (`rexora`, region `ap-south-1`, PostgreSQL `17.12.0.002`, `ACTIVE_HEALTHY`) — *Read-only inspection via `supabase_mcp` only; no remote mutations executed.*
 
 ---
 
@@ -12,7 +12,7 @@
 | :--- | :--- | :--- |
 | **Supabase CLI** | Not globally installed; runnable via `npx supabase@3.5.0` | `supabase --version` (`rc=1`); `npx supabase --version` -> `3.5.0` (`rc=0`) |
 | **Docker / Local Supabase DB** | **Unavailable** (`docker` not installed) | `docker --version` & `docker ps` fail (`'docker' is not recognized`) -> local Docker Postgres stack cannot start on host |
-| **Local Environment Files** | `.env`, `.env.local`, `.env.production`, `server/.env` **missing**; [`server/.env.example`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/server/.env.example) present | All 18 required keys listed in `server/.env.example`; zero secret values printed or committed |
+| **Local Environment Files** | `.env`, `.env.local`, `.env.production`, `server/.env` **missing**; [`server/.env.example`](server/.env.example) present | All 18 required keys listed in `server/.env.example`; zero secret values printed or committed |
 | **Remote Migrations (`supabase_mcp`)** | `6` applied remotely (`20261201111148` .. `20261201112836`) | Applied: `001_core_schema`, `002_operations_schema`, `003_row_level_security`, `005_security_and_access_control`, `006_access_control_and_admin_rpcs`, `007_harden_rpc_anon_revokes` |
 | **Local Migrations (`supabase/migrations/`)** | `6` files on disk (`20261110000001..004`, `20261129000005`, `20261201000006`) | Note drift: `007_harden_rpc_anon_revokes` exists remotely only; local `005` lacked `SET search_path = ''` on two `SECURITY DEFINER` functions, whereas remote `pg_proc` shows `search_path=""` on all 15 `public` functions |
 | **Dependency Vulnerabilities Recheck** | **0 Critical** (`npm audit --json`) | Root: `2` (`0 critical, 1 high [postcss/next], 1 moderate`); Server: `20` (`0 critical, 1 high [zod@3], 19 moderate [jest/glob]`) |

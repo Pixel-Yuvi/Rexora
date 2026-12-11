@@ -1,8 +1,8 @@
 # REXORA — Phase B Verification Report
 
 **Verification Timestamp:** 2026-12-07T06:30:22Z (`12:00 IST`)  
-**Repository:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`main`, HEAD `b12c4f8`)  
-**Scope:** Fresh post-final-edit verification across backend TypeScript, Jest integration/unit suites (including [`phaseB.persistence.test.ts`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/server/src/__tests__/phaseB.persistence.test.ts)), root TypeScript, ESLint, production Next.js + Express build, Playwright E2E vertical slice and security suites, Gravitas diagnostic check, and dependency vulnerability baseline.  
+**Repository:** `C:\Users\<user>\Desktop\Project\Rexora` (`main`, HEAD `b12c4f8`)  
+**Scope:** Fresh post-final-edit verification across backend TypeScript, Jest integration/unit suites (including [`phaseB.persistence.test.ts`](server/src/__tests__/phaseB.persistence.test.ts)), root TypeScript, ESLint, production Next.js + Express build, Playwright E2E vertical slice and security suites, Gravitas diagnostic check, and dependency vulnerability baseline.  
 **Production Deployment / Remote DB Mutation:** **NOT EXECUTED** (Withheld per Phase B boundaries).
 
 ---
@@ -20,7 +20,7 @@
 | **Gravitas Governance Doctor** | `python .agents\skills\gravitas\scripts\doctor.py` | `0` | `gravitas_core_detected: true` (`sha256: 093c91dd...`); `gravitas_native_detected: false` | **VERIFIED WORKING** |
 | **Root Dependency Audit** | `npm audit --json` *(pre-test-only edit; no pkg changes)* | `1` *(advisories)* | `2` total: `0 critical, 1 high, 1 moderate` | **VERIFIED WORKING** *(0 critical)* |
 | **Server Dependency Audit** | `npm --prefix server audit --json` *(no pkg changes)* | `1` *(advisories)* | `20` total: `0 critical, 1 high, 19 moderate` | **VERIFIED WORKING** *(0 critical)* |
-| **Live Postgres SQL RLS Execution** | Local `supabase db` / remote SQL test execution | — | Docker not installed on host (`docker: command not found`) and remote `kndyzyvzsflqywygqgep` read-only by mandate | **BLOCKED** *(verified statically only)* |
+| **Live Postgres SQL RLS Execution** | Local `supabase db` / remote SQL test execution | — | Docker not installed on host (`docker: command not found`) and remote `your-project-ref` read-only by mandate | **BLOCKED** *(verified statically only)* |
 
 ---
 

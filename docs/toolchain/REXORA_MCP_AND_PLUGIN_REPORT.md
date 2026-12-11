@@ -10,9 +10,9 @@
 | MCP Server | Category | Observed Connection & Auth State | Directly Tested Call (Today) | Used in Rexora? | Current Status (Sec 5) | Remaining Action |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
 | **`gsd`** | Planning / State (`@opengsd/gsd-core`) | **Authenticated & Successfully Callable** | `gsd_read_state(".planning/STATE.md")` succeeded (`rc=0`) | Yes (state & roadmap tracking) | **VERIFIED AND WORKING** | Keep `.planning/ROADMAP.md` & `STATE.md` synced |
-| **`supabase_mcp`** | Database / Schema Inspection | **Authenticated & Successfully Callable** | `list_projects()` returned `kndyzyvzsflqywygqgep` (`rexora`, `ap-south-1`, `ACTIVE_HEALTHY`, Postgres `17.12`) | Yes (read-only audit of migrations `001`–`007` & empty `storage.buckets`) | **VERIFIED AND WORKING** | Require explicit user authorization before running `apply_migration` (`008`/`009`) |
-| **`netlify_netlify`** | Hosting & Deploy Telemetry | **Authenticated & Successfully Callable** | `get-user` returned `Yuvraj Verma` (`CoderBuddy-ops`) | Yes (site `rexora-app` & deploy telemetry) | **VERIFIED AND WORKING** | Do not trigger deploy until user authorizes release |
-| **`figma_figma`** | Design-to-Code | **Authenticated & Successfully Callable** | `whoami()` returned `Yuvraj Verma`, `code_layers_enabled: true` | **No** (screenshots came from `design/references/` & `evidence/`) | **AVAILABLE — NOT USED** | Use `get_design_context` if importing new Figma frames |
+| **`supabase_mcp`** | Database / Schema Inspection | **Authenticated & Successfully Callable** | `list_projects()` returned `your-project-ref` (`rexora`, `ap-south-1`, `ACTIVE_HEALTHY`, Postgres `17.12`) | Yes (read-only audit of migrations `001`–`007` & empty `storage.buckets`) | **VERIFIED AND WORKING** | Require explicit user authorization before running `apply_migration` (`008`/`009`) |
+| **`netlify_netlify`** | Hosting & Deploy Telemetry | **Authenticated & Successfully Callable** | `get-user` returned `Demo Owner` (`CoderBuddy-ops`) | Yes (site `rexora-app` & deploy telemetry) | **VERIFIED AND WORKING** | Do not trigger deploy until user authorizes release |
+| **`figma_figma`** | Design-to-Code | **Authenticated & Successfully Callable** | `whoami()` returned `Demo Owner`, `code_layers_enabled: true` | **No** (screenshots came from `design/references/` & `evidence/`) | **AVAILABLE — NOT USED** | Use `get_design_context` if importing new Figma frames |
 | **`ai-council`** | Multi-Model Free Counsel (`server.mjs`) | **Available & Successfully Callable** (`27` models on `127.0.0.1:18900`) | `ofm_list_models()` (`27` models) + repaired stdio JSON-RPC `ofm_subagent` returned `MCP_OFM_OK` (`984ms`) | Yes (security checklist & review counseling) | **VERIFIED AND WORKING** | Restart Antigravity MCP host so running desktop process reloads fixed `server.mjs` |
 | **`context7_context7`** | Library Docs MCP | **Available on Disk — Tools Disabled in Session** | Calling `resolve-library-id` returned `tool resolve-library-id is not enabled` | No | **CONFIGURED — NOT AUTHENTICATED** / Disabled | Enable `context7_context7` tools in Antigravity Plugin Manager if live doc lookups needed |
 | **`gemini-api_gemini-api-docs`** | Gemini SDK Docs MCP | **Available on Disk — Tools Disabled in Session** | Calling `gemini_search_docs` returned `tool gemini_search_docs is not enabled` | No | **AVAILABLE — NOT USED** *(tools disabled)* | Optional for Gemini features; not needed for Rexora core |
@@ -25,7 +25,7 @@
 
 ## 2. Installed Antigravity Plugins (`20` Global + `1` Project-Local)
 
-Inspecting `C:\Users\Yuvraj\.gemini\config\plugins\` and `.agents\plugins\`:
+Inspecting `C:\Users\<user>\.gemini\config\plugins\` and `.agents\plugins\`:
 
 | Plugin Category | Installed Plugins | Relevance to Rexora | Auth / Health Status | Action Needed |
 | :--- | :--- | :--- | :--- | :--- |

@@ -1,7 +1,7 @@
 # REXORA — Toolchain, Skills, Agents, Plugins & MCP Audit
 
 **Audit Date:** 2026-12-06  
-**System Host Note:** Antigravity workspace prompt config references `c:\Users\Yuvraj\Desktop\Rexora` (**does not exist on disk**), causing built-in `run_command` to fail at launch; actual Git repository resides at `C:\Users\Yuvraj\Desktop\Project\Rexora`.
+**System Host Note:** Antigravity workspace prompt config references `c:\Users\the owner\Desktop\Rexora` (**does not exist on disk**), causing built-in `run_command` to fail at launch; actual Git repository resides at `C:\Users\<user>\Desktop\Project\Rexora`.
 
 ---
 
@@ -11,24 +11,24 @@ Global skill distribution verified cleanly across all 6 system skill roots:
 
 | Skill Root Path | Total Skill Directories | Key Packs Synced |
 | :--- | :---: | :--- |
-| `C:\Users\Yuvraj\.agents\skills` | **1,548** | Base platform skills + Karpathy, Security Audit, Hallmark, M3 Expressive, Fast Anything, Pollinations, Nod/n8n, Trail of Bits, Paperclip, Superpowers, Impeccable, OpenMontage, Expo, Vercel, Anthropics, Marketing, Web Quality, Cloudflare, Collina, DSH Free Model |
-| `C:\Users\Yuvraj\.claude\skills` | **1,544** | Same universal sync |
-| `C:\Users\Yuvraj\.cursor\skills` | **915** | Same synced curated skills + `.cursor/rules/karpathy-guidelines.mdc` |
-| `C:\Users\Yuvraj\.codex\skills` | **879** | Same synced curated skills |
-| `C:\Users\Yuvraj\.gemini\config\skills` | **576** | Built-in/GSD + synced curated skills |
-| `C:\Users\Yuvraj\Desktop\Project\Rexora\.agents\skills` | **549** | Gravitas, Bang Motion, UI/UX Pro Max, Karpathy, Security Audit, Hallmark, M3 Expressive, Trail of Bits (99), Nod, DSH Free Model, etc., registered via [`.agents/skills.json`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/.agents/skills.json) |
+| `C:\Users\<user>\.agents\skills` | **1,548** | Base platform skills + Karpathy, Security Audit, Hallmark, M3 Expressive, Fast Anything, Pollinations, Nod/n8n, Trail of Bits, Paperclip, Superpowers, Impeccable, OpenMontage, Expo, Vercel, Anthropics, Marketing, Web Quality, Cloudflare, Collina, DSH Free Model |
+| `C:\Users\<user>\.claude\skills` | **1,544** | Same universal sync |
+| `C:\Users\<user>\.cursor\skills` | **915** | Same synced curated skills + `.cursor/rules/karpathy-guidelines.mdc` |
+| `C:\Users\<user>\.codex\skills` | **879** | Same synced curated skills |
+| `C:\Users\<user>\.gemini\config\skills` | **576** | Built-in/GSD + synced curated skills |
+| `C:\Users\<user>\Desktop\Project\Rexora\.agents\skills` | **549** | Gravitas, Bang Motion, UI/UX Pro Max, Karpathy, Security Audit, Hallmark, M3 Expressive, Trail of Bits (99), Nod, DSH Free Model, etc., registered via [`.agents/skills.json`](.agents/skills.json) |
 
 ---
 
 ## 2. Core Engineering & Governance Runtimes
 
 ### A. Gravitas (`udaysharmadev/Gravitas`, MIT)
-- **Installation:** Installed in **both** [`Gravitas/`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/Gravitas) (full Git clone, 622 files) and [`.agents/skills/gravitas/`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/.agents/skills/gravitas/SKILL.md).
-- **Mandatory Codification:** [`AGENTS.md`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/AGENTS.md#L11-L24) Section 0 enforces Gravitas Golden Rules, chained by [`CLAUDE.md`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/CLAUDE.md) and [`GEMINI.md`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/GEMINI.md).
+- **Installation:** Installed in **both** [`Gravitas/`](Gravitas) (full Git clone, 622 files) and [`.agents/skills/gravitas/`](.agents/skills/gravitas/SKILL.md).
+- **Mandatory Codification:** [`AGENTS.md`](AGENTS.md#L11-L24) Section 0 enforces Gravitas Golden Rules, chained by [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md).
 - **Diagnostic Output (`python .agents\skills\gravitas\scripts\doctor.py`, run `2026-12-06`):** `EXIT=0`, `gravitas_core_detected: true`, `canonical_skill_sha256: 093c91dd...74553`; `gravitas_native_detected: false`, `antigravity_cli_detected: false`, `native_hooks_available: false`. (Core skill guidelines **followed** manually in engineering turns; automatic native runtime hooks not active.)
 
 ### B. GSD Core (`@opengsd/gsd-core` v1.20.1)
-- **Installation:** `62` `gsd-*` skills verified under `C:\Users\Yuvraj\.gemini\config\skills\`; MCP definitions (`gsd`, `rexora-engineering_gsd`) present on disk.
+- **Installation:** `62` `gsd-*` skills verified under `C:\Users\<user>\.gemini\config\skills\`; MCP definitions (`gsd`, `rexora-engineering_gsd`) present on disk.
 - **Planning State Reality:** `.planning/` holds `PROJECT.md`, `REQUIREMENTS.md`, `config.json`, and `PHASE_FFMPEG_CLIPPER_V2_PLAN.md`, while `planning/` holds 16 Ground State Prompts and extensive specs.
 - **CRITICAL DRIFT:** `.planning/REQUIREMENTS.md` still has **`0/40` requirements checked off (`- [ ]`)** despite 6+ weeks of implementation, `PROJECT.md` still labels `Prompt 00 [ACTIVE]`, and `.planning/ROADMAP.md` & `.planning/STATE.md` do **not** exist cleanly at expected paths (`ROADMAP.md` missing).
 
@@ -62,7 +62,7 @@ Verified from session metadata (`Subagents (11 total)`):
 | Tool / MCP / Plugin | Available on Disk? | Connected / Authenticated? | Actually Used on Rexora? | Purpose & Verified Capability | Current Limitation |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | **Playwright (`@playwright/test@1.65.0`) + Local Chrome** | Yes | N/A (local binary) | **Yes** | E2E regression (`40/42`), visual screenshots (`19` PNGs), promo MP4 capture, live browser checks | Requires `{ channel: 'chrome' }` on Windows (bundled Chromium not relied upon) |
-| **Netlify CLI (`npx netlify`)** | Yes | **Yes** (`Yuvraj Verma`, `uvrajgaming237@gmail.com`) | **Yes** | Production deploys (`6b150e10...`), `status`, `listSiteDeploys` | Plaintext auth token in `%APPDATA%\netlify\Config\config.json` |
+| **Netlify CLI (`npx netlify`)** | Yes | **Yes** (`Demo Owner`, `owner@example.com`) | **Yes** | Production deploys (`6b150e10...`), `status`, `listSiteDeploys` | Plaintext auth token in `%APPDATA%\netlify\Config\config.json` |
 | **Netlify MCP (`netlify_netlify`)** | Yes (schemas on disk) | Configured | Available (CLI used instead) | Site deploy & observability tools | Not primary workflow driver |
 | **Supabase MCP (`supabase_mcp`)** | Yes (schemas on disk) | Available in MCP registry | **Indirect / Unverified remote SQL run via MCP** | Postgres migrations (`001`–`006`), SQL RPCs, RLS inspection | Schema alignment of remote live DB tables (`005` & `006`) not directly audited via SQL query in this turn |
 | **CodeRabbit Plugin (`coderabbit`)** | Yes | Installed plugin | **Yes** (via subagent `39a2c3eb`) | Automated PR/code review checks | CLI/GitHub PR hooks not enforced in CI workflow yet |

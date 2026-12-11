@@ -42,14 +42,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
   const { user, authMode, signOut } = useAuth();
   const { unreadCount } = useNotifications(currentWorkspace.id);
   const { getProfile } = useProfileCustomization();
-  const profileKey = user?.id || 'usr_yuvraj';
+  const profileKey = user?.id || 'usr_owner';
   const customProfile = getProfile(
     profileKey,
-    user?.fullName || (authMode === 'demo_sandbox' ? 'Yuvraj' : 'Member'),
+    user?.fullName || (authMode === 'demo_sandbox' ? 'the owner' : 'Member'),
     user?.avatarUrl,
   );
   const displayName = user?.fullName || customProfile.displayName || 'Member';
-  const displayEmail = user?.email || (authMode === 'demo_sandbox' ? 'yuvraj@rexora.io' : '');
+  const displayEmail = user?.email || (authMode === 'demo_sandbox' ? 'owner@example.com' : '');
   const avatarSrc = customProfile.avatarUrl || user?.avatarUrl;
   const initials = displayName
     .split(' ')
@@ -214,7 +214,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
       <ProfileCustomizerModal
         open={profileModalOpen}
         onClose={() => setProfileModalOpen(false)}
-        profileId={user?.id || 'usr_yuvraj'}
+        profileId={user?.id || 'usr_owner'}
       />
     </>
   );

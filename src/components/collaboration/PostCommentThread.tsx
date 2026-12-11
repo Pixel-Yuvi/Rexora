@@ -43,7 +43,7 @@ export const PostCommentThread: React.FC<PostCommentThreadProps> = ({
         id: 'c-1',
         postId,
         authorId: 'user-elena',
-        authorName: 'Yuvraj',
+        authorName: 'the owner',
         authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
         content:
           'Please double-check the thumbnail aspect ratio before scheduling to YouTube Shorts.',

@@ -2,8 +2,8 @@
 
 **Audit Date:** 2026-11-11  
 **Site URL:** `https://rexora-app.netlify.app`  
-**Netlify Site ID:** `8cc8c297-711a-410d-b752-12116d664c81`  
-**Active Production Deploy ID:** `6af3078cd88e67582773bba7` (`published_at: 2026-11-10T12:02:09.593Z`, `deploy_source: cli`, `state: ready`, `framework: vite`)
+**Netlify Site ID:** `<netlify-site-id>`  
+**Active Production Deploy ID:** `<deploy-id>` (`published_at: 2026-11-10T12:02:09.593Z`, `deploy_source: cli`, `state: ready`, `framework: vite`)
 
 ---
 

@@ -1,7 +1,7 @@
 # REXORA — Phase A Repository & Build Hygiene Report
 
 **Audit Date:** 2026-12-06  
-**Repository:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`4,378.13 MB`, `main`, HEAD `b12c4f8`)
+**Repository:** `C:\Users\<user>\Desktop\Project\Rexora` (`4,378.13 MB`, `main`, HEAD `b12c4f8`)
 
 ---
 
@@ -19,5 +19,5 @@
 ## 2. Clean Target Structure & Preservation Summary
 
 - **Zero Files Deleted or Reset:** Preserved `reference-downloads/`, generated screenshots (`design/screenshots/playwright/*`), motion renders (`public/rexora-promo.mp4`), audit reports, and uncommitted app code (`src/`, `server/`, `supabase/migrations/005..006`).
-- **Recommended Research Workspace Layout Going Forward:** Keep source code strictly in `C:\Users\Yuvraj\Desktop\Project\Rexora` and store large external reference clones outside the app root (e.g., `C:\Users\Yuvraj\Desktop\Project\Rexora-Research\`) pointed to via relative/junction symlinks (`~/.agents/`) so `.git` status operations stay instantaneous and Netlify build sandboxes never walk `2.4+ GB` of reference trees.
+- **Recommended Research Workspace Layout Going Forward:** Keep source code strictly in `C:\Users\<user>\Desktop\Project\Rexora` and store large external reference clones outside the app root (e.g., `C:\Users\<user>\Desktop\Project\Rexora-Research\`) pointed to via relative/junction symlinks (`~/.agents/`) so `.git` status operations stay instantaneous and Netlify build sandboxes never walk `2.4+ GB` of reference trees.
 - **Note on Pre-Existing Uncommitted State:** Branch `main` remains at `b12c4f8` (`2026-11-10`). Existing staged changes (`121` staged additions incl. Nov 11 status reports and `bang-motion/`) and modified files remain untouched as required; commit organization should occur in dedicated clean PR batches cleanly split by concern after Phase B authorization.

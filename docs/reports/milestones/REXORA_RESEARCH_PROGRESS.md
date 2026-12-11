@@ -1,7 +1,7 @@
 # REXORA — Open-Source & Commercial Research Progress Audit
 
 **Audit Date:** 2026-12-06  
-**Expected Separate Research Workspace:** `C:\Users\Yuvraj\Desktop\Project\Rexora-Research` — **MISSING** (contents were consolidated directly inside `C:\Users\Yuvraj\Desktop\Project\Rexora\` under `reference-downloads/`, `research/`, `evidence/`, and top-level folders, bringing the active repo folder to `4,378.13 MB`).
+**Expected Separate Research Workspace:** `C:\Users\<user>\Desktop\Project\Rexora-Research` — **MISSING** (contents were consolidated directly inside `C:\Users\<user>\Desktop\Project\Rexora\` under `reference-downloads/`, `research/`, `evidence/`, and top-level folders, bringing the active repo folder to `4,378.13 MB`).
 
 ---
 

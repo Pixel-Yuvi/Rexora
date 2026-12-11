@@ -101,10 +101,10 @@ export const SettingsPage: React.FC = () => {
     'general' | 'appearance' | 'branding' | 'publishing' | 'metering' | 'mobile_blocks' | 'danger'
   >('general');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const featuredProfileId = isAuthenticated ? user?.id || 'usr_current' : 'usr_yuvraj';
+  const featuredProfileId = isAuthenticated ? user?.id || 'usr_current' : 'usr_owner';
   const featuredName = isAuthenticated
     ? user?.fullName || user?.email || 'Workspace Member'
-    : 'Yuvraj';
+    : 'the owner';
   const featuredRoleLabel = isAuthenticated
     ? (membership?.role || 'viewer').toUpperCase()
     : 'OWNER';

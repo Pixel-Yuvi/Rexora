@@ -1,7 +1,7 @@
 # REXORA — Blockers & Prioritized Remediation Roadmap
 
 **Audit Date:** 2026-11-11  
-**Active Workspace:** `C:\Users\Yuvraj\Desktop\Project\Rexora`  
+**Active Workspace:** `C:\Users\<user>\Desktop\Project\Rexora`  
 **Current State:** Demo Prototype Online (~85% UI demo complete, **38.5%** weighted true production SaaS readiness)
 
 ---
@@ -9,11 +9,11 @@
 ## 1. Immediate Environment & Governance Blockers
 
 1. **Host Session Working Directory Mismatch:**
-   - Current Antigravity session `Command Working Directory` is bound to `c:\Users\Yuvraj\Desktop\Rexora` (deleted/moved), causing every `run_command` call to abort (`no such directory`).
-   - **Action Required:** Open a new Antigravity folder/window directly on `C:\Users\Yuvraj\Desktop\Project\Rexora`.
+   - Current Antigravity session `Command Working Directory` is bound to `c:\Users\the owner\Desktop\Rexora` (deleted/moved), causing every `run_command` call to abort (`no such directory`).
+   - **Action Required:** Open a new Antigravity folder/window directly on `C:\Users\<user>\Desktop\Project\Rexora`.
 2. **Gravitas Golden Rule Missing:**
    - Gravitas (`https://github.com/udaysharmadev/Gravitas`) is not installed (`.agents/skills/gravitas` and native plugin missing) and not yet codified in `AGENTS.md`.
-   - **Action Required:** Install Gravitas Core + Native plugin cleanly inside `C:\Users\Yuvraj\Desktop\Project\Rexora`, run official `doctor.py` verification, and integrate into `AGENTS.md`.
+   - **Action Required:** Install Gravitas Core + Native plugin cleanly inside `C:\Users\<user>\Desktop\Project\Rexora`, run official `doctor.py` verification, and integrate into `AGENTS.md`.
 3. **Disconnected External Tooling:**
    - `rexora-engineering_github-readonly` returns `Authentication Failed: Bad credentials`.
    - No Supabase MCP or verified remote `.env` connection exists to inspect deployed PostgreSQL tables/migrations.

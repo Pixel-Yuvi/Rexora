@@ -2,7 +2,7 @@
   "mcpServers": {
     "ai-council": {
       "command": "node",
-      "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+      "args": ["C:\\Users\\<user>\\.our-free-model\\mcp-council\\server.mjs"],
       "env": {
         "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
       }

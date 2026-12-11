@@ -76,10 +76,10 @@ export const TeamPage: React.FC = () => {
   }, [isAuthenticated, loadTeam]);
 
   const team = isAuthenticated ? liveTeam : demoTeam;
-  const featuredProfileId = isAuthenticated ? user?.id || 'usr_current' : 'usr_yuvraj';
+  const featuredProfileId = isAuthenticated ? user?.id || 'usr_current' : 'usr_owner';
   const featuredName = isAuthenticated
     ? user?.fullName || user?.email || 'Workspace Member'
-    : 'Yuvraj';
+    : 'the owner';
   const featuredRoleLabel = isAuthenticated
     ? (membership?.role || 'viewer').toUpperCase()
     : 'OWNER';

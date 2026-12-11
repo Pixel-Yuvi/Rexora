@@ -4,12 +4,12 @@
 ---
 
 ### 1. Objective
-Establish the foundational engineering environment for Rexora in a clean, isolated directory (`C:\Users\Yuvraj\Desktop\Rexora-GroundUp`). Install GSD Core v1.20.1 locally for Google Antigravity 2.0, audit and score 20 candidate agent skills across Group A (over-recommended) and Group B (under-utilized), install UI UX Pro Max and vetted engineering skills into `.agents/skills/`, establish strict skill conflict rules, register brand and design references, generate project governance documentation, and author the complete 16-stage Ground State development system.
+Establish the foundational engineering environment for Rexora in a clean, isolated directory (`C:\Users\<user>\Desktop\Rexora-GroundUp`). Install GSD Core v1.20.1 locally for Google Antigravity 2.0, audit and score 20 candidate agent skills across Group A (over-recommended) and Group B (under-utilized), install UI UX Pro Max and vetted engineering skills into `.agents/skills/`, establish strict skill conflict rules, register brand and design references, generate project governance documentation, and author the complete 16-stage Ground State development system.
 
 ---
 
 ### 2. Context
-Rexora is an enterprise-grade social media management, publishing, and analytics platform. The previous codebase at `C:\Users\Yuvraj\Desktop\Rexora` is preserved as an archived read-only reference that must never be altered or overwritten. Development is orchestrated using GSD Core's Spec-Driven Development (SDD) cycle under Google Antigravity 2.0. The platform target stack consists of React 19 + TypeScript + Vite + Tailwind CSS + Lucide + Recharts + Motion frontend, Node.js + Express backend, Supabase PostgreSQL / Auth / Realtime / Storage, and Netlify hosting.
+Rexora is an enterprise-grade social media management, publishing, and analytics platform. The previous codebase at `C:\Users\<user>\Desktop\Rexora` is preserved as an archived read-only reference that must never be altered or overwritten. Development is orchestrated using GSD Core's Spec-Driven Development (SDD) cycle under Google Antigravity 2.0. The platform target stack consists of React 19 + TypeScript + Vite + Tailwind CSS + Lucide + Recharts + Motion frontend, Node.js + Express backend, Supabase PostgreSQL / Auth / Realtime / Storage, and Netlify hosting.
 
 ---
 
@@ -52,7 +52,7 @@ Rexora is an enterprise-grade social media management, publishing, and analytics
 ---
 
 ### 5. Dependencies
-- Clean directory `C:\Users\Yuvraj\Desktop\Rexora-GroundUp`.
+- Clean directory `C:\Users\<user>\Desktop\Rexora-GroundUp`.
 - Node.js, npm, Git, and Python available on host PATH.
 - Read-only access to user uploads and archived `Rexora` reference.
 
@@ -111,7 +111,7 @@ dir /b planning\ground-state-prompts
 ---
 
 ### 10. Failure Conditions
-- Modifying or deleting any file in `C:\Users\Yuvraj\Desktop\Rexora`.
+- Modifying or deleting any file in `C:\Users\<user>\Desktop\Rexora`.
 - Missing GSD Core installation or corrupted `.agents/` runtime marker.
 - Creating empty or stub placeholder prompts in `planning/ground-state-prompts/`.
 - Unvetted or failing skill installations without `SKILL.md`.

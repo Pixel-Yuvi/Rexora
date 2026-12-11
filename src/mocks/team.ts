@@ -134,7 +134,7 @@ export const INITIAL_ACCESS_REQUESTS: AccessRequestItem[] = [
   {
     id: 'req_google_1',
     userId: 'usr_req_ananya',
-    email: 'utkarsh.ops@gmail.com',
+    email: 'teammate.one@example.com',
     fullName: 'Utkarsh',
     avatarUrl:
       'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&auto=format&fit=crop&q=80',
@@ -146,7 +146,7 @@ export const INITIAL_ACCESS_REQUESTS: AccessRequestItem[] = [
   {
     id: 'req_github_2',
     userId: 'usr_req_rohan',
-    email: 'kshitij.studio@gmail.com',
+    email: 'teammate.two@example.com',
     fullName: 'Kshitij',
     avatarUrl:
       'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120&auto=format&fit=crop&q=80',
@@ -159,10 +159,10 @@ export const INITIAL_ACCESS_REQUESTS: AccessRequestItem[] = [
 
 export const INITIAL_TEAM: TeamMember[] = [
   {
-    id: 'usr_yuvraj',
+    id: 'usr_owner',
     workspaceId: 'ws_summit',
-    name: 'Yuvraj',
-    email: 'yuvraj@rexora.io',
+    name: 'the owner',
+    email: 'owner@example.com',
     role: 'owner',
     avatarUrl:
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=180&auto=format&fit=crop&q=80',

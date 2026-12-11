@@ -67,8 +67,8 @@ export class AuthService {
       ? [
           {
             id: '11111111-1111-1111-1111-111111111111',
-            email: 'yuvraj@rexora.io',
-            fullName: 'Yuvraj Verma',
+            email: 'owner@example.com',
+            fullName: 'Demo Owner',
             avatarUrl: '',
             provider: 'email',
             passwordHash: TEST_SANDBOX_HASH,
@@ -76,7 +76,7 @@ export class AuthService {
           {
             id: '22222222-2222-2222-2222-222222222222',
             email: 'elena@rexora.io',
-            fullName: 'Yuvraj',
+            fullName: 'the owner',
             avatarUrl: '',
             provider: 'email',
             passwordHash: TEST_SANDBOX_HASH,

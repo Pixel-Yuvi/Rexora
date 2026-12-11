@@ -18,7 +18,7 @@ describe('Phase E: Creative Studio Persistence, Audio/WebM Media Support & AI Cr
   const makeToken = (userId: string, email: string) =>
     jwt.sign({ sub: userId, email }, env.SUPABASE_JWT_SECRET);
 
-  const ownerAToken = makeToken('11111111-1111-1111-1111-111111111111', 'yuvraj@rexora.io');
+  const ownerAToken = makeToken('11111111-1111-1111-1111-111111111111', 'owner@example.com');
   const editorAToken = makeToken('33333333-3333-3333-3333-333333333333', 'marcus@rexora.io');
   const viewerAToken = makeToken('44444444-4444-4444-4444-444444444444', 'priya@rexora.io');
   const ownerBToken = makeToken('22222222-2222-2222-2222-222222222222', 'elena@rexora.io');

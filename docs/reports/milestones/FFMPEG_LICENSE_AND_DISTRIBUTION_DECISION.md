@@ -1,7 +1,7 @@
 # REXORA — FFmpeg Licensing & Browser Distribution Decision
 
 **Audit Date:** 2026-12-06  
-**Target Assets:** `@ffmpeg/core@0.12.10`, `@ffmpeg/ffmpeg@0.12.15`, `@ffmpeg/util@0.12.2`, [`public/ffmpeg/ffmpeg-core.js`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/public/ffmpeg/ffmpeg-core.js), [`public/ffmpeg/ffmpeg-core.wasm`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/public/ffmpeg/ffmpeg-core.wasm), [`src/services/localAutoClipper.ts`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/src/services/localAutoClipper.ts)
+**Target Assets:** `@ffmpeg/core@0.12.10`, `@ffmpeg/ffmpeg@0.12.15`, `@ffmpeg/util@0.12.2`, [`public/ffmpeg/ffmpeg-core.js`](public/ffmpeg/ffmpeg-core.js), [`public/ffmpeg/ffmpeg-core.wasm`](public/ffmpeg/ffmpeg-core.wasm), [`src/services/localAutoClipper.ts`](src/services/localAutoClipper.ts)
 
 ---
 

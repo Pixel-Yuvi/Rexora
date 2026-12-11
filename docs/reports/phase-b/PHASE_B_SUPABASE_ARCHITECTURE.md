@@ -1,7 +1,7 @@
 # REXORA — Phase B Supabase Authentication & Integration Architecture
 
 **Date:** 2026-12-06  
-**Project Ref:** `kndyzyvzsflqywygqgep` (`ap-south-1`, PostgreSQL `17.12.0.002`)  
+**Project Ref:** `your-project-ref` (`ap-south-1`, PostgreSQL `17.12.0.002`)  
 **Runtime Stack:** Next.js `15.5.29` App Router + React `19.0.0` + Express `4.22.3` (`@rexora/server` mounted at `src/app/api/[[...slug]]/route.ts`) + `@supabase/supabase-js` (`server`)
 
 ---
@@ -49,4 +49,4 @@ Next.js App Router + Catch-All API Route (src/app/api/[[...slug]]/route.ts)
 
 1. **Zero Service-Role Key Exposure:** Only `server/src/integrations/supabase.ts` reads `SUPABASE_SERVICE_ROLE_KEY`; Next.js `next.config.mjs` exposes only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 2. **Zero LocalStorage JWT Persistence:** Tokens travel in `HttpOnly`, `SameSite=Lax` (`Secure` in production) cookies + transient JS module memory; legacy `demo-token-active-session` values are actively purged on startup.
-3. **No Production Password Fallback:** `TEST_SANDBOX_HASH` (`'password123'`) in [`authService.ts`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/server/src/services/authService.ts) is gated strictly to `NODE_ENV === 'test' && !isSupabaseConfigured()`. Production/Netlify builds fail closed (`503`) if Supabase credentials are missing.
+3. **No Production Password Fallback:** `TEST_SANDBOX_HASH` (`'password123'`) in [`authService.ts`](server/src/services/authService.ts) is gated strictly to `NODE_ENV === 'test' && !isSupabaseConfigured()`. Production/Netlify builds fail closed (`503`) if Supabase credentials are missing.

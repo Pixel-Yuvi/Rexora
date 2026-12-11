@@ -2,8 +2,8 @@
 
 **Project:** REXORA — Sovereign Social Media Operations Platform  
 **Release Version:** v1.0.0 (Release Tag: `rexora-v1.0.0`)  
-**Repository Working Directory:** `C:\Users\Yuvraj\Desktop\Rexora-GroundUp`  
-**Preserved Read-Only Archive:** `C:\Users\Yuvraj\Desktop\Rexora`  
+**Repository Working Directory:** `C:\Users\<user>\Desktop\Rexora-GroundUp`  
+**Preserved Read-Only Archive:** `C:\Users\<user>\Desktop\Rexora`  
 **Engine:** GSD Core v1.20.1 on Google Antigravity 2.0  
 **Completion Date:** 2026-11-10  
 **Author:** Principal Release Engineer, DevSecOps Lead & Security Architect  

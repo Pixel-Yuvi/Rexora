@@ -114,7 +114,7 @@ function getInitialState(): DemoStoreState {
     team: INITIAL_TEAM,
     accessRequests: INITIAL_ACCESS_REQUESTS,
     requireMemberApproval: true,
-    approvedAllowlist: ['yuvraj@rexora.io', 'yuvraj@rexora.io'],
+    approvedAllowlist: ['owner@example.com', 'owner@example.com'],
     chatChannels: INITIAL_CHANNELS_LIST,
     chatMessages: INITIAL_MESSAGES,
     notifications: INITIAL_NOTIFICATIONS,
@@ -138,7 +138,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           ...parsed,
           accessRequests: parsed.accessRequests ?? INITIAL_ACCESS_REQUESTS,
           requireMemberApproval: parsed.requireMemberApproval ?? true,
-          approvedAllowlist: parsed.approvedAllowlist ?? ['yuvraj@rexora.io', 'yuvraj@rexora.io'],
+          approvedAllowlist: parsed.approvedAllowlist ?? ['owner@example.com', 'owner@example.com'],
         });
       }
     } catch (err) {
@@ -163,8 +163,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const newPost: Post = {
       id: newId,
       workspaceId: 'ws_summit',
-      authorId: 'usr_yuvraj',
-      authorName: 'Yuvraj',
+      authorId: 'usr_owner',
+      authorName: 'the owner',
       authorAvatar:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       masterCaption: data.masterCaption || '',
@@ -187,8 +187,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const newActivity: ActivityLogEntry = {
       id: `act_${Date.now()}`,
       workspaceId: 'ws_summit',
-      actorId: 'usr_yuvraj',
-      actorName: 'Yuvraj',
+      actorId: 'usr_owner',
+      actorName: 'the owner',
       actorAvatar:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       action: newPost.status === 'scheduled' ? 'schedule' : 'create',
@@ -223,8 +223,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const newActivity: ActivityLogEntry = {
         id: `act_${Date.now()}`,
         workspaceId: 'ws_summit',
-        actorId: 'usr_yuvraj',
-        actorName: 'Yuvraj',
+        actorId: 'usr_owner',
+        actorName: 'the owner',
         actorAvatar:
           'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'delete',
@@ -248,8 +248,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const newActivity: ActivityLogEntry = {
         id: `act_${Date.now()}`,
         workspaceId: 'ws_summit',
-        actorId: 'usr_yuvraj',
-        actorName: 'Yuvraj',
+        actorId: 'usr_owner',
+        actorName: 'the owner',
         actorAvatar:
           'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'approve',
@@ -266,7 +266,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         id: `notif_${Date.now()}`,
         category: 'approvals',
         title: 'Post Approved',
-        message: `Post #${id} was approved by Yuvraj and moved into the dispatch queue.`,
+        message: `Post #${id} was approved by the owner and moved into the dispatch queue.`,
         timestamp: 'Just now',
         isRead: false,
         actionUrl: `/app/summit-agency/overview?drawer=${id}`,
@@ -295,8 +295,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const newActivity: ActivityLogEntry = {
         id: `act_${Date.now()}`,
         workspaceId: 'ws_summit',
-        actorId: 'usr_yuvraj',
-        actorName: 'Yuvraj',
+        actorId: 'usr_owner',
+        actorName: 'the owner',
         actorAvatar:
           'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'reject',
@@ -424,8 +424,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const newActivity: ActivityLogEntry = {
         id: `act_${Date.now()}`,
         workspaceId: 'ws_summit',
-        actorId: 'usr_yuvraj',
-        actorName: 'Yuvraj',
+        actorId: 'usr_owner',
+        actorName: 'the owner',
         actorAvatar:
           'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'invite',
@@ -494,7 +494,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const logEntry: ActivityLogEntry = {
           id: `act_${Date.now()}`,
           workspaceId: 'ws_summit',
-          actorId: 'usr_yuvraj',
+          actorId: 'usr_owner',
           actorName: 'Workspace Owner',
           actorAvatar: INITIAL_TEAM[0]?.avatarUrl || '',
           action: 'approve',
@@ -567,8 +567,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const newMsg: ChatMessage = {
       id: `msg_${Date.now()}`,
       channelId,
-      senderId: 'usr_yuvraj',
-      senderName: 'Yuvraj',
+      senderId: 'usr_owner',
+      senderName: 'the owner',
       senderAvatar:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       text,
@@ -599,7 +599,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
         text: `Got it! Synchronized with the campaign calendar and staging pipeline. 👍`,
         timestamp: 'Just now',
-        reactions: [{ emoji: '⚡', count: 1, userIds: ['usr_yuvraj'] }],
+        reactions: [{ emoji: '⚡', count: 1, userIds: ['usr_owner'] }],
       };
 
       setState((latest) => {
@@ -623,14 +623,14 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const existing = m.reactions.find((r) => r.emoji === emoji);
         let newReactions;
         if (existing) {
-          if (existing.userIds.includes('usr_yuvraj')) {
+          if (existing.userIds.includes('usr_owner')) {
             newReactions = m.reactions
               .map((r) =>
                 r.emoji === emoji
                   ? {
                       ...r,
                       count: r.count - 1,
-                      userIds: r.userIds.filter((u) => u !== 'usr_yuvraj'),
+                      userIds: r.userIds.filter((u) => u !== 'usr_owner'),
                     }
                   : r,
               )
@@ -638,12 +638,12 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           } else {
             newReactions = m.reactions.map((r) =>
               r.emoji === emoji
-                ? { ...r, count: r.count + 1, userIds: [...r.userIds, 'usr_yuvraj'] }
+                ? { ...r, count: r.count + 1, userIds: [...r.userIds, 'usr_owner'] }
                 : r,
             );
           }
         } else {
-          newReactions = [...m.reactions, { emoji, count: 1, userIds: ['usr_yuvraj'] }];
+          newReactions = [...m.reactions, { emoji, count: 1, userIds: ['usr_owner'] }];
         }
         return { ...m, reactions: newReactions };
       });
@@ -764,7 +764,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       team: INITIAL_TEAM,
       accessRequests: INITIAL_ACCESS_REQUESTS,
       requireMemberApproval: true,
-      approvedAllowlist: ['yuvraj@rexora.io', 'yuvraj@rexora.io'],
+      approvedAllowlist: ['owner@example.com', 'owner@example.com'],
       chatChannels: INITIAL_CHANNELS_LIST,
       chatMessages: INITIAL_MESSAGES,
       notifications: INITIAL_NOTIFICATIONS,

@@ -58,7 +58,7 @@ export function usePresence(channelName: string, currentUser?: Partial<PresenceU
         },
         {
           userId: 'user-elena',
-          name: 'Yuvraj',
+          name: 'the owner',
           avatar: '',
           role: 'Brand Editor',
           activeSection: 'Approval Queue',

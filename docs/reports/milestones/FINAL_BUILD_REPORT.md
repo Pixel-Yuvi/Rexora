@@ -2,7 +2,7 @@
 
 **Author:** Antigravity Autonomous Release Team  
 **Date:** November 10, 2026  
-**Repository Location:** `C:\Users\Yuvraj\Desktop\Rexora`  
+**Repository Location:** `C:\Users\<user>\Desktop\Rexora`  
 **Git HEAD:** `main` (`49900da` / consolidated)  
 **Status:** **PASSED / PRODUCTION READY**
 
@@ -18,7 +18,7 @@ All compilation stages completed with **zero compiler errors**, **zero TypeScrip
 
 ## 2. Directory Consolidation & Architecture
 
-- **Consolidated Workspace:** All assets, code, tests, and configuration were unified into the canonical project directory `C:\Users\Yuvraj\Desktop\Rexora`.
+- **Consolidated Workspace:** All assets, code, tests, and configuration were unified into the canonical project directory `C:\Users\<user>\Desktop\Rexora`.
 - **Subfolder Hierarchy:**
   - `src/`: Client-side React 19 application shell, routes, hooks, components, adapters, state.
   - `server/`: Express + TypeScript backend REST API, auth engine, scheduler, collaboration, RBAC.

@@ -39,8 +39,8 @@ export const INITIAL_ACTIVITY: ActivityLogEntry[] = [
   {
     id: 'act_02',
     workspaceId: 'ws_summit',
-    actorId: 'usr_yuvraj',
-    actorName: 'Yuvraj',
+    actorId: 'usr_owner',
+    actorName: 'the owner',
     actorAvatar:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     action: 'approve',
@@ -81,8 +81,8 @@ export const INITIAL_ACTIVITY: ActivityLogEntry[] = [
   {
     id: 'act_05',
     workspaceId: 'ws_summit',
-    actorId: 'usr_yuvraj',
-    actorName: 'Yuvraj',
+    actorId: 'usr_owner',
+    actorName: 'the owner',
     actorAvatar:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     action: 'invite',

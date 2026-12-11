@@ -30,7 +30,7 @@ Brand identity sets the psychological tone of the platform. The universal logo f
 2. **UI UX Pro Max Design System Generation:**
    - Execute the official UI UX Pro Max search engine:
      ```bash
-     python .agents/skills/ui-ux-pro-max/scripts/search.py "social media operations analytics dark mode oled bento dashboard" --design-system --persist -p "Rexora" --output-dir "C:/Users/Yuvraj/Desktop/Rexora-GroundUp"
+     python .agents/skills/ui-ux-pro-max/scripts/search.py "social media operations analytics dark mode oled bento dashboard" --design-system --persist -p "Rexora" --output-dir "C:/Users/<user>/Desktop/Rexora-GroundUp"
      ```
    - Verify generated `design-system/rexora/MASTER.md`.
 3. **Design Tokens Specification:**

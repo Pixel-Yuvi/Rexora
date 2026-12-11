@@ -1,17 +1,17 @@
 # REXORA — Build, Verification & Test Results
 
 **Audit Date:** 2026-11-11  
-**Active Repository:** `C:\Users\Yuvraj\Desktop\Project\Rexora`
+**Active Repository:** `C:\Users\<user>\Desktop\Project\Rexora`
 
 ---
 
 ## 1. Current Session Execution Ledger (What Was Actually Executed vs Blocked)
 
 ### A. Local CLI Execution Status (`run_command`) — **100% BLOCKED BY SESSION ENVIRONMENT**
-Every terminal command attempted in this session failed before execution because the host shell `Command Working Directory` is bound to non-existent `c:\Users\Yuvraj\Desktop\Rexora`:
+Every terminal command attempted in this session failed before execution because the host shell `Command Working Directory` is bound to non-existent `c:\Users\the owner\Desktop\Rexora`:
 
 ```text
-Command failed to run: c:\Users\Yuvraj\Desktop\Rexora: no such directory.
+Command failed to run: c:\Users\the owner\Desktop\Rexora: no such directory.
 ```
 
 | Check | Current Session Result | Notes |
@@ -29,13 +29,13 @@ Command failed to run: c:\Users\Yuvraj\Desktop\Rexora: no such directory.
 1. **Live Browser Route Walkthrough (`https://rexora-app.netlify.app` via `browser` subagent at `1440×900`):**
    - Verified `/` redirects to `/app/summit-agency/overview` and all 14 live SPA pages (`/overview`, `/analytics`, `/studio`, `/posts`, `/calendar`, `/approvals`, `/accounts`, `/media`, `/team`, `/chat`, `/notifications`, `/reports`, `/activity`, `/settings`) render cleanly with **0 uncaught JS errors**, **0 React error boundaries**, **0 HTTP 4xx/5xx responses during active navigation**, and **0 horizontal viewport overflow** (`scrollWidth <= innerWidth`).
 2. **Netlify Cloud Observability (`netlify_netlify` MCP `get-deploy-for-site` & `get-request-logs`):**
-   - Verified active `ready` deploy `6af3078cd88e67582773bba7` serving static assets (`200`), `api` function (`/api/health` `200`, `/api/ready` `200`, `/api/v1/workspaces` `401`), and **`scheduler.mjs` failing with `502 ERR_MODULE_NOT_FOUND: Cannot find package 'dotenv'` every 5 minutes**.
+   - Verified active `ready` deploy `<deploy-id>` serving static assets (`200`), `api` function (`/api/health` `200`, `/api/ready` `200`, `/api/v1/workspaces` `401`), and **`scheduler.mjs` failing with `502 ERR_MODULE_NOT_FOUND: Cannot find package 'dotenv'` every 5 minutes**.
 
 ---
 
 ## 2. Historical Report Reconciliation (`FINAL_BUILD_REPORT.md` & `FINAL_TEST_REPORT.md`)
 
-Previous reports dated **November 10, 2026** (prior to relocation from `Rexora-GroundUp` to `C:\Users\Yuvraj\Desktop\Project\Rexora`) are classified as **HISTORICAL / UNVERIFIED IN THIS SESSION** and exhibit direct factual discrepancies with source code:
+Previous reports dated **November 10, 2026** (prior to relocation from `Rexora-GroundUp` to `C:\Users\<user>\Desktop\Project\Rexora`) are classified as **HISTORICAL / UNVERIFIED IN THIS SESSION** and exhibit direct factual discrepancies with source code:
 
 | Historical Claim (Nov 10 Reports) | Actual Code & Test Reality |
 | :--- | :--- |

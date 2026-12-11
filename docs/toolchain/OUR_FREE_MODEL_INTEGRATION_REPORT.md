@@ -7,7 +7,7 @@
 
 ## 1. Architecture Wiring
 
-1. **Global Agent Tooling (`C:\Users\Yuvraj\.gemini\antigravity\mcp_config.json` & `C:\Users\Yuvraj\.config\opencode\opencode.json`):**
+1. **Global Agent Tooling (`C:\Users\<user>\.gemini\antigravity\mcp_config.json` & `C:\Users\<user>\.config\opencode\opencode.json`):**
    - Antigravity accesses `ai-council` (`ofm_list_models`, `ofm_subagent`, `ai_council_parallel`, `opencode_subagent`) backed by `http://127.0.0.1:18900/v1`.
    - OpenCode `v2.4.2` connects to the `ofm` provider cleanly with `OFM_API_KEY` resolved from Windows User environment variables (zero secrets committed in config files or git).
 2. **Backend Application Integration (`server/src/services/aiAssistantService.ts`):**

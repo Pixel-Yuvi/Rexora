@@ -39,7 +39,7 @@
 | `GET /api/v1/workspaces` | `authMiddleware` | Filters `db.members` & `db.workspaces` in RAM | Verified HTTP `401` unauthenticated in live Netlify logs. In-memory only. |
 | `POST /api/v1/workspaces` | `authMiddleware`, Zod (`name`, `slug`) | Pushes to in-memory `db.workspaces` & `db.members` | Volatile RAM; does not create `workspace_settings` row. |
 | `GET /api/v1/workspaces/:id` | `authMiddleware`, `requireRole` (all 5 roles) | Reads `db.workspaces` | Validates `:id` in `rbacGuard.ts`. |
-| `GET /api/v1/workspaces/:id/members` | `authMiddleware`, `requireRole` (all 5 roles) | Reads `db.members` | **Hardcoded PII Fake Data (`workspaceService.ts` L74–75):** `email` is `'yuvraj@rexora.io'` or `'team@rexora.io'`. Note: `updateMemberRole` (`L79–86`) has **no Express route**. |
+| `GET /api/v1/workspaces/:id/members` | `authMiddleware`, `requireRole` (all 5 roles) | Reads `db.members` | **Hardcoded PII Fake Data (`workspaceService.ts` L74–75):** `email` is `'owner@example.com'` or `'team@rexora.io'`. Note: `updateMemberRole` (`L79–86`) has **no Express route**. |
 
 ### D. Invitations (`server/src/routes/invitationRoutes.ts` -> `invitationController.ts`)
 | Method & Path | Middlewares | Backing (`invitationService.ts`) | Status & Gaps |

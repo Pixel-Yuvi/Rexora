@@ -9,11 +9,11 @@ describe('Authentication & Token Verification Endpoints', () => {
   it('POST /api/v1/auth/sign-in authenticates existing user with valid token', async () => {
     const res = await request(app)
       .post('/api/v1/auth/sign-in')
-      .send({ email: 'yuvraj@rexora.io', password: 'password123' });
+      .send({ email: 'owner@example.com', password: 'password123' });
 
     expect(res.status).toBe(200);
     expect(res.body.accessToken).toBeDefined();
-    expect(res.body.user.email).toBe('yuvraj@rexora.io');
+    expect(res.body.user.email).toBe('owner@example.com');
   });
 
   it('POST /api/v1/auth/sign-in rejects invalid credentials with 401 Problem Details', async () => {
@@ -45,7 +45,7 @@ describe('Authentication & Token Verification Endpoints', () => {
 
   it('GET /api/v1/auth/me returns 200 OK with valid bearer token', async () => {
     const validToken = jwt.sign(
-      { sub: '11111111-1111-1111-1111-111111111111', email: 'yuvraj@rexora.io' },
+      { sub: '11111111-1111-1111-1111-111111111111', email: 'owner@example.com' },
       env.SUPABASE_JWT_SECRET,
     );
 
@@ -54,7 +54,7 @@ describe('Authentication & Token Verification Endpoints', () => {
       .set('Authorization', `Bearer ${validToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.user.email).toBe('yuvraj@rexora.io');
+    expect(res.body.user.email).toBe('owner@example.com');
     expect(res.body.accessStatus).toBe('approved');
   });
 
@@ -89,7 +89,7 @@ describe('Authentication & Token Verification Endpoints', () => {
 
     // 3. Owner inspects Admin Control overview and approves the Gmail applicant with restricted AI capability
     const ownerToken = jwt.sign(
-      { sub: '11111111-1111-1111-1111-111111111111', email: 'yuvraj@rexora.io' },
+      { sub: '11111111-1111-1111-1111-111111111111', email: 'owner@example.com' },
       env.SUPABASE_JWT_SECRET,
     );
 

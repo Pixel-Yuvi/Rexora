@@ -35,8 +35,8 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
 
     const user = {
       id: '11111111-1111-1111-1111-111111111111',
-      email: 'yuvraj@rexora.io',
-      fullName: 'Yuvraj Verma',
+      email: 'owner@example.com',
+      fullName: 'Demo Owner',
       provider: 'email',
     };
     const wsId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -331,7 +331,7 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
 
     // 1. Authenticate cleanly via Login form (no sandbox)
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
-    await page.fill('#auth-email', 'yuvraj@rexora.io');
+    await page.fill('#auth-email', 'owner@example.com');
     await page.fill('#auth-password', 'StrongPass123!');
     await page.locator('form button[type="submit"]').click();
     await expect(page).toHaveURL(/\/app\/summit-agency\/overview/);

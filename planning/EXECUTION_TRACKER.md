@@ -1,7 +1,7 @@
 # REXORA — Execution Tracker
 
 **Project:** REXORA  
-**Active Path:** `C:\Users\Yuvraj\Desktop\Project\Rexora`  
+**Active Path:** `C:\Users\<user>\Desktop\Project\Rexora`  
 **Engine:** GSD Core Active | **Gravitas:** Active (`gravitas_core_detected: true` verified 2026-12-07)  
 **Last Audited:** 2026-12-07 (**Phase B Completed & Locally Verified; preserves Phase A & Nov 2026 historical logs below**)
 
@@ -38,8 +38,8 @@
 
 ## 2. Stage 00 Milestone Checklist
 
-- [x] Target workspace `C:\Users\Yuvraj\Desktop\Rexora-GroundUp` verified and initialized.
-- [x] Legacy workspace `C:\Users\Yuvraj\Desktop\Rexora` preserved as read-only reference.
+- [x] Target workspace `C:\Users\<user>\Desktop\Rexora-GroundUp` verified and initialized.
+- [x] Legacy workspace `C:\Users\<user>\Desktop\Rexora` preserved as read-only reference.
 - [x] Clean Git repository initialized on `main` branch.
 - [x] Full environment audit performed (Node v26.12.1, Git 2.56, Python 3.15, Chrome, 144 GB free disk).
 - [x] Universal logo asset transferred (`assets/branding/rexora-logo-universal.png`).

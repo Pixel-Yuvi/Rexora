@@ -8,7 +8,7 @@ describe('Media Upload Authorization & MIME Validation', () => {
   const workspaceId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
   const foreignWorkspaceId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
   const ownerToken = jwt.sign(
-    { sub: '11111111-1111-1111-1111-111111111111', email: 'yuvraj@rexora.io' },
+    { sub: '11111111-1111-1111-1111-111111111111', email: 'owner@example.com' },
     env.SUPABASE_JWT_SECRET,
   );
 

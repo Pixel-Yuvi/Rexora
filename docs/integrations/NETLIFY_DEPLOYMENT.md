@@ -31,7 +31,7 @@ Supabase Database       Supabase Realtime       Social Platform APIs
 
 ## 2. API Rewriting & SPA Fallback Configuration
 
-Netlify routes requests according to top-to-bottom rules codified in [`netlify.toml`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/netlify.toml) and [`public/_redirects`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/public/_redirects):
+Netlify routes requests according to top-to-bottom rules codified in [`netlify.toml`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/netlify.toml) and [`public/_redirects`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/public/_redirects):
 
 ```toml
 # 1. API Proxy to Netlify Functions (Force rewrite)
