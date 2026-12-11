@@ -9,7 +9,7 @@ export const createCommentSchema = z.object({
     .string()
     .min(1, 'Comment cannot be empty')
     .max(2000, 'Comment exceeds 2,000 characters'),
-  parentId: z.string().guid().optional(),
+  parentId: z.string().uuid().optional(),
 });
 
 export class CommentController {

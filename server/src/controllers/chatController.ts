@@ -8,7 +8,7 @@ export const createChannelSchema = z.object({
   name: z.string().min(2, 'Channel name must be at least 2 characters').max(50),
   topic: z.string().max(200).optional(),
   isPrivate: z.boolean().optional(),
-  memberIds: z.array(z.string().guid()).max(100).optional(),
+  memberIds: z.array(z.string().uuid()).max(100).optional(),
 });
 
 const listMessagesQuerySchema = z.object({
