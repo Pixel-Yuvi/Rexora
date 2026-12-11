@@ -231,7 +231,7 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <span className="text-xs font-mono text-muted">v1.3</span>
+          <span className="text-xs font-mono text-muted">v1.0.0</span>
         </div>
 
         {/* Center Typography + Clean Hairline List (Impeccable anti-card-in-card grammar) */}
