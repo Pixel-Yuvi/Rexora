@@ -2,19 +2,20 @@
 
 What Rexora can and cannot do with each platform, and what a user must supply before an integration works at all.
 
+> **Read this first.** The three connectors validate payloads, hold encrypted tokens and queue jobs, but they do **not** send an HTTP request to the platform yet. Publishing returns `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED`. Every "Implemented" below means *the Rexora side is built*, not *the platform call works*.
+
 ## Capability matrix
 
 | Capability | YouTube | Instagram | Facebook Page | TikTok | X | LinkedIn |
 |---|---|---|---|---|---|---|
-| OAuth connect | Implemented, unverified | Implemented, unverified | Implemented, unverified | — | — | — |
+| OAuth connect (Rexora side) | Built | Built | Built | — | — | — |
+| OAuth connect (platform call) | **Not written** | **Not written** | **Not written** | — | — | — |
 | Disconnect | Yes | Yes | Yes | — | — | — |
-| Token refresh | Yes | Yes | Yes | — | — | — |
-| Text post | — | Caption with media | Yes | — | — | — |
-| Image post | Thumbnail only | Yes | Yes | — | — | — |
-| Video post | Yes | Reel or feed video | Yes | — | — | — |
-| Short-form vertical | Shorts | Reels | Reels | — | — | — |
-| Scheduling | Yes | Yes | Yes | — | — | — |
-| Read analytics | Limited | Limited | Limited | — | — | — |
+| Token encryption | Yes | Yes | Yes | — | — | — |
+| Payload validation | Yes | Yes | Yes | — | — | — |
+| Publish (platform call) | **Blocked, 501** | **Blocked, 501** | **Blocked, 501** | — | — | — |
+| Scheduling and queue | Yes | Yes | Yes | — | — | — |
+| Read analytics | **Not written** | **Not written** | **Not written** | — | — | — |
 | Multiple accounts per workspace | Yes | Yes | Yes | — | — | — |
 
 `—` means **not supported**. There is no hidden support and no "coming soon" switch in the UI.

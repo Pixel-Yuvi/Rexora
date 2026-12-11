@@ -1,3 +1,7 @@
+// The scheduler suite drives the local simulation path. Production publishing is
+// blocked by the provider transport guard unless this flag is set.
+process.env.REXORA_ALLOW_SIMULATED_PROVIDER = 'true';
+
 import { publishingEngine } from '../scheduler/publishingEngine.js';
 import { jobReaper } from '../scheduler/jobReaper.js';
 import { schedulerWorker } from '../scheduler/schedulerWorker.js';

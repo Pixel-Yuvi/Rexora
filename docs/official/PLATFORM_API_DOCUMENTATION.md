@@ -38,7 +38,7 @@ Checked on 2026-12-11 against the official documentation linked below.
 | App review | The app must pass Google's OAuth verification before non-test users can authorize it |
 | Token rules | Refresh tokens can expire if unused or if the app stays unverified |
 | Analytics | YouTube Analytics API is separate from the Data API and needs its own scope |
-| Rexora status | Connector implemented; **not executed here** (no Google Cloud project) |
+| Rexora status | OAuth state, token encryption and payload validation built. **Provider HTTP transport not written**, so publish returns `501`. |
 
 **Rexora restriction:** uploads are rejected when the file type or size is outside the limits set in `youtubeConnector.ts`. Failures return the provider message; Rexora never reports a fake success.
 
@@ -58,7 +58,7 @@ Checked on 2026-12-11 against the official documentation linked below.
 | App review | Publishing permissions require Meta app review |
 | Rate limits | Per-app and per-user limits on the Graph API; container creation is capped per day |
 | Token rules | Long-lived tokens are exchanged and refreshed on a schedule |
-| Rexora status | Three-step container flow implemented; **not executed here** (no Meta app) |
+| Rexora status | Container flow modelled and validated. **Provider HTTP transport not written**, so publish returns `501`. |
 
 **Known gap:** personal Instagram accounts cannot publish through this API at all. This is a platform rule, not a Rexora limitation, and the UI must say so.
 
@@ -74,7 +74,7 @@ Checked on 2026-12-11 against the official documentation linked below.
 | Permissions | `pages_manage_posts`, `pages_read_engagement` |
 | App review | Required for `pages_manage_posts` on live users |
 | Rate limits | Per-app and per-page |
-| Rexora status | Page feed posting implemented; **not executed here** |
+| Rexora status | Page feed payload validated. **Provider HTTP transport not written**, so publish returns `501`. |
 
 ## TikTok
 

@@ -29,9 +29,10 @@ These exist in code but were never executed against real services in this enviro
 
 | Area | Item | Blocker |
 |---|---|---|
-| 🧪 | YouTube upload with a resumable protocol | Google Cloud project and OAuth consent |
-| 🧪 | Instagram 3-step container publish | Meta app, business account, review |
-| 🧪 | Facebook Page feed posting | Meta app and page token |
+| 🔜 | **Provider HTTP transport** for YouTube, Instagram and Facebook | The connectors validate, encrypt and queue, but never call the platform. Publishing returns `501` until this is written. |
+| 🧪 | YouTube upload with a resumable protocol | Needs the transport above, plus a Google Cloud project |
+| 🧪 | Instagram 3-step container publish | Needs the transport above, plus a Meta app and review |
+| 🧪 | Facebook Page feed posting | Needs the transport above, plus a Meta app |
 | 🧪 | Scheduled publishing with recovery | Live Postgres |
 | 🧪 | Analytics sync from providers | Live Postgres and provider tokens |
 | 🧪 | Live row-level-security proof with two tenants | Live Postgres |

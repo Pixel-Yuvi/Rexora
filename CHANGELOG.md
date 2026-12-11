@@ -8,6 +8,7 @@ Format follows *Keep a Changelog*. Versions follow the tags in the repository; w
 
 ### Security
 
+- **Closed a false publish-success path.** The YouTube, Instagram and Facebook connectors returned `success: true` with a generated id and never contacted the platform. `assertProviderTransport()` now throws `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` unless `REXORA_ALLOW_SIMULATED_PROVIDER=true` is set for a local experiment. A test asserts the guard.
 - Removed 19 personal screenshots from version control. The files remain on the owner's disk.
 - Removed the owner's name, personal email address, local Windows paths, the Supabase project reference and Netlify site and deploy identifiers from 114 tracked files.
 - Removed the hardcoded Supabase project fallback from `next.config.mjs`. Builds now read only the environment.

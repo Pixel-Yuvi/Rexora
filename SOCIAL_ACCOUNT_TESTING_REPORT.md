@@ -17,14 +17,20 @@ There is no `.env`, no client ID and no test account. Rather than invent results
 
 ## Implementation status, from the code
 
-| Provider | Connector file | OAuth | Refresh | Publish | Analytics |
+| Provider | Connector file | OAuth state | Token encryption | Validation | **HTTP transport to the provider** |
 |---|---|---|---|---|---|
-| YouTube | `server/src/integrations/youtube/youtubeConnector.ts` | Implemented | Implemented | Resumable upload | Partial |
-| Instagram | `server/src/integrations/instagram/instagramConnector.ts` | Implemented | Implemented | 3-step container | Partial |
-| Facebook | `server/src/integrations/facebook/facebookConnector.ts` | Implemented | Implemented | Page feed | Partial |
-| TikTok, X, LinkedIn | — | — | — | — | — |
+| YouTube | `server/src/integrations/youtube/youtubeConnector.ts` | Implemented | Implemented | Implemented | **Not written** |
+| Instagram | `server/src/integrations/instagram/instagramConnector.ts` | Implemented | Implemented | Implemented | **Not written** |
+| Facebook | `server/src/integrations/facebook/facebookConnector.ts` | Implemented | Implemented | Implemented | **Not written** |
+| TikTok, X, LinkedIn | — | — | — | — | No connector at all |
 
-"Implemented" means code exists and is covered by unit tests with a mock connector. It does **not** mean it was ever run against the live provider.
+### The important correction
+
+The connectors build a publish result locally. They do **not** send an HTTP request to YouTube, Instagram or Facebook. Before this pass, `publishPost()` returned `success: true` with a generated id such as `yt_vid_...`, which would have shown a user a publish confirmation for a post that was never sent.
+
+That path is now closed. `assertProviderTransport()` throws `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` unless `REXORA_ALLOW_SIMULATED_PROVIDER=true` is set for a local experiment. A test asserts the guard.
+
+So the honest status is: **OAuth plumbing and token handling are built; the platform call is not.** No publish has ever reached a real platform from this codebase.
 
 ## Safety rules for the test session
 
@@ -40,7 +46,7 @@ There is no `.env`, no client ID and no test account. Rather than invent results
 
 1. Create a Google Cloud project. Enable **YouTube Data API v3**.
 2. Configure the OAuth consent screen. Add the test account as a test user.
-3. Create an OAuth client of type **Web application**. Add `https://<your-origin>/api/v1/social/callback/youtube` as a redirect URI.
+3. Create an OAuth client of type **Web application**. Add `https://<your-origin>/api/v1/auth/social/<platform>/callbackyoutube` as a redirect URI.
 4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 5. Sign in to Rexora, open **Connected Accounts**, press connect, approve the scopes.
 6. Verify: a row appears in `social_accounts`; a row appears in `encrypted_social_tokens`; the ciphertext is not readable text.
@@ -55,7 +61,7 @@ There is no `.env`, no client ID and no test account. Rather than invent results
 1. Create a Meta app. Add the Instagram product.
 2. Use an Instagram **Business** or **Creator** account linked to a Facebook Page.
 3. Request `instagram_basic`, `instagram_content_publish`, `pages_read_engagement`.
-4. Add the redirect URI `https://<your-origin>/api/v1/social/callback/instagram`.
+4. Add the redirect URI `https://<your-origin>/api/v1/auth/social/<platform>/callbackinstagram`.
 5. Set `META_APP_ID` and `META_APP_SECRET`.
 6. Connect, then publish a single image to the test account.
 7. Confirm the three steps in the server log: container created, container status `FINISHED`, publish returned a media ID.

@@ -53,7 +53,7 @@ Connecting YouTube, Instagram or Facebook is a different flow from signing in.
 
 1. Rexora creates a `state` value and a PKCE challenge.
 2. The user approves scopes at the provider.
-3. The provider returns a code to `/api/v1/social/callback/:platform`.
+3. The provider returns a code to `/api/v1/auth/social/:platform/callback`.
 4. Rexora verifies `state`, exchanges the code, and encrypts the token with AES-256-GCM.
 5. The encrypted token is written to `encrypted_social_tokens`, which the client cannot read.
 

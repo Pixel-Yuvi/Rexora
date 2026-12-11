@@ -34,7 +34,7 @@ Allowed statuses strictly follow audit specification: `VERIFIED WORKING`, `IMPLE
 | **MCP Server (Rexora Product)** | None | None in `server/src/` | N/A | External IDE MCPs present; Rexora does NOT expose an MCP server | Audited files | **NOT IMPLEMENTED** *(Studied Postiz/TryPost MCP architectures; zero Rexora MCP endpoints built)* |
 | **Creative Studio (FFmpeg Clipper v2 + Motion)** | `CreativeStudioPage.tsx` + 4 subpanels | None required (client-side WASM) | Media metadata saved to client `demo-store` only | `@ffmpeg/core@0.12.10` WASM (**GPL-2.0-or-later**) | Playwright desktop E2E (`16-ffmpeg-clipper-v2-rendered.png` pass; mobile skipped) | **VERIFIED WORKING (Desktop Browser WASM)** *(with GPL license obligation caveat)* |
 | **Video Export (Promo MP4 Showcase)** | `public/watch.html`, `public/rexora-promo.html` | Static asset | N/A | Chromium + `@ffmpeg/core` H.264/AAC | Live `HEAD /rexora-promo.mp4` (`200`, `15.0 MB`) + headless video playback (`1280×720`, `24s`) | **VERIFIED WORKING** |
-| **Deployment (Netlify)** | Next.js 15 + `@netlify/plugin-nextjs` | Next API catch-all `serverless-http` -> Express | Live Supabase connected (`/api/ready` `200`) | Netlify Site `rexora-app` (`8cc8c297...`) | Deployed `<deploy-id>`; HTTP/Chrome checks pass | **VERIFIED WORKING (Web/API Demo+Auth)** / **BLOCKED (Production Cron & Real Persistence)** |
+| **Deployment (Netlify)** | Next.js 15 + `@netlify/plugin-nextjs` | Next API catch-all `serverless-http` -> Express | Live Supabase connected (`/api/ready` `200`) | Netlify Site `rexora-app` (`<netlify-site-id>`) | Deployed `<deploy-id>`; HTTP/Chrome checks pass | **VERIFIED WORKING (Web/API Demo+Auth)** / **BLOCKED (Production Cron & Real Persistence)** |
 
 ---
 

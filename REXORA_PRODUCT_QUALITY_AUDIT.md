@@ -53,12 +53,13 @@ That is the right pattern: never hide that data is sample data.
 | No automatic fake chat replies presented as live collaboration | Pass. Chat is local in demo mode. |
 | No placeholder images presented as uploaded media | Pass. Demo thumbnails are part of the sample dataset. |
 | No buttons that pretend to perform unsupported actions | **Partial.** See Q-01. |
-| No fake publishing confirmation | Pass. Publishing requires a provider connector and credentials. |
+| No fake publishing confirmation | **Failed before this pass, fixed now.** The connectors returned a simulated success. They now throw `501` unless a local simulation flag is set. |
 
 ## Findings
 
 | ID | Finding | Severity | Evidence | Action |
 |---|---|---|---|---|
+| Q-00 | **A publish could report success without contacting the platform.** The connectors returned `success: true` with a generated id and no HTTP request | **Critical** | `youtubeConnector.ts` line ~187 comment: "In a live integration, executes chunked byte transfers" | Fixed: `assertProviderTransport()` now throws `501` by default. See B-20 |
 | Q-01 | TikTok, X and LinkedIn are not supported, but the product does not say so anywhere in the UI or the documentation before this pass | High | No connector in `server/src/integrations/` | Documentation now states "not supported" in four places |
 | Q-02 | Accounts cards say "Connected" even in the labelled simulation | Low | `accounts-desktop.webp` | Consider "Simulated connection" wording |
 | Q-03 | Login shows `v1.3`, `package.json` shows `1.0.0` | Low | `login-mobile.webp` | Align the version string |

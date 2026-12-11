@@ -14,6 +14,7 @@ Every entry was reproduced or found by direct code reading. Status values: `FIXE
 | B-06 | The build baked a Supabase project URL into the bundle | Medium | `next.config.mjs` had a hardcoded fallback | Fallback removed; empty value keeps demo mode | `npm run build` exit 0 with no `.env` |
 | B-07 | Demo mode was not visibly marked inside the app shell | Low | Screens open on sample data with no on-screen notice | Added the "Demo workspace · sample data" badge in `AppShellLayout` | Visible in all 34 captured screenshots |
 | B-08 | Two real personal email addresses were in demo data | Medium | `src/mocks/team.ts` | Replaced with `teammate.*@example.com` | `git grep` returns no match |
+| B-20 | **Publishing reported success without contacting the platform.** `publishPost()` returned `success: true` with a generated id such as `yt_vid_...` and no HTTP call | **Critical** | `youtubeConnector.ts`, `instagramConnector.ts`, `facebookConnector.ts` | Added `assertProviderTransport()`; publish now throws `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` unless `REXORA_ALLOW_SIMULATED_PROVIDER=true` | New guard test passes; suite is 14 suites / 94 tests, exit 0 |
 
 ## Open
 
