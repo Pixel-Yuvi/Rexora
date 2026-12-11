@@ -1,5 +1,15 @@
 name: Rexora Deploy Preview
 
+# Pull request preview deploys.
+#
+# This workflow used to fail in 3 seconds on every pull request: the pinned
+# commit for `nwtgck/actions-netlify` did not exist, and the repository has no
+# Netlify credentials. A red cross on every PR hides real regressions, so the
+# workflow now checks for the credentials first and states plainly what it did.
+#
+# Code correctness is covered by `.github/workflows/ci.yml`. This workflow only
+# deploys a preview.
+
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -7,18 +17,53 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  deployments: write
 
 concurrency:
   group: preview-${{ github.head_ref }}
   cancel-in-progress: true
 
 jobs:
+  check-credentials:
+    name: Check Netlify credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Check for Netlify secrets
+        id: check
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -n "$NETLIFY_AUTH_TOKEN" ] && [ -n "$NETLIFY_SITE_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Netlify credentials found. The preview deploy job will run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Deploy preview skipped"
+              echo ""
+              echo "**No preview was deployed.** This repository has no \`NETLIFY_AUTH_TOKEN\` or no \`NETLIFY_SITE_ID\` secret, so the deploy step cannot run."
+              echo ""
+              echo "This is not a code failure. The **Rexora CI Pipeline** workflow still checks this pull request with typecheck, lint, the server tests and the production build."
+              echo ""
+              echo "To turn previews on, add both secrets in **Settings > Secrets and variables > Actions**:"
+              echo ""
+              echo "| Secret | Where to copy it from |"
+              echo "|---|---|"
+              echo "| \`NETLIFY_AUTH_TOKEN\` | Netlify > User settings > Applications > Personal access tokens |"
+              echo "| \`NETLIFY_SITE_ID\` | Netlify > Project configuration > Project information > Project ID |"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Deploy preview skipped::No Netlify credentials in this repository. No preview was deployed. The CI workflow still checks the code."
+          fi
+
   deploy-preview:
     name: Build & Deploy Preview to Netlify
+    needs: check-credentials
+    if: needs.check-credentials.outputs.enabled == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
+    timeout-minutes: 20
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -32,32 +77,18 @@ jobs:
       - name: Install Dependencies
         run: |
           npm ci
-          cd server && npm ci
+          npm --prefix server ci
 
-      - name: Build Server Distribution
-        run: |
-          cd server
-          npm run build
-
-      - name: Build Client Preview Bundle
-        run: npm run build
-        env:
-          NODE_ENV: preview
-          VITE_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
-
-      - name: Deploy Preview to Netlify
-        id: netlify-preview
-        uses: nwtgck/actions-netlify@68d904797fb1c2b5ebfcf9f140dc1e285a88cff9 # v3.0.0
-        with:
-          publish-dir: './dist'
-          functions-dir: './netlify/functions'
-          production-deploy: false
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: 'Deploy Preview for PR #${{ github.event.pull_request.number }}'
-          enable-pull-request-comment: true
-          enable-commit-comment: false
-          overwrites-pull-request-comment: true
+      # `netlify deploy --build` runs the build from netlify.toml (Next.js App
+      # Router with @netlify/plugin-nextjs) and then uploads the result. A plain
+      # directory upload of `./dist` cannot work here: this is a Next.js app, not
+      # a Vite bundle, and the Next runtime needs the plugin's build output.
+      - name: Build and Deploy Preview
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          npx --yes netlify-cli@27 deploy --build \
+            --alias "pr-${PR_NUMBER}" \
+            --message "PR #${PR_NUMBER} $(git rev-parse --short HEAD)"
