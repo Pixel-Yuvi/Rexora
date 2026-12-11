@@ -1,7 +1,7 @@
 # REXORA — Skills, Agents & Subagent Ecosystem Report
 
 **Audit Date:** 2026-12-08  
-**Repository Root:** `C:\Users\Yuvraj\Desktop\Project\Rexora`
+**Repository Root:** `C:\Users\<user>\Desktop\Project\Rexora`
 
 ---
 
@@ -11,15 +11,15 @@ Direct directory inspection across all 6 system and repository skill roots:
 
 | Skill Root | Directory Count | Key Contents | Sync / Overlap Observation |
 | :--- | :---: | :--- | :--- |
-| `C:\Users\Yuvraj\.agents\skills` | **1,548** | Universal base + Trail of Bits (99), Paperclip (55), CLI-Anything (70+), Expo (23), Karpathy, Security Audit, Hallmark, M3 Expressive, Nod, n8n, Pollinations, mcollina | Primary global superset (`548` of `549` repo `.agents/skills` overlap here) |
-| `C:\Users\Yuvraj\.claude\skills` | **1,544** | Claude Code synced global link/manifest mirror | Same universal pack via `setup-agents.ps1` |
-| `C:\Users\Yuvraj\.cursor\skills` | **915** | Cursor synced global skills + `.cursor/rules/karpathy-guidelines.mdc` | Subset synced cleanly |
-| `C:\Users\Yuvraj\.codex\skills` | **879** | Codex CLI synced skills | Subset synced cleanly |
-| `C:\Users\Yuvraj\.gemini\config\skills` | **576** | Antigravity / GSD built-in + synced skills (`gsd-*`, `superpowers`, `paperclip`, `coding`, `ui-skills`) | Active Antigravity global skill root (+ `skills.json` pointing to `reference-downloads/`) |
+| `C:\Users\<user>\.agents\skills` | **1,548** | Universal base + Trail of Bits (99), Paperclip (55), CLI-Anything (70+), Expo (23), Karpathy, Security Audit, Hallmark, M3 Expressive, Nod, n8n, Pollinations, mcollina | Primary global superset (`548` of `549` repo `.agents/skills` overlap here) |
+| `C:\Users\<user>\.claude\skills` | **1,544** | Claude Code synced global link/manifest mirror | Same universal pack via `setup-agents.ps1` |
+| `C:\Users\<user>\.cursor\skills` | **915** | Cursor synced global skills + `.cursor/rules/karpathy-guidelines.mdc` | Subset synced cleanly |
+| `C:\Users\<user>\.codex\skills` | **879** | Codex CLI synced skills | Subset synced cleanly |
+| `C:\Users\<user>\.gemini\config\skills` | **576** | Antigravity / GSD built-in + synced skills (`gsd-*`, `superpowers`, `paperclip`, `coding`, `ui-skills`) | Active Antigravity global skill root (+ `skills.json` pointing to `reference-downloads/`) |
 | `Rexora\.agents\skills` | **549** | `gravitas` (canonical Core), `bang-motion`, `ui-ux-pro-max`, `supabase`, `playwright-cli`, `karpathy-guidelines`, `hallmark`, `m3-expressive`, `impeccable` | **1** repo-unique + **548** identical names duplicated globally; `.agents/skills.json` registers additional `reference-downloads/` packs without extra copies |
 
 ### Identified Duplicates & Cleanup Opportunities (Deferred Pending Approval)
-- **Skill Name Duplication:** `548` of `549` directories in `Rexora\.agents\skills` also exist in `C:\Users\Yuvraj\.agents\skills`. Leaving project-specific critical skills (`gravitas`, `bang-motion`, `ui-ux-pro-max`) in `.agents/skills/` while using `.agents/skills.json` prevents bloat, and `.gitignore` should exclude synced skill mirrors before pushing to GitHub.
+- **Skill Name Duplication:** `548` of `549` directories in `Rexora\.agents\skills` also exist in `C:\Users\<user>\.agents\skills`. Leaving project-specific critical skills (`gravitas`, `bang-motion`, `ui-ux-pro-max`) in `.agents/skills/` while using `.agents/skills.json` prevents bloat, and `.gitignore` should exclude synced skill mirrors before pushing to GitHub.
 - **Root Motion Skill Clone Duplication:** Both `bang-motion/` (`6.5 MB`) and `bang_motion/` (`4.15 MB`) exist at repo root alongside `.agents/skills/bang-motion/`. Kept untouched per Section 8 (*do not delete reference projects*).
 - **Incompatible / Non-Applicable Skill Packs Present Globally:** Frameworks outside Rexora's stack (`laravel-*`, `dotnet-backend`, `unreal-engine-cpp-pro`, `rails-upgrade`, `flutter-*`, `dart-*`) exist inside the `1,548` global pool cleanly via marketplace bundles — harmless unless invoked, so they should simply be ignored via `AGENTS.md` routing.
 

@@ -11,6 +11,16 @@ import { MobileNav } from '@/components/layout/MobileNav';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useAnimeRouteFlow } from '@/lib/motion';
 
+const DemoModeBadge: React.FC = () => {
+  const { authMode } = useAuth();
+  if (authMode !== 'demo_sandbox') return null;
+  return (
+    <div className="pointer-events-none fixed bottom-20 right-4 z-40 rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-[11px] font-medium text-emerald-300 backdrop-blur md:bottom-4">
+      Demo workspace · sample data
+    </div>
+  );
+};
+
 const AppShellInner: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const pathname = usePathname() || '';
@@ -54,6 +64,8 @@ const AppShellInner: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </Suspense>
 
       <MobileNav />
+
+      <DemoModeBadge />
     </div>
   );
 };

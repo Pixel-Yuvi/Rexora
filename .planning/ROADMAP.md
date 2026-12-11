@@ -1,7 +1,7 @@
 # REXORA — Project Roadmap
 
 **Project:** REXORA — Sovereign Social Media Operations Platform  
-**Repository:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`main`, HEAD `b12c4f8` — Milestones 0–7 verified locally)  
+**Repository:** `C:\Users\<user>\Desktop\Project\Rexora` (`main`, HEAD `b12c4f8` — Milestones 0–7 verified locally)  
 **Last Verified:** 2026-12-09
 
 ---

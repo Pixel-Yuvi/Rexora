@@ -1,6 +1,6 @@
 # REXORA — Reference Project Catalog & Research Classification
 
-**Research Workspace:** `C:\Users\Yuvraj\Desktop\Project\Rexora-Research`  
+**Research Workspace:** `C:\Users\<user>\Desktop\Project\Rexora-Research`  
 **Date:** 2026-11-29  
 **Governance:** Gravitas + GSD Core v1.20.1 (`AGENTS.md`, Part 2–4)
 

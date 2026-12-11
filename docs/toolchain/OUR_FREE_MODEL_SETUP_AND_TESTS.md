@@ -7,7 +7,7 @@
 
 ## 1. Repaired Components
 
-1. **Global MCP Server (`C:\Users\Yuvraj\.our-free-model\mcp-council\server.mjs`):** Fixed empty-completion handling & updated default panelists to live verified free models (`nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-lightning:free`, `kilo-auto/free`).
+1. **Global MCP Server (`C:\Users\<user>\.our-free-model\mcp-council\server.mjs`):** Fixed empty-completion handling & updated default panelists to live verified free models (`nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-lightning:free`, `kilo-auto/free`).
 2. **Workspace AI Council (`scripts/ai-council.mjs`):** Synchronized panelists and `--opencode` flag using `ofm/kilo-auto/free`.
 3. **Rexora Backend Integration (`server/src/services/aiAssistantService.ts`):** Opt-in live routing via `env.OFM_BASE_URL` + `env.OFM_API_KEY` for both `/api/v1/ai/free-agent` and `/api/v1/ai/assist` (workspace `brand_voice` aware), with clean deterministic fallback when offline or in unit tests.
 

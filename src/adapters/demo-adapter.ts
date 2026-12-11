@@ -62,8 +62,8 @@ export class DemoPostService implements IPostService {
     const post: Post = {
       id: newId,
       workspaceId: 'ws_summit',
-      authorId: 'usr_yuvraj',
-      authorName: 'Yuvraj',
+      authorId: 'usr_owner',
+      authorName: 'the owner',
       authorAvatar:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       masterCaption: data.masterCaption || '',

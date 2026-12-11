@@ -1,7 +1,7 @@
 # REXORA — Toolchain, Gravitas, GSD & MCP Status
 
 **Audit Date:** 2026-11-11  
-**Active Repository:** `C:\Users\Yuvraj\Desktop\Project\Rexora`
+**Active Repository:** `C:\Users\<user>\Desktop\Project\Rexora`
 
 ---
 
@@ -46,7 +46,7 @@
 
 | Integration / MCP Server | Status | Direct Evidence |
 | :--- | :---: | :--- |
-| **`netlify_netlify`** | **CONNECTED & ACTIVE** | Queried site `8cc8c297-711a-410d-b752-12116d664c81`, deploy `6af3078cd88e67582773bba7`, and live edge/cron logs |
+| **`netlify_netlify`** | **CONNECTED & ACTIVE** | Queried site `<netlify-site-id>`, deploy `<deploy-id>`, and live edge/cron logs |
 | **`gsd`** | **CONNECTED & ACTIVE** | `gsd_read_state` executed cleanly |
 | **`rexora-engineering_github-readonly`** | **AUTH FAILED** | Returned `Authentication Failed: Bad credentials` |
 | **Supabase MCP** | **NOT CONFIGURED** | Not listed in `.agents/mcp_config.json` or active MCP tools; live remote Postgres DB uninspected |

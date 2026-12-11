@@ -9,7 +9,7 @@
 
 ## 1. Absolute Invariants (Non-Negotiable)
 
-1. **Workspace Isolation:** The legacy repository at `C:\Users\Yuvraj\Desktop\Rexora` is strictly read-only. Never modify, delete, or overwrite files in the old project directory.
+1. **Workspace Isolation:** The legacy repository at `C:\Users\<user>\Desktop\Rexora` is strictly read-only. Never modify, delete, or overwrite files in the old project directory.
 2. **Spec-Driven Progression:** No code may be written without an approved Ground State Prompt, an active task plan, and clear acceptance criteria.
 3. **No Next.js Migration:** The approved frontend architecture is a React 19 + Vite Single Page Application. Do not introduce Next.js or other server-rendered frameworks regardless of design template references.
 4. **No JSON File Persistence:** Never store application data, tokens, or posts in local JSON files in production. All persistence must reside in Supabase PostgreSQL.

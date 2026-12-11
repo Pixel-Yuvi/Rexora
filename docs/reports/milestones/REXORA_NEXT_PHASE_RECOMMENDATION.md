@@ -1,7 +1,7 @@
 # REXORA — Next Phase Recommendation & ChatGPT Planning Handoff
 
 **Date:** 2026-12-08  
-**Repository Root:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`main` @ `b12c4f8`)
+**Repository Root:** `C:\Users\<user>\Desktop\Project\Rexora` (`main` @ `b12c4f8`)
 
 ---
 
@@ -31,7 +31,7 @@
 3. Commit Phase A + B + C changes in clean scoped commits, create the private GitHub repository (`--private`), push `main`, enable branch protection, and invite only explicitly approved friends (`Read` or `Write`).
 
 ### Step 3 — Authorized Staging Supabase Backup, Migrations & Live RLS Verification
-1. Take a snapshot/backup of Supabase project `kndyzyvzsflqywygqgep`.
+1. Take a snapshot/backup of Supabase project `your-project-ref`.
 2. Apply [`20261206000008_phase_b_rls_and_persistence_hardening.sql`](./supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql) and [`20261208000009_phase_c_media_and_settings.sql`](./supabase/migrations/20261208000009_phase_c_media_and_settings.sql) cleanly in staging.
 3. Run a multi-user integration smoke test verifying real GoTrue login, `rexora-media` signed upload + signed read playback (`public = FALSE`), cross-tenant `403` isolation, and `brand_voice` persistence.
 4. Remove dev `password123` fallback accounts in `authService.ts` for production environments.

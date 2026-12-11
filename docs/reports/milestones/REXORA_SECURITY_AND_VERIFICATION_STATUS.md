@@ -1,7 +1,7 @@
 # REXORA — Security, License, Testing & Live Deployment Audit
 
 **Audit Date:** 2026-12-06  
-**Live Deployment:** `https://rexora-app.netlify.app` (Site `8cc8c297-711a-410d-b752-12116d664c81`, Latest Deploy `6b150e10dbfb615d29fe6702` — `ready`, `production`)
+**Live Deployment:** `https://rexora-app.netlify.app` (Site `<netlify-site-id>`, Latest Deploy `<deploy-id>` — `ready`, `production`)
 
 ---
 

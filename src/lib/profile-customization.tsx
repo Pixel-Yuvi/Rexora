@@ -29,7 +29,7 @@ export interface CustomProfileConfig {
 
 export const AVATAR_PRESETS: Array<{ id: string; label: string; url: string }> = [
   {
-    id: 'av-yuvraj',
+    id: 'av-owner',
     label: 'Rexora Emerald',
     url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=180&auto=format&fit=crop&q=80',
   },
@@ -108,10 +108,10 @@ export const AVATAR_EFFECT_OPTIONS: Array<{ id: AvatarEffectId; label: string }>
 ];
 
 export const DEFAULT_PROFILES: Record<string, CustomProfileConfig> = {
-  usr_yuvraj: {
-    id: 'usr_yuvraj',
-    displayName: 'Yuvraj',
-    handle: '@yuvraj',
+  usr_owner: {
+    id: 'usr_owner',
+    displayName: 'the owner',
+    handle: '@owner',
     bio: 'Owner · Short-form clipping, local FFmpeg pipelines & cross-channel launch ops.',
     status: 'online',
     statusText: 'Cutting 9:16 shorts in WASM',
@@ -171,7 +171,7 @@ interface ProfileContextValue {
 const ProfileContext = createContext<ProfileContextValue | undefined>(undefined);
 
 export function ProfileCustomizationProvider({ children }: { children: React.ReactNode }) {
-  const [activeProfileId, setActiveProfileId] = useState('usr_yuvraj');
+  const [activeProfileId, setActiveProfileId] = useState('usr_owner');
   const [profiles, setProfiles] = useState<Record<string, CustomProfileConfig>>(DEFAULT_PROFILES);
 
   useEffect(() => {
@@ -189,7 +189,7 @@ export function ProfileCustomizationProvider({ children }: { children: React.Rea
   const updateProfile = (id: string, patch: Partial<CustomProfileConfig>) => {
     setProfiles((prev) => {
       const base = prev[id] ?? {
-        ...DEFAULT_PROFILES.usr_yuvraj!,
+        ...DEFAULT_PROFILES.usr_owner!,
         id,
       };
       const next = {
@@ -206,17 +206,17 @@ export function ProfileCustomizationProvider({ children }: { children: React.Rea
   };
 
   const getProfile = (
-    id = 'usr_yuvraj',
+    id = 'usr_owner',
     fallbackName?: string,
     fallbackAvatar?: string,
   ): CustomProfileConfig => {
     const found = profiles[id];
     if (found) return found;
     return {
-      ...DEFAULT_PROFILES.usr_yuvraj!,
+      ...DEFAULT_PROFILES.usr_owner!,
       id,
-      displayName: fallbackName || 'Yuvraj',
-      handle: `@${(fallbackName || 'yuvraj').toLowerCase().replace(/[^a-z0-9]+/g, '')}`,
+      displayName: fallbackName || 'the owner',
+      handle: `@${(fallbackName || 'owner').toLowerCase().replace(/[^a-z0-9]+/g, '')}`,
       avatarUrl: fallbackAvatar || AVATAR_PRESETS[0]!.url,
     };
   };

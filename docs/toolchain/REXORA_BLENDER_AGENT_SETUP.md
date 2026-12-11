@@ -1,16 +1,16 @@
 # REXORA — Blender Agent Setup & Verification Report
 
 **Last Verified:** 2026-12-08  
-**Project Root:** `C:\Users\Yuvraj\Desktop\Project\Rexora`
+**Project Root:** `C:\Users\<user>\Desktop\Project\Rexora`
 
 ---
 
 ## 1. Local Discovery (~1 MB Blender Repository Search)
 
-An exhaustive recursive scan across `Downloads`, `Desktop`, `Documents`, `C:\Users\Yuvraj`, `D:\`, `E:\`, `C:\Users\Yuvraj\Desktop\Project`, and `Rexora` confirmed:
+An exhaustive recursive scan across `Downloads`, `Desktop`, `Documents`, `C:\Users\<user>`, `D:\`, `E:\`, `C:\Users\<user>\Desktop\Project`, and `Rexora` confirmed:
 
 - **No standalone ~1 MB local Blender repository** exists on disk.
-- Only `reference-downloads/CLI-Anything/blender` (`348.3 KB`) and `C:\Users\Yuvraj\.agents\skills\cli-anything-blender` (`8.3 KB`) were previously present.
+- Only `reference-downloads/CLI-Anything/blender` (`348.3 KB`) and `C:\Users\<user>\.agents\skills\cli-anything-blender` (`8.3 KB`) were previously present.
 - Blender desktop application binary (`Program Files\Blender Foundation`) is **not installed** on this machine.
 
 ---
@@ -27,10 +27,10 @@ An exhaustive recursive scan across `Downloads`, `Desktop`, `Documents`, `C:\Use
 
 ## 3. Configuration & Skill Registration
 
-1. Registered both verified skill roots in `C:\Users\Yuvraj\Desktop\Project\Rexora\.agents\skills.json`:
+1. Registered both verified skill roots in `C:\Users\<user>\Desktop\Project\Rexora\.agents\skills.json`:
    - `reference-downloads/blender-agent-skills`
    - `reference-downloads/blender-mcp-skill/skills`
-2. Installed & synced 3 curated skills into global `C:\Users\Yuvraj\.agents\skills\`:
+2. Installed & synced 3 curated skills into global `C:\Users\<user>\.agents\skills\`:
    - `blender`
    - `blender-staged-scene-construction`
    - `blender-mcp-isolated-sessions`

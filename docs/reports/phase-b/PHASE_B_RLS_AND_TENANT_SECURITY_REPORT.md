@@ -23,7 +23,7 @@
 ## 2. Defense-in-Depth Resolution & BOLA/IDOR Controls
 
 1. **`rbacGuard.ts` PostgreSQL Ownership Resolution:**
-   - Updated [`rbacGuard.ts`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/server/src/middlewares/rbacGuard.ts) to call `resolveOwnedEntityWorkspaceId(entity, id, req.accessToken)` querying real Postgres tables (`posts`, `social_accounts`, `workspace_invitations`, `chat_channels`) rather than `db.*` RAM arrays.
+   - Updated [`rbacGuard.ts`](server/src/middlewares/rbacGuard.ts) to call `resolveOwnedEntityWorkspaceId(entity, id, req.accessToken)` querying real Postgres tables (`posts`, `social_accounts`, `workspace_invitations`, `chat_channels`) rather than `db.*` RAM arrays.
    - Any header mismatch between `X-Workspace-ID` and the entity's actual Postgres `workspace_id` fails immediately with `403 Forbidden`.
    - `WorkspaceService` and `PostService` execute scoped queries via `getSupabaseForUser(accessToken)` so Postgres RLS enforces tenant membership independently of Express middleware.
 
@@ -37,8 +37,8 @@
 
 ## 3. SQL RLS & `SECURITY DEFINER` Audit Findings
 
-- **Remote DB Audit (`pg_proc` & `pg_policies` on `kndyzyvzsflqywygqgep`):**
+- **Remote DB Audit (`pg_proc` & `pg_policies` on `your-project-ref`):**
   - Verified all `15` functions in `public` set `search_path = ""` remotely, while local `20261129000005` lacked `SET search_path = ''` on two functions — reconciled cleanly in `20261206000008_phase_b_rls_and_persistence_hardening.sql`.
   - Detected remote RLS drift: `chat_channels_select_member`, `chat_messages_select_member`, `chat_messages_insert_member`, and `comments_insert_member` reflected permissive `003` predicates remotely; also identified admin->owner escalation risk on `workspace_members` / `workspace_invitations`, unguarded `profiles_select_shared` (`status = 'approved'`), and editor self-approval risk on `posts`.
-  - All gaps remediated cleanly inside additive [`supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql).
+  - All gaps remediated cleanly inside additive [`supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql`](supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql).
 - **Testing Boundary Disclosure:** Because Docker is not installed on this Windows host and cloud schema mutation is prohibited in Phase B, SQL RLS policies were verified via **static migration assertion tests + backend Express/repository isolation suites**, **NOT live Postgres multi-session SQL execution** (`BLOCKED` pending Docker or authorized staging DB).

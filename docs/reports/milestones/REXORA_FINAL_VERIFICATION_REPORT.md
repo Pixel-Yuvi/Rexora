@@ -1,7 +1,7 @@
 # REXORA — Final Verification Report
 
 **Date:** 2026-12-09  
-**Workspace:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`main` @ `b12c4f8`)  
+**Workspace:** `C:\Users\<user>\Desktop\Project\Rexora` (`main` @ `b12c4f8`)  
 **Verification Timing:** Post-final-edit (executed after all Milestone 5, Milestone 6, review-remediation, and invalid-skill cleanup changes)
 
 ---

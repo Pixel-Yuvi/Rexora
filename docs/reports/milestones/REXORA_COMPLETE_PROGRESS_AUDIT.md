@@ -20,15 +20,15 @@
 
 ## 1. Project Location & Environment Integrity
 
-- **Configured Antigravity Workspace Metadata:** `c:\Users\Yuvraj\Desktop\Rexora` — **DOES NOT EXIST ON DISK** (`MISSING C:\Users\Yuvraj\Desktop\Rexora`). Direct `run_command` tool calls fail immediately at launch because that directory is absent. All shell, git, build, test, and inspection steps execute cleanly only when anchored to `C:\Users\Yuvraj\Desktop\Project\Rexora`.
-- **Expected Separate Research Workspace:** `C:\Users\Yuvraj\Desktop\Project\Rexora-Research` — **MISSING ON DISK**. Its contents were placed inside `C:\Users\Yuvraj\Desktop\Project\Rexora\` (`reference-downloads/`, `research/`, `evidence/`, root `postiz-app/`, `mixpost/`, `trypost/`, `Socioboard-5.0/`, `hyperframes/`, `motion-canvas/`, `bang-motion/`, `bang_motion/`, `Gravitas/`).
-- **Actual Repository Footprint:** `C:\Users\Yuvraj\Desktop\Project\Rexora` — `124,584` files, **`4,378.13 MB`** (`4.38 GB`), with **`131.65 GB` free** out of `231.06 GB`. Major heavy directories: `reference-downloads/` (`72,529` files, `2,411.74 MB`), `.next/` (`608.79 MB`), `node_modules/` (`548.47 MB`), `.agents/` (`380.84 MB`), `.netlify/` (`134.79 MB`), `server/` (`79.63 MB`), `public/` (`51.37 MB`), `.git/` (`51.36 MB`), `dist/` (`42.49 MB`).
+- **Configured Antigravity Workspace Metadata:** `c:\Users\the owner\Desktop\Rexora` — **DOES NOT EXIST ON DISK** (`MISSING C:\Users\<user>\Desktop\Rexora`). Direct `run_command` tool calls fail immediately at launch because that directory is absent. All shell, git, build, test, and inspection steps execute cleanly only when anchored to `C:\Users\<user>\Desktop\Project\Rexora`.
+- **Expected Separate Research Workspace:** `C:\Users\<user>\Desktop\Project\Rexora-Research` — **MISSING ON DISK**. Its contents were placed inside `C:\Users\<user>\Desktop\Project\Rexora\` (`reference-downloads/`, `research/`, `evidence/`, root `postiz-app/`, `mixpost/`, `trypost/`, `Socioboard-5.0/`, `hyperframes/`, `motion-canvas/`, `bang-motion/`, `bang_motion/`, `Gravitas/`).
+- **Actual Repository Footprint:** `C:\Users\<user>\Desktop\Project\Rexora` — `124,584` files, **`4,378.13 MB`** (`4.38 GB`), with **`131.65 GB` free** out of `231.06 GB`. Major heavy directories: `reference-downloads/` (`72,529` files, `2,411.74 MB`), `.next/` (`608.79 MB`), `node_modules/` (`548.47 MB`), `.agents/` (`380.84 MB`), `.netlify/` (`134.79 MB`), `server/` (`79.63 MB`), `public/` (`51.37 MB`), `.git/` (`51.36 MB`), `dist/` (`42.49 MB`).
 
 ### Actual Git State & Recent Command Evidence
 
 ```text
 > git rev-parse --show-toplevel
-C:/Users/Yuvraj/Desktop/Project/Rexora
+C:/Users/<user>/Desktop/Project/Rexora
 
 > git rev-parse --abbrev-ref HEAD
 main
@@ -69,9 +69,9 @@ fa4a5c9 fix(build): simplify build script to vite build for Netlify CI compatibi
 
 - **Why Previous Claims Overstated Completion:** Early `2026-11-10` reports (`FINAL_LAUNCH_REPORT.md` etc.) were authored before real database/provider wiring, and the `2026-11-11` audit exposed the truth (`38.5%`). Subsequent work (Nov 18 – Dec 6) genuinely fixed **auth forgery (`AuthProvider.tsx`), admin RBAC gates, SQL schema hardening (`005` & `006`), real Next.js 15 App Router architecture, `/api/ready` live DB probe, real browser FFmpeg Clipper v2, live Free AI Agent, Obsidian/AMOLED UI, and the promo MP4**, advancing true readiness to **`~53%` (`53.5%`)** — yet left the **"centerpiece SaaS bridge"** (`useDemoStore` → `HttpApiAdapter` → Postgres services → Real Google/Meta Connectors → Live Cron Worker) uncompleted.
 - **Urgent New Technical Discoveries Uncovered in This Audit (`2026-12-06`):**
-  1. **`netlify/functions/scheduler.ts:21` Method Mismatch:** Invokes `publishingEngine.claimScheduledPosts(...)` which does not exist on [`PublishingEngine`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/server/src/scheduler/publishingEngine.ts#L18) (`claimNextScheduledPost`), ensuring serverless cron failure.
+  1. **`netlify/functions/scheduler.ts:21` Method Mismatch:** Invokes `publishingEngine.claimScheduledPosts(...)` which does not exist on [`PublishingEngine`](server/src/scheduler/publishingEngine.ts#L18) (`claimNextScheduledPost`), ensuring serverless cron failure.
   2. **`@ffmpeg/core@0.12.10` Is `GPL-2.0-or-later`:** Bundled in `public/ffmpeg/ffmpeg-core.wasm` (`32.2 MB`) without disclosure or LGPL compliance in `OPEN_SOURCE_LICENSE_AUDIT.md`.
-  3. **SSR Response Header Gap:** `https://rexora-app.netlify.app/login` lacks `Content-Security-Policy` and `X-Frame-Options` because `netlify.toml` headers apply to static files while [`next.config.mjs`](file:///C:/Users/Yuvraj/Desktop/Project/Rexora/next.config.mjs) omits `async headers()`.
+  3. **SSR Response Header Gap:** `https://rexora-app.netlify.app/login` lacks `Content-Security-Policy` and `X-Frame-Options` because `netlify.toml` headers apply to static files while [`next.config.mjs`](next.config.mjs) omits `async headers()`.
   4. **Zero-Commit Drift:** `HEAD` has remained on `b12c4f8` since `2026-11-10`, leaving 4+ weeks of architectural transformation (`src/`, `supabase/migrations/005..006`, `public/`, `reference-downloads/`) uncommitted inside a `4.38 GB` directory.
 
 ---

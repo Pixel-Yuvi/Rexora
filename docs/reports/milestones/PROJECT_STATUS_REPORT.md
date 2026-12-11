@@ -1,8 +1,8 @@
 # REXORA — Evidence-Based Project Status Report
 
 **Audit Date:** 2026-11-11  
-**Active Repository Path:** `C:\Users\Yuvraj\Desktop\Project\Rexora`  
-**Live Deployment:** `https://rexora-app.netlify.app` (Netlify Site ID `8cc8c297-711a-410d-b752-12116d664c81`, Deploy ID `6af3078cd88e67582773bba7`)  
+**Active Repository Path:** `C:\Users\<user>\Desktop\Project\Rexora`  
+**Live Deployment:** `https://rexora-app.netlify.app` (Netlify Site ID `<netlify-site-id>`, Deploy ID `<deploy-id>`)  
 **Weighted Production SaaS Readiness:** **38.5%** (Client Demo UI Prototype ~85% complete; Production Backend/DB/Social/Auth/Scheduler integration is mostly simulated or in-memory)  
 **Overall Audit Verdict:** **NOT PRODUCTION READY — INTERACTIVE DEMO + MOCKED API PROTOTYPE**
 
@@ -20,7 +20,7 @@ Previous completion reports (`EXECUTION_STATUS.md`, `FINAL_BUILD_REPORT.md`, `FI
    `Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'dotenv' imported from /var/task/netlify/functions/scheduler.mjs`.
 6. **Gravitas Golden Rule & Local CLI Checks Blocked in Current Session:**
    - Gravitas is **not installed** (`.agents/skills/gravitas/SKILL.md` and `.agents/plugins/gravitas/plugin.json` do not exist).
-   - Every shell command in this chat session is **blocked at launch** because the session host `Command Working Directory` is bound to non-existent `c:\Users\Yuvraj\Desktop\Rexora` (`Command failed to run: c:\Users\Yuvraj\Desktop\Rexora: no such directory.`). Therefore, `git status`, `tsc`, `eslint`, `vite build`, Jest, Playwright, `coderabbit`, `npm audit`, and `doctor.py` remain **unverified** after repository relocation.
+   - Every shell command in this chat session is **blocked at launch** because the session host `Command Working Directory` is bound to non-existent `c:\Users\the owner\Desktop\Rexora` (`Command failed to run: c:\Users\the owner\Desktop\Rexora: no such directory.`). Therefore, `git status`, `tsc`, `eslint`, `vite build`, Jest, Playwright, `coderabbit`, `npm audit`, and `doctor.py` remain **unverified** after repository relocation.
 
 ---
 
@@ -28,9 +28,9 @@ Previous completion reports (`EXECUTION_STATUS.md`, `FINAL_BUILD_REPORT.md`, `FI
 
 | Item | Verified Status | Evidence |
 | :--- | :--- | :--- |
-| **Active Workspace On Disk** | `C:\Users\Yuvraj\Desktop\Project\Rexora` | Verified via `read_file` across source, migrations, and docs |
+| **Active Workspace On Disk** | `C:\Users\<user>\Desktop\Project\Rexora` | Verified via `read_file` across source, migrations, and docs |
 | **Legacy Paths (`Desktop\Rexora`, `Desktop\Rexora-GroundUp`)** | Do not exist | Read operations fail with `file does not exist` |
-| **Session Shell Execution (`run_command`)** | **BLOCKED** | Fails pre-execution with `c:\Users\Yuvraj\Desktop\Rexora: no such directory.` |
+| **Session Shell Execution (`run_command`)** | **BLOCKED** | Fails pre-execution with `c:\Users\the owner\Desktop\Rexora: no such directory.` |
 | **Git Status / Latest Commit** | **UNVERIFIED IN SESSION** | Cannot execute `git` via shell; GitHub MCP `rexora-engineering_github-readonly` failed with `Authentication Failed: Bad credentials` |
 | **Live Hosted Frontend (`https://rexora-app.netlify.app`)** | **ONLINE (Demo Mode SPA)** | Verified via read-only browser audit across all 14 routes + Netlify Edge logs (`200 OK`, 0 uncaught JS errors, 0 4xx/5xx responses during UI walkthrough) |
 | **Live Hosted API (`/.netlify/functions/api`)** | **ONLINE (In-Memory Mock API)** | Netlify logs show `/api/health` 200, `/api/ready` 200, `/api/v1/workspaces` 401 (`has_function_invocation: true`) |
@@ -63,4 +63,4 @@ Previous completion reports (`EXECUTION_STATUS.md`, `FINAL_BUILD_REPORT.md`, `FI
 
 - **Design & Frontend UI Showcase (Interactive Client Prototype):** ~85% visually implemented for demo workflows, zero runtime errors on `1440×900` live walkthrough.
 - **True Multi-Tenant SaaS Production Readiness:** **38.5%** weighted across Governance (3.75/5), Frontend Wiring (13.0/20), Backend Persistence (6.75/15), Database Wiring (3.5/10), Auth/RBAC (2.5/10), Social APIs (2.0/10), Publishing/Scheduler (1.5/10), Realtime Collaboration (1.5/5), Verified Testing/QA (2.0/10), and Production Hosting/Ops (2.0/5).
-- **Primary Unblockers:** Re-open Antigravity directly in `C:\Users\Yuvraj\Desktop\Project\Rexora`, install/verify Gravitas, remediate P0 security/persistence/cron failures, and wire real Supabase Auth + PostgreSQL + Google/Meta OAuth before claiming production readiness.
+- **Primary Unblockers:** Re-open Antigravity directly in `C:\Users\<user>\Desktop\Project\Rexora`, install/verify Gravitas, remediate P0 security/persistence/cron failures, and wire real Supabase Auth + PostgreSQL + Google/Meta OAuth before claiming production readiness.

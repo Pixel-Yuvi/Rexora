@@ -46,8 +46,8 @@ const SANDBOX_STORAGE_KEY = 'rexora_sandbox_active';
 
 const SANDBOX_USER: AuthUser = {
   id: '11111111-1111-1111-1111-111111111111',
-  email: 'yuvraj@rexora.io',
-  fullName: 'Yuvraj Verma (Sandbox)',
+  email: 'owner@example.com',
+  fullName: 'Demo Owner (Sandbox)',
   avatarUrl:
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
   provider: 'email',

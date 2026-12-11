@@ -1,7 +1,7 @@
 # REXORA — Master User Requirements Reconciliation
 
 **Audit Date:** 2026-12-08  
-**Repository Root:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`main` @ `b12c4f8`, dirty working tree preserved)  
+**Repository Root:** `C:\Users\<user>\Desktop\Project\Rexora` (`main` @ `b12c4f8`, dirty working tree preserved)  
 **Scope:** Strictly factual reconciliation of all requested Rexora capabilities, design standards, architectural constraints, and engineering governance against observed repository code, configs, and verification runs.
 
 > **Conversation History Transparency Disclosure:**  
@@ -72,5 +72,5 @@
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | **Next.js 15 App Router + React 19 + TS** | Production web shell, SSR auth gating & API proxy routes | Yes | Yes | `package.json`, `next.config.mjs`, `src/app/`, `npm run build` (`rc=0`) | **VERIFIED AND WORKING** | Resolve `PROJECT_RULES.md` Vite-only wording drift via ADR note |
 | **Layered Express + Zod + RFC 7807 Backend** | Modular Routes -> Controllers -> Services -> Repositories API | Yes | Yes | `server/src/`, `npm --prefix server run typecheck` (`0`), Jest `12/12` (`87/87`) | **VERIFIED AND WORKING** | Persist remaining Phase D services (`Analytics`, `Chat`, `Notifications`, `Social`) |
-| **Supabase Auth, PostgreSQL, RLS & Storage** | Multi-tenant persistence, cookie JWT auth, encrypted tokens, private media bucket | Code + SQL on disk; remote un-migrated | Partial | `supabase/migrations/001`–`009`, `/api/ready` fail-closed `503` without env, `supabase_mcp` verified `kndyzyvzsflqywygqgep` | **PARTIALLY IMPLEMENTED** | Execute backup + migrations `008`/`009` on staging Postgres with operator approval; run live multi-tenant RLS check |
+| **Supabase Auth, PostgreSQL, RLS & Storage** | Multi-tenant persistence, cookie JWT auth, encrypted tokens, private media bucket | Code + SQL on disk; remote un-migrated | Partial | `supabase/migrations/001`–`009`, `/api/ready` fail-closed `503` without env, `supabase_mcp` verified `your-project-ref` | **PARTIALLY IMPLEMENTED** | Execute backup + migrations `008`/`009` on staging Postgres with operator approval; run live multi-tenant RLS check |
 | **Netlify Serverless Hosting & Cron** | Next.js plugin SSR + Express serverless catch-all + scheduled cron | Configured; Phase A fixed `scheduler.ts` locally | Deployed prior to Phase B/C | `netlify.toml`, `netlify/functions/scheduler.ts` (`claimNextScheduledPost`) | **PARTIALLY IMPLEMENTED** | Re-deploy & verify live cron only after explicit user authorization |

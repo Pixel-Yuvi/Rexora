@@ -1,8 +1,8 @@
 # REXORA — Environment Audit
 
 **Date:** 2026-11-09  
-**Host Machine:** Windows (Current Location: `C:\Users\Yuvraj\Desktop\Rexora-GroundUp`)  
-**Archived Reference Directory:** `C:\Users\Yuvraj\Desktop\Rexora` (Preserved intact; no modifications permitted)  
+**Host Machine:** Windows (Current Location: `C:\Users\<user>\Desktop\Rexora-GroundUp`)  
+**Archived Reference Directory:** `C:\Users\<user>\Desktop\Rexora` (Preserved intact; no modifications permitted)  
 **Primary Agent Development Platform:** Google Antigravity 2.0 (CLI `agy` v1.4.3)  
 **Spec-Driven Orchestration Engine:** GSD Core v1.20.1 (`@opengsd/gsd-core@latest`)
 
@@ -16,7 +16,7 @@
 | **npm** | >= 10.x | `11.20.0` | **PASS** | `npm -v` |
 | **Git** | >= 2.40 | `git version 2.56.0.windows.3` | **PASS** | `git --version` |
 | **Python** | >= 3.10 | `Python 3.15.1` | **PASS** | `python --version` |
-| **Antigravity CLI** | >= 1.4 | `1.4.3` (`C:\Users\Yuvraj\.gemini\bin\agy.exe`) | **PASS** | `agy.exe --version` |
+| **Antigravity CLI** | >= 1.4 | `1.4.3` (`C:\Users\<user>\.gemini\bin\agy.exe`) | **PASS** | `agy.exe --version` |
 | **Local Storage / Drive C** | >= 20 GB Free | `144.48 GB Free` (Total 231.06 GB) | **PASS** | `Get-PSDrive C` |
 | **Browser Engine** | Modern Chromium | `C:\Program Files\Google\Chrome\Application\chrome.exe` (v129+) | **PASS** | `dir "C:\Program Files\Google\Chrome\Application\chrome.exe"` |
 | **Browser Automation** | Playwright CLI / Chromium | Headless Chromium via Chrome executable & Playwright CLI runner | **PASS** | Playwright CLI & Chrome binary verified |
@@ -26,10 +26,10 @@
 ## 2. Antigravity Ecosystem & Customizations
 
 ### 2.1 Workspace Customization Discovery
-- **Local Customization Directory:** `C:\Users\Yuvraj\Desktop\Rexora-GroundUp\.agents`
-- **Skills Directory:** `C:\Users\Yuvraj\Desktop\Rexora-GroundUp\.agents\skills`
-- **Agents Directory:** `C:\Users\Yuvraj\Desktop\Rexora-GroundUp\.agents\agents`
-- **Configuration Manifest:** `C:\Users\Yuvraj\Desktop\Rexora-GroundUp\.agents\settings.json`
+- **Local Customization Directory:** `C:\Users\<user>\Desktop\Rexora-GroundUp\.agents`
+- **Skills Directory:** `C:\Users\<user>\Desktop\Rexora-GroundUp\.agents\skills`
+- **Agents Directory:** `C:\Users\<user>\Desktop\Rexora-GroundUp\.agents\agents`
+- **Configuration Manifest:** `C:\Users\<user>\Desktop\Rexora-GroundUp\.agents\settings.json`
 - **Local GSD Core Runtime:** Installed via `npx @opengsd/gsd-core@latest --antigravity --local` (v1.20.1)
 
 ### 2.2 Global Pre-Installed Plugins & MCP Servers
@@ -62,7 +62,7 @@ Active MCP Servers (`agy mcp list`):
 
 2. **Dashboard Reference Screenshot Audit:**
    - **Requirement:** User-supplied Dark Rexora dashboard screenshot.
-   - **Finding:** Neither `C:\Users\Yuvraj\Desktop\Rexora` nor user uploads currently contain the raw screenshot image file of the dark dashboard.
+   - **Finding:** Neither `C:\Users\<user>\Desktop\Rexora` nor user uploads currently contain the raw screenshot image file of the dark dashboard.
    - **Rule Adherence:** The dark dashboard screenshot **still needs to be transferred or uploaded by the user**. In accordance with instructions, **no visual observations or UI metrics are invented**.
    - **Secondary Reference Registered:** Aniq-UI Next.js E-Commerce Admin Dashboard Template:
      - URL: `https://www.aniq-ui.com/en/templates/next-js-ecommerce-admin-dashboard-template`
@@ -72,7 +72,7 @@ Active MCP Servers (`agy mcp list`):
 
 ## 4. Git Repository Audit
 
-- **Working Directory:** `C:\Users\Yuvraj\Desktop\Rexora-GroundUp`
+- **Working Directory:** `C:\Users\<user>\Desktop\Rexora-GroundUp`
 - **Git Initialization:** Clean git repository initialized (`git init`).
 - **Default Branch:** `main` (verified via `git branch -M main`).
-- **Archive Isolation:** The old repository `C:\Users\Yuvraj\Desktop\Rexora` remains untouched, strictly isolated, and read-only.
+- **Archive Isolation:** The old repository `C:\Users\<user>\Desktop\Rexora` remains untouched, strictly isolated, and read-only.

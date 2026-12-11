@@ -49,11 +49,11 @@ Rexora's logo system preserves and builds directly upon the user-supplied assets
 
 | Logo Variant | File Path | Usage & Application | Aspect Ratio |
 | :--- | :--- | :--- | :---: |
-| **Primary Horizontal Lockup** | [`assets/branding/rexora-logo-horizontal.svg`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-logo-horizontal.svg) | Top application navigation header, marketing website nav, PDF report covers, login screens. | 5 : 1 (600 $\times$ 120) |
-| **Brand Icon / Symbol** | [`assets/branding/rexora-icon.svg`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-icon.svg) | Application favicon (32px, 192px, 512px), collapsed sidebar rail (68px), mobile app icon, social avatar. | 1 : 1 (1000 $\times$ 1000) |
-| **Standalone Vector Mark** | [`assets/branding/rexora-mark.svg`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-mark.svg) | Vector glyph without container background for embossed seals, watermarks, and custom colored fills. | 1 : 1 (800 $\times$ 800) |
-| **Monochrome White Variant** | [`assets/branding/rexora-mark-monochrome.svg`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-mark-monochrome.svg) | Dark-mode subtle footer branding, monochrome watermarks on video export overlays, high-contrast printing. | 1 : 1 (800 $\times$ 800) |
-| **Universal Reference PNG** | [`assets/branding/rexora-logo-universal.png`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-logo-universal.png) | Canonical master pixel source of truth (1000 $\times$ 1000 px). | 1 : 1 (1000 $\times$ 1000) |
+| **Primary Horizontal Lockup** | [`assets/branding/rexora-logo-horizontal.svg`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-logo-horizontal.svg) | Top application navigation header, marketing website nav, PDF report covers, login screens. | 5 : 1 (600 $\times$ 120) |
+| **Brand Icon / Symbol** | [`assets/branding/rexora-icon.svg`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-icon.svg) | Application favicon (32px, 192px, 512px), collapsed sidebar rail (68px), mobile app icon, social avatar. | 1 : 1 (1000 $\times$ 1000) |
+| **Standalone Vector Mark** | [`assets/branding/rexora-mark.svg`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-mark.svg) | Vector glyph without container background for embossed seals, watermarks, and custom colored fills. | 1 : 1 (800 $\times$ 800) |
+| **Monochrome White Variant** | [`assets/branding/rexora-mark-monochrome.svg`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-mark-monochrome.svg) | Dark-mode subtle footer branding, monochrome watermarks on video export overlays, high-contrast printing. | 1 : 1 (800 $\times$ 800) |
+| **Universal Reference PNG** | [`assets/branding/rexora-logo-universal.png`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-logo-universal.png) | Canonical master pixel source of truth (1000 $\times$ 1000 px). | 1 : 1 (1000 $\times$ 1000) |
 
 ### 2.2 Clear Space & Minimum Dimensions
 - **Clear Space:** Minimum exclusion zone equal to $0.5 \times X$ on all four sides, where $X$ is the height of the Bull Horns "R" symbol. No typography, borders, or graphics may enter this perimeter.

@@ -10,8 +10,8 @@
 ## Decision Record 001: Workspace Isolation and Green-Field Clean Repository
 - **Date:** 2026-11-09
 - **Status:** **APPROVED & IMPLEMENTED**
-- **Context:** The previous codebase exists at `C:\Users\Yuvraj\Desktop\Rexora`.
-- **Decision:** Establish a completely clean, isolated directory at `C:\Users\Yuvraj\Desktop\Rexora-GroundUp`. Initialize a new Git repository with `main` branch. Treat the previous directory as an immutable read-only reference. Under no circumstances will old files be overwritten or deleted.
+- **Context:** The previous codebase exists at `C:\Users\<user>\Desktop\Rexora`.
+- **Decision:** Establish a completely clean, isolated directory at `C:\Users\<user>\Desktop\Rexora-GroundUp`. Initialize a new Git repository with `main` branch. Treat the previous directory as an immutable read-only reference. Under no circumstances will old files be overwritten or deleted.
 - **Consequences:** Eliminates legacy baggage, broken dependencies, and ensures full reproducibility from Ground State Prompt 00 to 15.
 
 ---

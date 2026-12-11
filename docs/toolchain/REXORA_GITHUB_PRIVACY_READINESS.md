@@ -1,7 +1,7 @@
 # REXORA — GitHub Private Repository Readiness Report
 
 **Audit Date:** 2026-12-08  
-**Repository Root:** `C:\Users\Yuvraj\Desktop\Project\Rexora` (`main` @ `b12c4f8`)  
+**Repository Root:** `C:\Users\<user>\Desktop\Project\Rexora` (`main` @ `b12c4f8`)  
 **Policy Constraint:** Zero external GitHub visibility, remote, collaborator, or permission changes were executed in this audit (explicit user collaborator list & auth required).
 
 ---
@@ -10,7 +10,7 @@
 
 | Dimension | Exact Verified Observation | Current Status |
 | :--- | :--- | :--- |
-| **Local Git Root & Branch** | `C:/Users/Yuvraj/Desktop/Project/Rexora` on branch `main`, HEAD `b12c4f8` (`2026-11-10`) | **VERIFIED AND WORKING** |
+| **Local Git Root & Branch** | `C:/Users/<user>/Desktop/Project/Rexora` on branch `main`, HEAD `b12c4f8` (`2026-11-10`) | **VERIFIED AND WORKING** |
 | **Configured Git Remote (`git remote -v`)** | **Empty** — No `origin` remote is currently attached to this local clone | **MISSING** |
 | **GitHub CLI (`gh`) Auth State** | Installed at `C:\Program Files\GitHub CLI\gh.EXE`; `gh auth status` exits `1` (*"You are not logged into any GitHub hosts"*) | **CONFIGURED — NOT AUTHENTICATED** |
 | **Environment Token (`$GITHUB_TOKEN`)** | Unset locally; `gh repo view` exits `4`; `.agents/plugins/rexora-engineering` `github-readonly` MCP is unauthenticated | **CONFIGURED — NOT AUTHENTICATED** |
@@ -45,7 +45,7 @@ Once authenticated with `gh auth login`, create a strictly private repository an
 | :--- | :---: | :--- | :--- |
 | **External Reviewer / Designer / Client Demo Observer / Friend Testing UI** | **Read** *(Triage/Read)* | Pull/clone source, view issues & PRs, run locally; **cannot** push commits, merge PRs, or edit repo settings/secrets. | Friends or external stakeholders who only inspect code or file issues. |
 | **Trusted Active Co-Developer (Friend Writing Features/PRs)** | **Write** | Create feature branches, push to non-protected branches, open & review PRs; blocked from pushing directly to protected `main` or accessing Netlify/Supabase production deploy keys unless explicitly granted. | Collaborators actively writing PRs against `feature/*` branches for your review before merge. |
-| **Repository Owner Only (`Yuvraj Verma` / Principal Maintainer)** | **Admin** | Full settings, visibility, collaborator invites/removals, secret management, branch protection overrides, and deletion authority. Keep strictly limited to yourself (avoid sharing `Admin` casually). | **Owner / Principal maintainer only.** |
+| **Repository Owner Only (`Demo Owner` / Principal Maintainer)** | **Admin** | Full settings, visibility, collaborator invites/removals, secret management, branch protection overrides, and deletion authority. Keep strictly limited to yourself (avoid sharing `Admin` casually). | **Owner / Principal maintainer only.** |
 
 ---
 

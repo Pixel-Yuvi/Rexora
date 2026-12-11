@@ -58,7 +58,7 @@ const WORKFLOW_CAPABILITIES = [
   },
 ];
 
-const SUPABASE_CALLBACK_URL = `${(process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://kndyzyvzsflqywygqgep.supabase.co').replace(/\/$/, '')}/auth/v1/callback`;
+const SUPABASE_CALLBACK_URL = `${(process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://your-project-ref.supabase.co').replace(/\/$/, '')}/auth/v1/callback`;
 const DIRECT_GOOGLE_CALLBACK_URL =
   'https://rexora-app.netlify.app/api/v1/auth/oauth/google/callback';
 

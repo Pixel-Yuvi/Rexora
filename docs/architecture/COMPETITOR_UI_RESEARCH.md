@@ -1,7 +1,7 @@
 # REXORA — Commercial Competitor UI/UX Research
 
 **Audit Date:** 2026-11-29  
-**Evidence Location:** `C:\Users\Yuvraj\Desktop\Project\Rexora-Research\evidence\` (`ux-audit.json`, `*-desktop.png`, `*-mobile.png`)  
+**Evidence Location:** `C:\Users\<user>\Desktop\Project\Rexora-Research\evidence\` (`ux-audit.json`, `*-desktop.png`, `*-mobile.png`)  
 **Scope:** Public marketing surfaces, interactive feature previews, documented workflows, and responsive DOM telemetry (no paid-account bypassing).
 
 ---

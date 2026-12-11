@@ -1,6 +1,6 @@
 # REXORA — Curated Top 20 Engineering Skills Catalog
 
-**Total Indexed Skills Verified on Disk:** `1,551` global (`C:\Users\Yuvraj\.agents\skills\`) + `549` repository (`C:\Users\Yuvraj\Desktop\Project\Rexora\.agents\skills\`) + GSD/config skills.  
+**Total Indexed Skills Verified on Disk:** `1,551` global (`C:\Users\<user>\.agents\skills\`) + `549` repository (`C:\Users\<user>\Desktop\Project\Rexora\.agents\skills\`) + GSD/config skills.  
 To prevent context saturation and conflicting guidance, Rexora standardizes on the following **Top 20 Curated Active Skills** (all verified present on disk):
 
 | # | Skill Name | Primary Role in Rexora | Verified Location |

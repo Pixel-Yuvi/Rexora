@@ -21,8 +21,8 @@
 ### 2. Cloud Production Deployment:
 - **Netlify Site:** [https://rexora-app.netlify.app](https://rexora-app.netlify.app)
 - **Netlify Project Dashboard:** [https://app.netlify.com/projects/rexora-app](https://app.netlify.com/projects/rexora-app)
-- **Site ID:** `8cc8c297-711a-410d-b752-12116d664c81`
-- **Owner Account:** Yuvraj Verma (`CoderBuddy-ops`)
+- **Site ID:** `<netlify-site-id>`
+- **Owner Account:** Demo Owner (`CoderBuddy-ops`)
 
 ---
 
@@ -80,7 +80,7 @@
 
 ## 4. Run & Operational Instructions
 
-To manage or restart the application locally from `C:\Users\Yuvraj\Desktop\Rexora`:
+To manage or restart the application locally from `C:\Users\<user>\Desktop\Rexora`:
 
 ```bash
 # Build both frontend and backend

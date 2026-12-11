@@ -4,7 +4,7 @@
 **Engine:** GSD Core (`@opengsd/gsd-core`)  
 **Installed Version:** `1.20.1`  
 **Runtime:** Google Antigravity 2.0 (`antigravity`)  
-**Scope:** Local Workspace (`C:\Users\Yuvraj\Desktop\Rexora-GroundUp`)  
+**Scope:** Local Workspace (`C:\Users\<user>\Desktop\Rexora-GroundUp`)  
 **Official Repository:** `https://github.com/open-gsd/gsd-core`  
 **Documentation:** `https://github.com/open-gsd/docs`
 

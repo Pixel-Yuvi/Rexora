@@ -73,7 +73,7 @@ export const INITIAL_MESSAGES: Record<string, ChatMessage[]> = {
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
       text: 'Drafted the Colorado ridge test video reel (#post-8822). 42 seconds vertical cut. Ready for review!',
       timestamp: '10:14 AM',
-      reactions: [{ emoji: '🔥', count: 3, userIds: ['usr_yuvraj', 'usr_utkarsh', 'usr_kshitij'] }],
+      reactions: [{ emoji: '🔥', count: 3, userIds: ['usr_owner', 'usr_utkarsh', 'usr_kshitij'] }],
     },
     {
       id: 'msg_2',
@@ -82,15 +82,15 @@ export const INITIAL_MESSAGES: Record<string, ChatMessage[]> = {
       senderName: 'Kshitij',
       senderAvatar:
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
-      text: 'Reviewed the hook and color grade. Looks pristine on mobile. Yuvraj, do you want to hit approve?',
+      text: 'Reviewed the hook and color grade. Looks pristine on mobile. the owner, do you want to hit approve?',
       timestamp: '10:22 AM',
-      reactions: [{ emoji: '👍', count: 2, userIds: ['usr_adhyayan', 'usr_yuvraj'] }],
+      reactions: [{ emoji: '👍', count: 2, userIds: ['usr_adhyayan', 'usr_owner'] }],
     },
     {
       id: 'msg_3',
       channelId: 'chan_winter',
-      senderId: 'usr_yuvraj',
-      senderName: 'Yuvraj',
+      senderId: 'usr_owner',
+      senderName: 'the owner',
       senderAvatar:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       text: 'Checking it out in the approvals gateway right now. Caption hashtags look solid.',
@@ -112,7 +112,7 @@ export const INITIAL_MESSAGES: Record<string, ChatMessage[]> = {
         {
           emoji: '🙌',
           count: 4,
-          userIds: ['usr_yuvraj', 'usr_adhyayan', 'usr_kshitij', 'usr_utkarsh'],
+          userIds: ['usr_owner', 'usr_adhyayan', 'usr_kshitij', 'usr_utkarsh'],
         },
       ],
     },
@@ -125,15 +125,15 @@ export const INITIAL_MESSAGES: Record<string, ChatMessage[]> = {
         'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
       text: 'The Mont Blanc photo reel also drove a 14% lift in profile visits!',
       timestamp: '09:12 AM',
-      reactions: [{ emoji: '⚡', count: 2, userIds: ['usr_yuvraj', 'usr_utkarsh'] }],
+      reactions: [{ emoji: '⚡', count: 2, userIds: ['usr_owner', 'usr_utkarsh'] }],
     },
   ],
   chan_approvals: [
     {
       id: 'msg_a1',
       channelId: 'chan_approvals',
-      senderId: 'usr_yuvraj',
-      senderName: 'Yuvraj',
+      senderId: 'usr_owner',
+      senderName: 'the owner',
       senderAvatar:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       text: 'All posts scheduled for Friday afternoon have passed double review. Ready for autonomous queue.',
@@ -151,7 +151,7 @@ export const INITIAL_MESSAGES: Record<string, ChatMessage[]> = {
       senderName: 'Kshitij',
       senderAvatar:
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
-      text: 'Hey Yuvraj! Could you verify if we need to refresh the Facebook Page OAuth token before Thursday?',
+      text: 'Hey the owner! Could you verify if we need to refresh the Facebook Page OAuth token before Thursday?',
       timestamp: '11:02 AM',
       reactions: [],
     },
@@ -166,7 +166,7 @@ export const INITIAL_MESSAGES: Record<string, ChatMessage[]> = {
         'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
       text: 'Added new 4K raw assets to the media vault for the upcoming summit campaign.',
       timestamp: '08:45 AM',
-      reactions: [{ emoji: '👌', count: 1, userIds: ['usr_yuvraj'] }],
+      reactions: [{ emoji: '👌', count: 1, userIds: ['usr_owner'] }],
     },
   ],
 };

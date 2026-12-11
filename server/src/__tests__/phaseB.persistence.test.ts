@@ -22,7 +22,7 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
   const makeToken = (userId: string, email: string, exp?: number) =>
     jwt.sign({ sub: userId, email, ...(exp ? { exp } : {}) }, env.SUPABASE_JWT_SECRET);
 
-  const ownerAToken = makeToken('11111111-1111-1111-1111-111111111111', 'yuvraj@rexora.io');
+  const ownerAToken = makeToken('11111111-1111-1111-1111-111111111111', 'owner@example.com');
   const adminAToken = makeToken('22222222-2222-2222-2222-222222222222', 'elena@rexora.io');
   const editorAToken = makeToken('33333333-3333-3333-3333-333333333333', 'marcus@rexora.io');
   const viewerAToken = makeToken('44444444-4444-4444-4444-444444444444', 'priya@rexora.io');
@@ -36,7 +36,7 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
     it('sign-in issues HttpOnly cookies, authenticates /me via cookie alone, refreshes token & clears cookies on sign-out', async () => {
       const signInRes = await request(app)
         .post('/api/v1/auth/sign-in')
-        .send({ email: 'yuvraj@rexora.io', password: 'password123' });
+        .send({ email: 'owner@example.com', password: 'password123' });
 
       expect(signInRes.status).toBe(200);
       expect(signInRes.body.accessToken).toBeDefined();
@@ -55,7 +55,7 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
 
       const meCookieRes = await request(app).get('/api/v1/auth/me').set('Cookie', cookieHeader);
       expect(meCookieRes.status).toBe(200);
-      expect(meCookieRes.body.user.email).toBe('yuvraj@rexora.io');
+      expect(meCookieRes.body.user.email).toBe('owner@example.com');
 
       const refreshRes = await request(app)
         .post('/api/v1/auth/refresh')
@@ -73,7 +73,7 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
     it('rejects expired JWT access tokens with 401 and blocks unauthenticated password updates', async () => {
       const expired = makeToken(
         '11111111-1111-1111-1111-111111111111',
-        'yuvraj@rexora.io',
+        'owner@example.com',
         Math.floor(Date.now() / 1000) - 120,
       );
 
@@ -85,7 +85,7 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
 
       const pwResetReq = await request(app)
         .post('/api/v1/auth/password-reset')
-        .send({ email: 'yuvraj@rexora.io' });
+        .send({ email: 'owner@example.com' });
       expect(pwResetReq.status).toBe(200);
 
       const unauthPwUpdate = await request(app)
@@ -96,9 +96,9 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
       const profileRes = await request(app)
         .patch('/api/v1/auth/profile')
         .set('Authorization', `Bearer ${ownerAToken}`)
-        .send({ fullName: 'Yuvraj Verma' });
+        .send({ fullName: 'Demo Owner' });
       expect(profileRes.status).toBe(200);
-      expect(profileRes.body.user.fullName).toBe('Yuvraj Verma');
+      expect(profileRes.body.user.fullName).toBe('Demo Owner');
     });
   });
 

@@ -31,7 +31,7 @@ Total: 9 Test Suites, 57 Tests (100% Passed)
 
 ## 3. High-Concurrency Race Condition Verification
 
-To prove that multiple worker threads will never double-publish a single scheduled post, Rexora includes a dedicated concurrency stress test in [`scheduler.test.ts`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/server/src/__tests__/scheduler.test.ts):
+To prove that multiple worker threads will never double-publish a single scheduled post, Rexora includes a dedicated concurrency stress test in [`scheduler.test.ts`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/server/src/__tests__/scheduler.test.ts):
 
 ### Test Specification:
 - **Setup:** Create 5 scheduled posts with identical due timestamps ($\text{scheduled\_at} \le \text{NOW()}$).
@@ -61,7 +61,7 @@ expect(uniqueIds.size).toBe(5); // Zero duplicate claims
 
 ## 4. Mock Social Connector Test Harness
 
-The [`MockSocialConnector`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/server/src/integrations/__mocks__/mockSocialConnector.ts) replicates downstream platform behaviors without calling live Google/Meta APIs:
+The [`MockSocialConnector`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/server/src/integrations/__mocks__/mockSocialConnector.ts) replicates downstream platform behaviors without calling live Google/Meta APIs:
 
 ### Capabilities Simulated:
 1. **Configurable Latency:** Injects realistic HTTP delays (50ms – 2000ms).

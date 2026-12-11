@@ -6,7 +6,7 @@
 
 ## 1. Active Development & AI Council MCP Servers
 
-- **Global Antigravity Config (`C:\Users\Yuvraj\.gemini\antigravity\mcp_config.json`):** `gsd`, `ai-council`.
+- **Global Antigravity Config (`C:\Users\<user>\.gemini\antigravity\mcp_config.json`):** `gsd`, `ai-council`.
 - **Host Built-in / Connected MCP Servers:** `supabase_mcp`, `netlify_netlify`, `figma_figma`, `firebase-mcp-server`, `context7_context7`, `ai-council`, `gsd`, `gemini-api_gemini-api-docs`.
 - **Rexora Product MCP Endpoint (`POST /api/v1/mcp`):** Newly implemented JSON-RPC 2.0 HTTP MCP server protected by `authMiddleware` + `requireRole(...)` (`server/src/mcp/rexoraMcpHandler.ts`).
 

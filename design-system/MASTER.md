@@ -70,17 +70,17 @@ Rexora unites two authoritative design benchmarks into one original and cohesive
 ## 3. Brand Identity & Universal Bull Logo
 
 The brand identity preserves the handcrafted modern geometric "R" with bull horns established in Prompt 00:
-- **Symbol:** [`assets/branding/rexora-icon.svg`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-icon.svg) (Square crimson badge)
-- **Lockup:** [`assets/branding/rexora-logo-horizontal.svg`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-logo-horizontal.svg) (Horizontal wordmark with teal accent dot)
-- **Vector Glyph:** [`assets/branding/rexora-mark.svg`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-mark.svg)
-- **Monochrome:** [`assets/branding/rexora-mark-monochrome.svg`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/assets/branding/rexora-mark-monochrome.svg)
+- **Symbol:** [`assets/branding/rexora-icon.svg`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-icon.svg) (Square crimson badge)
+- **Lockup:** [`assets/branding/rexora-logo-horizontal.svg`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-logo-horizontal.svg) (Horizontal wordmark with teal accent dot)
+- **Vector Glyph:** [`assets/branding/rexora-mark.svg`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-mark.svg)
+- **Monochrome:** [`assets/branding/rexora-mark-monochrome.svg`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/assets/branding/rexora-mark-monochrome.svg)
 
 ---
 
 ## 4. Verification & Interactive Preview
 
 A standalone visual reference board is compiled and verified in:
-📄 **[`design-system/PREVIEW.html`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/design-system/PREVIEW.html)**
+📄 **[`design-system/PREVIEW.html`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/design-system/PREVIEW.html)**
 
 The preview demonstrates:
 - Instant Dark $\leftrightarrow$ Light theme toggling with zero flash.

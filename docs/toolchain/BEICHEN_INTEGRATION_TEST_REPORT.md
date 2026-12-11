@@ -24,7 +24,7 @@
 
 | Integration Path | Command / Tool | Outcome | Latency / Output |
 |---|---|---|---|
-| **AI Council MCP (`ofm_list_models`)** | `node C:\Users\Yuvraj\.our-free-model\mcp-council\server.mjs` | **PASS** (`rc=0`) | Listed both `beichen/*` models (`paid_explicit_opt_in`) & handled offline OFM (`127.0.0.1:18900`) cleanly |
+| **AI Council MCP (`ofm_list_models`)** | `node C:\Users\<user>\.our-free-model\mcp-council\server.mjs` | **PASS** (`rc=0`) | Listed both `beichen/*` models (`paid_explicit_opt_in`) & handled offline OFM (`127.0.0.1:18900`) cleanly |
 | **AI Council MCP (`ofm_subagent`)** | `beichen/deepseek-v4.1-flash` (`maxTokens: 512`) | **PASS** (`rc=0`) | `4395ms`, `content: "MCP_BEICHEN_FLASH_OK"`, `usage`: 109 total tokens |
 | **AI Council CLI (`--beichen`)** | `node scripts/ai-council.mjs --beichen ...` | **PASS** (`rc=0`, 4/4 panelists) | Free panelists (`nemotron-3-ultra`, `nemotron-3.5-lightning`, `kilo-auto/free`) + `beichen/deepseek-v4.1-flash` (`6714ms`) all responded |
 | **OpenCode CLI (temp workspace)** | `opencode-cli.exe run --standalone --model beichen/deepseek-v4.1-flash` | **PASS** (`rc=0`) | `14848ms`, output: `OPENCODE_BEICHEN_OK` (`> build · deepseek-v4.1-flash`) |

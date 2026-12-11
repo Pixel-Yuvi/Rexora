@@ -29,7 +29,7 @@ Rexora integrates with diverse social media platforms through a modular, decoupl
 
 ## 2. Standardized Connector Contract: `ISocialConnector`
 
-All platform connectors implement the TypeScript contract defined in [`providerInterface.ts`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/server/src/integrations/core/providerInterface.ts):
+All platform connectors implement the TypeScript contract defined in [`providerInterface.ts`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/server/src/integrations/core/providerInterface.ts):
 
 ```typescript
 export interface ISocialConnector {
@@ -128,7 +128,7 @@ $$\text{Delay}_{\text{seconds}} = \text{random}(1, \min(\text{maxSeconds}, \text
 
 ## 6. Offline Mock Connector Test Harness
 
-To test high-load concurrency, network partition recovery, and edge-case failure modes without consuming real third-party API quotas, Rexora includes [`MockSocialConnector`](file:///C:/Users/Yuvraj/Desktop/Rexora-GroundUp/server/src/integrations/__mocks__/mockSocialConnector.ts):
+To test high-load concurrency, network partition recovery, and edge-case failure modes without consuming real third-party API quotas, Rexora includes [`MockSocialConnector`](file:///C:/Users/<user>/Desktop/Rexora-GroundUp/server/src/integrations/__mocks__/mockSocialConnector.ts):
 - Simulates configurable network latency (50ms – 2000ms).
 - Simulates configurable failure rates and specific error codes (e.g., simulating HTTP 429 Rate Limiting on attempt 1, followed by success on attempt 2).
 - Simulates async media container transcoding delays.

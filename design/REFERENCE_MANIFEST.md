@@ -47,7 +47,7 @@ This manifest documents all visual and architectural reference assets ingested i
 ### 5. Ingestion Verification & Checksum Log
 
 ```powershell
-Get-FileHash C:\Users\Yuvraj\Desktop\Rexora-GroundUp\design\references\*.* -Algorithm SHA256
+Get-FileHash C:\Users\<user>\Desktop\Rexora-GroundUp\design\references\*.* -Algorithm SHA256
 ```
 
 All 8 reference files and 2 brand files are permanently stored in the local repository under version control.

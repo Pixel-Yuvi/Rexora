@@ -7,7 +7,7 @@
 -- 1. SEED PROFILES (Users matching demo accounts)
 INSERT INTO public.profiles (id, email, full_name, avatar_url, timezone, preferred_theme)
 VALUES 
-  ('11111111-1111-1111-1111-111111111111', 'yuvraj@rexora.io', 'Yuvraj Verma', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80', 'Asia/Kolkata', 'dark'),
+  ('11111111-1111-1111-1111-111111111111', 'owner@example.com', 'Demo Owner', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80', 'Asia/Kolkata', 'dark'),
   ('22222222-2222-2222-2222-222222222222', 'elena@rexora.io', 'Elena Rostova', 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=160&q=80', 'Europe/London', 'dark'),
   ('33333333-3333-3333-3333-333333333333', 'marcus@rexora.io', 'Marcus Vance', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80', 'America/New_York', 'dark'),
   ('44444444-4444-4444-4444-444444444444', 'priya@rexora.io', 'Priya Patel', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80', 'Asia/Kolkata', 'light')

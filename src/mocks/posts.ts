@@ -4,8 +4,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8821',
     workspaceId: 'ws_summit',
-    authorId: 'usr_yuvraj',
-    authorName: 'Yuvraj',
+    authorId: 'usr_owner',
+    authorName: 'the owner',
     authorAvatar:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     masterCaption:
@@ -137,8 +137,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8826',
     workspaceId: 'ws_summit',
-    authorId: 'usr_yuvraj',
-    authorName: 'Yuvraj',
+    authorId: 'usr_owner',
+    authorName: 'the owner',
     authorAvatar:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     masterCaption:
@@ -286,8 +286,8 @@ export const INITIAL_POSTS: Post[] = [
   {
     id: 'post-8832',
     workspaceId: 'ws_summit',
-    authorId: 'usr_yuvraj',
-    authorName: 'Yuvraj',
+    authorId: 'usr_owner',
+    authorName: 'the owner',
     authorAvatar:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Summit Series 2027 R&D Sneak Peek. Feedback loop closed.',
