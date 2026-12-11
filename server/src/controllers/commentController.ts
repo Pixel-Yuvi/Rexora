@@ -3,13 +3,14 @@ import { z } from 'zod';
 import { commentService } from '../services/commentService.js';
 import { UnauthorizedError } from '../utils/problemDetails.js';
 import { getWorkspaceId, getWorkspaceRole } from '../utils/workspaceHelper.js';
+import { uuidString } from '../utils/uuidSchema.js';
 
 export const createCommentSchema = z.object({
   content: z
     .string()
     .min(1, 'Comment cannot be empty')
     .max(2000, 'Comment exceeds 2,000 characters'),
-  parentId: z.string().guid().optional(),
+  parentId: uuidString().optional(),
 });
 
 export class CommentController {

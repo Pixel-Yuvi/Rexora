@@ -4,6 +4,10 @@ import { supabaseStorage, PresignedUploadResponse } from '../integrations/supaba
 import { ForbiddenError, BadRequestError, NotFoundError } from '../utils/problemDetails.js';
 import { WorkspaceRole } from '../types/auth.js';
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export class MediaService {
   async getUploadUrl(params: {
     workspaceId: string;
@@ -31,8 +35,9 @@ export class MediaService {
       );
     }
 
+    // workspaceId arrives in the request body, so escape it before it becomes part of a pattern.
     const expectedPattern = new RegExp(
-      `^workspaces/${params.workspaceId}/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\\.[a-z0-9]+$`,
+      `^workspaces/${escapeRegExp(params.workspaceId)}/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\\.[a-z0-9]+$`,
       'i',
     );
     if (!expectedPattern.test(params.storagePath)) {

@@ -3,12 +3,13 @@ import { z } from 'zod';
 import { chatService } from '../services/chatService.js';
 import { UnauthorizedError } from '../utils/problemDetails.js';
 import { getWorkspaceId } from '../utils/workspaceHelper.js';
+import { uuidString } from '../utils/uuidSchema.js';
 
 export const createChannelSchema = z.object({
   name: z.string().min(2, 'Channel name must be at least 2 characters').max(50),
   topic: z.string().max(200).optional(),
   isPrivate: z.boolean().optional(),
-  memberIds: z.array(z.string().guid()).max(100).optional(),
+  memberIds: z.array(uuidString()).max(100).optional(),
 });
 
 const listMessagesQuerySchema = z.object({
