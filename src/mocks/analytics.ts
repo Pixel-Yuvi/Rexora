@@ -54,11 +54,11 @@ export const INITIAL_ANALYTICS: AnalyticsOverview = {
   ],
   growthHistory: [
     { date: 'Nov 04', youtube: 139200, instagram: 81400, facebook: 38900 },
-    { date: 'Nov 05', youtube: 139800, instagram: 81900, facebook: 39050 },
-    { date: 'Nov 06', youtube: 140500, instagram: 82500, facebook: 39180 },
-    { date: 'Nov 07', youtube: 141100, instagram: 83100, facebook: 39290 },
-    { date: 'Nov 08', youtube: 141700, instagram: 83600, facebook: 39390 },
-    { date: 'Nov 09', youtube: 142300, instagram: 84000, facebook: 39460 },
+    { date: 'Nov 05', youtube: 139850, instagram: 81800, facebook: 39010 },
+    { date: 'Nov 06', youtube: 140320, instagram: 82240, facebook: 39110 },
+    { date: 'Nov 07', youtube: 140110, instagram: 82610, facebook: 39200 },
+    { date: 'Nov 08', youtube: 141240, instagram: 82950, facebook: 39280 },
+    { date: 'Nov 09', youtube: 141880, instagram: 83510, facebook: 39410 },
     { date: 'Nov 10', youtube: 142800, instagram: 84350, facebook: 39520 },
   ],
 };
