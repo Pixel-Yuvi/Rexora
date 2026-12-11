@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { UnauthorizedError } from '../utils/problemDetails.js';
-import { env, isSupabaseConfigured } from '../config/env.js';
+import { ForbiddenError, UnauthorizedError } from '../utils/problemDetails.js';
+import { allowedOrigins, env, isSupabaseConfigured } from '../config/env.js';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { getSupabaseAnon } from '../integrations/supabase.js';
 
 export const ACCESS_COOKIE_NAME = 'rexora_sb_access_token';
@@ -60,9 +61,112 @@ export function extractBearerOrCookieToken(req: Request): string | undefined {
   return undefined;
 }
 
+export const CSRF_COOKIE_NAME = 'rexora_csrf_token';
+export const CSRF_HEADER_NAME = 'x-csrf-token';
+
+const CSRF_SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+function hasBearerToken(req: Request): boolean {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  const token = authHeader.substring(7).trim();
+  return Boolean(token) && token !== 'demo-token-active-session';
+}
+
+function timingSafeEqualString(a: string, b: string): boolean {
+  const aBuf = Buffer.from(a);
+  const bBuf = Buffer.from(b);
+  return aBuf.length === bBuf.length && timingSafeEqual(aBuf, bBuf);
+}
+
+export function issueCsrfToken(req: Request, res: Response): string {
+  const existing = extractCookieValue(req.headers.cookie, CSRF_COOKIE_NAME);
+  if (existing) return existing;
+  const token = randomBytes(32).toString('hex');
+  res.cookie(CSRF_COOKIE_NAME, token, {
+    httpOnly: false,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production' || process.env.NETLIFY === 'true',
+    path: '/',
+  });
+  return token;
+}
+
+function ensureCsrfCookie(req: Request, res: Response): void {
+  if (!extractCookieValue(req.headers.cookie, CSRF_COOKIE_NAME)) {
+    issueCsrfToken(req, res);
+  }
+}
+
+function originOf(value: string | string[] | undefined): string | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw) return undefined;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+function isTrustedOrigin(origin: string | undefined, req: Request): boolean {
+  if (!origin || origin === 'null') return false;
+  if (allowedOrigins.includes(origin)) return true;
+  const forwardedHost = req.headers['x-forwarded-host'];
+  const host =
+    (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) || req.get('host');
+  if (!host) return false;
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const protoRaw = Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto;
+  const proto = protoRaw?.split(',')[0]?.trim() || req.protocol || 'http';
+  return origin === `${proto}://${host}`;
+}
+
+/**
+ * CSRF validation for cookie-authenticated requests (SEC-E-003).
+ * Bearer-token requests are exempt (not ambient credentials). Cookie-authenticated
+ * state-changing requests must present a matching double-submit token
+ * (X-CSRF-Token header vs rexora_csrf_token cookie) or carry a trusted
+ * Origin/Referer (browsers always send Origin on POST). Requests with no
+ * Origin/Referer/fetch metadata (non-browser clients) pass the fetch-site
+ * fallback only when not explicitly cross-site.
+ */
+export function validateCsrfToken(req: Request): boolean {
+  if (CSRF_SAFE_METHODS.has(req.method.toUpperCase())) return true;
+  if (hasBearerToken(req)) return true;
+
+  const headerToken = req.headers[CSRF_HEADER_NAME];
+  const headerValue = Array.isArray(headerToken) ? headerToken[0] : headerToken;
+  const cookieToken = extractCookieValue(req.headers.cookie, CSRF_COOKIE_NAME);
+  if (headerValue && cookieToken && timingSafeEqualString(headerValue, cookieToken)) {
+    return true;
+  }
+
+  const origin = originOf(req.headers.origin);
+  if (origin) return isTrustedOrigin(origin, req);
+
+  const referer = originOf(req.headers.referer);
+  if (referer) return isTrustedOrigin(referer, req);
+
+  return req.headers['sec-fetch-site'] !== 'cross-site';
+}
+
+export function csrfProtection(req: Request, res: Response, next: NextFunction): void {
+  if (!validateCsrfToken(req)) {
+    return next(
+      new ForbiddenError(
+        'CSRF validation failed: missing or invalid CSRF token for cookie-authenticated request.',
+      ),
+    );
+  }
+  if (CSRF_SAFE_METHODS.has(req.method.toUpperCase())) {
+    ensureCsrfCookie(req, res);
+  }
+  return next();
+}
+
 export async function authMiddleware(
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction,
 ): Promise<void> {
   const token = extractBearerOrCookieToken(req);
@@ -70,6 +174,14 @@ export async function authMiddleware(
   if (!token) {
     return next(
       new UnauthorizedError('Missing or malformed Authorization header with Bearer token'),
+    );
+  }
+
+  if (!hasBearerToken(req) && !validateCsrfToken(req)) {
+    return next(
+      new ForbiddenError(
+        'CSRF validation failed: missing or invalid CSRF token for cookie-authenticated request.',
+      ),
     );
   }
 
@@ -111,6 +223,7 @@ export async function authMiddleware(
       provider,
     };
     req.accessToken = token;
+    ensureCsrfCookie(req, res);
     return next();
   } catch (err) {
     // Fallback to live Supabase GoTrue verification (asymmetric JWKS / ES256 / external session)
@@ -136,6 +249,7 @@ export async function authMiddleware(
             provider,
           };
           req.accessToken = token;
+          ensureCsrfCookie(req, res);
           return next();
         }
       } catch {
