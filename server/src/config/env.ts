@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { randomBytes } from 'node:crypto';
 
 dotenv.config();
 
@@ -18,7 +19,7 @@ const envSchema = z.object({
   SUPABASE_URL: z.string().url().default('https://mock-supabase.rexora.io'),
   SUPABASE_ANON_KEY: z.string().default('mock-anon-key-development'),
   SUPABASE_SERVICE_ROLE_KEY: z.string().default('mock-service-role-key-development'),
-  SUPABASE_JWT_SECRET: z.string().default('rexora-super-secret-jwt-development-token-32chars'),
+  SUPABASE_JWT_SECRET: z.string().min(32).optional(),
 
   // OAuth Providers (Google / GitHub User Auth & Google Authorization)
   GOOGLE_CLIENT_ID: z.string().optional(),
@@ -53,19 +54,36 @@ if (!parsed.success) {
   throw new Error('Environment configuration validation failed');
 }
 
-export const env = parsed.data;
+const KNOWN_WEAK_JWT_SECRET = 'rexora-super-secret-jwt-development-token-32chars';
 
-// Enforce production security invariants (SEC-08)
-if (env.NODE_ENV === 'production') {
-  if (
-    !process.env.SUPABASE_JWT_SECRET ||
-    process.env.SUPABASE_JWT_SECRET === 'rexora-super-secret-jwt-development-token-32chars' ||
-    process.env.SUPABASE_JWT_SECRET.length < 32
-  ) {
+if (parsed.data.SUPABASE_JWT_SECRET === KNOWN_WEAK_JWT_SECRET) {
+  throw new Error(
+    'SECURITY VIOLATION: SUPABASE_JWT_SECRET is set to a known-compromised sample value. Configure a unique secret with >= 32 characters.',
+  );
+}
+
+// SEC-E-003: never fall back to a hardcoded, publicly known JWT secret. In
+// production the secret must be configured explicitly; elsewhere an ephemeral
+// per-process secret keeps local/test signing and verification consistent
+// without shipping a forgeable default.
+let resolvedJwtSecret = parsed.data.SUPABASE_JWT_SECRET;
+if (!resolvedJwtSecret) {
+  if (parsed.data.NODE_ENV === 'production') {
     throw new Error(
       'SECURITY VIOLATION: SUPABASE_JWT_SECRET must be explicitly configured with >= 32 characters in production.',
     );
   }
+  resolvedJwtSecret = randomBytes(32).toString('hex');
+  console.warn(
+    'SUPABASE_JWT_SECRET not configured: using an ephemeral per-process secret (tokens will not survive restarts). Set SUPABASE_JWT_SECRET in server/.env for stable sessions.',
+  );
+}
+
+export const env = { ...parsed.data, SUPABASE_JWT_SECRET: resolvedJwtSecret };
+
+// Enforce production security invariants (SEC-08)
+if (env.NODE_ENV === 'production') {
+  // SUPABASE_JWT_SECRET presence/length/weak-value checks run above for every environment.
   if (
     !process.env.TOKEN_ENCRYPTION_KEY ||
     process.env.TOKEN_ENCRYPTION_KEY.startsWith('0123456789abcdef')

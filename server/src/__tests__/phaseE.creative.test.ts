@@ -121,12 +121,12 @@ describe('Phase E: Creative Studio Persistence, Audio/WebM Media Support & AI Cr
       expect(listB.status).toBe(200);
       expect(listB.body.data.some((p: { id: string }) => p.id === projectId)).toBe(false);
 
-      // Foreign owner cannot delete workspaceA's project
+      // Foreign owner cannot delete workspaceA's project (403: header mismatches owning workspace)
       const delB = await request(app)
         .delete(`/api/v1/creative/projects/${projectId}`)
         .set('Authorization', `Bearer ${ownerBToken}`)
         .set('X-Workspace-ID', workspaceB);
-      expect(delB.status).toBe(404);
+      expect(delB.status).toBe(403);
 
       // Owner saves project; non-author editor cannot delete it (403)
       const ownerSave = await request(app)

@@ -2923,7 +2923,7 @@ export function getCreativeProjectRepository(): ICreativeProjectRepository {
 }
 
 export async function resolveOwnedEntityWorkspaceId(
-  entity: 'post' | 'socialAccount' | 'invitation' | 'chatChannel' | 'media',
+  entity: 'post' | 'socialAccount' | 'invitation' | 'chatChannel' | 'media' | 'creativeProject',
   id: string,
   accessToken?: string,
 ): Promise<string | null> {
@@ -2940,6 +2940,8 @@ export async function resolveOwnedEntityWorkspaceId(
         return db.chatChannels.find((c) => c.id === id)?.workspaceId ?? null;
       case 'media':
         return db.media.find((m) => m.id === id)?.workspaceId ?? null;
+      case 'creativeProject':
+        return db.creativeProjects.find((p) => p.id === id)?.workspaceId ?? null;
     }
   }
 
@@ -2951,6 +2953,7 @@ export async function resolveOwnedEntityWorkspaceId(
     invitation: 'workspace_invitations',
     chatChannel: 'chat_channels',
     media: 'media_assets',
+    creativeProject: 'creative_projects',
   } as const;
 
   const { data, error } = await client

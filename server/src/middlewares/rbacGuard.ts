@@ -116,6 +116,24 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
         workspaceId = mediaWsId;
         rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'media asset');
       }
+      // 5c. Scope creative project item routes by the project's owning workspace
+      else if (
+        (req.baseUrl.endsWith('/creative') ||
+          req.baseUrl.includes('/creative/') ||
+          req.path.includes('/creative/projects/')) &&
+        req.params.id
+      ) {
+        const projectWsId = await resolveOwnedEntityWorkspaceId(
+          'creativeProject',
+          req.params.id,
+          req.accessToken,
+        );
+        if (!projectWsId) {
+          throw new NotFoundError(`Creative project with ID '${req.params.id}' was not found.`);
+        }
+        workspaceId = projectWsId;
+        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'creative project');
+      }
       // 6. Explicit route param workspaceId
       else if (req.params.workspaceId) {
         workspaceId = req.params.workspaceId;
