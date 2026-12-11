@@ -8,12 +8,7 @@ import type { Workspace } from '@/types/workspace';
 import type { Post } from '@/types/posts';
 import type { ChannelAccount } from '@/types/channels';
 import type { AnalyticsOverview } from '@/types/analytics';
-import {
-  INITIAL_WORKSPACES,
-  INITIAL_CHANNELS,
-  INITIAL_POSTS,
-  INITIAL_ANALYTICS,
-} from '@/mocks';
+import { INITIAL_WORKSPACES, INITIAL_CHANNELS, INITIAL_POSTS, INITIAL_ANALYTICS } from '@/mocks';
 
 export class DemoWorkspaceService implements IWorkspaceService {
   private workspaces: Workspace[] = [...INITIAL_WORKSPACES];
@@ -27,7 +22,11 @@ export class DemoWorkspaceService implements IWorkspaceService {
     return ws ? { ...ws } : null;
   }
 
-  async createWorkspace(data: { name: string; slug: string; timezone: string }): Promise<Workspace> {
+  async createWorkspace(data: {
+    name: string;
+    slug: string;
+    timezone: string;
+  }): Promise<Workspace> {
     const newWs: Workspace = {
       id: `ws_${Date.now()}`,
       name: data.name,
@@ -65,7 +64,8 @@ export class DemoPostService implements IPostService {
       workspaceId: 'ws_summit',
       authorId: 'usr_yuvraj',
       authorName: 'Yuvraj',
-      authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+      authorAvatar:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       masterCaption: data.masterCaption || '',
       mediaUrls: data.mediaUrls || [],
       thumbnailUrl: data.thumbnailUrl,

@@ -38,11 +38,19 @@ export async function getBreakdown(req: Request, res: Response, next: NextFuncti
   }
 }
 
-export async function getLeaderboard(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getLeaderboard(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const workspaceId = getWorkspaceId(req);
     const limit = limitQuerySchema.parse(req.query.limit);
-    const leaderboard = await analyticsAggregator.getTopPerformingPosts(workspaceId, limit, req.accessToken);
+    const leaderboard = await analyticsAggregator.getTopPerformingPosts(
+      workspaceId,
+      limit,
+      req.accessToken,
+    );
     res.status(200).json({ data: leaderboard });
   } catch (err) {
     next(err);

@@ -3,7 +3,7 @@ export interface MediaAsset {
   workspaceId: string;
   title: string;
   filename: string;
-  fileType: 'image' | 'video';
+  fileType: 'image' | 'video' | 'audio';
   mimeType: string;
   sizeBytes: number;
   width: number;
@@ -30,7 +30,8 @@ export const INITIAL_MEDIA: MediaAsset[] = [
     height: 2160,
     aspectRatio: '16:9',
     url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1600&auto=format&fit=crop&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
     tags: ['landscape', 'outdoor', 'mountain', 'gear'],
     usedInPostIds: ['post-8821', 'post-8825'],
     createdAt: '2026-11-01T09:30:00Z',
@@ -48,7 +49,8 @@ export const INITIAL_MEDIA: MediaAsset[] = [
     aspectRatio: '9:16',
     durationSeconds: 42,
     url: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1080&auto=format&fit=crop&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=400&auto=format&fit=crop&q=80',
     tags: ['reel', 'shorts', 'video', 'colorado'],
     usedInPostIds: ['post-8822'],
     createdAt: '2026-11-03T14:15:00Z',
@@ -65,7 +67,8 @@ export const INITIAL_MEDIA: MediaAsset[] = [
     height: 2048,
     aspectRatio: '1:1',
     url: 'https://images.unsplash.com/photo-1544441893-675973e31985?w=1200&auto=format&fit=crop&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&auto=format&fit=crop&q=80',
     tags: ['product', 'apparel', 'studio', 'waterproof'],
     usedInPostIds: ['post-8823', 'post-8827'],
     createdAt: '2026-11-04T11:00:00Z',
@@ -83,7 +86,8 @@ export const INITIAL_MEDIA: MediaAsset[] = [
     aspectRatio: '9:16',
     durationSeconds: 58,
     url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1080&auto=format&fit=crop&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&auto=format&fit=crop&q=80',
     tags: ['climbing', 'glacier', 'extreme', 'shorts'],
     usedInPostIds: ['post-8824'],
     createdAt: '2026-11-05T16:20:00Z',
@@ -100,7 +104,8 @@ export const INITIAL_MEDIA: MediaAsset[] = [
     height: 2400,
     aspectRatio: '1:1',
     url: 'https://images.unsplash.com/photo-1522163182402-834f871fd851?w=1200&auto=format&fit=crop&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1522163182402-834f871fd851?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1522163182402-834f871fd851?w=400&auto=format&fit=crop&q=80',
     tags: ['macro', 'gear', 'carabiner', 'safety'],
     usedInPostIds: ['post-8826'],
     createdAt: '2026-11-06T10:45:00Z',
@@ -117,7 +122,8 @@ export const INITIAL_MEDIA: MediaAsset[] = [
     height: 2160,
     aspectRatio: '16:9',
     url: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?w=1600&auto=format&fit=crop&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1510312305653-8ed496efae75?w=400&auto=format&fit=crop&q=80',
     tags: ['camping', 'tent', 'twilight', 'ambience'],
     usedInPostIds: ['post-8828'],
     createdAt: '2026-11-07T18:10:00Z',
@@ -151,7 +157,8 @@ export const INITIAL_MEDIA: MediaAsset[] = [
     height: 1350,
     aspectRatio: '4:5',
     url: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=1200&auto=format&fit=crop&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=400&auto=format&fit=crop&q=80',
     tags: ['running', 'endurance', 'fitness', 'morning'],
     usedInPostIds: ['post-8829'],
     createdAt: '2026-11-08T12:00:00Z',

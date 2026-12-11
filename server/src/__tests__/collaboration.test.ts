@@ -41,7 +41,7 @@ describe('Realtime Collaboration, Comments, Chat & Notifications Suite', () => {
           commentId: createdCommentId,
           userId: viewerUserId,
           userRole: 'viewer',
-        })
+        }),
       ).rejects.toThrow('You can only delete your own comments');
     });
 
@@ -53,7 +53,7 @@ describe('Realtime Collaboration, Comments, Chat & Notifications Suite', () => {
           commentId: createdCommentId,
           userId: authorUserId,
           userRole: 'owner',
-        })
+        }),
       ).resolves.not.toThrow();
 
       const comments = await commentService.listComments(testWorkspaceId, testPostId);
@@ -86,7 +86,11 @@ describe('Realtime Collaboration, Comments, Chat & Notifications Suite', () => {
     });
 
     it('marks an individual notification as read', async () => {
-      const updated = await notificationService.markAsRead(testWorkspaceId, authorUserId, createdNotificationId);
+      const updated = await notificationService.markAsRead(
+        testWorkspaceId,
+        authorUserId,
+        createdNotificationId,
+      );
       expect(updated.isRead).toBe(true);
       expect(updated.readAt).toBeDefined();
     });

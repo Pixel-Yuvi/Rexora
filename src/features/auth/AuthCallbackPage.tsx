@@ -64,7 +64,11 @@ export const AuthCallbackPage: React.FC = () => {
       const refreshToken = hashParams.get('refresh_token') || undefined;
       const flowType = searchParams?.get('type') || hashParams.get('type');
       if (window.location.hash) {
-        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}`,
+        );
       }
       if (accessToken) {
         try {
@@ -82,7 +86,7 @@ export const AuthCallbackPage: React.FC = () => {
           return;
         } catch (err) {
           setError(
-            err instanceof Error ? err.message : 'Failed to verify Supabase authentication session'
+            err instanceof Error ? err.message : 'Failed to verify Supabase authentication session',
           );
           return;
         }
@@ -91,7 +95,7 @@ export const AuthCallbackPage: React.FC = () => {
       const pkceCode = searchParams?.get('code');
       if (pkceCode) {
         setError(
-          'Received a PKCE authorization code without a client verifier. Ensure Supabase Auth flow uses implicit tokens or retry Sign In.'
+          'Received a PKCE authorization code without a client verifier. Ensure Supabase Auth flow uses implicit tokens or retry Sign In.',
         );
         return;
       }

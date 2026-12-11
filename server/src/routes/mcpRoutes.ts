@@ -13,7 +13,9 @@ mcpRoutes.post(
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       if (!req.user || !req.workspace) {
-        throw new ForbiddenError('Authenticated workspace context is required for Rexora Product MCP.');
+        throw new ForbiddenError(
+          'Authenticated workspace context is required for Rexora Product MCP.',
+        );
       }
 
       const rpcResponse = await handleRexoraMcpRequest(req.body, {
@@ -27,5 +29,5 @@ mcpRoutes.post(
     } catch (err) {
       next(err);
     }
-  }
+  },
 );

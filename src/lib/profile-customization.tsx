@@ -11,11 +11,7 @@ export type BannerPresetId =
   | 'midnight-orbit'
   | 'custom';
 export type AvatarEffectId =
-  | 'emerald-crimson-ring'
-  | 'emerald-pulse'
-  | 'crimson-halo'
-  | 'sage-hairline'
-  | 'none';
+  'emerald-crimson-ring' | 'emerald-pulse' | 'crimson-halo' | 'sage-hairline' | 'none';
 
 export interface CustomProfileConfig {
   id: string;
@@ -80,29 +76,25 @@ export const BANNER_PRESETS: Array<{
   {
     id: 'amoled-matrix',
     label: 'AMOLED Circuit',
-    gradientStyle:
-      'linear-gradient(135deg, #000000 0%, #0b2419 45%, #19070a 80%, #000000 100%)',
+    gradientStyle: 'linear-gradient(135deg, #000000 0%, #0b2419 45%, #19070a 80%, #000000 100%)',
     accentLabel: 'True Black + Rim',
   },
   {
     id: 'crimson-flare',
     label: 'Crimson Eclipse',
-    gradientStyle:
-      'linear-gradient(120deg, #160507 0%, #b91c1c 45%, #ef4444 75%, #090a0d 100%)',
+    gradientStyle: 'linear-gradient(120deg, #160507 0%, #b91c1c 45%, #ef4444 75%, #090a0d 100%)',
     accentLabel: 'Red Pulse',
   },
   {
     id: 'sage-aurora',
     label: 'Sage Horizon',
-    gradientStyle:
-      'linear-gradient(120deg, #071310 0%, #3b825b 48%, #6fa397 80%, #0b1116 100%)',
+    gradientStyle: 'linear-gradient(120deg, #071310 0%, #3b825b 48%, #6fa397 80%, #0b1116 100%)',
     accentLabel: 'Muted Sage',
   },
   {
     id: 'midnight-orbit',
     label: 'Midnight Slate',
-    gradientStyle:
-      'linear-gradient(125deg, #0b101b 0%, #1e293b 45%, #334155 75%, #090a0d 100%)',
+    gradientStyle: 'linear-gradient(125deg, #0b101b 0%, #1e293b 45%, #334155 75%, #090a0d 100%)',
     accentLabel: 'Slate Minimal',
   },
 ];
@@ -213,7 +205,11 @@ export function ProfileCustomizationProvider({ children }: { children: React.Rea
     });
   };
 
-  const getProfile = (id = 'usr_yuvraj', fallbackName?: string, fallbackAvatar?: string): CustomProfileConfig => {
+  const getProfile = (
+    id = 'usr_yuvraj',
+    fallbackName?: string,
+    fallbackAvatar?: string,
+  ): CustomProfileConfig => {
     const found = profiles[id];
     if (found) return found;
     return {

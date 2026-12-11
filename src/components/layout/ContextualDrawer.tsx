@@ -8,11 +8,7 @@ import { Drawer } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/toast';
-import {
-  CheckCircle2,
-  Trash2,
-  Clock,
-} from 'lucide-react';
+import { CheckCircle2, Trash2, Clock } from 'lucide-react';
 
 export const ContextualDrawer: React.FC = () => {
   const { isOpen, drawerId, closeDrawer } = useDrawer();
@@ -76,12 +72,12 @@ export const ContextualDrawer: React.FC = () => {
         post
           ? `Post Inspection: #${post.id}`
           : mediaAsset
-          ? `Media Inspection: ${mediaAsset.title}`
-          : channel
-          ? `Channel: ${channel.displayName}`
-          : member
-          ? `Member Profile: ${member.name}`
-          : `Entity Inspection (${drawerId})`
+            ? `Media Inspection: ${mediaAsset.title}`
+            : channel
+              ? `Channel: ${channel.displayName}`
+              : member
+                ? `Member Profile: ${member.name}`
+                : `Entity Inspection (${drawerId})`
       }
       subtitle="Contextual inspector synchronized with active application state"
       footer={
@@ -101,7 +97,11 @@ export const ContextualDrawer: React.FC = () => {
                   Close
                 </Button>
                 {post.status === 'pending_approval' && (
-                  <Button size="sm" onClick={handleApprove} className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-500 text-white">
+                  <Button
+                    size="sm"
+                    onClick={handleApprove}
+                    className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-500 text-white"
+                  >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Approve & Schedule
                   </Button>
                 )}
@@ -126,10 +126,10 @@ export const ContextualDrawer: React.FC = () => {
                     post.status === 'published'
                       ? 'success'
                       : post.status === 'scheduled'
-                      ? 'info'
-                      : post.status === 'pending_approval'
-                      ? 'warning'
-                      : 'outline'
+                        ? 'info'
+                        : post.status === 'pending_approval'
+                          ? 'warning'
+                          : 'outline'
                   }
                 >
                   {post.status.toUpperCase()}
@@ -146,7 +146,11 @@ export const ContextualDrawer: React.FC = () => {
 
             {post.thumbnailUrl && (
               <div className="rounded-xl overflow-hidden border border-border bg-black max-h-52 flex items-center justify-center">
-                <img src={post.thumbnailUrl} alt="Preview" className="max-h-52 w-auto object-contain" />
+                <img
+                  src={post.thumbnailUrl}
+                  alt="Preview"
+                  className="max-h-52 w-auto object-contain"
+                />
               </div>
             )}
 
@@ -188,7 +192,9 @@ export const ContextualDrawer: React.FC = () => {
 
             <div className="p-3 rounded-lg border border-border bg-surface text-xs space-y-1 font-mono text-muted">
               <span className="font-bold text-foreground font-sans">Audit Trail:</span>
-              <p>Author: {post.authorName} ({post.authorId})</p>
+              <p>
+                Author: {post.authorName} ({post.authorId})
+              </p>
               <p>Created: {new Date(post.createdAt).toLocaleString()}</p>
               <p>Updated: {new Date(post.updatedAt).toLocaleString()}</p>
             </div>
@@ -199,7 +205,11 @@ export const ContextualDrawer: React.FC = () => {
         {mediaAsset && (
           <>
             <div className="rounded-xl overflow-hidden border border-border bg-black max-h-52 flex items-center justify-center">
-              <img src={mediaAsset.url} alt={mediaAsset.title} className="max-h-52 w-auto object-contain" />
+              <img
+                src={mediaAsset.url}
+                alt={mediaAsset.title}
+                className="max-h-52 w-auto object-contain"
+              />
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs font-mono p-3 rounded-xl bg-surface-elevated border border-border">
               <div>
@@ -208,11 +218,15 @@ export const ContextualDrawer: React.FC = () => {
               </div>
               <div>
                 <span className="text-muted block text-[10px]">Dimensions</span>
-                <span className="font-bold text-foreground">{mediaAsset.width}×{mediaAsset.height}</span>
+                <span className="font-bold text-foreground">
+                  {mediaAsset.width}×{mediaAsset.height}
+                </span>
               </div>
               <div>
                 <span className="text-muted block text-[10px]">Size</span>
-                <span className="font-bold text-foreground">{(mediaAsset.sizeBytes / 1000000).toFixed(2)} MB</span>
+                <span className="font-bold text-foreground">
+                  {(mediaAsset.sizeBytes / 1000000).toFixed(2)} MB
+                </span>
               </div>
               <div>
                 <span className="text-muted block text-[10px]">Format</span>
@@ -226,16 +240,33 @@ export const ContextualDrawer: React.FC = () => {
         {channel && (
           <div className="space-y-3">
             <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-elevated border border-border">
-              <img src={channel.avatarUrl} alt={channel.displayName} className="w-12 h-12 rounded-full object-cover" />
+              <img
+                src={channel.avatarUrl}
+                alt={channel.displayName}
+                className="w-12 h-12 rounded-full object-cover"
+              />
               <div>
                 <h4 className="text-sm font-bold text-foreground">{channel.displayName}</h4>
                 <p className="text-xs font-mono text-muted">{channel.handle}</p>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-surface-elevated border border-border text-xs font-mono space-y-1">
-              <p className="text-muted">Followers: <span className="text-foreground font-bold">{channel.followersCount.toLocaleString()}</span></p>
-              <p className="text-muted">Status: <span className="text-emerald-400 font-bold">{channel.status.toUpperCase()}</span></p>
-              <p className="text-muted">Last Synced: <span className="text-foreground">{new Date(channel.lastSyncedAt).toLocaleString()}</span></p>
+              <p className="text-muted">
+                Followers:{' '}
+                <span className="text-foreground font-bold">
+                  {channel.followersCount.toLocaleString()}
+                </span>
+              </p>
+              <p className="text-muted">
+                Status:{' '}
+                <span className="text-emerald-400 font-bold">{channel.status.toUpperCase()}</span>
+              </p>
+              <p className="text-muted">
+                Last Synced:{' '}
+                <span className="text-foreground">
+                  {new Date(channel.lastSyncedAt).toLocaleString()}
+                </span>
+              </p>
             </div>
           </div>
         )}
@@ -244,16 +275,29 @@ export const ContextualDrawer: React.FC = () => {
         {member && (
           <div className="space-y-3">
             <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-elevated border border-border">
-              <img src={member.avatarUrl} alt={member.name} className="w-12 h-12 rounded-full object-cover" />
+              <img
+                src={member.avatarUrl}
+                alt={member.name}
+                className="w-12 h-12 rounded-full object-cover"
+              />
               <div>
                 <h4 className="text-sm font-bold text-foreground">{member.name}</h4>
                 <p className="text-xs font-mono text-muted">{member.email}</p>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-surface-elevated border border-border text-xs font-mono space-y-1">
-              <p className="text-muted">Role: <span className="text-primary font-bold">{member.role.toUpperCase()}</span></p>
-              <p className="text-muted">2FA: <span className="text-foreground">{member.twoFactorEnabled ? 'Enabled' : 'Disabled'}</span></p>
-              <p className="text-muted">Last Active: <span className="text-foreground">{member.lastActiveAt}</span></p>
+              <p className="text-muted">
+                Role: <span className="text-primary font-bold">{member.role.toUpperCase()}</span>
+              </p>
+              <p className="text-muted">
+                2FA:{' '}
+                <span className="text-foreground">
+                  {member.twoFactorEnabled ? 'Enabled' : 'Disabled'}
+                </span>
+              </p>
+              <p className="text-muted">
+                Last Active: <span className="text-foreground">{member.lastActiveAt}</span>
+              </p>
             </div>
           </div>
         )}

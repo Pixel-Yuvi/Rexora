@@ -49,7 +49,7 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
       // Simulate 10 simultaneous workers racing to claim due posts
       const workerIds = Array.from({ length: 10 }, (_, i) => `worker-thread-${i}`);
       const claimedResults = await Promise.all(
-        workerIds.map((wId) => publishingEngine.claimNextScheduledPost(wId))
+        workerIds.map((wId) => publishingEngine.claimNextScheduledPost(wId)),
       );
 
       const claimedPosts = claimedResults.filter((p): p is PostRecord => p !== null);
@@ -118,7 +118,9 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
 
     it('enforces idempotency: does not duplicate post if already published on a target', async () => {
       const postId = `test-idempotent-${Date.now()}`;
-      const fbAccount = db.socialAccounts.find((a) => a.platform === 'facebook' && a.workspaceId === testWorkspaceId)!;
+      const fbAccount = db.socialAccounts.find(
+        (a) => a.platform === 'facebook' && a.workspaceId === testWorkspaceId,
+      )!;
 
       // Seed post with FB target already PUBLISHED
       db.postTargets.push({
@@ -236,7 +238,10 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
   });
 
   describe('5. Phase A2 Durable Supabase RPC Contract, Failures, Retries & Cron Harness', () => {
-    function createSupabaseSchedulerHarness(initialPosts: Array<Record<string, unknown>> = [], initialTargets: Array<Record<string, unknown>> = []) {
+    function createSupabaseSchedulerHarness(
+      initialPosts: Array<Record<string, unknown>> = [],
+      initialTargets: Array<Record<string, unknown>> = [],
+    ) {
       const posts = initialPosts.map((p) => ({ ...p }));
       const targets = initialTargets.map((t) => ({ ...t }));
       const socialAccounts = [
@@ -276,7 +281,9 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
             for (const row of posts) {
               if (claimed.length >= batch) break;
               const schedMs = row.scheduled_at ? new Date(String(row.scheduled_at)).getTime() : 0;
-              const leaseMs = row.lease_expires_at ? new Date(String(row.lease_expires_at)).getTime() : 0;
+              const leaseMs = row.lease_expires_at
+                ? new Date(String(row.lease_expires_at)).getTime()
+                : 0;
               if (row.status === 'SCHEDULED' && schedMs <= nowMs && leaseMs <= nowMs) {
                 row.status = 'PUBLISHING';
                 row.claimed_by_worker = workerId;
@@ -356,7 +363,9 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
     it('handles 0, 1, and multiple eligible jobs cleanly via Postgres claim_next_scheduled_posts RPC contract', async () => {
       const due = new Date(Date.now() - 5000).toISOString();
       const emptyHarness = createSupabaseSchedulerHarness([]);
-      const none = await publishingEngine.claimScheduledPosts('cron-w1', 5, 120, { supabaseClient: emptyHarness });
+      const none = await publishingEngine.claimScheduledPosts('cron-w1', 5, 120, {
+        supabaseClient: emptyHarness,
+      });
       expect(none).toEqual([]);
 
       const multiHarness = createSupabaseSchedulerHarness(
@@ -375,10 +384,12 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
           max_retries: 3,
           created_at: due,
           updated_at: due,
-        }))
+        })),
       );
 
-      const one = await publishingEngine.claimScheduledPosts('cron-single', 1, 120, { supabaseClient: multiHarness });
+      const one = await publishingEngine.claimScheduledPosts('cron-single', 1, 120, {
+        supabaseClient: multiHarness,
+      });
       expect(one).toHaveLength(1);
       expect(one[0].status).toBe('PUBLISHING');
 
@@ -393,12 +404,14 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
     });
 
     it('rejects invalid worker config and surfaces database RPC failures explicitly', async () => {
-      await expect(publishingEngine.claimScheduledPosts('', 5, 120)).rejects.toThrow(/workerId is required/);
+      await expect(publishingEngine.claimScheduledPosts('', 5, 120)).rejects.toThrow(
+        /workerId is required/,
+      );
 
       const errHarness = createSupabaseSchedulerHarness([]);
       errHarness.setRpcError('connection refused to Supabase RPC');
       await expect(
-        publishingEngine.claimScheduledPosts('cron-fail', 5, 120, { supabaseClient: errHarness })
+        publishingEngine.claimScheduledPosts('cron-fail', 5, 120, { supabaseClient: errHarness }),
       ).rejects.toThrow(/Scheduler database failure/);
     });
 
@@ -447,15 +460,19 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
             platform_post_id: 'fb_sql_999',
             platform_url: 'https://facebook.com/posts/999',
           },
-        ]
+        ],
       );
 
-      const dupRes = await publishingEngine.dispatchPost('sql-dup-post', 'w-sql', { supabaseClient: dupHarness });
+      const dupRes = await publishingEngine.dispatchPost('sql-dup-post', 'w-sql', {
+        supabaseClient: dupHarness,
+      });
       expect(dupRes.success).toBe(true);
       expect(dupRes.targetResults[0].platformPostId).toBe('fb_sql_999');
 
       // Non-existent connector / missing account fails explicitly and never marks PUBLISHED
-      const failRes = await publishingEngine.dispatchPost('sql-missing-acc-post', 'w-sql', { supabaseClient: dupHarness });
+      const failRes = await publishingEngine.dispatchPost('sql-missing-acc-post', 'w-sql', {
+        supabaseClient: dupHarness,
+      });
       expect(failRes.success).toBe(false);
       expect(failRes.overallStatus).toBe('FAILED');
       expect(dupHarness.posts.find((p) => p.id === 'sql-missing-acc-post')?.status).toBe('FAILED');
@@ -515,7 +532,9 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
       };
 
       try {
-        const retryRes = await publishingEngine.dispatchPost('sql-retry-post', 'w-sql', { supabaseClient: retryHarness });
+        const retryRes = await publishingEngine.dispatchPost('sql-retry-post', 'w-sql', {
+          supabaseClient: retryHarness,
+        });
         expect(retryRes.success).toBe(false);
         expect(retryRes.overallStatus).toBe('SCHEDULED');
         expect(retryRes.retryCount).toBe(1);

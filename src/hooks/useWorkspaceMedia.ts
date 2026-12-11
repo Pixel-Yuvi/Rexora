@@ -50,11 +50,17 @@ export function useWorkspaceMedia() {
   const uploadFile = useCallback(
     async (file: File): Promise<MediaAsset> => {
       if (!isAuthenticated) {
+        const cleanMime = (file.type || '').split(';')[0]!.trim().toLowerCase();
+        const inferredType: MediaAsset['fileType'] = cleanMime.startsWith('video/')
+          ? 'video'
+          : cleanMime.startsWith('audio/')
+            ? 'audio'
+            : 'image';
         return demo.uploadMedia({
           title: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' '),
           filename: file.name,
-          fileType: file.type.startsWith('video/') ? 'video' : 'image',
-          mimeType: file.type || 'image/jpeg',
+          fileType: inferredType,
+          mimeType: cleanMime || 'image/jpeg',
           sizeBytes: file.size,
           url: URL.createObjectURL(file),
         });
@@ -63,7 +69,7 @@ export function useWorkspaceMedia() {
       setLiveMedia((prev) => [uploaded, ...prev.filter((m) => m.id !== uploaded.id)]);
       return uploaded;
     },
-    [isAuthenticated, demo, currentWorkspace?.id]
+    [isAuthenticated, demo, currentWorkspace?.id],
   );
 
   const deleteMedia = useCallback(
@@ -75,7 +81,7 @@ export function useWorkspaceMedia() {
       await httpMediaService.deleteMedia(mediaId, currentWorkspace.id);
       setLiveMedia((prev) => prev.filter((m) => m.id !== mediaId));
     },
-    [isAuthenticated, demo, currentWorkspace?.id]
+    [isAuthenticated, demo, currentWorkspace?.id],
   );
 
   const getMediaById = useCallback(
@@ -85,7 +91,7 @@ export function useWorkspaceMedia() {
       }
       return liveMedia.find((m) => m.id === mediaId);
     },
-    [isAuthenticated, demo, liveMedia]
+    [isAuthenticated, demo, liveMedia],
   );
 
   return {

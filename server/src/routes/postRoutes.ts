@@ -26,11 +26,11 @@ const platformVariationSchema = z.object({
 const createPostSchema = z.object({
   title: z.string().min(3, 'Post title must be at least 3 characters').optional(),
   content: z.string().min(5, 'Content must be at least 5 characters'),
-  status: z
-    .enum(['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'CANCELLED'])
-    .optional(),
+  status: z.enum(['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'CANCELLED']).optional(),
   scheduledAt: z.string().datetime().optional(),
-  targetPlatforms: z.array(z.enum(['youtube', 'instagram', 'facebook'])).min(1, 'Select at least one platform'),
+  targetPlatforms: z
+    .array(z.enum(['youtube', 'instagram', 'facebook']))
+    .min(1, 'Select at least one platform'),
   platformOverrides: z
     .object({
       youtube: platformVariationSchema.optional(),
@@ -48,15 +48,25 @@ const rejectPostSchema = z.object({
   reason: z.string().min(3, 'Rejection reason must be at least 3 characters'),
 });
 
-postRoutes.get('/', authMiddleware, requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']), listPosts);
-postRoutes.get('/:id', authMiddleware, requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']), getPost);
+postRoutes.get(
+  '/',
+  authMiddleware,
+  requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
+  listPosts,
+);
+postRoutes.get(
+  '/:id',
+  authMiddleware,
+  requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
+  getPost,
+);
 
 postRoutes.post(
   '/',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor']),
   validateRequest({ body: createPostSchema }),
-  createPost
+  createPost,
 );
 
 postRoutes.patch(
@@ -64,7 +74,7 @@ postRoutes.patch(
   authMiddleware,
   requireRole(['owner', 'admin', 'editor']),
   validateRequest({ body: updatePostSchema }),
-  updatePost
+  updatePost,
 );
 
 postRoutes.delete('/:id', authMiddleware, requireRole(['owner', 'admin']), deletePost);
@@ -76,7 +86,7 @@ postRoutes.post(
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: rejectPostSchema }),
-  rejectPost
+  rejectPost,
 );
 
 postRoutes.post(
@@ -84,5 +94,5 @@ postRoutes.post(
   authMiddleware,
   requireRole(['owner', 'admin', 'editor']),
   requireCapability('publish_posts'),
-  publishNow
+  publishNow,
 );

@@ -33,6 +33,12 @@ export interface WorkspaceContextType {
   refreshWorkspaces?: () => Promise<void>;
   updateWorkspaceSettings?: (
     workspaceId: string,
-    updates: { name?: string; slug?: string; timezone?: string; requireApproval?: boolean; brandVoice?: string }
+    updates: {
+      name?: string;
+      slug?: string;
+      timezone?: string;
+      requireApproval?: boolean;
+      brandVoice?: string;
+    },
   ) => Promise<Workspace>;
 }

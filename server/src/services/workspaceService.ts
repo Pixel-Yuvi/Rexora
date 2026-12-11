@@ -17,7 +17,14 @@ import {
 import { env, isPersistentStoreRequired, isSupabaseConfigured } from '../config/env.js';
 import { getWorkspaceRepository } from '../database/persistentRepositories.js';
 import { getSupabaseForUser } from '../integrations/supabase.js';
-import { BadRequestError, ForbiddenError, NotFoundError, ConflictError, ServiceUnavailableError, UnauthorizedError } from '../utils/problemDetails.js';
+import {
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
+  ConflictError,
+  ServiceUnavailableError,
+  UnauthorizedError,
+} from '../utils/problemDetails.js';
 import { authService } from './authService.js';
 
 export interface ResolvedMembershipSummary {
@@ -93,7 +100,7 @@ export class WorkspaceService {
   async getMemberRole(
     workspaceId: string,
     userId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceMemberRecord | null> {
     const repo = getWorkspaceRepository();
     if (repo) {
@@ -131,7 +138,7 @@ export class WorkspaceService {
    */
   async resolveUserAccess(
     user: AuthUser,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<{
     accessStatus: 'approved' | 'pending_approval' | 'rejected';
     membership: ResolvedMembershipSummary | null;
@@ -207,7 +214,7 @@ export class WorkspaceService {
     const existingReq = db.accessRequests.find(
       (r) =>
         r.workspaceId === primaryWs.id &&
-        (r.userId === user.id || r.email.toLowerCase() === normalizedEmail)
+        (r.userId === user.id || r.email.toLowerCase() === normalizedEmail),
     );
     if (existingReq?.status === 'rejected') {
       return { accessStatus: 'rejected', membership: null };
@@ -281,7 +288,7 @@ export class WorkspaceService {
     name: string,
     slug: string,
     timezone = 'Asia/Kolkata',
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceRecord> {
     const repo = getWorkspaceRepository();
     if (repo) {
@@ -323,7 +330,7 @@ export class WorkspaceService {
   async updateWorkspace(
     workspaceId: string,
     updates: { name?: string; slug?: string },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceRecord> {
     const repo = getWorkspaceRepository();
     if (repo) {
@@ -331,7 +338,11 @@ export class WorkspaceService {
     }
     const ws = db.workspaces.find((w) => w.id === workspaceId);
     if (!ws) throw new NotFoundError(`Workspace '${workspaceId}' does not exist.`);
-    if (updates.slug && updates.slug !== ws.slug && db.workspaces.some((w) => w.slug === updates.slug)) {
+    if (
+      updates.slug &&
+      updates.slug !== ws.slug &&
+      db.workspaces.some((w) => w.slug === updates.slug)
+    ) {
       throw new ConflictError(`A workspace with slug '${updates.slug}' already exists.`);
     }
     if (updates.name) ws.name = updates.name;
@@ -342,7 +353,7 @@ export class WorkspaceService {
 
   async listMembers(
     workspaceId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<Array<WorkspaceMemberRecord & { email: string; name: string; avatarUrl?: string }>> {
     const repo = getWorkspaceRepository();
     if (repo) {
@@ -359,7 +370,7 @@ export class WorkspaceService {
           name: user?.fullName ?? 'Workspace Member',
           avatarUrl: user?.avatarUrl,
         };
-      })
+      }),
     );
     return enriched;
   }
@@ -369,7 +380,7 @@ export class WorkspaceService {
     targetUserIdOrMemberId: string,
     newRole: WorkspaceRole,
     actorRole: WorkspaceRole = 'owner',
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceMemberRecord> {
     if ((newRole === 'owner' || newRole === 'admin') && actorRole !== 'owner') {
       throw new ForbiddenError('Only the Workspace Owner can assign Owner or Admin roles.');
@@ -382,7 +393,9 @@ export class WorkspaceService {
         throw new NotFoundError('Member record not found in specified workspace.');
       }
       if ((existing.role === 'owner' || existing.role === 'admin') && actorRole !== 'owner') {
-        throw new ForbiddenError('Only the Workspace Owner can modify an Owner or Admin membership.');
+        throw new ForbiddenError(
+          'Only the Workspace Owner can modify an Owner or Admin membership.',
+        );
       }
       return repo.updateMemberRole(workspaceId, targetUserIdOrMemberId, newRole, accessToken);
     }
@@ -390,7 +403,7 @@ export class WorkspaceService {
     const member = db.members.find(
       (m) =>
         m.workspaceId === workspaceId &&
-        (m.userId === targetUserIdOrMemberId || m.id === targetUserIdOrMemberId)
+        (m.userId === targetUserIdOrMemberId || m.id === targetUserIdOrMemberId),
     );
     if (!member) {
       throw new NotFoundError('Member record not found in specified workspace.');
@@ -415,7 +428,7 @@ export class WorkspaceService {
     workspaceId: string,
     targetUserIdOrMemberId: string,
     actorRole: WorkspaceRole = 'owner',
-    accessToken?: string
+    accessToken?: string,
   ): Promise<boolean> {
     const repo = getWorkspaceRepository();
     if (repo) {
@@ -424,7 +437,9 @@ export class WorkspaceService {
         throw new NotFoundError('Member record not found in specified workspace.');
       }
       if ((existing.role === 'owner' || existing.role === 'admin') && actorRole !== 'owner') {
-        throw new ForbiddenError('Only the Workspace Owner can remove an Owner or Admin membership.');
+        throw new ForbiddenError(
+          'Only the Workspace Owner can remove an Owner or Admin membership.',
+        );
       }
       return repo.removeMember(workspaceId, targetUserIdOrMemberId, accessToken);
     }
@@ -432,7 +447,7 @@ export class WorkspaceService {
     const idx = db.members.findIndex(
       (m) =>
         m.workspaceId === workspaceId &&
-        (m.userId === targetUserIdOrMemberId || m.id === targetUserIdOrMemberId)
+        (m.userId === targetUserIdOrMemberId || m.id === targetUserIdOrMemberId),
     );
     if (idx === -1) {
       throw new NotFoundError('Member record not found in specified workspace.');
@@ -484,15 +499,22 @@ export class WorkspaceService {
     updates: Partial<
       Pick<
         WorkspaceSettingsRecord,
-        'requireApproval' | 'requireMemberApproval' | 'approvedEmailAllowlist' | 'defaultTimezone' | 'brandVoice'
+        | 'requireApproval'
+        | 'requireMemberApproval'
+        | 'approvedEmailAllowlist'
+        | 'defaultTimezone'
+        | 'brandVoice'
       >
     >,
     actorId?: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceSettingsRecord> {
     if (this.useLiveSupabase(accessToken)) {
       const client = getSupabaseForUser(accessToken!);
-      if (updates.requireMemberApproval !== undefined || updates.approvedEmailAllowlist !== undefined) {
+      if (
+        updates.requireMemberApproval !== undefined ||
+        updates.approvedEmailAllowlist !== undefined
+      ) {
         const { error } = await client.rpc('admin_update_policy', {
           p_workspace_id: workspaceId,
           p_require_member_approval: updates.requireMemberApproval ?? null,
@@ -524,13 +546,14 @@ export class WorkspaceService {
     }
 
     const settings = await this.getSettings(workspaceId);
-    if (typeof updates.requireApproval === 'boolean') settings.requireApproval = updates.requireApproval;
+    if (typeof updates.requireApproval === 'boolean')
+      settings.requireApproval = updates.requireApproval;
     if (typeof updates.requireMemberApproval === 'boolean') {
       settings.requireMemberApproval = updates.requireMemberApproval;
     }
     if (Array.isArray(updates.approvedEmailAllowlist)) {
       settings.approvedEmailAllowlist = Array.from(
-        new Set(updates.approvedEmailAllowlist.map((e) => e.trim().toLowerCase()).filter(Boolean))
+        new Set(updates.approvedEmailAllowlist.map((e) => e.trim().toLowerCase()).filter(Boolean)),
       );
     }
     if (updates.defaultTimezone) settings.defaultTimezone = updates.defaultTimezone;
@@ -572,10 +595,10 @@ export class WorkspaceService {
       permissions: resolveMemberPermissions(m.role, m.permissions),
     }));
     const pendingRequests = db.accessRequests.filter(
-      (r) => r.workspaceId === workspaceId && r.status === 'pending'
+      (r) => r.workspaceId === workspaceId && r.status === 'pending',
     );
     const rejectedRequests = db.accessRequests.filter(
-      (r) => r.workspaceId === workspaceId && r.status === 'rejected'
+      (r) => r.workspaceId === workspaceId && r.status === 'rejected',
     );
 
     return {
@@ -618,8 +641,13 @@ export class WorkspaceService {
       return data as WorkspaceMemberRecord;
     }
 
-    if ((params.role === 'owner' || params.role === 'admin' || params.permissions?.admin_control) && params.actorRole !== 'owner') {
-      throw new ForbiddenError('Only the Workspace Owner can grant Admin role or admin_control authority.');
+    if (
+      (params.role === 'owner' || params.role === 'admin' || params.permissions?.admin_control) &&
+      params.actorRole !== 'owner'
+    ) {
+      throw new ForbiddenError(
+        'Only the Workspace Owner can grant Admin role or admin_control authority.',
+      );
     }
 
     const reqRecord: AccessRequestRecord | undefined = db.accessRequests.find(
@@ -627,7 +655,7 @@ export class WorkspaceService {
         r.workspaceId === params.workspaceId &&
         ((params.requestId && r.id === params.requestId) ||
           (params.userId && r.userId === params.userId) ||
-          (params.email && r.email.toLowerCase() === params.email.toLowerCase()))
+          (params.email && r.email.toLowerCase() === params.email.toLowerCase())),
     );
 
     const targetUserId = params.userId || reqRecord?.userId;
@@ -646,7 +674,7 @@ export class WorkspaceService {
     }
 
     let member = db.members.find(
-      (m) => m.workspaceId === params.workspaceId && m.userId === targetUserId
+      (m) => m.workspaceId === params.workspaceId && m.userId === targetUserId,
     );
     if (member) {
       member.role = params.role;
@@ -676,7 +704,11 @@ export class WorkspaceService {
       action: 'admin.member.approved',
       entityType: 'member',
       entityId: targetUserId,
-      details: { role: params.role, email: reqRecord?.email || params.email, permissions: resolvedPerms },
+      details: {
+        role: params.role,
+        email: reqRecord?.email || params.email,
+        permissions: resolvedPerms,
+      },
       createdAt: now,
     });
 
@@ -709,7 +741,8 @@ export class WorkspaceService {
     const reqRecord = db.accessRequests.find(
       (r) =>
         r.workspaceId === params.workspaceId &&
-        ((params.requestId && r.id === params.requestId) || (params.userId && r.userId === params.userId))
+        ((params.requestId && r.id === params.requestId) ||
+          (params.userId && r.userId === params.userId)),
     );
     const targetUserId = params.userId || reqRecord?.userId;
     if (!targetUserId && !reqRecord) {
@@ -777,7 +810,7 @@ export class WorkspaceService {
     const member = db.members.find(
       (m) =>
         m.workspaceId === params.workspaceId &&
-        (m.id === params.memberId || m.userId === params.memberId)
+        (m.id === params.memberId || m.userId === params.memberId),
     );
     if (!member) {
       throw new NotFoundError('Member not found in specified workspace.');
@@ -785,8 +818,16 @@ export class WorkspaceService {
     if (member.role === 'owner') {
       throw new ForbiddenError('Owner permissions are locked to full master authority.');
     }
-    if ((member.role === 'admin' || params.role === 'admin' || params.role === 'owner' || params.permissions.admin_control) && params.actorRole !== 'owner') {
-      throw new ForbiddenError('Only the Workspace Owner can modify Admin authority or grant admin_control.');
+    if (
+      (member.role === 'admin' ||
+        params.role === 'admin' ||
+        params.role === 'owner' ||
+        params.permissions.admin_control) &&
+      params.actorRole !== 'owner'
+    ) {
+      throw new ForbiddenError(
+        'Only the Workspace Owner can modify Admin authority or grant admin_control.',
+      );
     }
 
     if (params.role && params.role !== 'owner') {
@@ -809,7 +850,11 @@ export class WorkspaceService {
     return member;
   }
 
-  async listActivityLogs(workspaceId: string, limit = 50, accessToken?: string): Promise<ActivityLogRecord[]> {
+  async listActivityLogs(
+    workspaceId: string,
+    limit = 50,
+    accessToken?: string,
+  ): Promise<ActivityLogRecord[]> {
     const repo = getWorkspaceRepository();
     if (repo) {
       return repo.listActivityLogs(workspaceId, limit, accessToken);

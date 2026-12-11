@@ -18,7 +18,7 @@ export async function listPosts(req: Request, res: Response, next: NextFunction)
         platform: platform as string,
         search: search as string,
       },
-      req.accessToken
+      req.accessToken,
     );
 
     res.status(200).json(result);
@@ -101,7 +101,7 @@ export async function rejectPost(req: Request, res: Response, next: NextFunction
       workspaceId,
       req.user.id,
       reason || 'Rejected by reviewer',
-      req.accessToken
+      req.accessToken,
     );
     res.status(200).json({ data: rejected });
   } catch (err) {
@@ -114,7 +114,12 @@ export async function publishNow(req: Request, res: Response, next: NextFunction
     if (!req.user) throw new UnauthorizedError();
     const workspaceId = getWorkspaceId(req);
     const { id } = req.params;
-    const result = await publishingEngine.publishNow(workspaceId, id, req.user.id, req.workspace?.role);
+    const result = await publishingEngine.publishNow(
+      workspaceId,
+      id,
+      req.user.id,
+      req.workspace?.role,
+    );
     res.status(200).json({ data: result });
   } catch (err) {
     next(err);

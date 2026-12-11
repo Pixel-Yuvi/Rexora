@@ -16,12 +16,7 @@ import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useToast } from '@/components/ui/toast';
-import {
-  CheckCircle2,
-  XCircle,
-  Eye,
-  Send,
-} from 'lucide-react';
+import { CheckCircle2, XCircle, Eye, Send } from 'lucide-react';
 
 export const ApprovalsPage: React.FC = () => {
   const { posts: demoPosts, approvePost, rejectPost } = useDemoStore();
@@ -73,14 +68,16 @@ export const ApprovalsPage: React.FC = () => {
   const posts = isAuthenticated ? livePosts : demoPosts;
   const pendingPosts = posts.filter((p) => p.status === 'pending_approval');
   const approvedPosts = posts.filter((p) => p.status === 'approved' || p.status === 'scheduled');
-  const rejectedPosts = posts.filter((p) => p.status === 'rejected' || (p.status === 'draft' && Boolean(p.failureReason)));
+  const rejectedPosts = posts.filter(
+    (p) => p.status === 'rejected' || (p.status === 'draft' && Boolean(p.failureReason)),
+  );
 
   const displayedPosts =
     activeTab === 'pending'
       ? pendingPosts
       : activeTab === 'approved'
-      ? approvedPosts
-      : rejectedPosts;
+        ? approvedPosts
+        : rejectedPosts;
 
   const handleApprove = async (id: string) => {
     if (!isAuthenticated) {
@@ -161,13 +158,17 @@ export const ApprovalsPage: React.FC = () => {
   return (
     <div ref={pageRef} className="space-y-6">
       {/* Top Banner */}
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Client & Multi-Person Approvals Gateway
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
-            Role-gated review checkpoint for multi-account publishing ({pendingPosts.length} pending review)
+            Role-gated review checkpoint for multi-account publishing ({pendingPosts.length} pending
+            review)
           </p>
         </div>
       </div>
@@ -175,9 +176,24 @@ export const ApprovalsPage: React.FC = () => {
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-border pb-1">
         {[
-          { id: 'pending' as const, label: 'Pending Review', count: pendingPosts.length, color: 'text-amber-400 bg-amber-500/10' },
-          { id: 'approved' as const, label: 'Approved Queue', count: approvedPosts.length, color: 'text-emerald-400 bg-emerald-500/10' },
-          { id: 'rejected' as const, label: 'Needs Revision', count: rejectedPosts.length, color: 'text-muted bg-surface-elevated' },
+          {
+            id: 'pending' as const,
+            label: 'Pending Review',
+            count: pendingPosts.length,
+            color: 'text-amber-400 bg-amber-500/10',
+          },
+          {
+            id: 'approved' as const,
+            label: 'Approved Queue',
+            count: approvedPosts.length,
+            color: 'text-emerald-400 bg-emerald-500/10',
+          },
+          {
+            id: 'rejected' as const,
+            label: 'Needs Revision',
+            count: rejectedPosts.length,
+            color: 'text-muted bg-surface-elevated',
+          },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -197,7 +213,10 @@ export const ApprovalsPage: React.FC = () => {
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2">
+        <div
+          role="alert"
+          className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2"
+        >
           <span>{error}</span>
           <Button size="sm" variant="outline" onClick={loadPosts} className="text-xs">
             Retry
@@ -207,7 +226,9 @@ export const ApprovalsPage: React.FC = () => {
 
       {/* Posts List */}
       {isLoading && posts.length === 0 ? (
-        <div className="py-12 text-center text-xs font-mono text-muted">Loading approval queue...</div>
+        <div className="py-12 text-center text-xs font-mono text-muted">
+          Loading approval queue...
+        </div>
       ) : displayedPosts.length === 0 ? (
         <EmptyState
           title={activeTab === 'pending' ? 'All approvals cleared' : 'No posts in this queue'}
@@ -229,7 +250,10 @@ export const ApprovalsPage: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
                   <div className="flex items-center gap-3">
                     <img
-                      src={post.authorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'}
+                      src={
+                        post.authorAvatar ||
+                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'
+                      }
                       alt={post.authorName}
                       className="w-9 h-9 rounded-full object-cover border border-border"
                     />
@@ -263,8 +287,8 @@ export const ApprovalsPage: React.FC = () => {
                           post.status === 'pending_approval'
                             ? 'pending_approval'
                             : post.status === 'approved' || post.status === 'scheduled'
-                            ? 'scheduled'
-                            : 'draft'
+                              ? 'scheduled'
+                              : 'draft'
                         }
                       />
                     </div>
@@ -401,7 +425,8 @@ export const ApprovalsPage: React.FC = () => {
       >
         <div className="space-y-3">
           <p className="text-xs text-muted">
-            Provide feedback explaining what needs to be revised (e.g. caption tone, hashtags, media aspect ratio).
+            Provide feedback explaining what needs to be revised (e.g. caption tone, hashtags, media
+            aspect ratio).
           </p>
           <Textarea
             placeholder="e.g. Please trim the caption to under 1,500 characters and update the first hashtag..."

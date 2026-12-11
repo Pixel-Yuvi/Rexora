@@ -75,18 +75,18 @@ function mapApiNotification(item: NotificationApiItem): AppNotification {
     t === 'post_published' || t === 'post_approved'
       ? 'success'
       : t === 'post_failed' || t === 'post_rejected'
-      ? 'error'
-      : t === 'approval_requested'
-      ? 'warning'
-      : 'info';
+        ? 'error'
+        : t === 'approval_requested'
+          ? 'warning'
+          : 'info';
   const category: AppNotification['category'] =
     t === 'approval_requested' || t === 'post_approved' || t === 'post_rejected'
       ? 'approvals'
       : t === 'post_published' || t === 'post_failed'
-      ? 'publishing'
-      : t === 'team_invite'
-      ? 'accounts'
-      : 'system';
+        ? 'publishing'
+        : t === 'team_invite'
+          ? 'accounts'
+          : 'system';
 
   return {
     id: item.id,
@@ -115,7 +115,10 @@ export function useNotifications(workspaceId = 'current', currentUserId?: string
 
   const [sandboxNotifications, setSandboxNotifications] = useState<AppNotification[]>(() => {
     try {
-      const saved = typeof window !== 'undefined' ? localStorage.getItem(`rexora_notifications_${workspaceId}`) : null;
+      const saved =
+        typeof window !== 'undefined'
+          ? localStorage.getItem(`rexora_notifications_${workspaceId}`)
+          : null;
       return saved ? JSON.parse(saved) : SANDBOX_INITIAL_NOTIFICATIONS;
     } catch {
       return SANDBOX_INITIAL_NOTIFICATIONS;
@@ -125,7 +128,10 @@ export function useNotifications(workspaceId = 'current', currentUserId?: string
   useEffect(() => {
     if (isAuthenticated) return;
     try {
-      localStorage.setItem(`rexora_notifications_${workspaceId}`, JSON.stringify(sandboxNotifications));
+      localStorage.setItem(
+        `rexora_notifications_${workspaceId}`,
+        JSON.stringify(sandboxNotifications),
+      );
     } catch {
       // Ignore storage quota issues
     }
@@ -152,7 +158,10 @@ export function useNotifications(workspaceId = 'current', currentUserId?: string
       setLiveNotifications([]);
       setLiveUnreadCount(0);
       try {
-        const saved = typeof window !== 'undefined' ? localStorage.getItem(`rexora_notifications_${workspaceId}`) : null;
+        const saved =
+          typeof window !== 'undefined'
+            ? localStorage.getItem(`rexora_notifications_${workspaceId}`)
+            : null;
         setSandboxNotifications(saved ? JSON.parse(saved) : SANDBOX_INITIAL_NOTIFICATIONS);
       } catch {
         setSandboxNotifications(SANDBOX_INITIAL_NOTIFICATIONS);
@@ -164,7 +173,10 @@ export function useNotifications(workspaceId = 'current', currentUserId?: string
     channelName: `workspace:${workspaceId}:user:${resolvedUserId}`,
     event: 'notification:new',
     callback: (payload) => {
-      if (payload?.notification && (!payload.targetUserId || payload.targetUserId === resolvedUserId)) {
+      if (
+        payload?.notification &&
+        (!payload.targetUserId || payload.targetUserId === resolvedUserId)
+      ) {
         const setter = isAuthenticated ? setLiveNotifications : setSandboxNotifications;
         setter((prev) => {
           if (prev.some((n) => n.id === payload.notification.id)) {
@@ -185,7 +197,7 @@ export function useNotifications(workspaceId = 'current', currentUserId?: string
         const target = liveNotifications.find((n) => n.id === notificationId);
         await httpNotificationService.markAsRead(workspaceId, notificationId);
         setLiveNotifications((prev) =>
-          prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n))
+          prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n)),
         );
         if (target && !target.isRead) {
           setLiveUnreadCount((c) => Math.max(0, c - 1));
@@ -193,10 +205,10 @@ export function useNotifications(workspaceId = 'current', currentUserId?: string
         return;
       }
       setSandboxNotifications((prev) =>
-        prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n))
+        prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n)),
       );
     },
-    [isAuthenticated, workspaceId, liveNotifications]
+    [isAuthenticated, workspaceId, liveNotifications],
   );
 
   const markAllAsRead = useCallback(async () => {
@@ -225,7 +237,7 @@ export function useNotifications(workspaceId = 'current', currentUserId?: string
         targetUserId: resolvedUserId,
       });
     },
-    [isAuthenticated, workspaceId, resolvedUserId]
+    [isAuthenticated, workspaceId, resolvedUserId],
   );
 
   const notifications = isAuthenticated ? liveNotifications : sandboxNotifications;

@@ -61,13 +61,14 @@ export default {
         full: '9999px',
       },
       boxShadow: {
-        'specular-teal': '0 0 0 1px rgba(94, 140, 130, 0.22), 0 10px 24px -10px rgba(0, 0, 0, 0.45)',
+        'specular-teal':
+          '0 0 0 1px rgba(94, 140, 130, 0.22), 0 10px 24px -10px rgba(0, 0, 0, 0.45)',
         'specular-glow': '0 14px 32px -12px rgba(0, 0, 0, 0.50)',
         'elevated-card': '0 8px 30px rgba(0, 0, 0, 0.35)',
         'drawer-dark': '-10px 0 30px rgba(0, 0, 0, 0.50)',
       },
       keyframes: {
-        'shimmer': {
+        shimmer: {
           '0%': { transform: 'translateX(-100%)' },
           '100%': { transform: 'translateX(100%)' },
         },
@@ -77,7 +78,7 @@ export default {
         },
       },
       animation: {
-        'shimmer': 'shimmer 2s infinite linear',
+        shimmer: 'shimmer 2s infinite linear',
         'pulse-subtle': 'pulse-subtle 2.4s ease-in-out infinite',
       },
     },

@@ -13,14 +13,7 @@ import { Modal } from '@/components/ui/modal';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import type { SocialPlatform } from '@/types/channels';
-import {
-  CheckCircle2,
-  RefreshCw,
-  Plus,
-  Unplug,
-  KeyRound,
-  ShieldCheck,
-} from 'lucide-react';
+import { CheckCircle2, RefreshCw, Plus, Unplug, KeyRound, ShieldCheck } from 'lucide-react';
 
 export const AccountsPage: React.FC = () => {
   const {
@@ -103,7 +96,11 @@ export const AccountsPage: React.FC = () => {
 
   const handleSimulateOAuth = () => {
     if (!connectHandle.trim() || !connectName.trim()) {
-      addToast({ type: 'error', title: 'Input Required', message: 'Please provide account handle and display name.' });
+      addToast({
+        type: 'error',
+        title: 'Input Required',
+        message: 'Please provide account handle and display name.',
+      });
       return;
     }
     setIsOAuthStep(true);
@@ -124,14 +121,20 @@ export const AccountsPage: React.FC = () => {
 
   return (
     <div ref={pageRef} className="space-y-6">
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
               Connected Social Channels
             </h1>
             {!isAuthenticated && (
-              <Badge variant="outline" className="border-primary/40 text-primary font-mono text-[10px]">
+              <Badge
+                variant="outline"
+                className="border-primary/40 text-primary font-mono text-[10px]"
+              >
                 SIMULATION / DEMO
               </Badge>
             )}
@@ -154,7 +157,9 @@ export const AccountsPage: React.FC = () => {
           icon={ShieldCheck}
           title="OAuth 2.0 Simulated Sandboxing Active"
         >
-          YouTube Data API v3, Instagram Graph API, and Facebook Pages token operations run in sandbox simulation so you can test expiry warnings and publishing safeguards without live credentials.
+          YouTube Data API v3, Instagram Graph API, and Facebook Pages token operations run in
+          sandbox simulation so you can test expiry warnings and publishing safeguards without live
+          credentials.
         </InlineBanner>
       )}
 
@@ -165,7 +170,9 @@ export const AccountsPage: React.FC = () => {
       )}
 
       {isLoading && channels.length === 0 ? (
-        <div className="py-12 text-center text-xs font-mono text-muted">Loading workspace social channels...</div>
+        <div className="py-12 text-center text-xs font-mono text-muted">
+          Loading workspace social channels...
+        </div>
       ) : channels.length === 0 ? (
         <EmptyState
           title="No social accounts connected yet"
@@ -181,7 +188,11 @@ export const AccountsPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {channels.map((chan) => {
             const platformLabel =
-              chan.platform === 'youtube' ? 'YOUTUBE' : chan.platform === 'instagram' ? 'INSTAGRAM' : 'FACEBOOK';
+              chan.platform === 'youtube'
+                ? 'YOUTUBE'
+                : chan.platform === 'instagram'
+                  ? 'INSTAGRAM'
+                  : 'FACEBOOK';
 
             return (
               <Card
@@ -190,8 +201,8 @@ export const AccountsPage: React.FC = () => {
                   chan.status === 'expiring_soon'
                     ? 'border-warning/45'
                     : chan.status === 'disconnected'
-                    ? 'opacity-65'
-                    : 'hover:border-primary/50'
+                      ? 'opacity-65'
+                      : 'hover:border-primary/50'
                 }`}
               >
                 <CardHeader className="pb-3 space-y-3 border-b border-border/60">
@@ -209,7 +220,9 @@ export const AccountsPage: React.FC = () => {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <CardTitle className="text-sm font-semibold truncate">{chan.displayName}</CardTitle>
+                        <CardTitle className="text-sm font-semibold truncate">
+                          {chan.displayName}
+                        </CardTitle>
                         <CardDescription className="text-xs font-mono truncate">
                           {platformLabel} &middot; {chan.handle}
                         </CardDescription>
@@ -233,11 +246,15 @@ export const AccountsPage: React.FC = () => {
                           chan.status === 'active'
                             ? 'text-success'
                             : chan.status === 'expiring_soon'
-                            ? 'text-warning'
-                            : 'text-muted'
+                              ? 'text-warning'
+                              : 'text-muted'
                         }`}
                       >
-                        {chan.status === 'active' ? 'Healthy' : chan.status === 'expiring_soon' ? 'Expiring soon' : 'Disconnected'}
+                        {chan.status === 'active'
+                          ? 'Healthy'
+                          : chan.status === 'expiring_soon'
+                            ? 'Expiring soon'
+                            : 'Disconnected'}
                       </span>
                     </div>
                   </div>
@@ -262,7 +279,9 @@ export const AccountsPage: React.FC = () => {
 
                   <div className="text-[10px] text-muted font-mono flex items-center justify-between pt-2 border-t border-border/40">
                     <span>Last synced: {new Date(chan.lastSyncedAt).toLocaleTimeString()}</span>
-                    <span className="text-primary font-semibold">{isAuthenticated ? 'LIVE OAUTH' : 'DEMO OK'}</span>
+                    <span className="text-primary font-semibold">
+                      {isAuthenticated ? 'LIVE OAUTH' : 'DEMO OK'}
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-2 pt-1">
@@ -273,7 +292,9 @@ export const AccountsPage: React.FC = () => {
                       disabled={isSyncing === chan.id}
                       className="flex-1 gap-1.5 text-xs"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isSyncing === chan.id ? 'animate-spin text-primary' : ''}`} />
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${isSyncing === chan.id ? 'animate-spin text-primary' : ''}`}
+                      />
                       Sync
                     </Button>
 
@@ -314,15 +335,16 @@ export const AccountsPage: React.FC = () => {
           isAuthenticated
             ? 'Connect Social Account (OAuth 2.0)'
             : isOAuthStep
-            ? `OAuth 2.0 Consent Simulation: ${connectPlatform.toUpperCase()}`
-            : 'Connect New Social Account (Demo)'
+              ? `OAuth 2.0 Consent Simulation: ${connectPlatform.toUpperCase()}`
+              : 'Connect New Social Account (Demo)'
         }
         size="md"
       >
         {isAuthenticated ? (
           <div className="space-y-4">
             <p className="text-xs text-muted">
-              Select a social provider to authorize via OAuth 2.0 + PKCE. Encrypted tokens are stored in Supabase Vault tables.
+              Select a social provider to authorize via OAuth 2.0 + PKCE. Encrypted tokens are
+              stored in Supabase Vault tables.
             </p>
             <div className="grid grid-cols-3 gap-2">
               {(['youtube', 'instagram', 'facebook'] as SocialPlatform[]).map((p) => (
@@ -346,7 +368,8 @@ export const AccountsPage: React.FC = () => {
         ) : !isOAuthStep ? (
           <div className="space-y-4">
             <p className="text-xs text-muted">
-              Choose the network you want to link to your workspace. In this demo mode, you can connect any simulated handle.
+              Choose the network you want to link to your workspace. In this demo mode, you can
+              connect any simulated handle.
             </p>
 
             <div>
@@ -408,7 +431,9 @@ export const AccountsPage: React.FC = () => {
               <p className="text-xs text-muted">
                 requests permission to manage and publish content for:
               </p>
-              <p className="text-xs font-bold text-primary font-mono">{connectHandle} ({connectName})</p>
+              <p className="text-xs font-bold text-primary font-mono">
+                {connectHandle} ({connectName})
+              </p>
             </div>
 
             <div className="space-y-2 text-xs border-y border-border py-3 text-foreground">
@@ -427,7 +452,12 @@ export const AccountsPage: React.FC = () => {
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <Button variant="ghost" size="sm" onClick={() => setIsOAuthStep(false)} className="text-muted hover:text-foreground">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsOAuthStep(false)}
+                className="text-muted hover:text-foreground"
+              >
                 Back
               </Button>
               <Button size="sm" onClick={handleCompleteOAuth} className="gap-1.5">

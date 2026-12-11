@@ -13,7 +13,7 @@ export function encryptString(text: string): { encrypted: string; iv: string; au
   const iv = crypto.randomBytes(16);
   const key = Buffer.from(env.TOKEN_ENCRYPTION_KEY.padEnd(64, '0').slice(0, 64), 'hex');
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  
+
   let encrypted = cipher.update(text, 'utf8', 'hex');
   encrypted += cipher.final('hex');
   const authTag = cipher.getAuthTag().toString('hex');

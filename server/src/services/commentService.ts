@@ -25,7 +25,9 @@ export class CommentService {
     content: string;
     parentId?: string;
   }): Promise<CommentRecord> {
-    const post = db.posts.find((p) => p.id === params.postId && p.workspaceId === params.workspaceId);
+    const post = db.posts.find(
+      (p) => p.id === params.postId && p.workspaceId === params.workspaceId,
+    );
     if (!post) {
       throw new NotFoundError(`Post ${params.postId} not found in workspace.`);
     }
@@ -70,7 +72,10 @@ export class CommentService {
     userRole: WorkspaceRole;
   }): Promise<void> {
     const commentIndex = db.comments.findIndex(
-      (c) => c.id === params.commentId && c.postId === params.postId && c.workspaceId === params.workspaceId
+      (c) =>
+        c.id === params.commentId &&
+        c.postId === params.postId &&
+        c.workspaceId === params.workspaceId,
     );
 
     if (commentIndex < 0) {
@@ -79,10 +84,14 @@ export class CommentService {
 
     const comment = db.comments[commentIndex];
     const canDelete =
-      params.userRole === 'owner' || params.userRole === 'admin' || comment.authorId === params.userId;
+      params.userRole === 'owner' ||
+      params.userRole === 'admin' ||
+      comment.authorId === params.userId;
 
     if (!canDelete) {
-      throw new ForbiddenError('You can only delete your own comments unless you are a workspace admin or owner.');
+      throw new ForbiddenError(
+        'You can only delete your own comments unless you are a workspace admin or owner.',
+      );
     }
 
     db.comments.splice(commentIndex, 1);

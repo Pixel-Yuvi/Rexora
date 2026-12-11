@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 type ServerlessHandler = (
   event: Record<string, unknown>,
-  context: Record<string, unknown>
+  context: Record<string, unknown>,
 ) => Promise<{
   statusCode?: number;
   headers?: Record<string, string | number | boolean>;

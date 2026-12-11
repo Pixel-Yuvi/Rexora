@@ -15,33 +15,33 @@ analyticsRoutes.get(
   '/summary',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
-  getSummary
+  getSummary,
 );
 
 analyticsRoutes.get(
   '/trends',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
-  getTrends
+  getTrends,
 );
 
 analyticsRoutes.get(
   '/breakdown',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
-  getBreakdown
+  getBreakdown,
 );
 
 analyticsRoutes.get(
   '/leaderboard',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
-  getLeaderboard
+  getLeaderboard,
 );
 
 analyticsRoutes.post(
   '/sync',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst']),
-  syncMetrics
+  syncMetrics,
 );

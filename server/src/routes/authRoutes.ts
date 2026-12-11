@@ -55,7 +55,7 @@ const updateProfileSchema = z.object({
   avatarUrl: z.string().trim().url().max(500).optional(),
   timezone: z.string().trim().min(2).max(64).optional(),
   preferredTheme: z.enum(['dark', 'light', 'system']).optional(),
-  uiPreferences: z.record(z.unknown()).optional(),
+  uiPreferences: z.record(z.string(), z.unknown()).optional(),
 });
 
 const oauthExchangeSchema = z.object({
@@ -71,15 +71,50 @@ authRoutes.get('/providers', getAuthProviders);
 authRoutes.get('/session', getAuthSession);
 authRoutes.post('/sign-in', authRateLimiter, validateRequest({ body: signInSchema }), signIn);
 authRoutes.post('/sign-up', authRateLimiter, validateRequest({ body: signUpSchema }), signUp);
-authRoutes.post('/refresh', authRateLimiter, validateRequest({ body: refreshSchema }), refreshAuthSession);
+authRoutes.post(
+  '/refresh',
+  authRateLimiter,
+  validateRequest({ body: refreshSchema }),
+  refreshAuthSession,
+);
 authRoutes.post('/sign-out', signOut);
-authRoutes.post('/magic-link', authRateLimiter, validateRequest({ body: magicLinkSchema }), sendMagicLink);
-authRoutes.post('/password-reset', authRateLimiter, validateRequest({ body: passwordResetSchema }), requestPasswordReset);
-authRoutes.post('/password-update', authMiddleware, validateRequest({ body: passwordUpdateSchema }), updatePassword);
+authRoutes.post(
+  '/magic-link',
+  authRateLimiter,
+  validateRequest({ body: magicLinkSchema }),
+  sendMagicLink,
+);
+authRoutes.post(
+  '/password-reset',
+  authRateLimiter,
+  validateRequest({ body: passwordResetSchema }),
+  requestPasswordReset,
+);
+authRoutes.post(
+  '/password-update',
+  authMiddleware,
+  validateRequest({ body: passwordUpdateSchema }),
+  updatePassword,
+);
 authRoutes.get('/oauth/:provider', startOAuth);
 authRoutes.get('/oauth/:provider/callback', oauthCallback);
-authRoutes.post('/oauth/exchange', authRateLimiter, validateRequest({ body: oauthExchangeSchema }), exchangeOAuthCode);
-authRoutes.post('/supabase/session', authRateLimiter, validateRequest({ body: supabaseSessionSchema }), verifySupabaseSession);
+authRoutes.post(
+  '/oauth/exchange',
+  authRateLimiter,
+  validateRequest({ body: oauthExchangeSchema }),
+  exchangeOAuthCode,
+);
+authRoutes.post(
+  '/supabase/session',
+  authRateLimiter,
+  validateRequest({ body: supabaseSessionSchema }),
+  verifySupabaseSession,
+);
 authRoutes.get('/me', authMiddleware, getMe);
 authRoutes.get('/profile', authMiddleware, getMe);
-authRoutes.patch('/profile', authMiddleware, validateRequest({ body: updateProfileSchema }), updateMyProfile);
+authRoutes.patch(
+  '/profile',
+  authMiddleware,
+  validateRequest({ body: updateProfileSchema }),
+  updateMyProfile,
+);

@@ -44,7 +44,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       return id;
     },
-    [removeToast]
+    [removeToast],
   );
 
   return (
@@ -104,7 +104,7 @@ const ToastCard: React.FC<{ toast: ToastItem; onDismiss: () => void }> = ({ toas
     <div
       className={cn(
         'pointer-events-auto relative flex w-full items-start gap-3 rounded-xl border p-4 shadow-elevated-card transition-all duration-300 animate-in slide-in-from-bottom-5',
-        borders[type]
+        borders[type],
       )}
     >
       {icons[type]}

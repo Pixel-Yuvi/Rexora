@@ -20,7 +20,9 @@ import {
 
 export const NotificationsPage: React.FC = () => {
   const { currentWorkspace } = useWorkspace();
-  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications(currentWorkspace.id);
+  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications(
+    currentWorkspace.id,
+  );
   const { addToast } = useToast();
   const router = useRouter();
 
@@ -70,7 +72,8 @@ export const NotificationsPage: React.FC = () => {
             Alert &amp; Notification Center
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
-            System notifications, publishing confirmations, and workflow triggers ({unreadCount} unread)
+            System notifications, publishing confirmations, and workflow triggers ({unreadCount}{' '}
+            unread)
           </p>
         </div>
 
@@ -86,10 +89,26 @@ export const NotificationsPage: React.FC = () => {
         {[
           { id: 'all', label: 'All Alerts', count: notifications.length },
           { id: 'unread', label: 'Unread', count: unreadCount },
-          { id: 'approvals', label: 'Approvals', count: notifications.filter((n) => n.category === 'approvals').length },
-          { id: 'publishing', label: 'Publishing', count: notifications.filter((n) => n.category === 'publishing').length },
-          { id: 'accounts', label: 'Accounts', count: notifications.filter((n) => n.category === 'accounts').length },
-          { id: 'system', label: 'System', count: notifications.filter((n) => n.category === 'system').length },
+          {
+            id: 'approvals',
+            label: 'Approvals',
+            count: notifications.filter((n) => n.category === 'approvals').length,
+          },
+          {
+            id: 'publishing',
+            label: 'Publishing',
+            count: notifications.filter((n) => n.category === 'publishing').length,
+          },
+          {
+            id: 'accounts',
+            label: 'Accounts',
+            count: notifications.filter((n) => n.category === 'accounts').length,
+          },
+          {
+            id: 'system',
+            label: 'System',
+            count: notifications.filter((n) => n.category === 'system').length,
+          },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -109,7 +128,9 @@ export const NotificationsPage: React.FC = () => {
       </div>
 
       {isLoading && notifications.length === 0 ? (
-        <div className="py-12 text-center text-xs font-mono text-muted">Loading workspace notifications...</div>
+        <div className="py-12 text-center text-xs font-mono text-muted">
+          Loading workspace notifications...
+        </div>
       ) : filtered.length === 0 ? (
         <EmptyState
           title="No alerts in this category"
@@ -122,9 +143,7 @@ export const NotificationsPage: React.FC = () => {
               key={item.id}
               onClick={() => void markAsRead(item.id)}
               className={`border-border transition-all cursor-pointer ${
-                item.isRead
-                  ? 'bg-surface/50 opacity-80'
-                  : 'bg-surface border-primary/40 shadow-xs'
+                item.isRead ? 'bg-surface/50 opacity-80' : 'bg-surface border-primary/40 shadow-xs'
               }`}
             >
               <CardContent className="p-4 flex items-start justify-between gap-4">
@@ -133,7 +152,10 @@ export const NotificationsPage: React.FC = () => {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-semibold text-foreground">{item.title}</h4>
-                      <Badge variant="outline" className="text-[9px] font-mono uppercase px-1.5 py-0">
+                      <Badge
+                        variant="outline"
+                        className="text-[9px] font-mono uppercase px-1.5 py-0"
+                      >
                         {item.category}
                       </Badge>
                       {!item.isRead && (

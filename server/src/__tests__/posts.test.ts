@@ -8,7 +8,7 @@ describe('Posts CRUD, Zod Validation & Cursor Pagination', () => {
   const workspaceId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
   const ownerToken = jwt.sign(
     { sub: '11111111-1111-1111-1111-111111111111', email: 'yuvraj@rexora.io' },
-    env.SUPABASE_JWT_SECRET
+    env.SUPABASE_JWT_SECRET,
   );
 
   it('Rejects invalid post payload with 400 Validation Problem Details', async () => {

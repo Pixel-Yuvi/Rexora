@@ -1,0 +1,37 @@
+# Build output & dependencies
+node_modules
+dist
+build
+.next
+coverage
+.netlify
+test-results
+.playwright
+.tmp
+package-lock.json
+public/assets
+design/screenshots
+*.lock
+
+# Vendored / third-party trees (not owned by this repo)
+reference-downloads
+.agents
+Gravitas
+hyperframes
+motion-canvas
+postiz-app
+Socioboard-5.0
+trypost
+mixpost
+netlify
+_api_trees
+assets
+Images se download kro
+
+# Long-form prose & design references (kept as authored)
+docs
+research
+design
+design-system
+planning
+.planning

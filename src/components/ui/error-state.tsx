@@ -25,7 +25,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       role="alert"
       className={cn(
         'flex flex-col items-center justify-center p-8 text-center rounded-xl border border-danger/30 bg-danger/5',
-        className
+        className,
       )}
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 text-danger mb-3">
@@ -39,7 +39,12 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
         </span>
       )}
       {onRetry && (
-        <Button variant="outline" size="sm" onClick={onRetry} className="mt-4 gap-2 border-danger/40 hover:bg-danger/10">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onRetry}
+          className="mt-4 gap-2 border-danger/40 hover:bg-danger/10"
+        >
           <RefreshCw className="h-3.5 w-3.5" />
           Retry Request
         </Button>

@@ -39,7 +39,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             (isSearch || icon) && 'pl-9',
             isPassword && 'pr-9',
             error && 'border-danger focus-visible:ring-danger',
-            className
+            className,
           )}
           {...props}
         />
@@ -56,7 +56,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {error && <p className="mt-1 text-xs text-danger">{error}</p>}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = 'Input';

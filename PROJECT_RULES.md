@@ -22,6 +22,7 @@
 ## 2. Code Quality & Formatting Standards
 
 ### 2.1 TypeScript & Frontend
+
 - Strict TypeScript configuration (`"strict": true`, `"noImplicitAny": true`).
 - Clean functional components with explicit prop interfaces (`interface ButtonProps { ... }`).
 - Semantic HTML elements (`<main>`, `<nav>`, `<aside>`, `<header>`, `<article>`, `<button>`). Never use `div` with `onClick` when a `<button>` is appropriate.
@@ -29,12 +30,14 @@
 - Accessible interactive elements (minimum 44×44px touch targets, visible keyboard focus rings, WCAG 2.2 AA contrast >= 4.5:1).
 
 ### 2.2 Backend & API
+
 - Layered Express architecture: Routes → Controllers → Services → Data Access.
 - Input validation: Every endpoint must validate input payloads using Zod.
 - Standard HTTP status codes: `200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `409 Conflict`, `500 Internal Error`.
 - Uniform error schema conforming to RFC 7807 Problem Details.
 
 ### 2.3 Database & Migrations
+
 - All PostgreSQL identifiers (tables, columns, indexes, constraints) must be `snake_case`.
 - Primary keys must use `UUID` or `BIGINT GENERATED ALWAYS AS IDENTITY`.
 - Foreign key constraints must explicitly declare deletion behavior (`ON DELETE CASCADE` or `ON DELETE RESTRICT`).

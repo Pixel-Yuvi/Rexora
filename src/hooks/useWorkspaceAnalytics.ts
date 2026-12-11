@@ -133,7 +133,7 @@ export function useWorkspaceAnalytics(range: DateRangeWindow = '30d') {
 
   return {
     analytics: isAuthenticated ? liveOverview : demo.analytics,
-    provenance: isAuthenticated ? summary?.provenance ?? 'unconnected' : 'sandbox_demo',
+    provenance: isAuthenticated ? (summary?.provenance ?? 'unconnected') : 'sandbox_demo',
     breakdown: isAuthenticated ? breakdown : {},
     leaderboard: isAuthenticated ? leaderboard : [],
     isAuthenticated,

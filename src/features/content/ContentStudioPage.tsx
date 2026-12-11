@@ -7,7 +7,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAnimeStagger } from '@/lib/motion';
-import { Sparkles, ImagePlus, Send, Clock, CheckCircle2, AlertCircle, X, Hash, Wand2 } from 'lucide-react';
+import {
+  Sparkles,
+  ImagePlus,
+  Send,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  Hash,
+  Wand2,
+  Music,
+} from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { useWorkspacePosts } from '@/hooks/useWorkspacePosts';
 import { useWorkspaceMedia } from '@/hooks/useWorkspaceMedia';
@@ -28,15 +39,20 @@ export const ContentStudioPage: React.FC = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const [caption, setCaption] = useState(
-    'The new alpine series drops tomorrow at dawn. Engineered for extremes, built for the summit. #alpinelife #outdoorclimbing #rexora'
+    'The new alpine series drops tomorrow at dawn. Engineered for extremes, built for the summit. #alpinelife #outdoorclimbing #rexora',
   );
   const [platformOverrides, setPlatformOverrides] = useState<
     Partial<Record<SocialPlatform, { customCaption?: string }>>
   >({});
   const [editorTab, setEditorTab] = useState<'master' | SocialPlatform>('master');
   const [aiTone, setAiTone] = useState<'launch' | 'executive' | 'punchy' | 'educational'>('launch');
-  const [firstComment, setFirstComment] = useState('#climbing #gearporn #mountaineering #hardshell');
-  const [selectedPlatforms, setSelectedPlatforms] = useState<SocialPlatform[]>(['instagram', 'youtube']);
+  const [firstComment, setFirstComment] = useState(
+    '#climbing #gearporn #mountaineering #hardshell',
+  );
+  const [selectedPlatforms, setSelectedPlatforms] = useState<SocialPlatform[]>([
+    'instagram',
+    'youtube',
+  ]);
   const [activePreviewPlatform, setActivePreviewPlatform] = useState<SocialPlatform>('instagram');
   const [attachedMedia, setAttachedMedia] = useState<MediaAsset | null>(() =>
     isAuthenticated
@@ -53,14 +69,15 @@ export const ContentStudioPage: React.FC = () => {
           height: 2160,
           aspectRatio: '16:9',
           url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1600&auto=format&fit=crop&q=80',
-          thumbnailUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
+          thumbnailUrl:
+            'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
           tags: ['landscape', 'mountain'],
           usedInPostIds: [],
           createdAt: '2026-11-01T09:30:00Z',
-        }
+        },
   );
   const [scheduleDate, setScheduleDate] = useState(() =>
-    isAuthenticated ? new Date().toISOString().slice(0, 10) : '2026-11-15'
+    isAuthenticated ? new Date().toISOString().slice(0, 10) : '2026-11-15',
   );
   const [scheduleTime, setScheduleTime] = useState('18:00');
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
@@ -122,7 +139,9 @@ export const ContentStudioPage: React.FC = () => {
         })
         .catch((err) => {
           if (!cancelled) {
-            setSaveError(err instanceof Error ? err.message : 'Unable to load draft from database.');
+            setSaveError(
+              err instanceof Error ? err.message : 'Unable to load draft from database.',
+            );
           }
         });
       return () => {
@@ -164,13 +183,21 @@ export const ContentStudioPage: React.FC = () => {
   // Platform capability validation warnings (real-time compliance check)
   const capabilityWarnings: string[] = [];
   if (selectedPlatforms.includes('youtube') && attachedMedia?.fileType !== 'video') {
-    capabilityWarnings.push('YouTube requires a video or Shorts upload — attach a video clip before live dispatch.');
+    capabilityWarnings.push(
+      'YouTube requires a video or Shorts upload — attach a video clip before live dispatch.',
+    );
   }
   if (selectedPlatforms.includes('instagram') && !attachedMedia) {
     capabilityWarnings.push('Instagram Feed & Reels require at least one image or video asset.');
   }
 
-  const hashtagPresets = ['#alpinelife', '#summitgear', '#outdooradventure', '#extremeclimb', '#rexora'];
+  const hashtagPresets = [
+    '#alpinelife',
+    '#summitgear',
+    '#outdooradventure',
+    '#extremeclimb',
+    '#rexora',
+  ];
 
   const setActiveEditorText = (nextVal: string) => {
     if (editorTab === 'master') {
@@ -201,13 +228,21 @@ export const ContentStudioPage: React.FC = () => {
     if (mode === 'hook') {
       const hookLine = `${toneLead} ${firstSentence} — engineered for measurable reach.`;
       setActiveEditorText(`${hookLine}\n\n${activeEditorText}`);
-      addToast({ type: 'info', title: 'AI Hook Added', message: `Applied '${aiTone}' opening hook.` });
+      addToast({
+        type: 'info',
+        title: 'AI Hook Added',
+        message: `Applied '${aiTone}' opening hook.`,
+      });
       return;
     }
 
     if (mode === 'tighten') {
       setActiveEditorText(`${toneLead} ${firstSentence}. #rexora #launch`);
-      addToast({ type: 'info', title: 'Copy Tightened', message: 'Condensed draft into high-velocity punchy copy.' });
+      addToast({
+        type: 'info',
+        title: 'Copy Tightened',
+        message: 'Condensed draft into high-velocity punchy copy.',
+      });
       return;
     }
 
@@ -238,26 +273,35 @@ export const ContentStudioPage: React.FC = () => {
       if (existing?.customCaption || (firstComment.trim() && p === 'instagram')) {
         overridesWithComments[p] = {
           ...(existing || {}),
-          ...(p === 'instagram' && firstComment.trim() ? { firstComment: firstComment.trim() } : {}),
+          ...(p === 'instagram' && firstComment.trim()
+            ? { firstComment: firstComment.trim() }
+            : {}),
         };
       }
     }
-    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     const mediaRefs = attachedMedia
-      ? [isAuthenticated && uuidPattern.test(attachedMedia.id) ? attachedMedia.id : attachedMedia.url]
+      ? [
+          isAuthenticated && uuidPattern.test(attachedMedia.id)
+            ? attachedMedia.id
+            : attachedMedia.url,
+        ]
       : [];
 
     return {
       masterCaption: caption,
       platformOverrides: overridesWithComments,
-      mediaUrls: isAuthenticated && attachedMedia && !uuidPattern.test(attachedMedia.id) ? [] : mediaRefs,
+      mediaUrls:
+        isAuthenticated && attachedMedia && !uuidPattern.test(attachedMedia.id) ? [] : mediaRefs,
       thumbnailUrl: attachedMedia ? attachedMedia.thumbnailUrl : undefined,
       status,
       scheduledAt: status === 'draft' ? undefined : `${scheduleDate}T${scheduleTime}:00Z`,
       targetChannels: selectedPlatforms.map((p) => ({
         channelId: `chan_${p}_1`,
         platform: p,
-        handle: p === 'youtube' ? '@SummitHQ' : p === 'instagram' ? '@summitgear' : 'SummitApparelPage',
+        handle:
+          p === 'youtube' ? '@SummitHQ' : p === 'instagram' ? '@summitgear' : 'SummitApparelPage',
       })),
     };
   };
@@ -321,7 +365,10 @@ export const ContentStudioPage: React.FC = () => {
   return (
     <div ref={pageRef} className="space-y-6">
       {/* Top Header */}
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             Content Studio & Composer
@@ -331,12 +378,7 @@ export const ContentStudioPage: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleSaveDraft}
-            disabled={isSubmitting}
-          >
+          <Button variant="outline" size="sm" onClick={handleSaveDraft} disabled={isSubmitting}>
             Save Draft
           </Button>
           <Button
@@ -390,9 +432,21 @@ export const ContentStudioPage: React.FC = () => {
             <CardContent>
               <div className="flex flex-wrap gap-2.5">
                 {[
-                  { id: 'instagram' as SocialPlatform, label: 'Instagram @summitgear', badge: 'Reels & Feed' },
-                  { id: 'youtube' as SocialPlatform, label: 'YouTube @SummitHQ', badge: 'Shorts & Video' },
-                  { id: 'facebook' as SocialPlatform, label: 'Facebook SummitApparel', badge: 'Page Feed' },
+                  {
+                    id: 'instagram' as SocialPlatform,
+                    label: 'Instagram @summitgear',
+                    badge: 'Reels & Feed',
+                  },
+                  {
+                    id: 'youtube' as SocialPlatform,
+                    label: 'YouTube @SummitHQ',
+                    badge: 'Shorts & Video',
+                  },
+                  {
+                    id: 'facebook' as SocialPlatform,
+                    label: 'Facebook SummitApparel',
+                    badge: 'Page Feed',
+                  },
                 ].map((item) => {
                   const isSelected = selectedPlatforms.includes(item.id);
                   return (
@@ -426,7 +480,9 @@ export const ContentStudioPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <CardTitle className="text-sm font-semibold">
-                    {editorTab === 'master' ? 'Master Caption' : `${editorTab.toUpperCase()} Custom Variation`}
+                    {editorTab === 'master'
+                      ? 'Master Caption'
+                      : `${editorTab.toUpperCase()} Custom Variation`}
                   </CardTitle>
                   <CardDescription>
                     {editorTab === 'master'
@@ -499,7 +555,10 @@ export const ContentStudioPage: React.FC = () => {
                     >
                       <span>{p}</span>
                       {hasCustom && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Custom variation active" />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                          title="Custom variation active"
+                        />
                       )}
                     </button>
                   );
@@ -623,21 +682,46 @@ export const ContentStudioPage: React.FC = () => {
               {attachedMedia ? (
                 <div className="relative rounded-xl border border-border p-3 bg-surface-elevated flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <img
-                      src={attachedMedia.thumbnailUrl}
-                      alt={attachedMedia.title}
-                      className="w-16 h-16 rounded-lg object-cover border border-border shrink-0"
-                    />
+                    {attachedMedia.fileType === 'audio' ? (
+                      <div className="w-16 h-16 rounded-lg border border-primary/30 bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <Music className="w-6 h-6" />
+                      </div>
+                    ) : attachedMedia.fileType === 'video' &&
+                      (attachedMedia.thumbnailUrl === attachedMedia.url ||
+                        attachedMedia.url.startsWith('blob:')) ? (
+                      <video
+                        src={attachedMedia.url}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="w-16 h-16 rounded-lg object-cover border border-border shrink-0 bg-black"
+                      />
+                    ) : (
+                      <img
+                        src={attachedMedia.thumbnailUrl}
+                        alt={attachedMedia.title}
+                        className="w-16 h-16 rounded-lg object-cover border border-border shrink-0"
+                      />
+                    )}
                     <div>
                       <h4 className="text-xs font-semibold text-foreground truncate max-w-xs">
                         {attachedMedia.title}
                       </h4>
                       <p className="text-[11px] font-mono text-muted">
-                        {attachedMedia.aspectRatio} • {(attachedMedia.sizeBytes / 1000000).toFixed(1)} MB
+                        {attachedMedia.aspectRatio} •{' '}
+                        {(attachedMedia.sizeBytes / 1000000).toFixed(1)} MB
                       </p>
                       <Badge variant="outline" className="mt-1 text-[10px] font-mono">
                         {attachedMedia.fileType.toUpperCase()}
                       </Badge>
+                      {attachedMedia.fileType === 'audio' && (
+                        <audio
+                          src={attachedMedia.url}
+                          controls
+                          preload="metadata"
+                          className="mt-2 h-8 max-w-[240px]"
+                        />
+                      )}
                     </div>
                   </div>
                   <Button
@@ -656,7 +740,9 @@ export const ContentStudioPage: React.FC = () => {
                 >
                   <ImagePlus className="w-8 h-8 text-muted mx-auto mb-2" />
                   <p className="text-xs font-semibold text-foreground">No asset attached</p>
-                  <p className="text-[11px] text-muted">Click to select 4K photography or reels from Media Vault</p>
+                  <p className="text-[11px] text-muted">
+                    Click to select 4K photography or reels from Media Vault
+                  </p>
                 </div>
               )}
             </CardContent>
@@ -738,7 +824,7 @@ export const ContentStudioPage: React.FC = () => {
                       type="button"
                       onClick={() =>
                         setCaption((prev) =>
-                          prev.includes(pack.tags) ? prev : `${prev.trim()} ${pack.tags}`
+                          prev.includes(pack.tags) ? prev : `${prev.trim()} ${pack.tags}`,
                         )
                       }
                       className="px-2 py-0.5 rounded-md border border-border bg-surface-elevated text-muted hover:text-foreground text-[10px] font-mono"
@@ -794,12 +880,13 @@ export const ContentStudioPage: React.FC = () => {
             platform={activePreviewPlatform}
             caption={getEffectiveCaption(activePreviewPlatform)}
             mediaUrls={attachedMedia ? [attachedMedia.url] : []}
+            mediaType={attachedMedia?.fileType}
             accountHandle={
               activePreviewPlatform === 'youtube'
                 ? '@SummitHQ'
                 : activePreviewPlatform === 'instagram'
-                ? '@summitgear'
-                : 'SummitApparelPage'
+                  ? '@summitgear'
+                  : 'SummitApparelPage'
             }
             accountName={
               activePreviewPlatform === 'facebook' ? 'Summit Official Facebook' : 'Summit Agency'

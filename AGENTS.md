@@ -4,7 +4,7 @@
 **Project:** REXORA  
 **Engine:** GSD Core v1.20.1  
 **Reliability Runtime:** GRAVITAS (`https://github.com/udaysharmadev/Gravitas`) — Mandatory Golden Rule  
-**Operating System:** Windows  
+**Operating System:** Windows
 
 ---
 
@@ -15,7 +15,7 @@ Before modifying files or claiming completion in any Rexora task:
 
 1. **Ground Before Mutating:** Read the target file, its tests, and its callers first. Never act on assumed state.
 2. **Stay in Declared Scope:** Keep writes strictly inside the authorized write scope.
-3. **Completion Needs Fresh Evidence:** A criterion is only complete when real validators (`tsc`, `eslint`, tests, Playwright, `doctor.py`, live HTTP checks) pass *after* the final relevant edit and the exact output was observed in the current session.
+3. **Completion Needs Fresh Evidence:** A criterion is only complete when real validators (`tsc`, `eslint`, tests, Playwright, `doctor.py`, live HTTP checks) pass _after_ the final relevant edit and the exact output was observed in the current session.
 4. **Never Exact-Retry a Failure:** Change diagnosis, context, or strategy before retrying a failed command.
 5. **Preserve Constraints & Attribution:** Inspect open-source licenses (`OPEN_SOURCE_LICENSE_AUDIT.md`) before reusing code; preserve attribution notices.
 6. **Transparent Verification Reporting:** Explicitly mark anything unverified or blocked rather than extrapolating or repeating stale reports.
@@ -65,6 +65,7 @@ The following 20 rules govern all Rexora engineering conversations, subagents, a
 ## 3. Skill Activation Protocol
 
 When executing tasks, activate skills progressively as defined in [AGENT_SKILL_POLICY.md](./AGENT_SKILL_POLICY.md):
+
 - **UI Design Tasks:** Query `ui-ux-pro-max` via `.agents/skills/ui-ux-pro-max/scripts/search.py` for design systems and tokens.
 - **UI Review Tasks:** Audit output against `web-design-guidelines` and `accessibility`.
 - **Motion Tasks:** Verify spring curves and timings against `review-animations`.
@@ -102,4 +103,3 @@ Rexora includes workspace-level MCP wiring ([.mcp.json](./.mcp.json) and [.curso
   - `npm run council -- "Review Phase C media persistence architecture"`
   - `node scripts/ai-council.mjs --opencode "Inspect server/src/routes/mediaRoutes.ts"`
 - **Local Dev Backend Opt-in (`server/src/services/aiAssistantService.ts`):** When `OFM_BASE_URL` and `OFM_API_KEY` are explicitly configured in local `server/.env`, `/api/v1/ai/free-agent` tries local OFM (`ofm_local_live`) before falling back to Kilo's anonymous gateway (`kilo_free_live`) and offline heuristics (`free_agent_fallback`). Unconfigured production builds never call `127.0.0.1`.
-

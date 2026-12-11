@@ -26,15 +26,19 @@ export class MediaService {
     accessToken?: string;
   }): Promise<MediaAssetRecord> {
     if (params.storagePath.includes('..') || params.storagePath.includes('\\')) {
-      throw new BadRequestError('Invalid storage path format: Directory traversal sequences are disallowed.');
+      throw new BadRequestError(
+        'Invalid storage path format: Directory traversal sequences are disallowed.',
+      );
     }
 
     const expectedPattern = new RegExp(
       `^workspaces/${params.workspaceId}/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\\.[a-z0-9]+$`,
-      'i'
+      'i',
     );
     if (!expectedPattern.test(params.storagePath)) {
-      throw new ForbiddenError('Storage path does not belong to the authorized workspace namespace.');
+      throw new ForbiddenError(
+        'Storage path does not belong to the authorized workspace namespace.',
+      );
     }
 
     const mediaType = supabaseStorage.validateFileParams(params.mimeType, params.fileSizeBytes);
@@ -52,7 +56,7 @@ export class MediaService {
         mediaType,
         uploaderId: params.uploaderId,
       },
-      params.accessToken
+      params.accessToken,
     );
 
     const signed = await supabaseStorage.createSignedReadUrls([created.storagePath]);
@@ -88,13 +92,21 @@ export class MediaService {
       throw new NotFoundError(`Media asset '${params.mediaId}' was not found in this workspace.`);
     }
 
-    if (params.actorRole !== 'owner' && params.actorRole !== 'admin' && asset.uploaderId !== params.actorId) {
-      throw new ForbiddenError('Only Workspace Owners, Admins, or the asset uploader can delete this media.');
+    if (
+      params.actorRole !== 'owner' &&
+      params.actorRole !== 'admin' &&
+      asset.uploaderId !== params.actorId
+    ) {
+      throw new ForbiddenError(
+        'Only Workspace Owners, Admins, or the asset uploader can delete this media.',
+      );
     }
 
     const deleted = await repo.delete(params.mediaId, params.workspaceId, params.accessToken);
     if (!deleted) {
-      throw new NotFoundError(`Media asset '${params.mediaId}' was not found or could not be deleted.`);
+      throw new NotFoundError(
+        `Media asset '${params.mediaId}' was not found or could not be deleted.`,
+      );
     }
     await supabaseStorage.deleteObject(asset.storagePath);
   }

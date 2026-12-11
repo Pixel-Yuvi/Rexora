@@ -52,7 +52,8 @@ export class JobReaper {
             post.status = 'FAILED';
             post.leaseExpiresAt = undefined;
             post.claimedByWorker = undefined;
-            post.lastError = 'Publication failed: Timed out after 3 worker attempts without platform response.';
+            post.lastError =
+              'Publication failed: Timed out after 3 worker attempts without platform response.';
             post.updatedAt = new Date().toISOString();
             failedCount++;
             logger.error('Stale publishing post exceeded retry limit, marked FAILED', {
@@ -70,7 +71,9 @@ export class JobReaper {
    * Durable Postgres reaper for PRODUCTION serverless/cron ticks; falls back cleanly to
    * in-memory sandbox when Supabase is not configured.
    */
-  public async reapStalePublishingJobsAsync(supabaseClient?: ReaperSupabaseLike): Promise<ReaperResult> {
+  public async reapStalePublishingJobsAsync(
+    supabaseClient?: ReaperSupabaseLike,
+  ): Promise<ReaperResult> {
     const useSupabase = Boolean(supabaseClient) || isSupabaseConfigured();
     if (!useSupabase) {
       return this.reapStalePublishingJobs();
@@ -78,9 +81,12 @@ export class JobReaper {
 
     if (
       !supabaseClient &&
-      (!env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY === 'mock-service-role-key-development')
+      (!env.SUPABASE_SERVICE_ROLE_KEY ||
+        env.SUPABASE_SERVICE_ROLE_KEY === 'mock-service-role-key-development')
     ) {
-      throw new Error('Invalid scheduler configuration: SUPABASE_SERVICE_ROLE_KEY is required to reap Supabase jobs.');
+      throw new Error(
+        'Invalid scheduler configuration: SUPABASE_SERVICE_ROLE_KEY is required to reap Supabase jobs.',
+      );
     }
 
     const client = supabaseClient || getSupabaseAdmin();
@@ -93,7 +99,9 @@ export class JobReaper {
       .lt('updated_at', cutoffIso);
 
     if (error) {
-      throw new Error(`Failed to query stale publishing jobs: ${error.message || JSON.stringify(error)}`);
+      throw new Error(
+        `Failed to query stale publishing jobs: ${error.message || JSON.stringify(error)}`,
+      );
     }
 
     let recoveredCount = 0;

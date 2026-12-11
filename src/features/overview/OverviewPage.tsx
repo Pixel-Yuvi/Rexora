@@ -26,14 +26,7 @@ import {
 } from 'lucide-react';
 import { AnimatedTabs } from '@/components/ui/MotionPrimitives';
 import { AnimeCounter, OrbitalPulseBadge, useAnimeStagger } from '@/lib/motion';
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 export const OverviewPage: React.FC = () => {
   const { openDrawer } = useDrawer();
@@ -75,7 +68,13 @@ export const OverviewPage: React.FC = () => {
 
   const upcomingPosts = posts.filter((p) => p.status === 'scheduled').slice(0, 4);
 
-  const rangeFactor = isAuthenticated ? 1 : timeRange === '7d' ? 1 : timeRange === '30d' ? 1.18 : 1.36;
+  const rangeFactor = isAuthenticated
+    ? 1
+    : timeRange === '7d'
+      ? 1
+      : timeRange === '30d'
+        ? 1.18
+        : 1.36;
   const growthData = analytics.growthHistory.map((pt) => ({
     ...pt,
     youtube: Math.round(pt.youtube * rangeFactor),
@@ -133,7 +132,10 @@ export const OverviewPage: React.FC = () => {
   return (
     <div ref={pageRef} className="space-y-6">
       {/* Header Row — Clear Hierarchy + Primary Action */}
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+      >
         <div className="flex items-center gap-3">
           <OrbitalPulseBadge className="w-8 h-8 hidden sm:block shrink-0" />
           <div>
@@ -232,7 +234,9 @@ export const OverviewPage: React.FC = () => {
               {isAuthenticated ? 'SYNCED' : `+${analytics.averageEngagementRate.changePercent}%`}
             </span>
           </div>
-          <div className="text-xs text-muted">{analytics.totalEngagement.value} total interactions</div>
+          <div className="text-xs text-muted">
+            {analytics.totalEngagement.value} total interactions
+          </div>
         </div>
 
         <div className="p-4 sm:p-5 space-y-1">
@@ -249,8 +253,8 @@ export const OverviewPage: React.FC = () => {
             {channels.length === 0
               ? 'No channels connected yet'
               : channels.length - activeChannelsCount > 0
-              ? `${channels.length - activeChannelsCount} channel needs attention`
-              : 'All OAuth tokens healthy'}
+                ? `${channels.length - activeChannelsCount} channel needs attention`
+                : 'All OAuth tokens healthy'}
           </div>
         </div>
       </section>
@@ -294,7 +298,13 @@ export const OverviewPage: React.FC = () => {
                       <stop offset="95%" stopColor="#58877C" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="date" stroke="#9EA6B3" fontSize={11} fontFamily="monospace" tickLine={false} />
+                  <XAxis
+                    dataKey="date"
+                    stroke="#9EA6B3"
+                    fontSize={11}
+                    fontFamily="monospace"
+                    tickLine={false}
+                  />
                   <YAxis
                     stroke="#9EA6B3"
                     fontSize={11}
@@ -348,7 +358,10 @@ export const OverviewPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border/60 text-xs font-mono">
               {channelShares.map((item) => (
                 <div key={item.name} className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: item.color }}
+                  />
                   <span className="text-muted">{item.name}</span>
                   <span className="text-foreground font-semibold tabular-nums">
                     {(item.value / 1000).toFixed(1)}k (
@@ -384,7 +397,9 @@ export const OverviewPage: React.FC = () => {
           <CardContent className="pt-0 flex-1 flex flex-col justify-between divide-y divide-border/70">
             <div className="divide-y divide-border/70">
               {upcomingPosts.length === 0 ? (
-                <p className="text-xs text-muted font-mono py-8 text-center">Queue is currently clear.</p>
+                <p className="text-xs text-muted font-mono py-8 text-center">
+                  Queue is currently clear.
+                </p>
               ) : (
                 upcomingPosts.map((post) => (
                   <button
@@ -401,7 +416,11 @@ export const OverviewPage: React.FC = () => {
                             variant="outline"
                             className="text-[11px] font-mono px-1.5 py-0 border-border text-muted"
                           >
-                            {c.platform === 'youtube' ? 'YT' : c.platform === 'instagram' ? 'IG' : 'FB'}
+                            {c.platform === 'youtube'
+                              ? 'YT'
+                              : c.platform === 'instagram'
+                                ? 'IG'
+                                : 'FB'}
                           </Badge>
                         ))}
                       </div>
@@ -462,7 +481,8 @@ export const OverviewPage: React.FC = () => {
           <CardContent className="pt-0 divide-y divide-border/70">
             {channels.length === 0 ? (
               <p className="text-xs text-muted font-mono py-8 text-center">
-                No channels linked. Visit Connected Accounts to connect YouTube, Instagram, or Facebook.
+                No channels linked. Visit Connected Accounts to connect YouTube, Instagram, or
+                Facebook.
               </p>
             ) : (
               channels.map((chan) => (
@@ -480,7 +500,9 @@ export const OverviewPage: React.FC = () => {
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="text-[13px] font-semibold text-foreground truncate">{chan.handle}</div>
+                      <div className="text-[13px] font-semibold text-foreground truncate">
+                        {chan.handle}
+                      </div>
                       <div className="text-xs font-mono text-muted tabular-nums">
                         {chan.followersCount.toLocaleString()} followers
                       </div>
@@ -519,7 +541,9 @@ export const OverviewPage: React.FC = () => {
           </CardHeader>
           <CardContent className="pt-0 divide-y divide-border/70">
             {activity.length === 0 ? (
-              <p className="text-xs text-muted font-mono py-8 text-center">No recent audit events recorded.</p>
+              <p className="text-xs text-muted font-mono py-8 text-center">
+                No recent audit events recorded.
+              </p>
             ) : (
               activity.slice(0, 5).map((act) => (
                 <div key={act.id} className="py-3 flex items-start gap-3 text-xs">

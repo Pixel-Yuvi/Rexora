@@ -36,7 +36,9 @@ export async function getReadiness(_req: Request, res: Response): Promise<void> 
 
   try {
     const supabase = getSupabaseAdmin();
-    const { error } = await supabase.from('workspaces').select('id', { count: 'exact', head: true });
+    const { error } = await supabase
+      .from('workspaces')
+      .select('id', { count: 'exact', head: true });
     if (error) {
       res.status(503).json({
         status: 'degraded',

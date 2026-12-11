@@ -9,21 +9,21 @@ router.get(
   '/posts/:postId/comments',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
-  (req, res, next) => commentController.list(req, res, next)
+  (req, res, next) => commentController.list(req, res, next),
 );
 
 router.post(
   '/posts/:postId/comments',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor']),
-  (req, res, next) => commentController.create(req, res, next)
+  (req, res, next) => commentController.create(req, res, next),
 );
 
 router.delete(
   '/posts/:postId/comments/:commentId',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor']),
-  (req, res, next) => commentController.delete(req, res, next)
+  (req, res, next) => commentController.delete(req, res, next),
 );
 
 export default router;

@@ -8,7 +8,7 @@ export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivEl
     <div
       className={cn(
         'relative overflow-hidden rounded-md bg-surface-elevated animate-pulse-subtle',
-        className
+        className,
       )}
       {...props}
     >

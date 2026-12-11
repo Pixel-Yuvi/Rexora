@@ -48,7 +48,10 @@ export class HttpError extends Error {
 }
 
 export class BadRequestError extends HttpError {
-  constructor(detail: string, errors?: Record<string, string[]> | Array<{ field: string; message: string }>) {
+  constructor(
+    detail: string,
+    errors?: Record<string, string[]> | Array<{ field: string; message: string }>,
+  ) {
     super({
       status: 400,
       title: 'Bad Request',

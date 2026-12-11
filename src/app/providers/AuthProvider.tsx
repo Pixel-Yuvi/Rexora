@@ -48,7 +48,8 @@ const SANDBOX_USER: AuthUser = {
   id: '11111111-1111-1111-1111-111111111111',
   email: 'yuvraj@rexora.io',
   fullName: 'Yuvraj Verma (Sandbox)',
-  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
+  avatarUrl:
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
   provider: 'email',
 };
 
@@ -99,7 +100,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const bootstrapSession = async () => {
       // Purge any legacy forged localStorage token if left behind
-      if (typeof window !== 'undefined' && localStorage.getItem('rexora_access_token') === 'demo-token-active-session') {
+      if (
+        typeof window !== 'undefined' &&
+        localStorage.getItem('rexora_access_token') === 'demo-token-active-session'
+      ) {
         authService.clearClientState();
       }
 
@@ -159,7 +163,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signUp = async (email: string, password: string, fullName: string): Promise<AuthSession> => {
+  const signUp = async (
+    email: string,
+    password: string,
+    fullName: string,
+  ): Promise<AuthSession> => {
     setIsLoading(true);
     try {
       const session = await authService.signUp(email, password, fullName);
@@ -222,7 +230,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsLoading(false);
       }
     },
-    [applySession]
+    [applySession],
   );
 
   const completeSupabaseSession = useCallback(
@@ -236,7 +244,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsLoading(false);
       }
     },
-    [applySession]
+    [applySession],
   );
 
   const enterDemoSandbox = () => {
@@ -272,7 +280,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (membership.role === 'owner') return true;
       return Boolean(membership.permissions?.[capability]);
     },
-    [authMode, membership]
+    [authMode, membership],
   );
 
   const isOwnerOrAdmin =

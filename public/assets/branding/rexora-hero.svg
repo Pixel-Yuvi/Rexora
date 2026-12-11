@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#05080B"/>
+      <stop offset="55%" stop-color="#0A1318"/>
+      <stop offset="100%" stop-color="#060A0F"/>
+    </linearGradient>
+    <radialGradient id="tealGlow" cx="78%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#23C7AD" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#10B981" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#05080B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crimsonGlow" cx="14%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#DC2626" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#05080B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DC2626" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#23C7AD" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#23C7AD"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-opacity="0.32" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Base Surface + Bento Grid -->
+  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#grid)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#tealGlow)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#crimsonGlow)"/>
+  <rect x="1" y="1" width="1198" height="358" rx="23" stroke="url(#borderGrad)" stroke-opacity="0.7" stroke-width="1.5"/>
+
+  <!-- Rexora Crest Container -->
+  <rect x="56" y="74" width="144" height="144" rx="34" fill="#DC2626"/>
+  <rect x="56.75" y="74.75" width="142.5" height="142.5" rx="33.25" stroke="#FCA5A5" stroke-opacity="0.35" stroke-width="1.5"/>
+  <g transform="translate(76, 94) scale(0.13)" fill="#FFFFFF">
+    <path d="M120 180 C80 60 160 0 160 0 C160 0 190 80 280 110 L720 110 L580 250 L340 250 C240 250 180 210 120 180 Z"/>
+    <path d="M540 0 C540 0 580 70 630 100 L560 100 C520 70 485 0 540 0 Z"/>
+    <path d="M380 270 L160 520 L40 520 L270 270 Z"/>
+    <path d="M420 270 L780 270 L480 570 L720 810 L520 810 L320 610 L440 490 L400 450 L310 540 L190 420 L420 270 Z"/>
+    <path d="M340 570 L510 740 L710 740 L530 560 Z"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="232" y="128" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="6" fill="#F8FAFC">REXORA</text>
+  <circle cx="578" cy="96" r="8" fill="#23C7AD"/>
+  <text x="234" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600" fill="#CBD5E1">Sovereign Dark Bento Social Operations &amp; Local Creative Studio</text>
+  <text x="234" y="204" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#94A3B8">Multi-Tenant Publishing • WebCodecs MIT Clipper • Web Audio Voice Studio • Supabase RLS • AI Council</text>
+
+  <!-- Feature Pills -->
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="600">
+    <rect x="56" y="256" width="146" height="34" rx="10" fill="#0F172A" stroke="#23C7AD" stroke-opacity="0.5"/>
+    <text x="129" y="277" text-anchor="middle" fill="#5EEAD4">NEXT.JS 15 SSR</text>
+
+    <rect x="216" y="256" width="168" height="34" rx="10" fill="#0F172A" stroke="#23C7AD" stroke-opacity="0.5"/>
+    <text x="300" y="277" text-anchor="middle" fill="#5EEAD4">WEBCODECS + MUXER</text>
+
+    <rect x="398" y="256" width="166" height="34" rx="10" fill="#0F172A" stroke="#23C7AD" stroke-opacity="0.5"/>
+    <text x="481" y="277" text-anchor="middle" fill="#5EEAD4">VOICE STUDIO DSP</text>
+
+    <rect x="578" y="256" width="160" height="34" rx="10" fill="#0F172A" stroke="#23C7AD" stroke-opacity="0.5"/>
+    <text x="658" y="277" text-anchor="middle" fill="#5EEAD4">SUPABASE + RLS</text>
+
+    <rect x="752" y="256" width="172" height="34" rx="10" fill="#0F172A" stroke="#23C7AD" stroke-opacity="0.5"/>
+    <text x="838" y="277" text-anchor="middle" fill="#5EEAD4">ZERO GPL BINARIES</text>
+  </g>
+
+  <!-- Right Side Audio Waveform / Bento Visual Accent -->
+  <g transform="translate(965, 84)">
+    <rect width="180" height="206" rx="16" fill="#0B1217" fill-opacity="0.9" stroke="#1E293B" stroke-width="1.2"/>
+    <circle cx="22" cy="22" r="4" fill="#EF4444"/>
+    <circle cx="36" cy="22" r="4" fill="#F59E0B"/>
+    <circle cx="50" cy="22" r="4" fill="#10B981"/>
+    <text x="162" y="26" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="#23C7AD">9:16 + WAV</text>
+    <!-- Live Vector Waveform Bars -->
+    <rect x="20"  y="108" width="8" height="44" rx="4" fill="url(#waveGrad)" opacity="0.7"/>
+    <rect x="34"  y="78"  width="8" height="74" rx="4" fill="url(#waveGrad)" opacity="0.85"/>
+    <rect x="48"  y="56"  width="8" height="96" rx="4" fill="url(#waveGrad)"/>
+    <rect x="62"  y="92"  width="8" height="60" rx="4" fill="url(#waveGrad)" opacity="0.75"/>
+    <rect x="76"  y="68"  width="8" height="84" rx="4" fill="url(#waveGrad)" opacity="0.95"/>
+    <rect x="90"  y="46"  width="8" height="106" rx="4" fill="url(#waveGrad)"/>
+    <rect x="104" y="84"  width="8" height="68" rx="4" fill="url(#waveGrad)" opacity="0.8"/>
+    <rect x="118" y="64"  width="8" height="88" rx="4" fill="url(#waveGrad)" opacity="0.9"/>
+    <rect x="132" y="96"  width="8" height="56" rx="4" fill="url(#waveGrad)" opacity="0.7"/>
+    <rect x="146" y="76"  width="8" height="76" rx="4" fill="url(#waveGrad)" opacity="0.85"/>
+    <rect x="20" y="168" width="140" height="20" rx="6" fill="#111C22" stroke="#23C7AD" stroke-opacity="0.35"/>
+    <text x="90" y="182" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#E2E8F0">62 E2E • 93 JEST</text>
+  </g>
+</svg>

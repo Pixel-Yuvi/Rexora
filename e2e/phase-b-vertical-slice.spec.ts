@@ -1,14 +1,18 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workflow', () => {
-  test('Unauthenticated visitors are redirected away from protected workspace routes to /login cleanly', async ({ page }) => {
+  test('Unauthenticated visitors are redirected away from protected workspace routes to /login cleanly', async ({
+    page,
+  }) => {
     await page.goto('/app/summit-agency/posts', { waitUntil: 'domcontentloaded' });
     await page.waitForURL(/\/login/, { timeout: 10000 });
     await expect(page.getByRole('heading', { name: /Command Deck Access/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Forgot password\?/i })).toBeVisible();
   });
 
-  test('Backend readiness endpoint fails closed (503) in Next production runtime without live Supabase credentials', async ({ request }) => {
+  test('Backend readiness endpoint fails closed (503) in Next production runtime without live Supabase credentials', async ({
+    request,
+  }) => {
     const res = await request.get('/api/ready');
     // Unless live SUPABASE_URL is explicitly supplied in Playwright env, readiness must fail closed 503
     if (!process.env.SUPABASE_URL || process.env.SUPABASE_URL.includes('mock-supabase')) {
@@ -21,7 +25,9 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
     }
   });
 
-  test('Authenticated user creates workspace, saves draft, reloads page, edits post, views in Posts & Calendar, and sees real 403/500 errors without fake success', async ({ page }) => {
+  test('Authenticated user creates workspace, saves draft, reloads page, edits post, views in Posts & Calendar, and sees real 403/500 errors without fake success', async ({
+    page,
+  }) => {
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -120,17 +126,25 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
                     workspaceSlug: 'summit-agency',
                     role: 'owner',
                     status: 'approved',
-                    permissions: { publish_posts: true, approve_content: true, admin_control: true },
+                    permissions: {
+                      publish_posts: true,
+                      approve_content: true,
+                      admin_control: true,
+                    },
                   },
                 }
-              : { authenticated: false, user: null, accessStatus: 'approved', membership: null }
+              : { authenticated: false, user: null, accessStatus: 'approved', membership: null },
           ),
         });
       }
 
       if (p === '/api/v1/auth/me' && m === 'GET') {
         if (!authenticated) {
-          return route.fulfill({ status: 401, contentType: 'application/problem+json', body: JSON.stringify({ detail: 'Unauthorized' }) });
+          return route.fulfill({
+            status: 401,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({ detail: 'Unauthorized' }),
+          });
         }
         return route.fulfill({
           status: 200,
@@ -151,11 +165,19 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
       }
 
       if (p === '/api/v1/auth/refresh' && m === 'POST') {
-        return route.fulfill({ status: 401, contentType: 'application/problem+json', body: JSON.stringify({ detail: 'No refresh' }) });
+        return route.fulfill({
+          status: 401,
+          contentType: 'application/problem+json',
+          body: JSON.stringify({ detail: 'No refresh' }),
+        });
       }
 
       if (p === '/api/v1/workspaces' && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: wsList }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: wsList }),
+        });
       }
 
       if (p === '/api/v1/workspaces' && m === 'POST') {
@@ -170,7 +192,11 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
           updatedAt: new Date().toISOString(),
         };
         wsList.push(created);
-        return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ data: created }) });
+        return route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: created }),
+        });
       }
 
       if (p === '/api/v1/posts' && m === 'GET') {
@@ -219,46 +245,88 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
           updatedAt: now,
         };
         postsDb.unshift(created);
-        return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ data: created }) });
+        return route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: created }),
+        });
       }
 
       if (p.startsWith('/api/v1/posts/') && m === 'GET') {
         const id = p.split('/').pop()!;
         const found = postsDb.find((item) => item.id === id);
         if (!found) {
-          return route.fulfill({ status: 404, contentType: 'application/problem+json', body: JSON.stringify({ detail: 'Not found' }) });
+          return route.fulfill({
+            status: 404,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({ detail: 'Not found' }),
+          });
         }
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: found }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: found }),
+        });
       }
 
       if (p.startsWith('/api/v1/posts/') && m === 'PATCH') {
         const id = p.split('/').pop()!;
         const found = postsDb.find((item) => item.id === id);
         if (!found) {
-          return route.fulfill({ status: 404, contentType: 'application/problem+json', body: JSON.stringify({ detail: 'Not found' }) });
+          return route.fulfill({
+            status: 404,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({ detail: 'Not found' }),
+          });
         }
         const body = req.postDataJSON() as Record<string, unknown>;
         Object.assign(found, body, { updatedAt: new Date().toISOString() });
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: found }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: found }),
+        });
       }
 
       if (p === '/api/v1/notifications' && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [], unreadCount: 0 }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: [], unreadCount: 0 }),
+        });
       }
 
       if (p.startsWith('/api/v1/workspaces/') && p.endsWith('/admin/overview') && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { pendingRequests: [], members: [] } }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: { pendingRequests: [], members: [] } }),
+        });
       }
 
       if (p.startsWith('/api/v1/workspaces/') && p.endsWith('/settings') && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { defaultTimezone: 'Asia/Kolkata', requireApproval: true, brandVoice: '' } }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            data: { defaultTimezone: 'Asia/Kolkata', requireApproval: true, brandVoice: '' },
+          }),
+        });
       }
 
       if (p === '/api/v1/channels' && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: [] }),
+        });
       }
 
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
     });
 
     // 1. Authenticate cleanly via Login form (no sandbox)
@@ -279,7 +347,7 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
     await textarea.fill('TRIGGER_403 unauthorized write check');
     await page.getByRole('button', { name: /Save Draft/i }).click();
     await expect(
-      page.getByRole('alert').filter({ hasText: 'Cross-workspace write denied' })
+      page.getByRole('alert').filter({ hasText: 'Cross-workspace write denied' }),
     ).toBeVisible();
 
     // 3. Create real draft & save to backend API
@@ -308,7 +376,7 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
     await expect(page.getByText(/Phase B Updated Scheduled/i)).toBeVisible();
 
     const unexpectedErrors = consoleErrors.filter(
-      (msg) => !msg.includes('status of 403 (Forbidden)')
+      (msg) => !msg.includes('status of 403 (Forbidden)'),
     );
     expect(unexpectedErrors).toEqual([]);
   });

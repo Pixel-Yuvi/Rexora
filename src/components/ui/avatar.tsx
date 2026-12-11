@@ -32,7 +32,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       className={cn(
         'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-elevated border border-border font-semibold text-foreground select-none',
         sizes[size],
-        className
+        className,
       )}
       {...props}
     >

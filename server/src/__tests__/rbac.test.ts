@@ -40,7 +40,9 @@ describe('RBAC & Multi-Tenant Workspace Guard Verification', () => {
     expect(res.headers['content-type']).toContain('application/problem+json');
     expect(res.body.status).toBe(403);
     expect(res.body.title).toBe('Forbidden');
-    expect(res.body.detail).toContain("Insufficient permissions. Action requires one of: [owner, admin, editor], but your role is 'viewer'");
+    expect(res.body.detail).toContain(
+      "Insufficient permissions. Action requires one of: [owner, admin, editor], but your role is 'viewer'",
+    );
   });
 
   it('Allows owner to create post (201 Created)', async () => {

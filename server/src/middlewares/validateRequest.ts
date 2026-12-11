@@ -3,9 +3,9 @@ import { ZodSchema, ZodError } from 'zod';
 import { ValidationError } from '../utils/problemDetails.js';
 
 interface RequestValidationSchemas {
-  body?: ZodSchema;
-  query?: ZodSchema;
-  params?: ZodSchema;
+  body?: ZodSchema<any>;
+  query?: ZodSchema<any>;
+  params?: ZodSchema<any>;
 }
 
 export function validateRequest(schemas: RequestValidationSchemas) {
@@ -23,7 +23,7 @@ export function validateRequest(schemas: RequestValidationSchemas) {
       next();
     } catch (error) {
       if (error instanceof ZodError) {
-        const errors = error.errors.map((err) => ({
+        const errors = error.issues.map((err) => ({
           field: err.path.join('.'),
           message: err.message,
         }));

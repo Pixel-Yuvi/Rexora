@@ -11,23 +11,24 @@ import { Modal } from '@/components/ui/modal';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useToast } from '@/components/ui/toast';
 import type { MediaAsset } from '@/mocks';
-import {
-  UploadCloud,
-  Search,
-  Grid,
-  List,
-  Eye,
-  Trash2,
-  Film,
-} from 'lucide-react';
+import { UploadCloud, Search, Grid, List, Eye, Trash2, Film, Volume2 } from 'lucide-react';
 
 export const MediaLibraryPage: React.FC = () => {
-  const { media, isAuthenticated, isLoading, error, refreshMedia, uploadFile, uploadDemoMedia, deleteMedia } = useWorkspaceMedia();
+  const {
+    media,
+    isAuthenticated,
+    isLoading,
+    error,
+    refreshMedia,
+    uploadFile,
+    uploadDemoMedia,
+    deleteMedia,
+  } = useWorkspaceMedia();
   const { addToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [viewLayout, setViewLayout] = useState<'grid' | 'list'>('grid');
-  const [filterType, setFilterType] = useState<'all' | 'image' | 'video'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'image' | 'video' | 'audio'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [inspectAsset, setInspectAsset] = useState<MediaAsset | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -135,13 +136,17 @@ export const MediaLibraryPage: React.FC = () => {
   return (
     <div ref={pageRef} className="space-y-6">
       {/* Top Banner & Upload Simulator */}
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Media Vault & Asset Gallery
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
-            Cloud repository for 4K photography, vertical reels, and brand vectors ({media.length} assets)
+            Cloud repository for 4K photography, vertical reels, and brand vectors ({media.length}{' '}
+            assets)
           </p>
         </div>
 
@@ -149,7 +154,7 @@ export const MediaLibraryPage: React.FC = () => {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,audio/wav,audio/webm,audio/mpeg,audio/mp4,audio/ogg,application/pdf"
             className="hidden"
             onChange={handleFileChange}
           />
@@ -163,14 +168,17 @@ export const MediaLibraryPage: React.FC = () => {
             {isUploading
               ? `Uploading (${uploadProgress}%)...`
               : isAuthenticated
-              ? 'Upload Asset'
-              : 'Simulate Upload Asset'}
+                ? 'Upload Asset'
+                : 'Simulate Upload Asset'}
           </Button>
         </div>
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2">
+        <div
+          role="alert"
+          className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2"
+        >
           <span>{error}</span>
           <Button size="sm" variant="outline" onClick={refreshMedia} className="text-xs">
             Retry
@@ -235,7 +243,7 @@ export const MediaLibraryPage: React.FC = () => {
           </div>
 
           <div className="flex items-center bg-surface-elevated p-1 rounded-lg border border-border">
-            {(['all', 'image', 'video'] as const).map((t) => (
+            {(['all', 'image', 'video', 'audio'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setFilterType(t)}
@@ -256,7 +264,9 @@ export const MediaLibraryPage: React.FC = () => {
           <button
             onClick={() => setViewLayout('grid')}
             className={`p-1.5 rounded transition-colors ${
-              viewLayout === 'grid' ? 'bg-primary text-primary-foreground' : 'text-muted hover:text-foreground'
+              viewLayout === 'grid'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted hover:text-foreground'
             }`}
             title="Grid View"
           >
@@ -265,7 +275,9 @@ export const MediaLibraryPage: React.FC = () => {
           <button
             onClick={() => setViewLayout('list')}
             className={`p-1.5 rounded transition-colors ${
-              viewLayout === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted hover:text-foreground'
+              viewLayout === 'list'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted hover:text-foreground'
             }`}
             title="List View"
           >
@@ -283,7 +295,11 @@ export const MediaLibraryPage: React.FC = () => {
         <EmptyState
           title="No assets found"
           description="No media assets match your query. Upload new photography or reels to get started."
-          action={<Button size="sm" onClick={handleUploadTrigger}>Upload First Asset</Button>}
+          action={
+            <Button size="sm" onClick={handleUploadTrigger}>
+              Upload First Asset
+            </Button>
+          }
         />
       ) : viewLayout === 'grid' ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -296,7 +312,13 @@ export const MediaLibraryPage: React.FC = () => {
                 className="relative aspect-square overflow-hidden bg-surface-elevated cursor-pointer"
                 onClick={() => setInspectAsset(item)}
               >
-                {item.fileType === 'video' && (!item.thumbnailUrl || item.thumbnailUrl === item.url) ? (
+                {item.fileType === 'audio' ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-surface-elevated to-surface p-3">
+                    <Volume2 className="w-9 h-9 text-primary" />
+                    <span className="text-[10px] font-mono text-primary/80">STUDIO AUDIO</span>
+                  </div>
+                ) : item.fileType === 'video' &&
+                  (!item.thumbnailUrl || item.thumbnailUrl === item.url) ? (
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-surface-elevated to-surface">
                     <Film className="w-10 h-10 text-primary/70" />
                   </div>
@@ -308,11 +330,17 @@ export const MediaLibraryPage: React.FC = () => {
                   />
                 )}
                 <div className="absolute top-2 left-2 flex items-center gap-1">
-                  <Badge variant="outline" className="bg-black/60 backdrop-blur-xs text-[10px] font-mono px-1.5 py-0 border-white/20">
+                  <Badge
+                    variant="outline"
+                    className="bg-black/60 backdrop-blur-xs text-[10px] font-mono px-1.5 py-0 border-white/20"
+                  >
                     {item.aspectRatio}
                   </Badge>
                   {item.fileType === 'video' && (
-                    <Badge variant="outline" className="bg-red-500/80 text-white text-[10px] font-mono px-1.5 py-0 border-0 flex items-center gap-1">
+                    <Badge
+                      variant="outline"
+                      className="bg-red-500/80 text-white text-[10px] font-mono px-1.5 py-0 border-0 flex items-center gap-1"
+                    >
                       <Film className="w-2.5 h-2.5" /> {item.durationSeconds}s
                     </Badge>
                   )}
@@ -345,7 +373,9 @@ export const MediaLibraryPage: React.FC = () => {
 
                 <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[10px] font-mono">
                   <span className="text-muted">
-                    {item.usedInPostIds.length > 0 ? `Used in ${item.usedInPostIds.length} posts` : 'Unused'}
+                    {item.usedInPostIds.length > 0
+                      ? `Used in ${item.usedInPostIds.length} posts`
+                      : 'Unused'}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
@@ -375,7 +405,15 @@ export const MediaLibraryPage: React.FC = () => {
                 className="p-3 flex items-center justify-between gap-4 hover:bg-surface-elevated/40 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  {item.fileType === 'video' && (!item.thumbnailUrl || item.thumbnailUrl === item.url) ? (
+                  {item.fileType === 'audio' ? (
+                    <div
+                      onClick={() => setInspectAsset(item)}
+                      className="w-12 h-12 rounded-lg border border-border shrink-0 cursor-pointer flex items-center justify-center bg-surface-elevated"
+                    >
+                      <Volume2 className="w-5 h-5 text-primary" />
+                    </div>
+                  ) : item.fileType === 'video' &&
+                    (!item.thumbnailUrl || item.thumbnailUrl === item.url) ? (
                     <div
                       onClick={() => setInspectAsset(item)}
                       className="w-12 h-12 rounded-lg border border-border shrink-0 cursor-pointer flex items-center justify-center bg-surface-elevated"
@@ -398,16 +436,24 @@ export const MediaLibraryPage: React.FC = () => {
                       {item.title}
                     </h4>
                     <p className="text-[10px] font-mono text-muted">
-                      {item.filename} • {(item.sizeBytes / 1000000).toFixed(1)} MB • {item.width}×{item.height} • Aspect: {item.aspectRatio}
+                      {item.filename} • {(item.sizeBytes / 1000000).toFixed(1)} MB • {item.width}×
+                      {item.height} • Aspect: {item.aspectRatio}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-mono text-muted">
-                    {item.usedInPostIds.length > 0 ? `In ${item.usedInPostIds.length} posts` : 'Unused'}
+                    {item.usedInPostIds.length > 0
+                      ? `In ${item.usedInPostIds.length} posts`
+                      : 'Unused'}
                   </span>
-                  <Button variant="outline" size="sm" onClick={() => setInspectAsset(item)} className="gap-1 text-xs">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setInspectAsset(item)}
+                    className="gap-1 text-xs"
+                  >
                     <Eye className="w-3.5 h-3.5" /> Inspect
                   </Button>
                   <Button
@@ -449,8 +495,15 @@ export const MediaLibraryPage: React.FC = () => {
           }
         >
           <div className="space-y-4">
-            <div className="w-full max-h-[380px] rounded-xl overflow-hidden bg-black flex items-center justify-center border border-border">
-              {inspectAsset.fileType === 'video' && (inspectAsset.mimeType?.startsWith('video/') || /\.(mp4|mov|webm)(\?|$)/i.test(inspectAsset.url)) ? (
+            <div className="w-full max-h-[380px] rounded-xl overflow-hidden bg-black flex items-center justify-center border border-border p-4">
+              {inspectAsset.fileType === 'audio' ? (
+                <div className="w-full max-w-md flex flex-col items-center gap-3 py-6">
+                  <Volume2 className="w-10 h-10 text-primary" />
+                  <audio src={inspectAsset.url} controls className="w-full" />
+                </div>
+              ) : inspectAsset.fileType === 'video' &&
+                (inspectAsset.mimeType?.startsWith('video/') ||
+                  /\.(mp4|mov|webm)(\?|$)/i.test(inspectAsset.url)) ? (
                 <video
                   src={inspectAsset.url}
                   controls
@@ -472,11 +525,15 @@ export const MediaLibraryPage: React.FC = () => {
               </div>
               <div>
                 <span className="text-muted block text-[10px]">Dimensions</span>
-                <span className="font-semibold text-foreground">{inspectAsset.width} × {inspectAsset.height}</span>
+                <span className="font-semibold text-foreground">
+                  {inspectAsset.width} × {inspectAsset.height}
+                </span>
               </div>
               <div>
                 <span className="text-muted block text-[10px]">File Size</span>
-                <span className="font-semibold text-foreground">{(inspectAsset.sizeBytes / 1000000).toFixed(2)} MB</span>
+                <span className="font-semibold text-foreground">
+                  {(inspectAsset.sizeBytes / 1000000).toFixed(2)} MB
+                </span>
               </div>
               <div>
                 <span className="text-muted block text-[10px]">MIME Type</span>

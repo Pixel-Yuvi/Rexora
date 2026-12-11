@@ -19,7 +19,9 @@ export class SocialAuthController {
     try {
       const platform = req.params.platform as SocialPlatform;
       if (!['youtube', 'instagram', 'facebook'].includes(platform)) {
-        throw new BadRequestError(`Unsupported platform: ${platform}. Allowed: youtube, instagram, facebook`);
+        throw new BadRequestError(
+          `Unsupported platform: ${platform}. Allowed: youtube, instagram, facebook`,
+        );
       }
 
       const { redirectUri } = connectQuerySchema.parse(req.query);
@@ -41,7 +43,11 @@ export class SocialAuthController {
     try {
       const { code, state } = callbackQuerySchema.parse(req.query);
       const expectedPlatform = req.params.platform as SocialPlatform | undefined;
-      const account = await socialAccountService.completeOAuthCallback({ code, state, expectedPlatform });
+      const account = await socialAccountService.completeOAuthCallback({
+        code,
+        state,
+        expectedPlatform,
+      });
 
       res.status(200).json({
         message: 'Social account connected successfully',

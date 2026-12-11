@@ -7,7 +7,11 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(4000),
   API_PREFIX: z.string().default('/api/v1'),
-  CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:4173,http://localhost:3000,https://rexora-app.netlify.app'),
+  CORS_ORIGIN: z
+    .string()
+    .default(
+      'http://localhost:5173,http://localhost:4173,http://localhost:3000,https://rexora-app.netlify.app',
+    ),
   PUBLIC_APP_URL: z.string().url().optional(),
 
   // Supabase Configuration
@@ -25,11 +29,16 @@ const envSchema = z.object({
   ADMIN_OWNER_EMAIL: z.string().email().optional(),
 
   // Encryption Key (for OAuth tokens)
-  TOKEN_ENCRYPTION_KEY: z.string().default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
+  TOKEN_ENCRYPTION_KEY: z
+    .string()
+    .default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
 
   // Optional Local Our Free Model (OFM) AI Gateway (dev opt-in only)
   OFM_BASE_URL: z.string().url().optional(),
   OFM_API_KEY: z.string().optional(),
+  // Optional Explicit Opt-In Beichen Provider (never used automatically)
+  BEICHEN_BASE_URL: z.string().url().optional(),
+  BEICHEN_API_KEY: z.string().optional(),
 
   // Rate Limiting
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(60000),
@@ -53,13 +62,17 @@ if (env.NODE_ENV === 'production') {
     process.env.SUPABASE_JWT_SECRET === 'rexora-super-secret-jwt-development-token-32chars' ||
     process.env.SUPABASE_JWT_SECRET.length < 32
   ) {
-    throw new Error('SECURITY VIOLATION: SUPABASE_JWT_SECRET must be explicitly configured with >= 32 characters in production.');
+    throw new Error(
+      'SECURITY VIOLATION: SUPABASE_JWT_SECRET must be explicitly configured with >= 32 characters in production.',
+    );
   }
   if (
     !process.env.TOKEN_ENCRYPTION_KEY ||
     process.env.TOKEN_ENCRYPTION_KEY.startsWith('0123456789abcdef')
   ) {
-    throw new Error('SECURITY VIOLATION: TOKEN_ENCRYPTION_KEY must be a unique 32-byte hex secret in production.');
+    throw new Error(
+      'SECURITY VIOLATION: TOKEN_ENCRYPTION_KEY must be a unique 32-byte hex secret in production.',
+    );
   }
 }
 
@@ -82,7 +95,9 @@ const dynamicNetlifyOrigins = [
 
 export const allowedOrigins = Array.from(
   new Set([
-    ...env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean),
+    ...env.CORS_ORIGIN.split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
     ...dynamicNetlifyOrigins,
-  ])
+  ]),
 );

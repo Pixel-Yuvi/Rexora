@@ -23,10 +23,17 @@ export const Pagination: React.FC<PaginationProps> = ({
   className,
 }) => {
   const startItem = (currentPage - 1) * pageSize + 1;
-  const endItem = totalItems ? Math.min(currentPage * pageSize, totalItems) : currentPage * pageSize;
+  const endItem = totalItems
+    ? Math.min(currentPage * pageSize, totalItems)
+    : currentPage * pageSize;
 
   return (
-    <div className={cn('flex items-center justify-between px-2 py-4 text-xs text-muted font-mono', className)}>
+    <div
+      className={cn(
+        'flex items-center justify-between px-2 py-4 text-xs text-muted font-mono',
+        className,
+      )}
+    >
       <div>
         {totalItems ? (
           <span>

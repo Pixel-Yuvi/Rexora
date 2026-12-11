@@ -4,12 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { useDemoStore } from '@/store/demo-store';
-import {
-  API_BASE,
-  authService,
-  AutomationCapability,
-  MemberPermissions,
-} from '@/services/auth';
+import { API_BASE, authService, AutomationCapability, MemberPermissions } from '@/services/auth';
 import {
   AUTOMATION_CAPABILITY_META,
   DEFAULT_CAPABILITIES_BY_ROLE,
@@ -64,7 +59,9 @@ export const AdminControlPage: React.FC = () => {
 
   const [allowEmailInput, setAllowEmailInput] = useState('');
   const [pendingRoleDrafts, setPendingRoleDrafts] = useState<Record<string, TeamRole>>({});
-  const [pendingPermsDrafts, setPendingPermsDrafts] = useState<Record<string, MemberPermissions>>({});
+  const [pendingPermsDrafts, setPendingPermsDrafts] = useState<Record<string, MemberPermissions>>(
+    {},
+  );
 
   const loadLiveOverview = useCallback(async () => {
     if (!isLiveApi) return;
@@ -113,8 +110,8 @@ export const AdminControlPage: React.FC = () => {
             lastActiveAt: 'Live Verified',
             joinedAt: m.createdAt,
             permissions: m.permissions,
-          })
-        )
+          }),
+        ),
       );
     } finally {
       setLoadingLive(false);
@@ -125,9 +122,11 @@ export const AdminControlPage: React.FC = () => {
     loadLiveOverview();
   }, [loadLiveOverview]);
 
-  const requests = (isLiveApi ? liveRequests : demoRequests || []).filter((r) => r.status === 'pending');
+  const requests = (isLiveApi ? liveRequests : demoRequests || []).filter(
+    (r) => r.status === 'pending',
+  );
   const members = isLiveApi ? liveMembers : team;
-  const requireApproval = isLiveApi ? liveRequireApproval : demoRequireApproval ?? true;
+  const requireApproval = isLiveApi ? liveRequireApproval : (demoRequireApproval ?? true);
   const allowlist = isLiveApi ? liveAllowlist : demoAllowlist || [];
 
   if (!isOwnerOrAdmin) {
@@ -140,7 +139,8 @@ export const AdminControlPage: React.FC = () => {
               <span>Owner / Admin Authority Required</span>
             </CardTitle>
             <CardDescription className="text-xs">
-              This control panel is restricted to verified Company Owners and Administrators. Regular members can operate only the automation capabilities granted to them.
+              This control panel is restricted to verified Company Owners and Administrators.
+              Regular members can operate only the automation capabilities granted to them.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -195,7 +195,11 @@ export const AdminControlPage: React.FC = () => {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        addToast({ type: 'error', title: 'Approval Failed', message: err.detail || 'Could not approve member' });
+        addToast({
+          type: 'error',
+          title: 'Approval Failed',
+          message: err.detail || 'Could not approve member',
+        });
         return;
       }
       await loadLiveOverview();
@@ -224,7 +228,11 @@ export const AdminControlPage: React.FC = () => {
         body: JSON.stringify({ requestId: req.id, userId: req.userId }),
       });
       if (!res.ok) {
-        addToast({ type: 'error', title: 'Action Failed', message: 'Failed to reject access request' });
+        addToast({
+          type: 'error',
+          title: 'Action Failed',
+          message: 'Failed to reject access request',
+        });
         return;
       }
       await loadLiveOverview();
@@ -242,29 +250,40 @@ export const AdminControlPage: React.FC = () => {
   const handleToggleMemberPermission = async (
     member: TeamMember,
     cap: AutomationCapability,
-    nextVal: boolean
+    nextVal: boolean,
   ) => {
     if (member.role === 'owner') return;
     if (cap === 'admin_control' && !isOwner) {
-      addToast({ type: 'error', title: 'Owner Only', message: 'Only the Master Owner can grant Admin Panel control.' });
+      addToast({
+        type: 'error',
+        title: 'Owner Only',
+        message: 'Only the Master Owner can grant Admin Panel control.',
+      });
       return;
     }
 
     if (isLiveApi) {
       const token = authService.getAccessToken();
       const wsId = membership?.workspaceId || currentWorkspace.id;
-      const res = await fetch(`${API_BASE}/workspaces/${wsId}/admin/members/${member.id}/permissions`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-          'X-Workspace-ID': wsId,
+      const res = await fetch(
+        `${API_BASE}/workspaces/${wsId}/admin/members/${member.id}/permissions`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+            'X-Workspace-ID': wsId,
+          },
+          body: JSON.stringify({ permissions: { [cap]: nextVal } }),
         },
-        body: JSON.stringify({ permissions: { [cap]: nextVal } }),
-      });
+      );
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        addToast({ type: 'error', title: 'Update Blocked', message: err.detail || 'Permission update failed' });
+        addToast({
+          type: 'error',
+          title: 'Update Blocked',
+          message: err.detail || 'Permission update failed',
+        });
         return;
       }
       await loadLiveOverview();
@@ -276,22 +295,32 @@ export const AdminControlPage: React.FC = () => {
   const handleChangeMemberRole = async (member: TeamMember, nextRole: TeamRole) => {
     if (member.role === 'owner' || nextRole === 'owner') return;
     if ((member.role === 'admin' || nextRole === 'admin') && !isOwner) {
-      addToast({ type: 'error', title: 'Owner Only', message: 'Only the Master Owner can assign or modify Admin roles.' });
+      addToast({
+        type: 'error',
+        title: 'Owner Only',
+        message: 'Only the Master Owner can assign or modify Admin roles.',
+      });
       return;
     }
 
     if (isLiveApi) {
       const token = authService.getAccessToken();
       const wsId = membership?.workspaceId || currentWorkspace.id;
-      const res = await fetch(`${API_BASE}/workspaces/${wsId}/admin/members/${member.id}/permissions`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-          'X-Workspace-ID': wsId,
+      const res = await fetch(
+        `${API_BASE}/workspaces/${wsId}/admin/members/${member.id}/permissions`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+            'X-Workspace-ID': wsId,
+          },
+          body: JSON.stringify({
+            role: nextRole,
+            permissions: DEFAULT_CAPABILITIES_BY_ROLE[nextRole],
+          }),
         },
-        body: JSON.stringify({ role: nextRole, permissions: DEFAULT_CAPABILITIES_BY_ROLE[nextRole] }),
-      });
+      );
       if (!res.ok) return;
       await loadLiveOverview();
     } else {
@@ -330,13 +359,21 @@ export const AdminControlPage: React.FC = () => {
     e.preventDefault();
     const cleaned = allowEmailInput.trim().toLowerCase();
     if (!cleaned || !cleaned.includes('@')) {
-      addToast({ type: 'error', title: 'Invalid Entry', message: 'Enter an email (e.g. name@gmail.com) or @domain.' });
+      addToast({
+        type: 'error',
+        title: 'Invalid Entry',
+        message: 'Enter an email (e.g. name@gmail.com) or @domain.',
+      });
       return;
     }
     if (allowlist.includes(cleaned)) return;
     await handleSavePolicy(requireApproval, [...allowlist, cleaned]);
     setAllowEmailInput('');
-    addToast({ type: 'success', title: 'Allowlist Updated', message: `Pre-verified ${cleaned} for company entry.` });
+    addToast({
+      type: 'success',
+      title: 'Allowlist Updated',
+      message: `Pre-verified ${cleaned} for company entry.`,
+    });
   };
 
   return (
@@ -348,17 +385,27 @@ export const AdminControlPage: React.FC = () => {
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
               Owner &amp; Admin Control Center
             </h1>
-            <Badge variant="outline" className="border-primary/40 text-primary font-mono text-[10px]">
+            <Badge
+              variant="outline"
+              className="border-primary/40 text-primary font-mono text-[10px]"
+            >
               {isOwner ? 'MASTER OWNER AUTHORITY' : 'ADMIN DELEGATE'}
             </Badge>
           </div>
           <p className="text-xs text-muted font-mono mt-0.5">
-            Verify every Google, GitHub, and Gmail applicant before entry and control exact automation capabilities
+            Verify every Google, GitHub, and Gmail applicant before entry and control exact
+            automation capabilities
           </p>
         </div>
 
         {isLiveApi && (
-          <Button size="sm" variant="outline" onClick={loadLiveOverview} disabled={loadingLive} className="gap-1.5">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={loadLiveOverview}
+            disabled={loadingLive}
+            className="gap-1.5"
+          >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingLive ? 'animate-spin' : ''}`} />
             <span>Sync Live Queue</span>
           </Button>
@@ -418,14 +465,16 @@ export const AdminControlPage: React.FC = () => {
             <span>Pending Verification Queue ({requests.length})</span>
           </CardTitle>
           <CardDescription className="text-xs">
-            Only people you explicitly verify here can enter the workspace. Choose their role and exact automation tools before approving.
+            Only people you explicitly verify here can enter the workspace. Choose their role and
+            exact automation tools before approving.
           </CardDescription>
         </CardHeader>
 
         <CardContent className="pt-4 space-y-4">
           {requests.length === 0 ? (
             <div className="p-6 text-center rounded-xl border border-dashed border-border text-xs text-muted font-mono">
-              No pending applicants right now. New Google, GitHub, and Gmail sign-ups appear here for your approval.
+              No pending applicants right now. New Google, GitHub, and Gmail sign-ups appear here
+              for your approval.
             </div>
           ) : (
             requests.map((req) => {
@@ -449,7 +498,9 @@ export const AdminControlPage: React.FC = () => {
                       />
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-foreground">{req.fullName}</span>
+                          <span className="text-sm font-semibold text-foreground">
+                            {req.fullName}
+                          </span>
                           <Badge variant="outline" className="text-[10px] font-mono uppercase">
                             {req.provider}
                           </Badge>
@@ -462,7 +513,9 @@ export const AdminControlPage: React.FC = () => {
                       <select
                         aria-label={`Assign role for ${req.email}`}
                         value={draftRole}
-                        onChange={(e) => handleSelectApplicantRole(req.id, e.target.value as TeamRole)}
+                        onChange={(e) =>
+                          handleSelectApplicantRole(req.id, e.target.value as TeamRole)
+                        }
                         className="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-xs font-mono text-foreground"
                       >
                         {isOwner && <option value="admin">ADMIN</option>}
@@ -471,7 +524,11 @@ export const AdminControlPage: React.FC = () => {
                         <option value="viewer">VIEWER (Restricted)</option>
                       </select>
 
-                      <Button size="sm" onClick={() => handleApproveApplicant(req)} className="gap-1.5">
+                      <Button
+                        size="sm"
+                        onClick={() => handleApproveApplicant(req)}
+                        className="gap-1.5"
+                      >
                         <Check className="w-3.5 h-3.5" />
                         <span>Verify &amp; Approve</span>
                       </Button>
@@ -494,27 +551,27 @@ export const AdminControlPage: React.FC = () => {
                       Grant Automation &amp; Workspace Capabilities
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {AUTOMATION_CAPABILITY_META.filter((c) => c.key !== 'admin_control' || isOwner).map(
-                        (cap) => {
-                          const enabled = Boolean(draftPerms[cap.key]);
-                          return (
-                            <button
-                              key={cap.key}
-                              type="button"
-                              onClick={() => handleToggleApplicantPerm(req.id, draftRole, cap.key)}
-                              title={cap.description}
-                              className={`px-2.5 py-1 rounded-md text-[11px] font-mono border transition-colors ${
-                                enabled
-                                  ? 'bg-primary/15 border-primary/50 text-primary font-semibold'
-                                  : 'bg-surface border-border text-muted hover:text-foreground'
-                              }`}
-                            >
-                              {enabled ? '✓ ' : '+ '}
-                              {cap.label}
-                            </button>
-                          );
-                        }
-                      )}
+                      {AUTOMATION_CAPABILITY_META.filter(
+                        (c) => c.key !== 'admin_control' || isOwner,
+                      ).map((cap) => {
+                        const enabled = Boolean(draftPerms[cap.key]);
+                        return (
+                          <button
+                            key={cap.key}
+                            type="button"
+                            onClick={() => handleToggleApplicantPerm(req.id, draftRole, cap.key)}
+                            title={cap.description}
+                            className={`px-2.5 py-1 rounded-md text-[11px] font-mono border transition-colors ${
+                              enabled
+                                ? 'bg-primary/15 border-primary/50 text-primary font-semibold'
+                                : 'bg-surface border-border text-muted hover:text-foreground'
+                            }`}
+                          >
+                            {enabled ? '✓ ' : '+ '}
+                            {cap.label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -532,7 +589,8 @@ export const AdminControlPage: React.FC = () => {
             <span>Verified Members &amp; Automation Permission Matrix</span>
           </CardTitle>
           <CardDescription className="text-xs">
-            Master Owner retains supreme authority above all members. Toggle individual automation tools for each verified team member.
+            Master Owner retains supreme authority above all members. Toggle individual automation
+            tools for each verified team member.
           </CardDescription>
         </CardHeader>
 
@@ -569,7 +627,9 @@ export const AdminControlPage: React.FC = () => {
 
                   <div>
                     {isMemberOwner ? (
-                      <span className="text-[11px] font-mono text-primary">All Controls Locked (Owner)</span>
+                      <span className="text-[11px] font-mono text-primary">
+                        All Controls Locked (Owner)
+                      </span>
                     ) : (
                       <select
                         aria-label={`Change role for ${member.email}`}
@@ -619,9 +679,12 @@ export const AdminControlPage: React.FC = () => {
       {/* Section 3: Company Security Policy & Gmail Allowlist */}
       <Card className="border-border bg-surface">
         <CardHeader className="pb-3 border-b border-border/60">
-          <CardTitle className="text-sm font-semibold">Company Gate &amp; Pre-Approved Gmail Allowlist</CardTitle>
+          <CardTitle className="text-sm font-semibold">
+            Company Gate &amp; Pre-Approved Gmail Allowlist
+          </CardTitle>
           <CardDescription className="text-xs">
-            Emails or domains listed here pass automatically when signing in with Google, GitHub, or Gmail; everyone else is queued above.
+            Emails or domains listed here pass automatically when signing in with Google, GitHub, or
+            Gmail; everyone else is queued above.
           </CardDescription>
         </CardHeader>
 
@@ -670,7 +733,7 @@ export const AdminControlPage: React.FC = () => {
                   onClick={() =>
                     handleSavePolicy(
                       requireApproval,
-                      allowlist.filter((e) => e !== item)
+                      allowlist.filter((e) => e !== item),
                     )
                   }
                   className="text-muted hover:text-danger"

@@ -36,7 +36,10 @@ export const Breadcrumbs: React.FC = () => {
   const moduleLabel = ROUTE_LABELS[activeModule] || activeModule;
 
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium whitespace-nowrap">
+    <nav
+      aria-label="Breadcrumb"
+      className="flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
+    >
       <Link
         href={`/app/${currentWorkspace.slug}/overview`}
         className="text-muted hover:text-foreground transition-colors whitespace-nowrap"

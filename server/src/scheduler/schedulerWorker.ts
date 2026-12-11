@@ -52,7 +52,10 @@ export class SchedulerWorker {
         try {
           await publishingEngine.dispatchPost(post.id, this.workerId, { claimedPost: post });
         } catch (postErr) {
-          logger.error('Error dispatching claimed scheduled post', { postId: post.id, err: postErr });
+          logger.error('Error dispatching claimed scheduled post', {
+            postId: post.id,
+            err: postErr,
+          });
         }
       }
 

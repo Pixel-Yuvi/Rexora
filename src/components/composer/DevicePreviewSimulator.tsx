@@ -20,6 +20,7 @@ interface DevicePreviewSimulatorProps {
   platform: SocialPlatform;
   caption: string;
   mediaUrls: string[];
+  mediaType?: 'image' | 'video' | 'audio';
   accountHandle?: string;
   accountName?: string;
   accountAvatar?: string;
@@ -29,6 +30,7 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
   platform,
   caption,
   mediaUrls,
+  mediaType,
   accountHandle = '@summitgear',
   accountName = 'Summit Agency',
   accountAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
@@ -37,8 +39,18 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const displayMedia = mediaUrls[0] || 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200&auto=format&fit=crop&q=80';
-  const displayCaption = caption.trim() || 'Your captivating caption will appear here in real time as you compose... #rexora #socialmarketing';
+  const displayMedia =
+    mediaUrls[0] ||
+    'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200&auto=format&fit=crop&q=80';
+  const hasExplicitMedia = mediaUrls.length > 0;
+  const isAudioAttachment = hasExplicitMedia && mediaType === 'audio';
+  const isVideoAttachment =
+    hasExplicitMedia &&
+    (mediaType === 'video' || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(displayMedia)) &&
+    displayMedia.startsWith('blob:');
+  const displayCaption =
+    caption.trim() ||
+    'Your captivating caption will appear here in real time as you compose... #rexora #socialmarketing';
 
   return (
     <div className="flex flex-col items-center">
@@ -54,7 +66,9 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                 type="button"
                 onClick={() => setSubType('reel')}
                 className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
-                  subType === 'reel' ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted hover:text-foreground'
+                  subType === 'reel'
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-muted hover:text-foreground'
                 }`}
               >
                 9:16 Reel
@@ -63,7 +77,9 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                 type="button"
                 onClick={() => setSubType('feed')}
                 className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
-                  subType === 'feed' ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted hover:text-foreground'
+                  subType === 'feed'
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-muted hover:text-foreground'
                 }`}
               >
                 1:1 Feed
@@ -76,7 +92,9 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                 type="button"
                 onClick={() => setSubType('reel')}
                 className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
-                  subType === 'reel' ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted hover:text-foreground'
+                  subType === 'reel'
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-muted hover:text-foreground'
                 }`}
               >
                 Shorts
@@ -85,7 +103,9 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                 type="button"
                 onClick={() => setSubType('feed')}
                 className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
-                  subType === 'feed' ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted hover:text-foreground'
+                  subType === 'feed'
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-muted hover:text-foreground'
                 }`}
               >
                 Video
@@ -128,12 +148,37 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                   // INSTAGRAM 9:16 REEL
                   <div className="relative flex-1 flex flex-col justify-between overflow-hidden">
                     {/* Media Background */}
-                    <div
-                      className="absolute inset-0 bg-cover bg-center"
-                      style={{ backgroundImage: `url(${displayMedia})` }}
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85" />
-                    </div>
+                    {isAudioAttachment ? (
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#071014] via-[#0e2d32] to-[#071014] flex flex-col items-center justify-center p-6">
+                        <Music className="w-10 h-10 text-[#23C7AD] mb-3" />
+                        <audio
+                          src={displayMedia}
+                          controls
+                          preload="metadata"
+                          className="w-full max-w-[250px] relative z-20"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85 pointer-events-none" />
+                      </div>
+                    ) : isVideoAttachment ? (
+                      <div className="absolute inset-0 bg-black">
+                        <video
+                          src={displayMedia}
+                          muted
+                          loop
+                          autoPlay
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85 pointer-events-none" />
+                      </div>
+                    ) : (
+                      <div
+                        className="absolute inset-0 bg-cover bg-center"
+                        style={{ backgroundImage: `url(${displayMedia})` }}
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85" />
+                      </div>
+                    )}
 
                     {/* Top Header */}
                     <div className="relative z-10 px-4 pt-4 flex items-center justify-between">
@@ -184,7 +229,9 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                               liked ? 'text-red-500 fill-red-500 scale-110' : 'text-white'
                             }`}
                           />
-                          <span className="text-[10px] font-medium mt-0.5">{liked ? '1.5K' : '1.4K'}</span>
+                          <span className="text-[10px] font-medium mt-0.5">
+                            {liked ? '1.5K' : '1.4K'}
+                          </span>
                         </button>
                         <div className="flex flex-col items-center text-white">
                           <MessageCircle className="w-6 h-6" />
@@ -222,8 +269,32 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                     </div>
 
                     {/* Image Container */}
-                    <div className="w-full aspect-square bg-neutral-900 relative">
-                      <img src={displayMedia} alt="Post asset" className="w-full h-full object-cover" />
+                    <div className="w-full aspect-square bg-neutral-900 relative flex items-center justify-center">
+                      {isAudioAttachment ? (
+                        <div className="p-4 w-full flex flex-col items-center gap-3 text-center">
+                          <Music className="w-8 h-8 text-[#23C7AD]" />
+                          <audio
+                            src={displayMedia}
+                            controls
+                            preload="metadata"
+                            className="w-full"
+                          />
+                        </div>
+                      ) : isVideoAttachment ? (
+                        <video
+                          src={displayMedia}
+                          controls
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={displayMedia}
+                          alt="Post asset"
+                          className="w-full h-full object-cover"
+                        />
+                      )}
                     </div>
 
                     {/* Actions */}
@@ -249,7 +320,9 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                         <span className="font-semibold mr-1.5">{accountHandle}</span>
                         <span className="text-white/90">{displayCaption}</span>
                       </div>
-                      <div className="text-[10px] text-white/40 uppercase font-mono">12 minutes ago</div>
+                      <div className="text-[10px] text-white/40 uppercase font-mono">
+                        12 minutes ago
+                      </div>
                     </div>
                   </div>
                 )}
@@ -262,12 +335,37 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                 {subType === 'reel' ? (
                   // YOUTUBE SHORTS
                   <div className="relative flex-1 flex flex-col justify-between overflow-hidden">
-                    <div
-                      className="absolute inset-0 bg-cover bg-center"
-                      style={{ backgroundImage: `url(${displayMedia})` }}
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90" />
-                    </div>
+                    {isAudioAttachment ? (
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#071014] via-[#0e2d32] to-[#071014] flex flex-col items-center justify-center p-6">
+                        <Music className="w-10 h-10 text-[#23C7AD] mb-3" />
+                        <audio
+                          src={displayMedia}
+                          controls
+                          preload="metadata"
+                          className="w-full max-w-[250px] relative z-20"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90 pointer-events-none" />
+                      </div>
+                    ) : isVideoAttachment ? (
+                      <div className="absolute inset-0 bg-black">
+                        <video
+                          src={displayMedia}
+                          muted
+                          loop
+                          autoPlay
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90 pointer-events-none" />
+                      </div>
+                    ) : (
+                      <div
+                        className="absolute inset-0 bg-cover bg-center"
+                        style={{ backgroundImage: `url(${displayMedia})` }}
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90" />
+                      </div>
+                    )}
 
                     <div className="relative z-10 px-4 pt-3 flex items-center justify-between text-xs font-bold">
                       <div className="flex items-center gap-1.5">
@@ -310,8 +408,18 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                           <Share2 className="w-6 h-6 text-white" />
                           <span className="text-[10px] mt-0.5">Share</span>
                         </div>
-                        <div className="w-7 h-7 rounded-lg border-2 border-white/60 overflow-hidden bg-neutral-800">
-                          <img src={displayMedia} alt="Thumb" className="w-full h-full object-cover" />
+                        <div className="w-7 h-7 rounded-lg border-2 border-white/60 overflow-hidden bg-neutral-800 flex items-center justify-center">
+                          {isAudioAttachment ? (
+                            <Music className="w-4 h-4 text-[#23C7AD]" />
+                          ) : isVideoAttachment ? (
+                            <Play className="w-3.5 h-3.5 text-white" />
+                          ) : (
+                            <img
+                              src={displayMedia}
+                              alt="Thumb"
+                              className="w-full h-full object-cover"
+                            />
+                          )}
                         </div>
                       </div>
                     </div>
@@ -319,13 +427,39 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
                 ) : (
                   // YOUTUBE STANDARD VIDEO
                   <div className="flex-1 flex flex-col bg-neutral-900 text-white">
-                    <div className="w-full aspect-video bg-black relative">
-                      <img src={displayMedia} alt="Video preview" className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                        <div className="w-12 h-8 bg-red-600 rounded-lg flex items-center justify-center">
-                          <Play className="w-4 h-4 fill-white text-white ml-0.5" />
+                    <div className="w-full aspect-video bg-black relative flex items-center justify-center">
+                      {isAudioAttachment ? (
+                        <div className="p-3 w-full flex flex-col items-center gap-2">
+                          <Music className="w-6 h-6 text-[#23C7AD]" />
+                          <audio
+                            src={displayMedia}
+                            controls
+                            preload="metadata"
+                            className="w-full"
+                          />
                         </div>
-                      </div>
+                      ) : isVideoAttachment ? (
+                        <video
+                          src={displayMedia}
+                          controls
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <>
+                          <img
+                            src={displayMedia}
+                            alt="Video preview"
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <div className="w-12 h-8 bg-red-600 rounded-lg flex items-center justify-center">
+                              <Play className="w-4 h-4 fill-white text-white ml-0.5" />
+                            </div>
+                          </div>
+                        </>
+                      )}
                       {/* Video Scrubber */}
                       <div className="absolute bottom-0 inset-x-0 h-1 bg-red-600" />
                     </div>
@@ -392,8 +526,32 @@ export const DevicePreviewSimulator: React.FC<DevicePreviewSimulatorProps> = ({
 
                 {/* Media */}
                 {mediaUrls.length > 0 && (
-                  <div className="w-full rounded-lg overflow-hidden border border-white/10">
-                    <img src={displayMedia} alt="Facebook attachment" className="w-full object-cover max-h-48" />
+                  <div className="w-full rounded-lg overflow-hidden border border-white/10 bg-black/40">
+                    {isAudioAttachment ? (
+                      <div className="p-3 flex items-center gap-2">
+                        <Music className="w-5 h-5 text-[#23C7AD] shrink-0" />
+                        <audio
+                          src={displayMedia}
+                          controls
+                          preload="metadata"
+                          className="w-full h-8"
+                        />
+                      </div>
+                    ) : isVideoAttachment ? (
+                      <video
+                        src={displayMedia}
+                        controls
+                        muted
+                        playsInline
+                        className="w-full max-h-48 object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={displayMedia}
+                        alt="Facebook attachment"
+                        className="w-full object-cover max-h-48"
+                      />
+                    )}
                   </div>
                 )}
 

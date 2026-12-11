@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Phase C Authenticated Media Vault, Approvals, Team, Settings & Activity Wiring', () => {
-  test('Authenticated user manages Media Vault, Approvals, Team, Settings brandVoice, and Activity Log via live APIs without console errors', async ({ page }) => {
+  test('Authenticated user manages Media Vault, Approvals, Team, Settings brandVoice, and Activity Log via live APIs without console errors', async ({
+    page,
+  }) => {
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -175,7 +177,7 @@ test.describe('Phase C Authenticated Media Vault, Approvals, Team, Settings & Ac
                     },
                   },
                 }
-              : { authenticated: false, user: null, accessStatus: 'approved', membership: null }
+              : { authenticated: false, user: null, accessStatus: 'approved', membership: null },
           ),
         });
       }
@@ -202,24 +204,44 @@ test.describe('Phase C Authenticated Media Vault, Approvals, Team, Settings & Ac
       }
 
       if (p === `/api/v1/workspaces/${wsId}/settings` && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: wsSettings }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: wsSettings }),
+        });
       }
 
       if (p === `/api/v1/workspaces/${wsId}/settings` && m === 'PATCH') {
-        const body = req.postDataJSON() as { brandVoice?: string; timezone?: string; requireApproval?: boolean };
+        const body = req.postDataJSON() as {
+          brandVoice?: string;
+          timezone?: string;
+          requireApproval?: boolean;
+        };
         if (typeof body.brandVoice === 'string') {
           wsSettings.brandVoice = body.brandVoice;
           savedBrandVoice = body.brandVoice;
         }
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: wsSettings }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: wsSettings }),
+        });
       }
 
       if (p === `/api/v1/workspaces/${wsId}` && m === 'PATCH') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: wsSettings }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: wsSettings }),
+        });
       }
 
       if (p === '/api/v1/media' && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: mediaDb }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: mediaDb }),
+        });
       }
 
       if (p === '/api/v1/media/med-live-1' && m === 'DELETE') {
@@ -229,16 +251,28 @@ test.describe('Phase C Authenticated Media Vault, Approvals, Team, Settings & Ac
       }
 
       if (p === '/api/v1/posts' && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: postsDb }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: postsDb }),
+        });
       }
 
       if (p === '/api/v1/posts/post-approval-1/approve' && m === 'POST') {
         postsDb[0]!.status = 'APPROVED';
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: postsDb[0] }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: postsDb[0] }),
+        });
       }
 
       if (p === `/api/v1/workspaces/${wsId}/members` && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: teamDb }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: teamDb }),
+        });
       }
 
       if (p === `/api/v1/workspaces/${wsId}/members/mem-editor` && m === 'DELETE') {
@@ -249,22 +283,42 @@ test.describe('Phase C Authenticated Media Vault, Approvals, Team, Settings & Ac
       }
 
       if (p === `/api/v1/workspaces/${wsId}/activity` && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: activityDb }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: activityDb }),
+        });
       }
 
       if (p === '/api/v1/notifications' && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [], unreadCount: 0 }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: [], unreadCount: 0 }),
+        });
       }
 
       if (p === '/api/v1/channels' && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: [] }),
+        });
       }
 
       if (p === `/api/v1/workspaces/${wsId}/admin/overview` && m === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { pendingRequests: [], members: teamDb } }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: { pendingRequests: [], members: teamDb } }),
+        });
       }
 
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
     });
 
     // 1. Authenticate
@@ -281,10 +335,14 @@ test.describe('Phase C Authenticated Media Vault, Approvals, Team, Settings & Ac
 
     // 3. Approvals live workflow (PENDING_APPROVAL -> APPROVED)
     await page.goto('/app/summit-agency/approvals', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText('Shipping full Postgres persistence across Rexora workspaces.')).toBeVisible();
+    await expect(
+      page.getByText('Shipping full Postgres persistence across Rexora workspaces.'),
+    ).toBeVisible();
     await page.getByRole('button', { name: /Approve & Queue/i }).click();
     await page.getByRole('button', { name: /Approved Queue/i }).click();
-    await expect(page.getByText('Shipping full Postgres persistence across Rexora workspaces.')).toBeVisible();
+    await expect(
+      page.getByText('Shipping full Postgres persistence across Rexora workspaces.'),
+    ).toBeVisible();
 
     // 4. Team live directory, dynamic member profile & member removal
     await page.goto('/app/summit-agency/team', { waitUntil: 'domcontentloaded' });
@@ -305,7 +363,9 @@ test.describe('Phase C Authenticated Media Vault, Approvals, Team, Settings & Ac
 
     // 6. Activity Log renders real API audit entries
     await page.goto('/app/summit-agency/activity', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText('Uploaded Cloud Campaign Video into persistent vault')).toBeVisible();
+    await expect(
+      page.getByText('Uploaded Cloud Campaign Video into persistent vault'),
+    ).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
   });

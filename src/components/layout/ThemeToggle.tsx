@@ -9,7 +9,11 @@ import { Tooltip } from '@/components/ui/tooltip';
 export const ThemeToggle: React.FC = () => {
   const { resolvedTheme, toggleTheme } = useTheme();
   const nextLabel =
-    resolvedTheme === 'dark' ? 'AMOLED Black' : resolvedTheme === 'amoled' ? 'Light' : 'Obsidian Dark';
+    resolvedTheme === 'dark'
+      ? 'AMOLED Black'
+      : resolvedTheme === 'amoled'
+        ? 'Light'
+        : 'Obsidian Dark';
 
   return (
     <Tooltip content={`Switch to ${nextLabel} Mode`}>

@@ -74,7 +74,9 @@ export class FacebookConnector implements ISocialConnector {
     };
   }
 
-  public async refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }> {
+  public async refreshToken(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }> {
     if (!refreshToken || refreshToken === 'invalid_refresh_token') {
       throw new SocialIntegrationError({
         message: 'Facebook page token expired or permissions revoked',
@@ -101,7 +103,9 @@ export class FacebookConnector implements ISocialConnector {
     }
 
     if (payload.content.length > caps.maxCaptionLength) {
-      errors.push(`Post text (${payload.content.length}) exceeds Facebook limit of 63,206 characters.`);
+      errors.push(
+        `Post text (${payload.content.length}) exceeds Facebook limit of 63,206 characters.`,
+      );
     }
 
     if (payload.media && payload.media.length > caps.maxMediaCount) {
@@ -116,7 +120,7 @@ export class FacebookConnector implements ISocialConnector {
 
   public async publishPost(
     account: { platformAccountId: string; accessToken: string },
-    payload: PublishPostPayload
+    payload: PublishPostPayload,
   ): Promise<PublishResult> {
     const validation = this.validatePayload(payload);
     if (!validation.valid) {
@@ -161,7 +165,7 @@ export class FacebookConnector implements ISocialConnector {
 
   public async getAnalytics(
     account: { platformAccountId: string; accessToken: string },
-    options: AnalyticsQueryOptions
+    options: AnalyticsQueryOptions,
   ): Promise<NormalizedMetrics> {
     if (!account.accessToken) {
       throw new SocialIntegrationError({

@@ -20,7 +20,7 @@ export class NotificationService {
     workspaceId: string,
     userId: string,
     unreadOnly = false,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<NotificationRecord[]> {
     return getNotificationRepository().listForUser(workspaceId, userId, unreadOnly, accessToken);
   }
@@ -51,13 +51,13 @@ export class NotificationService {
     workspaceId: string,
     userId: string,
     notificationId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<NotificationRecord> {
     const notification = await getNotificationRepository().markAsRead(
       workspaceId,
       userId,
       notificationId,
-      accessToken
+      accessToken,
     );
 
     if (!notification) {
@@ -67,11 +67,19 @@ export class NotificationService {
     return notification;
   }
 
-  public async markAllAsRead(workspaceId: string, userId: string, accessToken?: string): Promise<number> {
+  public async markAllAsRead(
+    workspaceId: string,
+    userId: string,
+    accessToken?: string,
+  ): Promise<number> {
     return getNotificationRepository().markAllAsRead(workspaceId, userId, accessToken);
   }
 
-  public async getUnreadCount(workspaceId: string, userId: string, accessToken?: string): Promise<number> {
+  public async getUnreadCount(
+    workspaceId: string,
+    userId: string,
+    accessToken?: string,
+  ): Promise<number> {
     return getNotificationRepository().getUnreadCount(workspaceId, userId, accessToken);
   }
 }

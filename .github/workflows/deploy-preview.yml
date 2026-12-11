@@ -54,7 +54,7 @@ jobs:
           functions-dir: './netlify/functions'
           production-deploy: false
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: "Deploy Preview for PR #${{ github.event.pull_request.number }}"
+          deploy-message: 'Deploy Preview for PR #${{ github.event.pull_request.number }}'
           enable-pull-request-comment: true
           enable-commit-comment: false
           overwrites-pull-request-comment: true

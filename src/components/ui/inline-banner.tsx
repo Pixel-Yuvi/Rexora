@@ -55,11 +55,13 @@ export function InlineBanner({
         'flex flex-col gap-2 rounded-lg border sm:flex-row sm:items-start sm:justify-between',
         compact ? 'px-3.5 py-2.5' : 'p-4',
         TONE_CLASSES[tone],
-        className
+        className,
       )}
     >
       <div className="flex items-start gap-2.5 min-w-0">
-        {Icon && <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', ICON_CLASSES[tone])} aria-hidden="true" />}
+        {Icon && (
+          <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', ICON_CLASSES[tone])} aria-hidden="true" />
+        )}
         <div className="space-y-0.5 text-xs min-w-0">
           {title && <p className="font-semibold text-foreground leading-tight">{title}</p>}
           {children && <div className="text-muted leading-relaxed">{children}</div>}

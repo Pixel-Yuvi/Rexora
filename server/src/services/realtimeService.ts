@@ -14,7 +14,11 @@ export class RealtimeService {
    * Broadcasts a real-time event to connected Supabase WebSocket clients.
    * Format: workspace:<workspaceId>, post:<postId>, chat:<channelId>
    */
-  public async broadcast(channelName: string, event: string, data: Record<string, unknown>): Promise<void> {
+  public async broadcast(
+    channelName: string,
+    event: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
     const timestamp = new Date().toISOString();
 
     logger.info('Broadcasting Realtime event', {
@@ -36,7 +40,10 @@ export class RealtimeService {
           },
         });
       } catch (err) {
-        logger.warn('Failed to dispatch Supabase Realtime broadcast', { err, channel: channelName });
+        logger.warn('Failed to dispatch Supabase Realtime broadcast', {
+          err,
+          channel: channelName,
+        });
       }
     }
   }

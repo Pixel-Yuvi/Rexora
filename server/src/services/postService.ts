@@ -25,14 +25,20 @@ export class PostService {
   async listPosts(
     workspaceId: string,
     filter: ListPostsFilter,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<PaginatedPostsResult> {
     const limit = Math.min(Math.max(filter.limit || 10, 1), 50);
     const statuses = filter.status
-      ? filter.status.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+      ? filter.status
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
       : undefined;
     const platforms = filter.platform
-      ? filter.platform.split(',').map((pl) => pl.trim().toLowerCase()).filter(Boolean)
+      ? filter.platform
+          .split(',')
+          .map((pl) => pl.trim().toLowerCase())
+          .filter(Boolean)
       : undefined;
     const decoded = filter.cursor ? decodeCursor(filter.cursor) : null;
 
@@ -47,7 +53,7 @@ export class PostService {
         platforms,
         search: filter.search,
       },
-      accessToken
+      accessToken,
     );
 
     const hasMore = rows.length > limit;
@@ -70,7 +76,11 @@ export class PostService {
     };
   }
 
-  async getPostById(postId: string, workspaceId: string, accessToken?: string): Promise<PostRecord> {
+  async getPostById(
+    postId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<PostRecord> {
     const repo = getPostRepository();
     const post = await repo.getById(postId, workspaceId, accessToken);
     if (!post) {
@@ -92,14 +102,21 @@ export class PostService {
       tags?: string[];
       mediaIds?: string[];
     },
-    options?: { accessToken?: string; actorRole?: WorkspaceRole }
+    options?: { accessToken?: string; actorRole?: WorkspaceRole },
   ): Promise<PostRecord> {
     const actorRole = options?.actorRole || 'editor';
     const accessToken = options?.accessToken;
 
     let initialStatus: PostRecord['status'] = data.status || 'DRAFT';
-    if (actorRole === 'editor' && (initialStatus === 'APPROVED' || initialStatus === 'PUBLISHED' || initialStatus === 'PUBLISHING')) {
-      throw new ForbiddenError('Editors cannot create pre-approved, publishing, or published posts directly.');
+    if (
+      actorRole === 'editor' &&
+      (initialStatus === 'APPROVED' ||
+        initialStatus === 'PUBLISHED' ||
+        initialStatus === 'PUBLISHING')
+    ) {
+      throw new ForbiddenError(
+        'Editors cannot create pre-approved, publishing, or published posts directly.',
+      );
     }
 
     // Enforce workspace approval policy if direct scheduling attempted while requireApproval is enabled
@@ -129,7 +146,7 @@ export class PostService {
         tags: data.tags || [],
         mediaIds: data.mediaIds || [],
       },
-      accessToken
+      accessToken,
     );
   }
 
@@ -137,7 +154,7 @@ export class PostService {
     postId: string,
     workspaceId: string,
     data: Partial<Omit<PostRecord, 'id' | 'workspaceId' | 'authorId' | 'createdAt'>>,
-    options?: { accessToken?: string; actorRole?: WorkspaceRole }
+    options?: { accessToken?: string; actorRole?: WorkspaceRole },
   ): Promise<PostRecord> {
     const accessToken = options?.accessToken;
     const actorRole = options?.actorRole || 'editor';
@@ -149,9 +166,14 @@ export class PostService {
 
     if (
       actorRole === 'editor' &&
-      (data.status === 'APPROVED' || data.status === 'PUBLISHED' || data.status === 'PUBLISHING' || data.status === 'REJECTED')
+      (data.status === 'APPROVED' ||
+        data.status === 'PUBLISHED' ||
+        data.status === 'PUBLISHING' ||
+        data.status === 'REJECTED')
     ) {
-      throw new ForbiddenError('Editors cannot approve, reject, or manually set publishing/published status.');
+      throw new ForbiddenError(
+        'Editors cannot approve, reject, or manually set publishing/published status.',
+      );
     }
 
     let nextStatus = data.status;
@@ -172,11 +194,13 @@ export class PostService {
         ...(nextStatus !== undefined ? { status: nextStatus } : {}),
         ...(data.scheduledAt !== undefined ? { scheduledAt: data.scheduledAt } : {}),
         ...(data.targetPlatforms !== undefined ? { targetPlatforms: data.targetPlatforms } : {}),
-        ...(data.platformOverrides !== undefined ? { platformOverrides: data.platformOverrides } : {}),
+        ...(data.platformOverrides !== undefined
+          ? { platformOverrides: data.platformOverrides }
+          : {}),
         ...(data.tags !== undefined ? { tags: data.tags } : {}),
         ...(data.mediaIds !== undefined ? { mediaIds: data.mediaIds } : {}),
       },
-      accessToken
+      accessToken,
     );
   }
 
@@ -192,11 +216,13 @@ export class PostService {
     postId: string,
     workspaceId: string,
     approverId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<PostRecord> {
     const post = await this.getPostById(postId, workspaceId, accessToken);
     if (post.status !== 'PENDING_APPROVAL') {
-      throw new BadRequestError(`Cannot approve post with status '${post.status}'. Must be PENDING_APPROVAL.`);
+      throw new BadRequestError(
+        `Cannot approve post with status '${post.status}'. Must be PENDING_APPROVAL.`,
+      );
     }
     const repo = getPostRepository();
     return repo.update(
@@ -207,7 +233,7 @@ export class PostService {
         approvedBy: approverId,
         approvedAt: new Date().toISOString(),
       },
-      accessToken
+      accessToken,
     );
   }
 
@@ -216,11 +242,13 @@ export class PostService {
     workspaceId: string,
     approverId: string,
     reason: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<PostRecord> {
     const post = await this.getPostById(postId, workspaceId, accessToken);
     if (post.status !== 'PENDING_APPROVAL') {
-      throw new BadRequestError(`Cannot reject post with status '${post.status}'. Must be PENDING_APPROVAL.`);
+      throw new BadRequestError(
+        `Cannot reject post with status '${post.status}'. Must be PENDING_APPROVAL.`,
+      );
     }
     const repo = getPostRepository();
     return repo.update(
@@ -231,7 +259,7 @@ export class PostService {
         rejectionReason: reason,
         approvedBy: approverId,
       },
-      accessToken
+      accessToken,
     );
   }
 }

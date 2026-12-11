@@ -14,7 +14,7 @@ import { authRateLimiter } from '../middlewares/rateLimiter.js';
 export const invitationRoutes = Router();
 
 const createInvitationSchema = z.object({
-  workspaceId: z.string().uuid('Valid workspace UUID is required'),
+  workspaceId: z.string().guid('Valid workspace UUID is required'),
   email: z.string().email('Valid invitee email address is required'),
   role: z.enum(['admin', 'editor', 'analyst', 'viewer']),
 });
@@ -28,9 +28,14 @@ invitationRoutes.post(
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: createInvitationSchema }),
-  createInvitation
+  createInvitation,
 );
 
 invitationRoutes.get('/verify', authRateLimiter, verifyInvitation);
-invitationRoutes.post('/accept', authMiddleware, validateRequest({ body: acceptInvitationSchema }), acceptInvitation);
+invitationRoutes.post(
+  '/accept',
+  authMiddleware,
+  validateRequest({ body: acceptInvitationSchema }),
+  acceptInvitation,
+);
 invitationRoutes.delete('/:id', authMiddleware, requireRole(['owner', 'admin']), revokeInvitation);

@@ -27,7 +27,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     <div
       className={cn(
         'flex flex-col items-center justify-center p-12 text-center rounded-xl border border-dashed border-border bg-surface/40',
-        className
+        className,
       )}
     >
       {icon && (

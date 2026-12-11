@@ -69,12 +69,14 @@ export const Drawer: React.FC<DrawerProps> = ({
             className={cn(
               'fixed z-40 bg-surface-drawer border-border flex-col shadow-drawer-dark',
               'hidden md:flex top-16 right-0 bottom-0 w-[440px] lg:w-[32%] lg:min-w-[440px] lg:max-w-[560px] border-l',
-              className
+              className,
             )}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div>
-                {title && <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>}
+                {title && (
+                  <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
+                )}
                 {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
               </div>
               <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close drawer">
@@ -85,7 +87,9 @@ export const Drawer: React.FC<DrawerProps> = ({
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">{children}</div>
 
             {footer && (
-              <div className="px-6 py-4 border-t border-border bg-surface-elevated/40">{footer}</div>
+              <div className="px-6 py-4 border-t border-border bg-surface-elevated/40">
+                {footer}
+              </div>
             )}
           </motion.aside>
 
@@ -101,7 +105,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             className={cn(
               'fixed z-40 bg-surface-drawer border-border flex md:hidden flex-col shadow-drawer-dark',
               'bottom-0 left-0 right-0 h-[88vh] rounded-t-2xl border-t',
-              className
+              className,
             )}
           >
             <div className="flex justify-center pt-3 pb-1">
@@ -110,7 +114,9 @@ export const Drawer: React.FC<DrawerProps> = ({
 
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div>
-                {title && <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>}
+                {title && (
+                  <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
+                )}
                 {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
               </div>
               <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close drawer">
@@ -121,7 +127,9 @@ export const Drawer: React.FC<DrawerProps> = ({
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">{children}</div>
 
             {footer && (
-              <div className="px-6 py-4 border-t border-border bg-surface-elevated/40">{footer}</div>
+              <div className="px-6 py-4 border-t border-border bg-surface-elevated/40">
+                {footer}
+              </div>
             )}
           </motion.aside>
         </>

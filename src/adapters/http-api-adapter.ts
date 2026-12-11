@@ -13,7 +13,14 @@ import type { Workspace } from '@/types/workspace';
 import type { Post, PostStatus } from '@/types/posts';
 import type { ChannelAccount, SocialPlatform } from '@/types/channels';
 import type { AnalyticsOverview } from '@/types/analytics';
-import type { MediaAsset, TeamMember, TeamRole, ActivityLogEntry, ChatChannel, ChatMessage } from '@/mocks';
+import type {
+  MediaAsset,
+  TeamMember,
+  TeamRole,
+  ActivityLogEntry,
+  ChatChannel,
+  ChatMessage,
+} from '@/mocks';
 import { API_BASE, authService, getInMemoryAccessToken } from '@/services/auth';
 
 interface BackendPostRecord {
@@ -26,7 +33,12 @@ interface BackendPostRecord {
   scheduledAt?: string;
   publishedAt?: string;
   targetPlatforms?: string[];
-  platformOverrides?: Partial<Record<SocialPlatform, { customCaption?: string; content?: string; title?: string; firstComment?: string }>>;
+  platformOverrides?: Partial<
+    Record<
+      SocialPlatform,
+      { customCaption?: string; content?: string; title?: string; firstComment?: string }
+    >
+  >;
   mediaIds?: string[];
   tags?: string[];
   retryCount?: number;
@@ -35,7 +47,8 @@ interface BackendPostRecord {
   updatedAt: string;
 }
 
-const VALID_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const VALID_UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function getAuthHeaders(workspaceId?: string): Record<string, string> {
   const token = getInMemoryAccessToken();
@@ -51,7 +64,11 @@ function getAuthHeaders(workspaceId?: string): Record<string, string> {
   return headers;
 }
 
-async function apiFetch(input: string, init: NonNullable<Parameters<typeof fetch>[1]> = {}, workspaceId?: string): Promise<Response> {
+async function apiFetch(
+  input: string,
+  init: NonNullable<Parameters<typeof fetch>[1]> = {},
+  workspaceId?: string,
+): Promise<Response> {
   const mergedHeaders = {
     ...getAuthHeaders(workspaceId),
     ...(init.headers as Record<string, string> | undefined),
@@ -97,9 +114,9 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
 
 function mapBackendPostToUi(row: BackendPostRecord): Post {
   const normalizedStatus = (row.status || 'DRAFT').toLowerCase() as PostStatus;
-  const platforms = (row.targetPlatforms && row.targetPlatforms.length > 0
-    ? row.targetPlatforms
-    : ['youtube']) as SocialPlatform[];
+  const platforms = (
+    row.targetPlatforms && row.targetPlatforms.length > 0 ? row.targetPlatforms : ['youtube']
+  ) as SocialPlatform[];
 
   const mappedOverrides: Post['platformOverrides'] = row.platformOverrides
     ? (Object.fromEntries(
@@ -112,7 +129,7 @@ function mapBackendPostToUi(row: BackendPostRecord): Post {
                 firstComment: v.firstComment,
               }
             : undefined,
-        ])
+        ]),
       ) as Post['platformOverrides'])
     : undefined;
 
@@ -168,7 +185,7 @@ function mapUiPostToBackend(data: Partial<Post>): Record<string, unknown> {
               firstComment: v.firstComment,
             }
           : undefined,
-      ])
+      ]),
     );
   }
   if (data.mediaUrls !== undefined) {
@@ -231,12 +248,18 @@ export class HttpWorkspaceService implements IWorkspaceService {
     };
   }
 
-  async createWorkspace(data: { name: string; slug: string; timezone: string }): Promise<Workspace> {
+  async createWorkspace(data: {
+    name: string;
+    slug: string;
+    timezone: string;
+  }): Promise<Workspace> {
     const res = await apiFetch(`${API_BASE}/workspaces`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
-    const result = await handleApiResponse<{ data: { id: string; name: string; slug: string; createdAt?: string } }>(res);
+    const result = await handleApiResponse<{
+      data: { id: string; name: string; slug: string; createdAt?: string };
+    }>(res);
     return {
       id: result.data.id,
       name: result.data.name,
@@ -254,7 +277,11 @@ export class HttpWorkspaceService implements IWorkspaceService {
     defaultTimezone: string;
     brandVoice: string;
   }> {
-    const res = await apiFetch(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/settings`, {}, workspaceId);
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/settings`,
+      {},
+      workspaceId,
+    );
     const result = await handleApiResponse<{
       data: { requireApproval: boolean; defaultTimezone: string; brandVoice: string };
     }>(res);
@@ -263,9 +290,16 @@ export class HttpWorkspaceService implements IWorkspaceService {
 
   async updateWorkspaceSettings(
     workspaceId: string,
-    updates: { name?: string; slug?: string; timezone?: string; requireApproval?: boolean; brandVoice?: string }
+    updates: {
+      name?: string;
+      slug?: string;
+      timezone?: string;
+      requireApproval?: boolean;
+      brandVoice?: string;
+    },
   ): Promise<Workspace> {
-    let updatedWorkspace: { id: string; name: string; slug: string; createdAt?: string } | null = null;
+    let updatedWorkspace: { id: string; name: string; slug: string; createdAt?: string } | null =
+      null;
     if (updates.name !== undefined || updates.slug !== undefined) {
       const wsRes = await apiFetch(
         `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}`,
@@ -276,9 +310,11 @@ export class HttpWorkspaceService implements IWorkspaceService {
             ...(updates.slug !== undefined ? { slug: updates.slug } : {}),
           }),
         },
-        workspaceId
+        workspaceId,
       );
-      const wsJson = await handleApiResponse<{ data: { id: string; name: string; slug: string; createdAt?: string } }>(wsRes);
+      const wsJson = await handleApiResponse<{
+        data: { id: string; name: string; slug: string; createdAt?: string };
+      }>(wsRes);
       updatedWorkspace = wsJson.data;
     }
 
@@ -292,12 +328,14 @@ export class HttpWorkspaceService implements IWorkspaceService {
         {
           method: 'PATCH',
           body: JSON.stringify({
-            ...(updates.requireApproval !== undefined ? { requireApproval: updates.requireApproval } : {}),
+            ...(updates.requireApproval !== undefined
+              ? { requireApproval: updates.requireApproval }
+              : {}),
             ...(updates.timezone !== undefined ? { defaultTimezone: updates.timezone } : {}),
             ...(updates.brandVoice !== undefined ? { brandVoice: updates.brandVoice } : {}),
           }),
         },
-        workspaceId
+        workspaceId,
       );
       await handleApiResponse(sRes);
     }
@@ -362,7 +400,7 @@ export class HttpPostService implements IPostService {
         method: 'POST',
         body: JSON.stringify(body),
       },
-      data.workspaceId
+      data.workspaceId,
     );
     const result = await handleApiResponse<{ data: BackendPostRecord }>(res);
     return mapBackendPostToUi(result.data);
@@ -376,7 +414,7 @@ export class HttpPostService implements IPostService {
         method: 'PATCH',
         body: JSON.stringify(body),
       },
-      workspaceId
+      workspaceId,
     );
     const result = await handleApiResponse<{ data: BackendPostRecord }>(res);
     return mapBackendPostToUi(result.data);
@@ -386,7 +424,7 @@ export class HttpPostService implements IPostService {
     const res = await apiFetch(
       `${API_BASE}/posts/${encodeURIComponent(postId)}`,
       { method: 'DELETE' },
-      workspaceId
+      workspaceId,
     );
     await handleApiResponse<void>(res);
   }
@@ -395,7 +433,7 @@ export class HttpPostService implements IPostService {
     const res = await apiFetch(
       `${API_BASE}/posts/${encodeURIComponent(postId)}/approve`,
       { method: 'POST' },
-      workspaceId
+      workspaceId,
     );
     const result = await handleApiResponse<{ data: BackendPostRecord }>(res);
     return mapBackendPostToUi(result.data);
@@ -408,7 +446,7 @@ export class HttpPostService implements IPostService {
         method: 'POST',
         body: JSON.stringify({ reason }),
       },
-      workspaceId
+      workspaceId,
     );
     const result = await handleApiResponse<{ data: BackendPostRecord }>(res);
     return mapBackendPostToUi(result.data);
@@ -418,7 +456,7 @@ export class HttpPostService implements IPostService {
     const res = await apiFetch(
       `${API_BASE}/posts/${encodeURIComponent(postId)}/publish-now`,
       { method: 'POST' },
-      workspaceId
+      workspaceId,
     );
     return handleApiResponse(res);
   }
@@ -455,11 +493,7 @@ export class HttpChannelService implements IChannelService {
         handle: String(meta.customUrl || a.accountName),
         avatarUrl: a.avatarUrl || '',
         status:
-          a.status === 'active'
-            ? isExpiringSoon
-              ? 'expiring_soon'
-              : 'active'
-            : 'disconnected',
+          a.status === 'active' ? (isExpiringSoon ? 'expiring_soon' : 'active') : 'disconnected',
         followersCount: Number.isFinite(followers) ? followers : 0,
         tokenExpiresAt: a.tokenExpiresAt || '',
         lastSyncedAt: a.createdAt || new Date().toISOString(),
@@ -472,7 +506,7 @@ export class HttpChannelService implements IChannelService {
     const res = await apiFetch(
       `${API_BASE}/social/accounts/${encodeURIComponent(channelId)}/refresh`,
       { method: 'POST' },
-      workspaceId
+      workspaceId,
     );
     await handleApiResponse(res);
     return { success: true };
@@ -481,12 +515,12 @@ export class HttpChannelService implements IChannelService {
   async initiateConnect(
     platform: string,
     redirectUri: string,
-    workspaceId?: string
+    workspaceId?: string,
   ): Promise<{ authorizationUrl: string; state: string }> {
     const res = await apiFetch(
       `${API_BASE}/auth/social/${encodeURIComponent(platform)}/connect?redirectUri=${encodeURIComponent(redirectUri)}`,
       {},
-      workspaceId
+      workspaceId,
     );
     return handleApiResponse(res);
   }
@@ -495,7 +529,7 @@ export class HttpChannelService implements IChannelService {
     const res = await apiFetch(
       `${API_BASE}/social/accounts/${encodeURIComponent(channelId)}`,
       { method: 'DELETE' },
-      workspaceId
+      workspaceId,
     );
     await handleApiResponse(res);
   }
@@ -542,13 +576,40 @@ export interface AnalyticsLeaderboardItemResponse {
 export class HttpAnalyticsService implements IAnalyticsService {
   async getOverview(workspaceId: string, _range?: string): Promise<AnalyticsOverview> {
     const summary = await this.getSummary(workspaceId);
-    const trends = await this.getTrends(workspaceId, _range === '90d' ? 90 : _range === '30d' ? 30 : 7);
+    const trends = await this.getTrends(
+      workspaceId,
+      _range === '90d' ? 90 : _range === '30d' ? 30 : 7,
+    );
     const breakdown = await this.getBreakdown(workspaceId);
     return {
-      totalReach: { label: 'Total Reach', value: summary.totalReach.toLocaleString(), changePercent: 0, isPositive: true, history: [] },
-      totalEngagement: { label: 'Engagements', value: summary.totalEngagements.toLocaleString(), changePercent: 0, isPositive: true, history: [] },
-      postsPublished: { label: 'Posts Published', value: 0, changePercent: 0, isPositive: true, history: [] },
-      averageEngagementRate: { label: 'Avg Engagement Rate', value: `${summary.avgEngagementRate}%`, changePercent: 0, isPositive: true, history: [] },
+      totalReach: {
+        label: 'Total Reach',
+        value: summary.totalReach.toLocaleString(),
+        changePercent: 0,
+        isPositive: true,
+        history: [],
+      },
+      totalEngagement: {
+        label: 'Engagements',
+        value: summary.totalEngagements.toLocaleString(),
+        changePercent: 0,
+        isPositive: true,
+        history: [],
+      },
+      postsPublished: {
+        label: 'Posts Published',
+        value: 0,
+        changePercent: 0,
+        isPositive: true,
+        history: [],
+      },
+      averageEngagementRate: {
+        label: 'Avg Engagement Rate',
+        value: `${summary.avgEngagementRate}%`,
+        changePercent: 0,
+        isPositive: true,
+        history: [],
+      },
       growthHistory: trends.map((t) => ({
         date: t.date,
         youtube: t.youtube,
@@ -579,11 +640,16 @@ export class HttpAnalyticsService implements IAnalyticsService {
 
   async getBreakdown(workspaceId: string): Promise<Record<string, PlatformBreakdownItemResponse>> {
     const res = await apiFetch(`${API_BASE}/analytics/breakdown`, {}, workspaceId);
-    const result = await handleApiResponse<{ data: Record<string, PlatformBreakdownItemResponse> }>(res);
+    const result = await handleApiResponse<{ data: Record<string, PlatformBreakdownItemResponse> }>(
+      res,
+    );
     return result.data;
   }
 
-  async getLeaderboard(workspaceId: string, limit = 5): Promise<AnalyticsLeaderboardItemResponse[]> {
+  async getLeaderboard(
+    workspaceId: string,
+    limit = 5,
+  ): Promise<AnalyticsLeaderboardItemResponse[]> {
     const res = await apiFetch(`${API_BASE}/analytics/leaderboard?limit=${limit}`, {}, workspaceId);
     const result = await handleApiResponse<{ data: AnalyticsLeaderboardItemResponse[] }>(res);
     return result.data;
@@ -604,25 +670,27 @@ export class HttpMediaService implements IMediaService {
     fileName?: string;
     mimeType?: string;
     fileSizeBytes?: number;
-    mediaType?: 'image' | 'video' | 'document';
+    mediaType?: 'image' | 'video' | 'audio' | 'document';
     createdAt: string;
   }): MediaAsset {
     const fileName = row.fileName || 'untitled-asset';
     const mediaType = row.mediaType || 'image';
     const cleanTitle = fileName.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ') || fileName;
+    const fileType: MediaAsset['fileType'] =
+      mediaType === 'video' ? 'video' : mediaType === 'audio' ? 'audio' : 'image';
     return {
       id: row.id,
       workspaceId: row.workspaceId,
       title: cleanTitle,
       filename: fileName,
-      fileType: mediaType === 'video' ? 'video' : 'image',
+      fileType,
       mimeType: row.mimeType || 'image/png',
       sizeBytes: row.fileSizeBytes ?? 0,
-      width: 1080,
-      height: mediaType === 'video' ? 1920 : 1080,
-      aspectRatio: mediaType === 'video' ? '9:16' : '16:9',
+      width: fileType === 'audio' ? 0 : 1080,
+      height: fileType === 'video' ? 1920 : fileType === 'audio' ? 0 : 1080,
+      aspectRatio: fileType === 'video' ? '9:16' : '16:9',
       url: row.publicUrl,
-      thumbnailUrl: row.publicUrl,
+      thumbnailUrl: fileType === 'audio' ? '' : row.publicUrl,
       tags: ['vault', mediaType],
       usedInPostIds: [],
       createdAt: row.createdAt,
@@ -640,7 +708,7 @@ export class HttpMediaService implements IMediaService {
         fileName: string;
         mimeType: string;
         fileSizeBytes: number;
-        mediaType: 'image' | 'video' | 'document';
+        mediaType: 'image' | 'video' | 'audio' | 'document';
         createdAt: string;
       }>;
     }>(res);
@@ -660,7 +728,7 @@ export class HttpMediaService implements IMediaService {
           fileSizeBytes,
         }),
       },
-      workspaceId
+      workspaceId,
     );
     const signed = await handleApiResponse<{ uploadUrl: string; storagePath: string }>(urlRes);
 
@@ -684,7 +752,7 @@ export class HttpMediaService implements IMediaService {
           fileSizeBytes,
         }),
       },
-      workspaceId
+      workspaceId,
     );
     const confirmed = await handleApiResponse<{
       data: {
@@ -695,7 +763,7 @@ export class HttpMediaService implements IMediaService {
         fileName: string;
         mimeType: string;
         fileSizeBytes: number;
-        mediaType: 'image' | 'video' | 'document';
+        mediaType: 'image' | 'video' | 'audio' | 'document';
         createdAt: string;
       };
     }>(confirmRes);
@@ -706,7 +774,7 @@ export class HttpMediaService implements IMediaService {
     const res = await apiFetch(
       `${API_BASE}/media/${encodeURIComponent(mediaId)}`,
       { method: 'DELETE' },
-      workspaceId
+      workspaceId,
     );
     await handleApiResponse<void>(res);
   }
@@ -714,7 +782,11 @@ export class HttpMediaService implements IMediaService {
 
 export class HttpTeamService implements ITeamService {
   async listMembers(workspaceId: string): Promise<TeamMember[]> {
-    const res = await apiFetch(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/members`, {}, workspaceId);
+    const res = await apiFetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/members`,
+      {},
+      workspaceId,
+    );
     const result = await handleApiResponse<{
       data: Array<{
         id: string;
@@ -746,7 +818,7 @@ export class HttpTeamService implements ITeamService {
 
   async inviteMember(
     workspaceId: string,
-    data: { email: string; role: Exclude<TeamRole, 'owner'>; name?: string }
+    data: { email: string; role: Exclude<TeamRole, 'owner'>; name?: string },
   ): Promise<{ inviteUrl: string; email: string; role: string }> {
     const res = await apiFetch(
       `${API_BASE}/invitations`,
@@ -758,7 +830,7 @@ export class HttpTeamService implements ITeamService {
           role: data.role,
         }),
       },
-      workspaceId
+      workspaceId,
     );
     const result = await handleApiResponse<{
       inviteToken: string;
@@ -779,7 +851,7 @@ export class HttpTeamService implements ITeamService {
         method: 'PATCH',
         body: JSON.stringify({ role }),
       },
-      workspaceId
+      workspaceId,
     );
     await handleApiResponse(res);
   }
@@ -788,7 +860,7 @@ export class HttpTeamService implements ITeamService {
     const res = await apiFetch(
       `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/members/${encodeURIComponent(memberId)}`,
       { method: 'DELETE' },
-      workspaceId
+      workspaceId,
     );
     await handleApiResponse<void>(res);
   }
@@ -799,7 +871,7 @@ export class HttpActivityService implements IActivityService {
     const res = await apiFetch(
       `${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/activity?limit=${limit}`,
       {},
-      workspaceId
+      workspaceId,
     );
     const result = await handleApiResponse<{
       data: Array<{
@@ -819,31 +891,35 @@ export class HttpActivityService implements IActivityService {
       const mappedAction: ActivityLogEntry['action'] = actionLower.includes('approve')
         ? 'approve'
         : actionLower.includes('reject')
-        ? 'reject'
-        : actionLower.includes('delete') || actionLower.includes('revoke')
-        ? 'delete'
-        : actionLower.includes('invite')
-        ? 'invite'
-        : actionLower.includes('publish')
-        ? 'publish'
-        : actionLower.includes('schedule')
-        ? 'schedule'
-        : actionLower.includes('update')
-        ? 'update'
-        : 'create';
+          ? 'reject'
+          : actionLower.includes('delete') || actionLower.includes('revoke')
+            ? 'delete'
+            : actionLower.includes('invite')
+              ? 'invite'
+              : actionLower.includes('publish')
+                ? 'publish'
+                : actionLower.includes('schedule')
+                  ? 'schedule'
+                  : actionLower.includes('update')
+                    ? 'update'
+                    : 'create';
 
-      const mappedCategory: ActivityLogEntry['category'] = actionLower.includes('approv') || actionLower.includes('reject')
-        ? 'approvals'
-        : actionLower.includes('member') || actionLower.includes('invit')
-        ? 'team'
-        : actionLower.includes('setting') || actionLower.includes('policy')
-        ? 'settings'
-        : row.entityType === 'channel'
-        ? 'channels'
-        : 'content';
+      const mappedCategory: ActivityLogEntry['category'] =
+        actionLower.includes('approv') || actionLower.includes('reject')
+          ? 'approvals'
+          : actionLower.includes('member') || actionLower.includes('invit')
+            ? 'team'
+            : actionLower.includes('setting') || actionLower.includes('policy')
+              ? 'settings'
+              : row.entityType === 'channel'
+                ? 'channels'
+                : 'content';
 
       const mappedTargetType: ActivityLogEntry['targetEntityType'] =
-        row.entityType === 'post' || row.entityType === 'channel' || row.entityType === 'media' || row.entityType === 'member'
+        row.entityType === 'post' ||
+        row.entityType === 'channel' ||
+        row.entityType === 'media' ||
+        row.entityType === 'member'
           ? row.entityType
           : 'workspace';
 
@@ -851,8 +927,11 @@ export class HttpActivityService implements IActivityService {
         typeof row.details === 'string'
           ? row.details
           : row.details && Object.keys(row.details).length > 0
-          ? `${row.action} (${Object.entries(row.details).slice(0, 2).map(([k, v]) => `${k}: ${String(v)}`).join(', ')})`
-          : row.action;
+            ? `${row.action} (${Object.entries(row.details)
+                .slice(0, 2)
+                .map(([k, v]) => `${k}: ${String(v)}`)
+                .join(', ')})`
+            : row.action;
 
       return {
         id: row.id,
@@ -872,7 +951,9 @@ export class HttpActivityService implements IActivityService {
 }
 
 export class HttpNotificationService implements INotificationService {
-  async listNotifications(workspaceId: string): Promise<{ items: NotificationApiItem[]; unreadCount: number }> {
+  async listNotifications(
+    workspaceId: string,
+  ): Promise<{ items: NotificationApiItem[]; unreadCount: number }> {
     const res = await apiFetch(`${API_BASE}/notifications`, {}, workspaceId);
     const result = await handleApiResponse<{
       data: NotificationApiItem[];
@@ -888,7 +969,7 @@ export class HttpNotificationService implements INotificationService {
     const res = await apiFetch(
       `${API_BASE}/notifications/${encodeURIComponent(notificationId)}/read`,
       { method: 'PATCH' },
-      workspaceId
+      workspaceId,
     );
     await handleApiResponse(res);
   }
@@ -897,7 +978,7 @@ export class HttpNotificationService implements INotificationService {
     const res = await apiFetch(
       `${API_BASE}/notifications/read-all`,
       { method: 'POST' },
-      workspaceId
+      workspaceId,
     );
     await handleApiResponse(res);
   }
@@ -927,7 +1008,7 @@ export class HttpChatService {
 
   async createChannel(
     workspaceId: string,
-    payload: { name: string; topic?: string; isPrivate?: boolean }
+    payload: { name: string; topic?: string; isPrivate?: boolean },
   ): Promise<ChatChannel> {
     const res = await apiFetch(
       `${API_BASE}/chat/channels`,
@@ -935,7 +1016,7 @@ export class HttpChatService {
         method: 'POST',
         body: JSON.stringify(payload),
       },
-      workspaceId
+      workspaceId,
     );
     const result = await handleApiResponse<{
       data: { id: string; name: string; topic?: string; isPrivate: boolean };
@@ -954,7 +1035,7 @@ export class HttpChatService {
     const res = await apiFetch(
       `${API_BASE}/chat/channels/${encodeURIComponent(channelId)}/messages`,
       {},
-      workspaceId
+      workspaceId,
     );
     const result = await handleApiResponse<{
       data: Array<{
@@ -975,7 +1056,10 @@ export class HttpChatService {
       senderName: m.authorName || 'Teammate',
       senderAvatar: m.authorAvatar || '',
       text: m.message,
-      timestamp: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: new Date(m.createdAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
       reactions: [],
     }));
   }
@@ -987,7 +1071,7 @@ export class HttpChatService {
         method: 'POST',
         body: JSON.stringify({ message }),
       },
-      workspaceId
+      workspaceId,
     );
     const result = await handleApiResponse<{
       data: {
@@ -1007,9 +1091,104 @@ export class HttpChatService {
       senderName: result.data.authorName || 'Teammate',
       senderAvatar: result.data.authorAvatar || '',
       text: result.data.message,
-      timestamp: new Date(result.data.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: new Date(result.data.createdAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
       reactions: [],
     };
+  }
+}
+
+export interface CreativeProjectDto {
+  id: string;
+  workspaceId: string;
+  authorId: string;
+  title: string;
+  mode: 'clipper' | 'voice' | 'motion';
+  projectState: Record<string, unknown>;
+  lastExportMediaId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export class HttpCreativeProjectService {
+  async listProjects(workspaceId: string): Promise<CreativeProjectDto[]> {
+    const res = await apiFetch(`${API_BASE}/creative/projects`, {}, workspaceId);
+    const result = await handleApiResponse<{ data: CreativeProjectDto[] }>(res);
+    return result.data;
+  }
+
+  async saveProject(
+    workspaceId: string,
+    payload: {
+      id?: string;
+      title: string;
+      mode: 'clipper' | 'voice' | 'motion';
+      projectState: Record<string, unknown>;
+      lastExportMediaId?: string;
+    },
+  ): Promise<CreativeProjectDto> {
+    const res = await apiFetch(
+      `${API_BASE}/creative/projects`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      workspaceId,
+    );
+    const result = await handleApiResponse<{ data: CreativeProjectDto }>(res);
+    return result.data;
+  }
+
+  async deleteProject(projectId: string, workspaceId: string): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE}/creative/projects/${encodeURIComponent(projectId)}`,
+      { method: 'DELETE' },
+      workspaceId,
+    );
+    await handleApiResponse<void>(res);
+  }
+}
+
+export interface CreativeAssistResultDto {
+  task: string;
+  providerUsed: 'free_ofm' | 'beichen_explicit' | 'deterministic_local';
+  modelUsed: string;
+  outputText: string;
+  items: string[];
+  brandVoiceApplied: string;
+  capabilitiesNote: string;
+}
+
+export class HttpCreativeAiService {
+  async runCreativeAssist(
+    workspaceId: string,
+    payload: {
+      task:
+        | 'voiceover_script'
+        | 'transcript_polish'
+        | 'chapter_markers'
+        | 'podcast_summary'
+        | 'cleanup_suggestions'
+        | 'translate_transcript';
+      sourceText: string;
+      targetLanguage?: string;
+      durationSeconds?: number;
+      provider?: 'free' | 'beichen';
+      model?: 'deepseek-v4.1-flash' | 'deepseek-v4-pro';
+    },
+  ): Promise<CreativeAssistResultDto> {
+    const res = await apiFetch(
+      `${API_BASE}/ai/creative-assist`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      workspaceId,
+    );
+    const result = await handleApiResponse<{ data: CreativeAssistResultDto }>(res);
+    return result.data;
   }
 }
 
@@ -1022,3 +1201,5 @@ export const httpTeamService = new HttpTeamService();
 export const httpActivityService = new HttpActivityService();
 export const httpNotificationService = new HttpNotificationService();
 export const httpChatService = new HttpChatService();
+export const httpCreativeProjectService = new HttpCreativeProjectService();
+export const httpCreativeAiService = new HttpCreativeAiService();

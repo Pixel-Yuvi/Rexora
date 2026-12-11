@@ -25,7 +25,7 @@ function setAuthCookies(
   res: Response,
   accessToken?: string,
   refreshToken?: string,
-  expiresInSeconds = 3600
+  expiresInSeconds = 3600,
 ): void {
   if (!accessToken) return;
   const isSecure = env.NODE_ENV === 'production' || process.env.NETLIFY === 'true';
@@ -49,11 +49,23 @@ function setAuthCookies(
 
 function clearAuthCookies(res: Response): void {
   const isSecure = env.NODE_ENV === 'production' || process.env.NETLIFY === 'true';
-  res.clearCookie(ACCESS_COOKIE_NAME, { httpOnly: true, sameSite: 'lax', secure: isSecure, path: '/' });
-  res.clearCookie(REFRESH_COOKIE_NAME, { httpOnly: true, sameSite: 'lax', secure: isSecure, path: '/' });
+  res.clearCookie(ACCESS_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isSecure,
+    path: '/',
+  });
+  res.clearCookie(REFRESH_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isSecure,
+    path: '/',
+  });
 }
 
-function stripRefreshTokenForCookieResponse<T extends { refreshToken?: string }>(payload: T): Omit<T, 'refreshToken'> {
+function stripRefreshTokenForCookieResponse<T extends { refreshToken?: string }>(
+  payload: T,
+): Omit<T, 'refreshToken'> {
   const { refreshToken: _omitted, ...safe } = payload;
   return safe;
 }
@@ -63,7 +75,12 @@ function resolvePublicOrigin(req: Request): string {
   if (process.env.URL) return process.env.URL.replace(/\/$/, '');
 
   const rawProto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim();
-  const proto = rawProto === 'http' || rawProto === 'https' ? rawProto : req.protocol === 'https' ? 'https' : 'http';
+  const proto =
+    rawProto === 'http' || rawProto === 'https'
+      ? rawProto
+      : req.protocol === 'https'
+        ? 'https'
+        : 'http';
   const rawHost = ((req.headers['x-forwarded-host'] as string | undefined) || req.get('host') || '')
     .split(',')[0]
     ?.trim();
@@ -77,7 +94,11 @@ function resolvePublicOrigin(req: Request): string {
   return allowedOrigins[0] || 'http://localhost:5173';
 }
 
-export async function getAuthProviders(_req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getAuthProviders(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const status = await authService.getLiveProvidersStatus();
     res.status(200).json(status);
@@ -104,7 +125,11 @@ export async function signUp(req: Request, res: Response, next: NextFunction): P
     const result = await authService.signUp(email, password, fullName);
     if (result.requiresEmailConfirmation || !result.accessToken) {
       res.status(201).json(
-        stripRefreshTokenForCookieResponse({ ...result, accessStatus: 'pending_approval', membership: null })
+        stripRefreshTokenForCookieResponse({
+          ...result,
+          accessStatus: 'pending_approval',
+          membership: null,
+        }),
       );
       return;
     }
@@ -116,7 +141,11 @@ export async function signUp(req: Request, res: Response, next: NextFunction): P
   }
 }
 
-export async function refreshAuthSession(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function refreshAuthSession(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const refreshToken =
       (typeof req.body?.refreshToken === 'string' && req.body.refreshToken.trim()) ||
@@ -151,7 +180,11 @@ export async function signOut(req: Request, res: Response, next: NextFunction): 
   }
 }
 
-export async function sendMagicLink(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function sendMagicLink(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const { email } = req.body;
     const origin = resolvePublicOrigin(req);
@@ -162,18 +195,29 @@ export async function sendMagicLink(req: Request, res: Response, next: NextFunct
   }
 }
 
-export async function requestPasswordReset(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function requestPasswordReset(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const { email } = req.body;
     const origin = resolvePublicOrigin(req);
-    const result = await authService.requestPasswordReset(email, `${origin}/auth/callback?type=recovery`);
+    const result = await authService.requestPasswordReset(
+      email,
+      `${origin}/auth/callback?type=recovery`,
+    );
     res.status(200).json(result);
   } catch (err) {
     next(err);
   }
 }
 
-export async function updatePassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function updatePassword(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     if (!req.user) throw new UnauthorizedError();
     const { password } = req.body;
@@ -191,7 +235,9 @@ export async function startOAuth(req: Request, res: Response, next: NextFunction
 
   try {
     if (provider !== 'google' && provider !== 'github') {
-      throw new BadRequestError(`Unsupported OAuth login provider '${provider}'. Allowed: google, github.`);
+      throw new BadRequestError(
+        `Unsupported OAuth login provider '${provider}'. Allowed: google, github.`,
+      );
     }
 
     const intent = req.query.intent === 'authorize' ? 'authorize' : 'login';
@@ -240,7 +286,7 @@ export async function oauthCallback(req: Request, res: Response): Promise<void> 
     const result = await authService.handleOAuthCallback({ provider, code, state });
     res.redirect(
       302,
-      `${result.appOrigin}/auth/callback?auth_code=${encodeURIComponent(result.authCode)}&provider=${result.provider}&intent=${result.intent}`
+      `${result.appOrigin}/auth/callback?auth_code=${encodeURIComponent(result.authCode)}&provider=${result.provider}&intent=${result.intent}`,
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : 'OAuth login failed';
@@ -248,7 +294,11 @@ export async function oauthCallback(req: Request, res: Response): Promise<void> 
   }
 }
 
-export async function exchangeOAuthCode(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function exchangeOAuthCode(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const { authCode } = req.body;
     const result = authService.exchangeOAuthCode(authCode);
@@ -260,7 +310,11 @@ export async function exchangeOAuthCode(req: Request, res: Response, next: NextF
   }
 }
 
-export async function verifySupabaseSession(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function verifySupabaseSession(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const { accessToken, refreshToken } = req.body;
     const user = await authService.resolveExternalBearerToken(accessToken);
@@ -298,7 +352,12 @@ export async function getAuthSession(req: Request, res: Response): Promise<void>
         const decoded = jwt.verify(token, env.SUPABASE_JWT_SECRET, { algorithms: ['HS256'] }) as {
           sub?: string;
           email?: string;
-          user_metadata?: { full_name?: string; name?: string; avatar_url?: string; picture?: string };
+          user_metadata?: {
+            full_name?: string;
+            name?: string;
+            avatar_url?: string;
+            picture?: string;
+          };
           app_metadata?: { provider?: string };
         };
         if (decoded?.sub) {
@@ -314,7 +373,8 @@ export async function getAuthSession(req: Request, res: Response): Promise<void>
               'Rexora User',
             avatarUrl: decoded.user_metadata?.avatar_url || decoded.user_metadata?.picture,
             provider:
-              decoded.app_metadata?.provider === 'google' || decoded.app_metadata?.provider === 'github'
+              decoded.app_metadata?.provider === 'google' ||
+              decoded.app_metadata?.provider === 'github'
                 ? decoded.app_metadata.provider
                 : 'email',
           };
@@ -353,7 +413,10 @@ export async function getAuthSession(req: Request, res: Response): Promise<void>
   if (refreshToken) {
     try {
       const refreshed = await authService.refreshSession(refreshToken);
-      const access = await workspaceService.resolveUserAccess(refreshed.user, refreshed.accessToken);
+      const access = await workspaceService.resolveUserAccess(
+        refreshed.user,
+        refreshed.accessToken,
+      );
       setAuthCookies(res, refreshed.accessToken, refreshed.refreshToken, refreshed.expiresIn);
       res.status(200).json({ authenticated: true, user: refreshed.user, ...access });
       return;
@@ -379,7 +442,11 @@ export async function getMe(req: Request, res: Response, next: NextFunction): Pr
   }
 }
 
-export async function updateMyProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function updateMyProfile(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     if (!req.user) throw new UnauthorizedError();
     const updated = await authService.updateProfile(req.user.id, req.body, req.accessToken);

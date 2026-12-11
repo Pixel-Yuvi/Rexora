@@ -39,7 +39,7 @@ export function AnimatedTabs<T extends string = string>({
       role="group"
       className={cn(
         'inline-flex items-center rounded-xl border border-border bg-surface-elevated p-1 gap-0.5',
-        className
+        className,
       )}
     >
       {options.map((opt) => {
@@ -54,13 +54,15 @@ export function AnimatedTabs<T extends string = string>({
               'relative inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors active:scale-[0.98] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-xs',
               active ? 'text-background font-semibold' : 'text-muted hover:text-foreground',
-              tabClassName
+              tabClassName,
             )}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
-                transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 460, damping: 36 }}
+                transition={
+                  reduced ? { duration: 0 } : { type: 'spring', stiffness: 460, damping: 36 }
+                }
                 className="absolute inset-0 rounded-lg bg-primary shadow-sm"
                 aria-hidden="true"
               />
@@ -124,7 +126,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
       className={cn(
         'spotlight-surface relative overflow-hidden rounded-2xl border border-border glass-3d focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         beam && 'border-beam-rim',
-        className
+        className,
       )}
       {...props}
     >

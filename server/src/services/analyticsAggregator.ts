@@ -26,7 +26,9 @@ export class AnalyticsAggregator {
   /**
    * Syncs latest performance metrics across all connected social accounts in the workspace.
    */
-  public async syncWorkspaceMetrics(workspaceId: string): Promise<{ syncedAccounts: number; totalImpressions: number }> {
+  public async syncWorkspaceMetrics(
+    workspaceId: string,
+  ): Promise<{ syncedAccounts: number; totalImpressions: number }> {
     const accounts = await getSocialAccountRepository().listActiveByWorkspace(workspaceId);
     const analyticsRepo = getAnalyticsRepository();
 
@@ -42,7 +44,7 @@ export class AnalyticsAggregator {
 
         const metrics = await connector.getAnalytics(
           { platformAccountId: account.platformAccountId, accessToken },
-          { platformAccountId: account.platformAccountId, startDate, endDate }
+          { platformAccountId: account.platformAccountId, startDate, endDate },
         );
 
         totalImpressions += metrics.impressions;
@@ -81,14 +83,24 @@ export class AnalyticsAggregator {
   /**
    * Computes and persists unified snapshot for the current day.
    */
-  public async generateDailySnapshot(workspaceId: string, accessToken?: string): Promise<AnalyticsSnapshotRecord> {
+  public async generateDailySnapshot(
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<AnalyticsSnapshotRecord> {
     const todayStr = new Date().toISOString().split('T')[0];
     const periodStart = `${todayStr}T00:00:00.000Z`;
     const periodEnd = `${todayStr}T23:59:59.999Z`;
 
     const recentMetrics: AnalyticsMetricRecord[] = accessToken
-      ? await getAnalyticsRepository().listMetrics(workspaceId, `${todayStr}T00:00:00.000Z`, accessToken)
-      : await getAnalyticsRepository().listMetricsForWorker(workspaceId, `${todayStr}T00:00:00.000Z`);
+      ? await getAnalyticsRepository().listMetrics(
+          workspaceId,
+          `${todayStr}T00:00:00.000Z`,
+          accessToken,
+        )
+      : await getAnalyticsRepository().listMetricsForWorker(
+          workspaceId,
+          `${todayStr}T00:00:00.000Z`,
+        );
 
     let reach = 0;
     let impressions = 0;
@@ -114,7 +126,8 @@ export class AnalyticsAggregator {
       }
     }
 
-    const avgEngagementRate = impressions > 0 ? parseFloat(((engagements / impressions) * 100).toFixed(2)) : 0;
+    const avgEngagementRate =
+      impressions > 0 ? parseFloat(((engagements / impressions) * 100).toFixed(2)) : 0;
 
     return getAnalyticsRepository().upsertDailySnapshot({
       workspaceId,
@@ -137,10 +150,14 @@ export class AnalyticsAggregator {
   public async getTopPerformingPosts(
     workspaceId: string,
     limit = 5,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<PostPerformanceLeaderboardItem[]> {
     const [{ rows: published }, metrics] = await Promise.all([
-      getPostRepository().listByWorkspace(workspaceId, { statuses: ['PUBLISHED'], limit: 50 }, accessToken),
+      getPostRepository().listByWorkspace(
+        workspaceId,
+        { statuses: ['PUBLISHED'], limit: 50 },
+        accessToken,
+      ),
       getAnalyticsRepository().listMetrics(workspaceId, undefined, accessToken),
     ]);
 

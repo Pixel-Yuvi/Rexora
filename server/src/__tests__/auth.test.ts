@@ -46,7 +46,7 @@ describe('Authentication & Token Verification Endpoints', () => {
   it('GET /api/v1/auth/me returns 200 OK with valid bearer token', async () => {
     const validToken = jwt.sign(
       { sub: '11111111-1111-1111-1111-111111111111', email: 'yuvraj@rexora.io' },
-      env.SUPABASE_JWT_SECRET
+      env.SUPABASE_JWT_SECRET,
     );
 
     const res = await request(app)
@@ -90,7 +90,7 @@ describe('Authentication & Token Verification Endpoints', () => {
     // 3. Owner inspects Admin Control overview and approves the Gmail applicant with restricted AI capability
     const ownerToken = jwt.sign(
       { sub: '11111111-1111-1111-1111-111111111111', email: 'yuvraj@rexora.io' },
-      env.SUPABASE_JWT_SECRET
+      env.SUPABASE_JWT_SECRET,
     );
 
     const overviewRes = await request(app)
@@ -98,7 +98,7 @@ describe('Authentication & Token Verification Endpoints', () => {
       .set('Authorization', `Bearer ${ownerToken}`);
     expect(overviewRes.status).toBe(200);
     const pendingReq = overviewRes.body.data.pendingRequests.find(
-      (r: { email: string }) => r.email === gmail
+      (r: { email: string }) => r.email === gmail,
     );
     expect(pendingReq).toBeDefined();
 
@@ -153,7 +153,7 @@ describe('Authentication & Token Verification Endpoints', () => {
     // 6. Non-owner Admin cannot grant admin_control or demote Owner
     const adminToken = jwt.sign(
       { sub: '22222222-2222-2222-2222-222222222222', email: 'elena@rexora.io' },
-      env.SUPABASE_JWT_SECRET
+      env.SUPABASE_JWT_SECRET,
     );
     const escalateRes = await request(app)
       .patch(`/api/v1/workspaces/${workspaceId}/admin/members/${approvedMemberId}/permissions`)
@@ -176,7 +176,9 @@ describe('Authentication & Token Verification Endpoints', () => {
 
     try {
       // Google start URL
-      const gStart = await request(app).get('/api/v1/auth/oauth/google?intent=authorize&format=json');
+      const gStart = await request(app).get(
+        '/api/v1/auth/oauth/google?intent=authorize&format=json',
+      );
       expect(gStart.status).toBe(200);
       const gAuthUrl = new URL(gStart.body.authorizationUrl);
       expect(gAuthUrl.hostname).toBe('accounts.google.com');
@@ -197,7 +199,7 @@ describe('Authentication & Token Verification Endpoints', () => {
               name: 'Google Creator',
               picture: 'https://lh3.googleusercontent.com/avatar.png',
             }),
-            { status: 200 }
+            { status: 200 },
           );
         }
         if (url.includes('github.com/login/oauth/access_token')) {
@@ -205,28 +207,34 @@ describe('Authentication & Token Verification Endpoints', () => {
         }
         if (url === 'https://api.github.com/user') {
           return new Response(
-            JSON.stringify({ login: 'octodev', name: 'Octo Dev', avatar_url: 'https://avatars.githubusercontent.com/u/1' }),
-            { status: 200 }
+            JSON.stringify({
+              login: 'octodev',
+              name: 'Octo Dev',
+              avatar_url: 'https://avatars.githubusercontent.com/u/1',
+            }),
+            { status: 200 },
           );
         }
         if (url === 'https://api.github.com/user/emails') {
           return new Response(
             JSON.stringify([{ email: 'octo@gmail.com', primary: true, verified: true }]),
-            { status: 200 }
+            { status: 200 },
           );
         }
         throw new Error(`Unexpected fetch URL: ${url}`);
       }) as typeof fetch;
 
       const gCb = await request(app).get(
-        `/api/v1/auth/oauth/google/callback?code=g_code_ok&state=${encodeURIComponent(gState)}`
+        `/api/v1/auth/oauth/google/callback?code=g_code_ok&state=${encodeURIComponent(gState)}`,
       );
       expect(gCb.status).toBe(302);
       const cbRedirect = new URL(gCb.headers.location);
       const gAuthCode = cbRedirect.searchParams.get('auth_code')!;
       expect(gAuthCode).toBeTruthy();
 
-      const gExchange = await request(app).post('/api/v1/auth/oauth/exchange').send({ authCode: gAuthCode });
+      const gExchange = await request(app)
+        .post('/api/v1/auth/oauth/exchange')
+        .send({ authCode: gAuthCode });
       expect(gExchange.status).toBe(200);
       expect(gExchange.body.user.email).toBe('google.creator@gmail.com');
       expect(gExchange.body.user.provider).toBe('google');
@@ -240,12 +248,14 @@ describe('Authentication & Token Verification Endpoints', () => {
       const ghState = ghAuthUrl.searchParams.get('state')!;
 
       const ghCb = await request(app).get(
-        `/api/v1/auth/oauth/github/callback?code=gh_code_ok&state=${encodeURIComponent(ghState)}`
+        `/api/v1/auth/oauth/github/callback?code=gh_code_ok&state=${encodeURIComponent(ghState)}`,
       );
       expect(ghCb.status).toBe(302);
       const ghAuthCode = new URL(ghCb.headers.location).searchParams.get('auth_code')!;
 
-      const ghExchange = await request(app).post('/api/v1/auth/oauth/exchange').send({ authCode: ghAuthCode });
+      const ghExchange = await request(app)
+        .post('/api/v1/auth/oauth/exchange')
+        .send({ authCode: ghAuthCode });
       expect(ghExchange.status).toBe(200);
       expect(ghExchange.body.user.email).toBe('octo@gmail.com');
       expect(ghExchange.body.user.provider).toBe('github');

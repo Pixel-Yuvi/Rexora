@@ -33,20 +33,63 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
 
   const actions = [
-    { title: 'Overview Dashboard', icon: LayoutDashboard, href: `/app/${currentWorkspace.slug}/overview`, category: 'Navigation' },
-    { title: 'Content Studio (New Post)', icon: PenSquare, href: `/app/${currentWorkspace.slug}/studio`, category: 'Navigation' },
-    { title: 'Content Calendar', icon: Calendar, href: `/app/${currentWorkspace.slug}/calendar`, category: 'Navigation' },
-    { title: 'Approval Queue', icon: FileCheck2, href: `/app/${currentWorkspace.slug}/approvals`, category: 'Navigation' },
-    { title: 'Connected Social Accounts', icon: Share2, href: `/app/${currentWorkspace.slug}/accounts`, category: 'Navigation' },
-    { title: 'Media Library Vault', icon: FolderOpen, href: `/app/${currentWorkspace.slug}/media`, category: 'Navigation' },
-    { title: 'Team Directory & Roles', icon: Users2, href: `/app/${currentWorkspace.slug}/team`, category: 'Navigation' },
-    { title: 'Team Chat Channels', icon: MessageSquare, href: `/app/${currentWorkspace.slug}/chat`, category: 'Navigation' },
-    { title: 'Workspace Settings', icon: Settings, href: `/app/${currentWorkspace.slug}/settings`, category: 'Settings' },
+    {
+      title: 'Overview Dashboard',
+      icon: LayoutDashboard,
+      href: `/app/${currentWorkspace.slug}/overview`,
+      category: 'Navigation',
+    },
+    {
+      title: 'Content Studio (New Post)',
+      icon: PenSquare,
+      href: `/app/${currentWorkspace.slug}/studio`,
+      category: 'Navigation',
+    },
+    {
+      title: 'Content Calendar',
+      icon: Calendar,
+      href: `/app/${currentWorkspace.slug}/calendar`,
+      category: 'Navigation',
+    },
+    {
+      title: 'Approval Queue',
+      icon: FileCheck2,
+      href: `/app/${currentWorkspace.slug}/approvals`,
+      category: 'Navigation',
+    },
+    {
+      title: 'Connected Social Accounts',
+      icon: Share2,
+      href: `/app/${currentWorkspace.slug}/accounts`,
+      category: 'Navigation',
+    },
+    {
+      title: 'Media Library Vault',
+      icon: FolderOpen,
+      href: `/app/${currentWorkspace.slug}/media`,
+      category: 'Navigation',
+    },
+    {
+      title: 'Team Directory & Roles',
+      icon: Users2,
+      href: `/app/${currentWorkspace.slug}/team`,
+      category: 'Navigation',
+    },
+    {
+      title: 'Team Chat Channels',
+      icon: MessageSquare,
+      href: `/app/${currentWorkspace.slug}/chat`,
+      category: 'Navigation',
+    },
+    {
+      title: 'Workspace Settings',
+      icon: Settings,
+      href: `/app/${currentWorkspace.slug}/settings`,
+      category: 'Settings',
+    },
   ];
 
-  const filtered = actions.filter((a) =>
-    a.title.toLowerCase().includes(query.toLowerCase())
-  );
+  const filtered = actions.filter((a) => a.title.toLowerCase().includes(query.toLowerCase()));
 
   useEffect(() => {
     if (open) {
@@ -85,7 +128,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       setSelectedIndex((prev) => (filtered.length > 0 ? (prev + 1) % filtered.length : 0));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((prev) => (filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0));
+      setSelectedIndex((prev) =>
+        filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0,
+      );
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (filtered[selectedIndex]) {
@@ -101,11 +146,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
       className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-background/80 backdrop-blur-sm"
       onKeyDown={handleKeyDown}
     >
-      <div
-        className="fixed inset-0"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
@@ -132,7 +173,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
           </button>
         </div>
 
-        <div role="listbox" aria-label="Available commands" className="max-h-80 overflow-y-auto p-2 space-y-1">
+        <div
+          role="listbox"
+          aria-label="Available commands"
+          className="max-h-80 overflow-y-auto p-2 space-y-1"
+        >
           {filtered.length > 0 ? (
             filtered.map((action, i) => {
               const Icon = action.icon;
@@ -148,12 +193,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
                     'flex items-center w-full gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-foreground text-left transition-colors',
                     isSelected
                       ? 'bg-surface-active text-primary ring-1 ring-primary/40'
-                      : 'hover:bg-surface-active hover:text-primary focus:bg-surface-active focus:text-primary focus:outline-none'
+                      : 'hover:bg-surface-active hover:text-primary focus:bg-surface-active focus:text-primary focus:outline-none',
                   )}
                 >
                   <Icon className={cn('h-4 w-4', isSelected ? 'text-primary' : 'text-muted')} />
                   <span>{action.title}</span>
-                  <span className="ml-auto text-[10px] font-mono text-muted/70">{action.category}</span>
+                  <span className="ml-auto text-[10px] font-mono text-muted/70">
+                    {action.category}
+                  </span>
                 </button>
               );
             })
@@ -167,7 +214,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         <div className="px-4 py-2 bg-surface/40 border-t border-border flex items-center justify-between text-[11px] font-mono text-muted">
           <span>Navigate with ↑ / ↓ arrows, Enter to select</span>
           <span className="flex items-center gap-1">
-            <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border">ESC</kbd> to close
+            <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border">ESC</kbd> to
+            close
           </span>
         </div>
       </div>

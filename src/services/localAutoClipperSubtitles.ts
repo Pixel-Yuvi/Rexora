@@ -42,8 +42,11 @@ export function generateAssKaraokeSubtitles(params: {
   accentHex: string;
   fontSizeScale: number;
 }): string {
-  const { cues, width, height, fontPreset, chaseStyle, position, accentHex, fontSizeScale } = params;
-  const basePx = Math.round((height >= 1000 ? 54 : 38) * Math.max(0.7, Math.min(1.5, fontSizeScale)));
+  const { cues, width, height, fontPreset, chaseStyle, position, accentHex, fontSizeScale } =
+    params;
+  const basePx = Math.round(
+    (height >= 1000 ? 54 : 38) * Math.max(0.7, Math.min(1.5, fontSizeScale)),
+  );
   const alignment = position === 'top' ? 8 : position === 'center' ? 5 : 2;
   const marginV = position === 'center' ? 40 : Math.round(height * 0.14);
   const borderStyle = chaseStyle === 'pill' ? 3 : 1;
@@ -68,8 +71,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`
 
   const dialogues: string[] = [];
 
-  const escapeAssWord = (raw: string) =>
-    raw.replace(/[{}]/g, '').replace(/\r?\n/g, ' ');
+  const escapeAssWord = (raw: string) => raw.replace(/[{}]/g, '').replace(/\r?\n/g, ' ');
 
   for (const cue of cues) {
     if (chaseStyle === 'sweep') {
@@ -79,11 +81,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`
           return `{\\kf${cs}}${escapeAssWord(w.word)}`;
         })
         .join(' ');
-      dialogues.push(`Dialogue: 0,${formatAssTime(cue.startSec)},${formatAssTime(cue.endSec)},Chase,,0,0,0,,${kTagged}`);
+      dialogues.push(
+        `Dialogue: 0,${formatAssTime(cue.startSec)},${formatAssTime(cue.endSec)},Chase,,0,0,0,,${kTagged}`,
+      );
     } else if (chaseStyle === 'rapid') {
       for (const w of cue.words) {
         const popText = `{\\fscx114\\fscy114\\t(0,90,\\fscx100\\fscy100)}${escapeAssWord(w.word)}`;
-        dialogues.push(`Dialogue: 0,${formatAssTime(w.startSec)},${formatAssTime(w.endSec)},Chase,,0,0,0,,${popText}`);
+        dialogues.push(
+          `Dialogue: 0,${formatAssTime(w.startSec)},${formatAssTime(w.endSec)},Chase,,0,0,0,,${popText}`,
+        );
       }
     } else {
       // Explicit per-word chase state for pill / bounce / underline / dual
@@ -105,7 +111,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`
           })
           .join(' ');
         dialogues.push(
-          `Dialogue: 0,${formatAssTime(activeWord.startSec)},${formatAssTime(activeWord.endSec)},Chase,,0,0,0,,${lineText}`
+          `Dialogue: 0,${formatAssTime(activeWord.startSec)},${formatAssTime(activeWord.endSec)},Chase,,0,0,0,,${lineText}`,
         );
       }
     }
@@ -128,7 +134,6 @@ function formatVttTime(sec: number): string {
   return formatSrtTime(sec).replace(',', '.');
 }
 
-
 /**
  * Generates WebVTT (.vtt) with native `<c>` active word timing tags.
  */
@@ -144,7 +149,7 @@ export function generateClipVttSubtitles(cues: CaptionPhraseCue[]): string {
 
 export function getFramingFilter(
   framing: ClipFramingMode,
-  cropFocus: CropFocusBias = 'center'
+  cropFocus: CropFocusBias = 'center',
 ): {
   vf: string;
   aspectRatio: '9:16' | '4:5' | '1:1' | '16:9';
@@ -204,7 +209,7 @@ export function getFramingFilter(
 export function getSingleClipEdgeTransitionFilter(
   transition: TransitionStyle,
   durationSec: number,
-  transDur: number
+  transDur: number,
 ): string | null {
   if (transition === 'cut' || durationSec <= 1.5) return null;
   const d = Math.min(0.45, Math.max(0.15, transDur * 0.6));
@@ -241,4 +246,3 @@ export function buildWebCodecsRecipePreview(params: {
 
   return `webcodecs.pipeline(ss=${params.startSec}s, duration=${duration}s, canvas=${spec.width}x${spec.height}${subPart}) -> mp4-muxer(MIT) rexora_short.mp4`;
 }
-

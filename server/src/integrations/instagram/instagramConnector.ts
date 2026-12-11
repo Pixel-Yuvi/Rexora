@@ -76,7 +76,9 @@ export class InstagramConnector implements ISocialConnector {
     };
   }
 
-  public async refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }> {
+  public async refreshToken(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }> {
     if (!refreshToken || refreshToken === 'invalid_refresh_token') {
       throw new SocialIntegrationError({
         message: 'Meta refresh token expired or revoked',
@@ -113,7 +115,9 @@ export class InstagramConnector implements ISocialConnector {
           errors.push(`Video size exceeds 100MB Instagram limit.`);
         }
         if (m.aspectRatio && !caps.allowedAspectRatios.includes(m.aspectRatio)) {
-          errors.push(`Unsupported aspect ratio '${m.aspectRatio}'. Allowed: ${caps.allowedAspectRatios.join(', ')}`);
+          errors.push(
+            `Unsupported aspect ratio '${m.aspectRatio}'. Allowed: ${caps.allowedAspectRatios.join(', ')}`,
+          );
         }
       }
     }
@@ -136,7 +140,7 @@ export class InstagramConnector implements ISocialConnector {
    */
   public async publishPost(
     account: { platformAccountId: string; accessToken: string },
-    payload: PublishPostPayload
+    payload: PublishPostPayload,
   ): Promise<PublishResult> {
     const validation = this.validatePayload(payload);
     if (!validation.valid) {
@@ -213,7 +217,7 @@ export class InstagramConnector implements ISocialConnector {
     containerId: string,
     _accessToken: string,
     maxAttempts = 5,
-    delayMs = 50
+    delayMs = 50,
   ): Promise<'FINISHED' | 'IN_PROGRESS' | 'ERROR'> {
     // Simulates container status checks. In production, queries GET /{containerId}?fields=status_code
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -227,7 +231,7 @@ export class InstagramConnector implements ISocialConnector {
 
   public async getAnalytics(
     account: { platformAccountId: string; accessToken: string },
-    options: AnalyticsQueryOptions
+    options: AnalyticsQueryOptions,
   ): Promise<NormalizedMetrics> {
     if (!account.accessToken) {
       throw new SocialIntegrationError({

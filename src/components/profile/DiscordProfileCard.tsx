@@ -59,7 +59,8 @@ export const DiscordProfileCard: React.FC<DiscordProfileCardProps> = ({
   onCustomize,
   compact = false,
 }) => {
-  const bannerPreset = BANNER_PRESETS.find((b) => b.id === profile.bannerPreset) ?? BANNER_PRESETS[0]!;
+  const bannerPreset =
+    BANNER_PRESETS.find((b) => b.id === profile.bannerPreset) ?? BANNER_PRESETS[0]!;
   const hasCustomBanner = profile.bannerPreset === 'custom' && Boolean(profile.customBannerUrl);
   const statusMeta = STATUS_DOT[profile.status] ?? STATUS_DOT.online;
 
@@ -137,7 +138,10 @@ export const DiscordProfileCard: React.FC<DiscordProfileCardProps> = ({
             <Badge variant="outline" className="text-[10px] font-mono">
               {roleLabel}
             </Badge>
-            <Badge variant="outline" className="text-[10px] font-mono border-primary/35 text-primary gap-1">
+            <Badge
+              variant="outline"
+              className="text-[10px] font-mono border-primary/35 text-primary gap-1"
+            >
               <Sparkles className="w-2.5 h-2.5" />
               {statusMeta.label}
             </Badge>

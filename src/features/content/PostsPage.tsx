@@ -5,7 +5,14 @@ import { useWorkspacePosts } from '@/hooks/useWorkspacePosts';
 import { useDrawer } from '@/hooks/useDrawer';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { useAnimeStagger } from '@/lib/motion';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -88,7 +95,7 @@ export const PostsPage: React.FC = () => {
 
   const toggleSelectRow = (id: string) => {
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -178,7 +185,10 @@ export const PostsPage: React.FC = () => {
   return (
     <div ref={pageRef} className="space-y-6">
       {/* Top Banner */}
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Posts Repository & Publishing Stream
@@ -203,11 +213,27 @@ export const PostsPage: React.FC = () => {
       <div className="flex items-center gap-1.5 border-b border-border pb-1 overflow-x-auto no-scrollbar">
         {[
           { id: 'all', label: 'All Posts', count: posts.length },
-          { id: 'scheduled', label: 'Scheduled', count: posts.filter((p) => p.status === 'scheduled').length },
-          { id: 'pending_approval', label: 'Pending Review', count: posts.filter((p) => p.status === 'pending_approval').length },
-          { id: 'published', label: 'Published', count: posts.filter((p) => p.status === 'published').length },
+          {
+            id: 'scheduled',
+            label: 'Scheduled',
+            count: posts.filter((p) => p.status === 'scheduled').length,
+          },
+          {
+            id: 'pending_approval',
+            label: 'Pending Review',
+            count: posts.filter((p) => p.status === 'pending_approval').length,
+          },
+          {
+            id: 'published',
+            label: 'Published',
+            count: posts.filter((p) => p.status === 'published').length,
+          },
           { id: 'draft', label: 'Drafts', count: posts.filter((p) => p.status === 'draft').length },
-          { id: 'failed', label: 'Failed', count: posts.filter((p) => p.status === 'failed').length },
+          {
+            id: 'failed',
+            label: 'Failed',
+            count: posts.filter((p) => p.status === 'failed').length,
+          },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -268,11 +294,21 @@ export const PostsPage: React.FC = () => {
             <span className="text-xs font-semibold text-primary">
               {selectedIds.length} post{selectedIds.length > 1 ? 's' : ''} selected
             </span>
-            <Button size="sm" variant="outline" onClick={handleBulkApprove} className="h-7 text-xs gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleBulkApprove}
+              className="h-7 text-xs gap-1"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
               Approve All
             </Button>
-            <Button size="sm" variant="ghost" onClick={handleBulkDelete} className="h-7 text-xs gap-1 text-danger hover:bg-danger/10">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleBulkDelete}
+              className="h-7 text-xs gap-1 text-danger hover:bg-danger/10"
+            >
               <Trash2 className="w-3.5 h-3.5" />
               Delete All
             </Button>
@@ -324,7 +360,9 @@ export const PostsPage: React.FC = () => {
                 <TableHead className="w-10">
                   <input
                     type="checkbox"
-                    checked={selectedIds.length === filteredPosts.length && filteredPosts.length > 0}
+                    checked={
+                      selectedIds.length === filteredPosts.length && filteredPosts.length > 0
+                    }
                     onChange={toggleSelectAll}
                     className="rounded border-border"
                   />
@@ -390,7 +428,9 @@ export const PostsPage: React.FC = () => {
                           {post.masterCaption}
                         </p>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10px] font-mono text-muted">By {post.authorName}</span>
+                          <span className="text-[10px] font-mono text-muted">
+                            By {post.authorName}
+                          </span>
                           <span className="text-muted">•</span>
                           {post.targetChannels.map((c) => (
                             <Badge
@@ -400,11 +440,16 @@ export const PostsPage: React.FC = () => {
                                 c.platform === 'youtube'
                                   ? 'border-red-500/40 text-red-400 bg-red-500/10'
                                   : c.platform === 'instagram'
-                                  ? 'border-pink-500/40 text-pink-400 bg-pink-500/10'
-                                  : 'border-blue-500/40 text-blue-400 bg-blue-500/10'
+                                    ? 'border-pink-500/40 text-pink-400 bg-pink-500/10'
+                                    : 'border-blue-500/40 text-blue-400 bg-blue-500/10'
                               }`}
                             >
-                              {c.platform === 'youtube' ? 'YT' : c.platform === 'instagram' ? 'IG' : 'FB'} {c.handle}
+                              {c.platform === 'youtube'
+                                ? 'YT'
+                                : c.platform === 'instagram'
+                                  ? 'IG'
+                                  : 'FB'}{' '}
+                              {c.handle}
                             </Badge>
                           ))}
                         </div>
@@ -416,7 +461,10 @@ export const PostsPage: React.FC = () => {
                       <div className="space-y-1">
                         {getStatusBadge(post.status)}
                         {post.failureReason && (
-                          <p className="text-[10px] text-danger truncate max-w-xs" title={post.failureReason}>
+                          <p
+                            className="text-[10px] text-danger truncate max-w-xs"
+                            title={post.failureReason}
+                          >
                             {post.failureReason}
                           </p>
                         )}
@@ -455,7 +503,11 @@ export const PostsPage: React.FC = () => {
                         <div className="text-xs font-mono space-y-0.5">
                           <div className="flex items-center justify-end gap-1 text-emerald-400 font-semibold">
                             <Eye className="w-3 h-3" />
-                            <span>{post.viewsCount !== undefined ? post.viewsCount.toLocaleString() : '—'}</span>
+                            <span>
+                              {post.viewsCount !== undefined
+                                ? post.viewsCount.toLocaleString()
+                                : '—'}
+                            </span>
                           </div>
                           <div className="flex items-center justify-end gap-2 text-[10px] text-muted">
                             <span className="flex items-center gap-0.5">
@@ -488,7 +540,9 @@ export const PostsPage: React.FC = () => {
                         {post.status !== 'published' && (
                           <DropdownMenuItem
                             onClick={() =>
-                              router.push(`/app/${currentWorkspace.slug}/studio?postId=${encodeURIComponent(post.id)}`)
+                              router.push(
+                                `/app/${currentWorkspace.slug}/studio?postId=${encodeURIComponent(post.id)}`,
+                              )
                             }
                           >
                             <Edit3 className="w-3.5 h-3.5 mr-2" /> Edit in Studio
@@ -508,12 +562,14 @@ export const PostsPage: React.FC = () => {
                                 addToast({
                                   type: 'error',
                                   title: 'Approval Failed',
-                                  message: err instanceof Error ? err.message : 'Unable to approve post.',
+                                  message:
+                                    err instanceof Error ? err.message : 'Unable to approve post.',
                                 });
                               }
                             }}
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-emerald-400" /> Approve Post
+                            <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-emerald-400" /> Approve
+                            Post
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem onClick={() => void handleDuplicate(post)}>
@@ -532,7 +588,8 @@ export const PostsPage: React.FC = () => {
                               addToast({
                                 type: 'error',
                                 title: 'Delete Failed',
-                                message: err instanceof Error ? err.message : 'Unable to delete post.',
+                                message:
+                                  err instanceof Error ? err.message : 'Unable to delete post.',
                               });
                             }
                           }}

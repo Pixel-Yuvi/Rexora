@@ -1,43 +1,17 @@
 // Auto-Clipper v2 Types, Framing/Transition Presets & Font Metadata
 
-export type ClipFramingMode =
-  | '9x16-crop'
-  | '9x16-blur'
-  | '9x16-split'
-  | '4x5'
-  | '1x1'
-  | '16x9';
+export type ClipFramingMode = '9x16-crop' | '9x16-blur' | '9x16-split' | '4x5' | '1x1' | '16x9';
 
 export type CropFocusBias = 'left' | 'center' | 'right';
 
 export type TransitionStyle =
-  | 'cut'
-  | 'fade'
-  | 'zoomin'
-  | 'slideleft'
-  | 'slideup'
-  | 'fadewhite'
-  | 'radial'
-  | 'pixelize';
+  'cut' | 'fade' | 'zoomin' | 'slideleft' | 'slideup' | 'fadewhite' | 'radial' | 'pixelize';
 
 export type CaptionFontId =
-  | 'auto'
-  | 'montserrat'
-  | 'anton'
-  | 'bebas'
-  | 'jakarta'
-  | 'inter'
-  | 'jetbrains'
-  | 'oswald';
+  'auto' | 'montserrat' | 'anton' | 'bebas' | 'jakarta' | 'inter' | 'jetbrains' | 'oswald';
 
 export type SubtitleChaseStyle =
-  | 'sweep'
-  | 'pill'
-  | 'bounce'
-  | 'underline'
-  | 'rapid'
-  | 'dual'
-  | 'off';
+  'sweep' | 'pill' | 'bounce' | 'underline' | 'rapid' | 'dual' | 'off';
 
 export type CaptionPosition = 'bottom' | 'center' | 'top';
 export type CaptionCase = 'upper' | 'title' | 'natural';
@@ -106,10 +80,15 @@ export interface VideoAnalysisOptions {
 }
 
 export interface VideoAnalysisResult {
+  fileName?: string;
+  mimeType?: string;
+  sizeBytes?: number;
   durationSec: number;
   width: number;
   height: number;
   hasAudio: boolean;
+  audioChannels?: number;
+  sampleRate?: number;
   waveform: number[];
   envelope100ms: number[];
   clips: DetectedHighlightClip[];
@@ -135,8 +114,10 @@ export interface RenderShortOptions {
   cropFocus?: CropFocusBias;
   transition?: TransitionStyle;
   transitionDurationSec?: number;
+  resolutionScale?: '720p' | '1080p';
   subtitles?: SubtitleRenderConfig;
   hasAudio?: boolean;
+  signal?: AbortSignal;
   onProgress?: (percent: number, stage: string) => void;
   onLog?: (line: string) => void;
 }
@@ -148,8 +129,10 @@ export interface CompileReelOptions {
   cropFocus?: CropFocusBias;
   transition: TransitionStyle;
   transitionDurationSec?: number;
+  resolutionScale?: '720p' | '1080p';
   subtitles?: SubtitleRenderConfig;
   hasAudio?: boolean;
+  signal?: AbortSignal;
   onProgress?: (percent: number, stage: string) => void;
   onLog?: (line: string) => void;
 }
@@ -355,7 +338,7 @@ export const CAPTION_ACCENT_SWATCHES = [
 
 export function resolveFontPreset(
   fontId: CaptionFontId,
-  recommendedFontId: Exclude<CaptionFontId, 'auto'> = 'montserrat'
+  recommendedFontId: Exclude<CaptionFontId, 'auto'> = 'montserrat',
 ): AutoClipFontPreset {
   const targetId = fontId === 'auto' ? recommendedFontId : fontId;
   return FONT_PRESETS.find((f) => f.id === targetId) ?? FONT_PRESETS[0]!;

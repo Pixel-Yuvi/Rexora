@@ -21,7 +21,7 @@ export function createApp(): Express {
       xFrameOptions: { action: 'deny' },
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
       strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true, preload: true },
-    })
+    }),
   );
 
   // 2. CORS Whitelisting
@@ -30,7 +30,10 @@ export function createApp(): Express {
       origin: (origin, callback) => {
         // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
         if (!origin) return callback(null, true);
-        if ((env.NODE_ENV !== 'production' && allowedOrigins.includes('*')) || allowedOrigins.includes(origin)) {
+        if (
+          (env.NODE_ENV !== 'production' && allowedOrigins.includes('*')) ||
+          allowedOrigins.includes(origin)
+        ) {
           return callback(null, true);
         }
         return callback(new Error(`CORS blocked for unauthorized origin: ${origin}`));
@@ -38,12 +41,12 @@ export function createApp(): Express {
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Workspace-ID', 'X-Correlation-ID'],
-    })
+    }),
   );
 
   // 3. Body Parsing
   app.use(express.json({ limit: '10mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+  app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
   // 4. Request Logging & Correlation ID
   app.use(requestLogger);

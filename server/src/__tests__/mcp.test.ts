@@ -40,7 +40,13 @@ describe('Rexora Product MCP JSON-RPC Endpoint (/api/v1/mcp)', () => {
     expect(toolsRes.status).toBe(200);
     const names = toolsRes.body.result.tools.map((t: { name: string }) => t.name);
     expect(names).toEqual(
-      expect.arrayContaining(['list_posts', 'create_draft_post', 'list_channels', 'get_analytics_summary', 'list_media'])
+      expect.arrayContaining([
+        'list_posts',
+        'create_draft_post',
+        'list_channels',
+        'get_analytics_summary',
+        'list_media',
+      ]),
     );
 
     const analyticsRes = await request(app)

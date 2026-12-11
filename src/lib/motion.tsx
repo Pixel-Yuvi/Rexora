@@ -5,8 +5,7 @@ import { animate, createTimeline, stagger } from 'animejs';
 
 export function prefersReducedMotion(): boolean {
   return (
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
 
@@ -17,7 +16,7 @@ export function prefersReducedMotion(): boolean {
 export function useAnimeStagger(
   containerRef: React.RefObject<HTMLElement | null>,
   selector = '[data-anime-stagger]',
-  deps: React.DependencyList = []
+  deps: React.DependencyList = [],
 ) {
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -45,7 +44,7 @@ export function useAnimeStagger(
  */
 export function useAnimeRouteFlow(
   containerRef: React.RefObject<HTMLElement | null>,
-  routeKey: string
+  routeKey: string,
 ) {
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -89,7 +88,7 @@ export const AnimeCounter: React.FC<{ value: string | number; className?: string
     const prefix = match[1] || '';
     const numStr = match[2] || '0';
     const suffix = match[3] || '';
-    const decimals = numStr.includes('.') ? numStr.split('.')[1]?.length ?? 0 : 0;
+    const decimals = numStr.includes('.') ? (numStr.split('.')[1]?.length ?? 0) : 0;
     const hasComma = numStr.includes(',');
     const targetNum = parseFloat(numStr.replace(/,/g, ''));
 
@@ -231,8 +230,17 @@ export const RadialProgressRing: React.FC<{
   }, [circ, targetOffset]);
 
   return (
-    <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
+    <div
+      className="relative inline-flex items-center justify-center shrink-0"
+      style={{ width: size, height: size }}
+    >
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="-rotate-90"
+        aria-hidden="true"
+      >
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -387,7 +395,7 @@ export const AnimeSignalGraphics: React.FC<{ bars?: number; className?: string }
       className={`flex items-end gap-1 h-10 px-3 py-2 rounded-lg bg-background/80 border border-border/80 ${className}`}
     >
       {Array.from({ length: bars }).map((_, idx) => {
-        const basePct = 28 + Math.round(((Math.sin(idx * 0.72) + 1) * 0.5) * 62);
+        const basePct = 28 + Math.round((Math.sin(idx * 0.72) + 1) * 0.5 * 62);
         const barPx = Math.max(8, Math.round(basePct * 0.28));
         const isPeak = idx === Math.floor(bars * 0.35) || idx === Math.floor(bars * 0.7);
         return (

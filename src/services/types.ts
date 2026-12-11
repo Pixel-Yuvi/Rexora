@@ -10,7 +10,13 @@ export interface IWorkspaceService {
   createWorkspace(data: { name: string; slug: string; timezone: string }): Promise<Workspace>;
   updateWorkspaceSettings?(
     workspaceId: string,
-    settings: { name?: string; slug?: string; timezone?: string; requireApproval?: boolean; brandVoice?: string }
+    settings: {
+      name?: string;
+      slug?: string;
+      timezone?: string;
+      requireApproval?: boolean;
+      brandVoice?: string;
+    },
   ): Promise<Workspace>;
 }
 
@@ -43,7 +49,7 @@ export interface ITeamService {
   listMembers(workspaceId: string): Promise<TeamMember[]>;
   inviteMember(
     workspaceId: string,
-    data: { email: string; role: Exclude<TeamRole, 'owner'>; name?: string }
+    data: { email: string; role: Exclude<TeamRole, 'owner'>; name?: string },
   ): Promise<{ inviteUrl: string; email: string; role: string }>;
   updateMemberRole(workspaceId: string, memberId: string, role: TeamRole): Promise<void>;
   removeMember(workspaceId: string, memberId: string): Promise<void>;
@@ -67,7 +73,9 @@ export interface NotificationApiItem {
 }
 
 export interface INotificationService {
-  listNotifications(workspaceId: string): Promise<{ items: NotificationApiItem[]; unreadCount: number }>;
+  listNotifications(
+    workspaceId: string,
+  ): Promise<{ items: NotificationApiItem[]; unreadCount: number }>;
   markAsRead(workspaceId: string, notificationId: string): Promise<void>;
   markAllRead(workspaceId: string): Promise<void>;
 }

@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { createUploadUrl, confirmUpload, listMedia, deleteMedia } from '../controllers/mediaController.js';
+import {
+  createUploadUrl,
+  confirmUpload,
+  listMedia,
+  deleteMedia,
+} from '../controllers/mediaController.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
 import { requireCapability, requireRole } from '../middlewares/rbacGuard.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
@@ -22,7 +27,12 @@ const confirmUploadSchema = z.object({
   folderId: z.string().optional(),
 });
 
-mediaRoutes.get('/', authMiddleware, requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']), listMedia);
+mediaRoutes.get(
+  '/',
+  authMiddleware,
+  requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
+  listMedia,
+);
 
 mediaRoutes.post(
   '/upload-url',
@@ -30,7 +40,7 @@ mediaRoutes.post(
   requireRole(['owner', 'admin', 'editor']),
   requireCapability('manage_media'),
   validateRequest({ body: uploadUrlSchema }),
-  createUploadUrl
+  createUploadUrl,
 );
 
 mediaRoutes.post(
@@ -39,7 +49,7 @@ mediaRoutes.post(
   requireRole(['owner', 'admin', 'editor']),
   requireCapability('manage_media'),
   validateRequest({ body: confirmUploadSchema }),
-  confirmUpload
+  confirmUpload,
 );
 
 mediaRoutes.delete(
@@ -47,5 +57,5 @@ mediaRoutes.delete(
   authMiddleware,
   requireRole(['owner', 'admin', 'editor']),
   requireCapability('manage_media'),
-  deleteMedia
+  deleteMedia,
 );

@@ -55,8 +55,7 @@ export interface AuthProvidersStatus {
   };
 }
 
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL || '/api/v1';
+export const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '/api/v1';
 
 // In-memory token holder (never persisted to localStorage; HTTP-only cookies handle persistence across reloads)
 let inMemoryAccessToken: string | null = null;
@@ -85,7 +84,10 @@ class AuthService {
     }
   }
 
-  getStoredAccessMeta(): { accessStatus: AccessStatus; membership: MembershipSummary | null } | null {
+  getStoredAccessMeta(): {
+    accessStatus: AccessStatus;
+    membership: MembershipSummary | null;
+  } | null {
     if (typeof window === 'undefined') return null;
     const raw = localStorage.getItem(this.accessKey);
     if (!raw) return null;
@@ -109,7 +111,7 @@ class AuthService {
       JSON.stringify({
         accessStatus: data.accessStatus ?? 'approved',
         membership: data.membership ?? null,
-      })
+      }),
     );
   }
 
@@ -344,7 +346,7 @@ class AuthService {
         JSON.stringify({
           accessStatus: data.accessStatus ?? 'approved',
           membership: data.membership ?? null,
-        })
+        }),
       );
     }
     return data;
@@ -394,7 +396,7 @@ class AuthService {
         JSON.stringify({
           accessStatus: data.accessStatus ?? 'approved',
           membership: data.membership ?? null,
-        })
+        }),
       );
     }
     return data;

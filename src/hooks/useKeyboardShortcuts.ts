@@ -15,8 +15,9 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const isMac = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform);
-      const modifier = isMac ? e.metaKey : (e.ctrlKey || e.metaKey);
+      const isMac =
+        typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform);
+      const modifier = isMac ? e.metaKey : e.ctrlKey || e.metaKey;
 
       if (modifier && e.key.toLowerCase() === 'k') {
         e.preventDefault();

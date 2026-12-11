@@ -4,7 +4,16 @@ export interface ActivityLogEntry {
   actorId: string;
   actorName: string;
   actorAvatar: string;
-  action: 'create' | 'update' | 'approve' | 'reject' | 'schedule' | 'publish' | 'delete' | 'sync' | 'invite';
+  action:
+    | 'create'
+    | 'update'
+    | 'approve'
+    | 'reject'
+    | 'schedule'
+    | 'publish'
+    | 'delete'
+    | 'sync'
+    | 'invite';
   category: 'content' | 'approvals' | 'channels' | 'team' | 'settings';
   description: string;
   targetEntityId: string;
@@ -18,7 +27,8 @@ export const INITIAL_ACTIVITY: ActivityLogEntry[] = [
     workspaceId: 'ws_summit',
     actorId: 'usr_adhyayan',
     actorName: 'Adhyayan',
-    actorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    actorAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
     action: 'create',
     category: 'content',
     description: 'Submitted post #post-8822 for approval to Instagram & YouTube',
@@ -31,7 +41,8 @@ export const INITIAL_ACTIVITY: ActivityLogEntry[] = [
     workspaceId: 'ws_summit',
     actorId: 'usr_yuvraj',
     actorName: 'Yuvraj',
-    actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    actorAvatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     action: 'approve',
     category: 'approvals',
     description: 'Approved post #post-8821 for automated dispatch on Nov 12',
@@ -44,7 +55,8 @@ export const INITIAL_ACTIVITY: ActivityLogEntry[] = [
     workspaceId: 'ws_summit',
     actorId: 'usr_utkarsh',
     actorName: 'Utkarsh',
-    actorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
+    actorAvatar:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
     action: 'publish',
     category: 'content',
     description: 'Published post #post-8823 to Facebook SummitApparel',
@@ -57,7 +69,8 @@ export const INITIAL_ACTIVITY: ActivityLogEntry[] = [
     workspaceId: 'ws_summit',
     actorId: 'usr_kshitij',
     actorName: 'Kshitij',
-    actorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
+    actorAvatar:
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
     action: 'sync',
     category: 'channels',
     description: 'Triggered manual telemetry sync for YouTube @SummitHQ',
@@ -70,7 +83,8 @@ export const INITIAL_ACTIVITY: ActivityLogEntry[] = [
     workspaceId: 'ws_summit',
     actorId: 'usr_yuvraj',
     actorName: 'Yuvraj',
-    actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    actorAvatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     action: 'invite',
     category: 'team',
     description: 'Invited Adhyayan with viewer role access',

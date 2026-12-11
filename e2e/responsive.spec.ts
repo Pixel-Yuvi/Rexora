@@ -26,7 +26,9 @@ test.describe('Responsive Viewport Stability & Reflow', () => {
     expect(isHorizontalScrollable).toBeFalsy();
   });
 
-  test('Tablet layout (768x1024) reflows Bento cards and preserves viewport stability', async ({ page }) => {
+  test('Tablet layout (768x1024) reflows Bento cards and preserves viewport stability', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
@@ -39,7 +41,9 @@ test.describe('Responsive Viewport Stability & Reflow', () => {
     expect(isTabletOverflow).toBeFalsy();
   });
 
-  test('Mobile layout (390x844) collapses sidebar and prevents horizontal overflow', async ({ page }) => {
+  test('Mobile layout (390x844) collapses sidebar and prevents horizontal overflow', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
