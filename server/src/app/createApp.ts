@@ -13,10 +13,19 @@ export function createApp(): Express {
   const app = express();
   app.set('trust proxy', 1);
 
-  // 1. Enterprise Security Headers (aligned with next.config.mjs & netlify.toml)
+  // 1. Enterprise Security Headers (aligned with next.config.mjs & netlify.toml).
+  // This server answers with JSON only, so the strictest policy is safe in every environment.
   app.use(
     helmet({
-      contentSecurityPolicy: process.env.NODE_ENV === 'production' ? undefined : false,
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'none'"],
+          baseUri: ["'none'"],
+          formAction: ["'none'"],
+          frameAncestors: ["'none'"],
+        },
+      },
       crossOriginEmbedderPolicy: false,
       xFrameOptions: { action: 'deny' },
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },

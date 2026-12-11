@@ -70,6 +70,16 @@ function stripRefreshTokenForCookieResponse<T extends { refreshToken?: string }>
   return safe;
 }
 
+/**
+ * Returns the candidate origin only when it is on the allowlist, otherwise the safe fallback.
+ * Used before redirecting, so a tampered OAuth state cannot bounce a user to another site.
+ */
+function resolveTrustedOrigin(candidate: string | undefined, fallback: string): string {
+  if (typeof candidate !== 'string' || candidate.length === 0) return fallback;
+  const trimmed = candidate.replace(/\/$/, '');
+  return allowedOrigins.includes(trimmed) ? trimmed : fallback;
+}
+
 function resolvePublicOrigin(req: Request): string {
   if (env.PUBLIC_APP_URL) return env.PUBLIC_APP_URL.replace(/\/$/, '');
   if (process.env.URL) return process.env.URL.replace(/\/$/, '');
@@ -284,9 +294,10 @@ export async function oauthCallback(req: Request, res: Response): Promise<void> 
     }
 
     const result = await authService.handleOAuthCallback({ provider, code, state });
+    const targetOrigin = resolveTrustedOrigin(result.appOrigin, appOrigin);
     res.redirect(
       302,
-      `${result.appOrigin}/auth/callback?auth_code=${encodeURIComponent(result.authCode)}&provider=${result.provider}&intent=${result.intent}`,
+      `${targetOrigin}/auth/callback?auth_code=${encodeURIComponent(result.authCode)}&provider=${result.provider}&intent=${result.intent}`,
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : 'OAuth login failed';
