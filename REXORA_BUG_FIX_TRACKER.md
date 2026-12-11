@@ -14,15 +14,23 @@ Every entry was reproduced or found by direct code reading. Status values: `FIXE
 | B-06 | The build baked a Supabase project URL into the bundle | Medium | `next.config.mjs` had a hardcoded fallback | Fallback removed; empty value keeps demo mode | `npm run build` exit 0 with no `.env` |
 | B-07 | Demo mode was not visibly marked inside the app shell | Low | Screens open on sample data with no on-screen notice | Added the "Demo workspace · sample data" badge in `AppShellLayout` | Visible in all 34 captured screenshots |
 | B-08 | Two real personal email addresses were in demo data | Medium | `src/mocks/team.ts` | Replaced with `teammate.*@example.com` | `git grep` returns no match |
+| | B-09 | Accounts cards read "Connected" inside a simulation | Low | `src/features/accounts/AccountsPage.tsx` card status reads "Connected" in demo | `StatusIndicator` renders "Simulated" when `!isAuthenticated` | `npm run typecheck` exit 0; `npm run lint` exit 0; file re-read after edit |
+| | B-10 | Version label `v1.3` does not match `package.json` `1.0.0` | Low | `src/features/auth/LoginPage.tsx:234` showed `v1.3` | Changed literal to `v1.0.0` matching `package.json` | `npm run typecheck` exit 0; `npm run lint` exit 0 |
+| | B-11 | Analytics reach chart draws a flat block | Low | `src/mocks/analytics.ts` `growthHistory` was near-flat monotone | Replaced with a varied sample series (peaks and valleys) | `npm run typecheck` exit 0; `npm run lint` exit 0; server tests 94/94 pass |
+
+| B-21 | CI on `main` failed: `z.string().guid()` does not exist on zod 4, and four endpoints failed to compile | High | `chatController.ts`, `commentController.ts`, `creativeRoutes.ts`, `invitationRoutes.ts` | Replaced `.guid()` with one shared `uuidString()` pattern that behaves the same on zod 3 and zod 4 | `npm --prefix server run typecheck`, `build` and 94 tests pass locally; run `48836475320` on `2ff2ff2` is green |
+| B-22 | CodeQL alert `js/regex-injection`: `workspaceId` from the request body was put into a `RegExp` unescaped | High | `mediaService.ts` | Added `escapeRegExp()` before the pattern is built | Alert 5 closed by the new analysis |
+| B-23 | CodeQL alert `js/server-side-unvalidated-url-redirection`: the OAuth callback redirected to an origin taken from the state token, with no allowlist check | Medium | `authController.ts` | Added `resolveTrustedOrigin()`; the redirect origin must be on `allowedOrigins` | Alert 6 closed |
+| B-24 | CodeQL alert `js/insecure-helmet-configuration`: CSP was switched off outside production | High | `createApp.ts` | The API now always sends `default-src 'none'` with `frame-ancestors 'none'`, which is safe because it returns JSON only | Alert 11 closed |
 | B-20 | **Publishing reported success without contacting the platform.** `publishPost()` returned `success: true` with a generated id such as `yt_vid_...` and no HTTP call | **Critical** | `youtubeConnector.ts`, `instagramConnector.ts`, `facebookConnector.ts` | Added `assertProviderTransport()`; publish now throws `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` unless `REXORA_ALLOW_SIMULATED_PROVIDER=true` | New guard test passes; suite is 14 suites / 94 tests, exit 0 |
 
 ## Open
 
 | ID | Bug | Severity | Detail | Suggested fix |
 |---|---|---|---|---|
-| B-09 | Accounts cards read "Connected" inside a simulation | Low | The page is labelled DEMO, but the card text is not | Change to "Simulated" in demo mode |
-| B-10 | Version label `v1.3` does not match `package.json` `1.0.0` | Low | Shown on the login screen | Read the version from `package.json` |
-| B-11 | Analytics reach chart draws a flat block | Low | Sample series is constant per day | Use a varied sample series |
+| B-09 | Accounts cards read "Connected" inside a simulation | Low | The page is labelled DEMO, but the card text is not | FIXED — see Fixed in this pass (StatusIndicator shows "Simulated" in demo) |
+| B-10 | Version label `v1.3` does not match `package.json` `1.0.0` | Low | Shown on the login screen | FIXED — see Fixed in this pass (v1.0.0 matches package.json) |
+| B-11 | Analytics reach chart draws a flat block | Low | FIXED — see Fixed in this pass (varied sample series) | Use a varied sample series |
 | B-12 | No empty-state coverage in tests | Medium | Demo data is never empty | Add a spec that clears the dataset and asserts the empty state |
 | B-13 | `zod < 4.6.6` advisory | High | `npm --prefix server audit` | Upgrade to zod 4 with a full test run |
 | B-14 | Rate limiting is in-process | Medium | A multi-instance deployment would allow more requests than configured | Move the counter to a shared store |
