@@ -43,8 +43,8 @@
 
 ## 3. Security, Governance & Toolchain Setup
 
-- **Root Governance:** [AGENTS.md](../AGENTS.md) • [PROJECT.md](../PROJECT.md) • [PROJECT_RULES.md](../PROJECT_RULES.md) • [SECURITY_POLICY.md](../SECURITY_POLICY.md) • [ASSET_LICENSES.md](../ASSET_LICENSES.md)
-- **Security Audits:** [ASVS_VERIFICATION_MATRIX.md](./security/ASVS_VERIFICATION_MATRIX.md) • [OAUTH_SECURITY.md](./security/OAUTH_SECURITY.md) • [SECRETS_MANAGEMENT.md](./security/SECRETS_MANAGEMENT.md) • [OPEN_SOURCE_LICENSE_AUDIT.md](./security/OPEN_SOURCE_LICENSE_AUDIT.md)
+- **Root Governance:** [AGENTS.md](../AGENTS.md) • [PROJECT.md](../PROJECT.md) • [PROJECT_RULES.md](../PROJECT_RULES.md) • [SECURITY_POLICY.md](../SECURITY_POLICY.md) • [ASSET_LICENSES.md](../ASSET_LICENSES.md) • [LEGAL.md](../LEGAL.md)
+- **Security Audits:** [ASVS_VERIFICATION_MATRIX.md](./security/ASVS_VERIFICATION_MATRIX.md) • [OAUTH_SECURITY.md](./security/OAUTH_SECURITY.md) • [SECRETS_MANAGEMENT.md](./security/SECRETS_MANAGEMENT.md) • [OPEN_SOURCE_LICENSE_AUDIT.md](./security/OPEN_SOURCE_LICENSE_AUDIT.md) • [Cloudflare Security Assessment](./audits/CLOUDFLARE_SECURITY_AUDIT.md)
 - **Toolchain & AI Setup:** [T3_CODE_AGENT_SETUP.md](./toolchain/T3_CODE_AGENT_SETUP.md) • [OUR_FREE_MODEL_SETUP_AND_TESTS.md](./toolchain/OUR_FREE_MODEL_SETUP_AND_TESTS.md) • [BEICHEN_PROVIDER_SETUP.md](./toolchain/BEICHEN_PROVIDER_SETUP.md) • [REXORA_TOP_20_SKILLS.md](./toolchain/REXORA_TOP_20_SKILLS.md) • [REXORA_MCP_TOOL_COLLECTION.md](./toolchain/REXORA_MCP_TOOL_COLLECTION.md) • [REXORA_BLENDER_AGENT_SETUP.md](./toolchain/REXORA_BLENDER_AGENT_SETUP.md)
 
 ---
