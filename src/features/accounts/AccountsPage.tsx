@@ -229,7 +229,10 @@ export const AccountsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <StatusIndicator status={chan.status} />
+                    <StatusIndicator
+                      status={chan.status}
+                      label={!isAuthenticated ? 'Simulated' : undefined}
+                    />
                   </div>
 
                   <div className="grid grid-cols-2 pt-2 border-t border-border/50 divide-x divide-border/50 text-xs font-mono">
