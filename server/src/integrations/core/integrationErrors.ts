@@ -12,7 +12,28 @@ export type IntegrationErrorCode =
   | 'VALIDATION_FAILED'
   | 'MISSING_MEDIA'
   | 'ACCOUNT_NOT_FOUND'
+  | 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED'
   | 'INTERNAL_CONNECTOR_ERROR';
+
+/**
+ * The provider connectors build a publish result locally. They do not yet send
+ * an HTTP request to YouTube, Instagram or Facebook.
+ *
+ * Publishing must therefore fail loudly rather than report a success for a post
+ * that was never sent. Set REXORA_ALLOW_SIMULATED_PROVIDER=true only in local
+ * experiments, never in production.
+ */
+export function assertProviderTransport(platform: SocialPlatform): void {
+  if (process.env.REXORA_ALLOW_SIMULATED_PROVIDER === 'true') return;
+  throw new SocialIntegrationError({
+    message:
+      `${platform} publishing is not connected to the provider API yet. ` +
+      'No request was sent, so this post was not published.',
+    code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
+    platform,
+    statusCode: 501,
+  });
+}
 
 export class SocialIntegrationError extends Error {
   public readonly code: IntegrationErrorCode;

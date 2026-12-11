@@ -42,7 +42,7 @@ With a configured Supabase project, use the sign-up form on `/login`. In the pub
 Email and password, or Google/GitHub if those providers are configured. Sessions use HTTP-only cookies. `Needs configuration`
 
 **10. How do I connect my social accounts?**
-Open **Connected Accounts**, press connect, approve the scopes at the provider. It needs a Meta or Google app owned by whoever runs the deployment. `Needs provider approval`
+Open **Connected Accounts**, press connect, approve the scopes at the provider. It needs a Meta or Google app owned by whoever runs the deployment. Note: the connect flow and token storage exist, but the final publish call to the provider is not written yet, so a publish returns `501` instead of a false success. `Needs provider approval` + `Planned` (transport)
 
 **11. Which permissions does Rexora request?**
 YouTube: upload and read-only. Instagram: basic plus content publishing. Facebook: page posts and page read. Nothing else is requested. `Available now`
@@ -137,7 +137,7 @@ Yes, if it is OpenAI-compatible. Set the base URL and key on the server. `Needs 
 Yes. `server/src/mcp/rexoraMcpHandler.ts` exposes Rexora operations, and `scripts/ai-council.mjs` runs a local multi-model council. `Available now` (developer tooling)
 
 **39. Which social platforms are supported?**
-YouTube, Instagram and Facebook Pages in code. TikTok, X and LinkedIn are **not supported**. `Not supported` for those three
+YouTube, Instagram and Facebook Pages have connectors, validation and token handling. The provider HTTP transport is not written yet, so publishing is blocked on purpose. TikTok, X and LinkedIn have no connector at all. `Not supported` for those three
 
 **40. Why might an integration require additional approval?**
 Every platform requires an app review before non-test users can authorize it. Instagram publishing also requires a Business or Creator account. `Needs provider approval`
@@ -148,7 +148,7 @@ Every platform requires an app review before non-test users can authorize it. In
 Most common causes: no provider credentials on the server, a redirect URI mismatch, an unreviewed app, or a personal Instagram account. See [Troubleshooting](TROUBLESHOOTING.md). `Available now`
 
 **42. Why did my scheduled post fail?**
-The provider rejected it: expired token, media still processing, or a rate limit. Open the post to read the provider's message. `Available now`
+Either the provider rejected it (expired token, media still processing, a rate limit), or the provider transport is not wired yet and Rexora refused to fake a success. Open the post to read the exact message. `Available now`
 
 **43. Why is analytics data unavailable?**
 No connected account means no data. Rexora shows an empty state rather than a fake number. `Available now`

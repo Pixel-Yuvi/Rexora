@@ -6,7 +6,7 @@ Measured on 2026-12-11 in this repository, after the documentation changes:
 
 | Check | Command | Result |
 |---|---|---|
-| Backend unit and integration | `npm --prefix server test -- --runInBand` | **14 suites, 93 tests, 0 failed**, exit 0 |
+| Backend unit and integration | `npm --prefix server test -- --runInBand` | **14 suites, 94 tests, 0 failed**, exit 0 |
 | TypeScript, client | `npm run typecheck` | exit 0 |
 | ESLint, client | `npm run lint` | exit 0, zero warnings at `--max-warnings 0` |
 | Production build | `npm run build` | exit 0, API plus 23 routes, `/robots.txt` and `/sitemap.xml` static |

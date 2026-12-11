@@ -11,7 +11,7 @@ This report lists what changed, what was measured, what failed, and what is stil
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `npm --prefix server test -- --runInBand` | **14 suites, 93 tests passed**, exit 0 |
+| Backend tests | `npm --prefix server test -- --runInBand` | **14 suites, 94 tests passed**, exit 0 |
 | TypeScript | `npm run typecheck` | exit 0 |
 | ESLint | `npm run lint` (`--max-warnings 0`) | exit 0 |
 | Production build | `npm run build` | exit 0. `/robots.txt` and `/sitemap.xml` built as static routes |
@@ -39,6 +39,7 @@ This report lists what changed, what was measured, what failed, and what is stil
 | Routing bug | `public/_redirects` catch-all deleted |
 | Header bug | `microphone=()` aligned to `microphone=(self)` |
 | Framework disclosure | `poweredByHeader: false` |
+| **False publish success** | The three connectors returned `success: true` with a generated id and no HTTP call. `assertProviderTransport()` now throws `501` by default, with a guard test. This was the most serious honesty defect found. |
 
 **Result of the scan: no live credential exists in the tree or in the history.** Every finding is a documented placeholder or a file digest.
 
@@ -80,7 +81,8 @@ Every document uses the same rules:
 | O-2 | `main` has no branch protection | Same | Say yes |
 | O-3 | 19 screenshots remain in commits up to the checkpoint | Needs a history rewrite | Explicit approval |
 | O-4 | `zod < 4.6.6` advisory | Breaking upgrade | Approve the upgrade |
-| O-5 | Live OAuth, publishing and analytics untested | No provider app, no authorised account | Supply credentials |
+| O-5 | Provider HTTP transport is not written, so publishing is blocked with `501` | It is a real implementation task, not a configuration one | Decide whether to build it |
+| O-5b | Live OAuth, publishing and analytics untested | No provider app, no authorised account | Supply credentials |
 | O-6 | Live RLS and cross-tenant isolation unproven | No database access | Supply a staging project |
 | O-7 | Cloudflare is not in the DNS path | Domain is on A2 Hosting | Decide whether to move |
 | O-8 | The deployed site still runs the old build | Not deployed | Push and deploy |

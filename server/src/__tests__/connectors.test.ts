@@ -1,3 +1,7 @@
+// This suite exercises the connector logic against the local simulation path.
+// Production publishing is blocked unless this flag is set (see the guard test below).
+process.env.REXORA_ALLOW_SIMULATED_PROVIDER = 'true';
+
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { oauthManager } from '../integrations/core/oauthManager.js';
 import { youtubeConnector } from '../integrations/youtube/youtubeConnector.js';
@@ -8,6 +12,27 @@ import {
   calculateBackoffSeconds,
   SocialIntegrationError,
 } from '../integrations/core/integrationErrors.js';
+
+describe('Provider transport guard', () => {
+  it('refuses to report a publish success when the provider API is not wired', async () => {
+    const previous = process.env.REXORA_ALLOW_SIMULATED_PROVIDER;
+    delete process.env.REXORA_ALLOW_SIMULATED_PROVIDER;
+
+    const account = { platformAccountId: 'chan-1', accessToken: 'ya29.valid-token' };
+    const payload = {
+      content: 'Guard test',
+      mediaUrls: ['https://example.com/clip.mp4'],
+      mediaType: 'video' as const,
+    };
+
+    await expect(youtubeConnector.publishPost(account, payload)).rejects.toMatchObject({
+      code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
+      statusCode: 501,
+    });
+
+    process.env.REXORA_ALLOW_SIMULATED_PROVIDER = previous ?? 'true';
+  });
+});
 
 describe('Social Platform Connectors & OAuth Management Suite', () => {
   const testWorkspaceId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';

@@ -54,8 +54,8 @@ This section is deliberately blunt. There is no point in a beautiful README that
 | Multi-tenant workspaces and roles | **Implemented** | Owner, Admin, Editor, Analyst, Viewer. Enforced in Express and in PostgreSQL row-level security. |
 | Local video clipping | **Works on-device** | WebCodecs + `mp4-muxer`. Cuts, reframes, burns subtitles, exports H.264/AAC MP4. The original file never leaves the browser. |
 | Voice Studio | **Works on-device** | Multi-track recorder, silence removal, 6 audio presets, 16-bit PCM WAV export. |
-| Scheduling and the publish queue | **Implemented, needs a database** | A `FOR UPDATE SKIP LOCKED` Postgres queue with stuck-job recovery. Not exercised here: there are no credentials. |
-| YouTube, Instagram, Facebook connection | **Needs your own developer app** | Connectors exist for these three only. OAuth needs credentials that are not in this repository. |
+| Scheduling and the publish queue | **Implemented, needs a database** | A `FOR UPDATE SKIP LOCKED` Postgres queue with stuck-job recovery. Not exercised here: there are no credentials. The final provider call is blocked, see the row below. |
+| YouTube, Instagram, Facebook connection | **Partly built** | OAuth state, token encryption and payload validation exist for these three. The HTTP call to the provider is **not written yet**, so publishing returns `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` instead of a false success. |
 | TikTok, X, LinkedIn | **Not supported** | No connector exists. Do not expect them. |
 | AI assistant | **Optional** | Defaults to local analysis. Can call a local model server or an opt-in provider. No cloud key is required. |
 
@@ -121,6 +121,25 @@ flowchart LR
 Full diagrams: [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`DATA_FLOW.md`](DATA_FLOW.md).
 
 <br clear="right" />
+
+---
+
+## Screens
+
+Every image below is a real capture of this repository's own build, taken with Playwright at 1440 × 900. The badge in the corner marks the demo workspace.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/screenshots/overview-desktop.webp" alt="Overview screen with reach metrics, a reach chart, next dispatches and channel status." /><br /><sub><b>Overview</b> — reach, queue health, next dispatches</sub></td>
+<td width="50%"><img src="docs/assets/screenshots/studio-desktop.webp" alt="Content Studio with caption composer, channel picker and a phone preview." /><br /><sub><b>Content Studio</b> — one caption, per-channel overrides</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/assets/screenshots/clipper-studio-desktop.webp" alt="Video clipper with ingest panel, timeline, reframe presets and subtitle styles." /><br /><sub><b>Video Clipper</b> — on-device cutting and MP4 export</sub></td>
+<td width="50%"><img src="docs/assets/screenshots/approvals-desktop.webp" alt="Approvals queue listing posts waiting for review." /><br /><sub><b>Approvals</b> — nothing ships without a sign-off</sub></td>
+</tr>
+</table>
+
+All 34 captures, including mobile views, are in [`docs/assets/screenshots/`](docs/assets/screenshots/).
 
 ---
 

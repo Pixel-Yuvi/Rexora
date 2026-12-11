@@ -12,12 +12,14 @@ In the public demo the screen is labelled **SIMULATION / DEMO** and the button r
 
 | Platform | Status |
 |---|---|
-| YouTube | Supported, needs a Google Cloud app |
-| Instagram | Supported, needs a Meta app and a Business or Creator account |
-| Facebook Page | Supported, needs a Meta app |
+| YouTube | Connect flow built. The publish call to Google is **not written yet** |
+| Instagram | Connect flow built. The publish call to Meta is **not written yet** |
+| Facebook Page | Connect flow built. The publish call to Meta is **not written yet** |
 | TikTok | **Not supported** |
 | X | **Not supported** |
 | LinkedIn | **Not supported** |
+
+If you press publish today, Rexora answers `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` and says the post was not sent. That is deliberate: a false "published" message would be worse than an honest error.
 
 ## 3. Before you connect
 
@@ -27,7 +29,7 @@ You need the deployment operator to set up provider credentials. Without them th
 |---|---|
 | Google OAuth client | Google Cloud console, with the YouTube Data API enabled |
 | Meta app | Meta for Developers, with Instagram and Pages permissions |
-| Registered redirect URI | `<your origin>/api/v1/social/callback/<platform>` |
+| Registered redirect URI | `<your origin>/api/v1/auth/social/<platform>/callback<platform>` |
 | HTTPS origin | Your deployment URL |
 
 ## 4. Connect YouTube

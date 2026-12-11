@@ -8,7 +8,7 @@ import {
   NormalizedMetrics,
   PLATFORM_CAPABILITY_MATRIX,
 } from '../core/providerInterface.js';
-import { SocialIntegrationError } from '../core/integrationErrors.js';
+import { assertProviderTransport, SocialIntegrationError } from '../core/integrationErrors.js';
 import { logger } from '../../utils/logger.js';
 
 export class FacebookConnector implements ISocialConnector {
@@ -122,6 +122,8 @@ export class FacebookConnector implements ISocialConnector {
     account: { platformAccountId: string; accessToken: string },
     payload: PublishPostPayload,
   ): Promise<PublishResult> {
+    assertProviderTransport('facebook');
+
     const validation = this.validatePayload(payload);
     if (!validation.valid) {
       throw new SocialIntegrationError({

@@ -8,7 +8,7 @@ import {
   NormalizedMetrics,
   PLATFORM_CAPABILITY_MATRIX,
 } from '../core/providerInterface.js';
-import { SocialIntegrationError } from '../core/integrationErrors.js';
+import { assertProviderTransport, SocialIntegrationError } from '../core/integrationErrors.js';
 import { logger } from '../../utils/logger.js';
 
 export class YouTubeConnector implements ISocialConnector {
@@ -158,6 +158,8 @@ export class YouTubeConnector implements ISocialConnector {
     account: { platformAccountId: string; accessToken: string },
     payload: PublishPostPayload,
   ): Promise<PublishResult> {
+    assertProviderTransport('youtube');
+
     const validation = this.validatePayload(payload);
     if (!validation.valid) {
       throw new SocialIntegrationError({

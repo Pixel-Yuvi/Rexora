@@ -28,7 +28,7 @@ Symptom first, cause second, fix third. If your problem is not here, open an iss
 | Symptom | Cause | Fix |
 |---|---|---|
 | Connect button does nothing | Provider credentials not configured | Set `GOOGLE_CLIENT_*` or `META_APP_*`; the button explains this in demo mode |
-| `redirect_uri_mismatch` | Callback URL not registered at the provider | Register `<origin>/api/v1/social/callback/<platform>` exactly |
+| `redirect_uri_mismatch` | Callback URL not registered at the provider | Register `<origin>/api/v1/auth/social/<platform>/callback<platform>` exactly |
 | Instagram connect fails immediately | Personal account | Use a Business or Creator account linked to a Page |
 | Publish fails with "permission" | App not reviewed, or scope missing | Complete app review, or use a listed test user |
 | Token shows "Expiring soon" | Normal before refresh | Press sync; a failed refresh sends the account to reconnection |
