@@ -6,6 +6,23 @@ import { db } from '../database/repository.js';
 import { resolveOwnedEntityWorkspaceId } from '../database/persistentRepositories.js';
 import { isSupabaseConfigured } from '../config/env.js';
 
+/**
+ * Reject a client-supplied X-Workspace-ID header that disagrees with the
+ * workspace resolved from the owned object. Workspace context must be derived
+ * from the object, never trusted from a header.
+ */
+function rejectWorkspaceHeaderMismatch(
+  headerWs: string | undefined,
+  workspaceId: string,
+  entity: string,
+): void {
+  if (headerWs && headerWs !== workspaceId) {
+    throw new ForbiddenError(
+      `Header X-Workspace-ID does not match the ${entity}'s owning workspace`,
+    );
+  }
+}
+
 export function requireRole(allowedRoles: WorkspaceRole[]) {
   return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -37,11 +54,7 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
           throw new NotFoundError(`Post with ID '${targetPostId}' was not found.`);
         }
         workspaceId = postWsId;
-        if (headerWs && headerWs !== workspaceId) {
-          throw new ForbiddenError(
-            "Header X-Workspace-ID does not match the post's owning workspace",
-          );
-        }
+        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'post');
       }
       // 3. SEC-04: Scope social account mutations by the social account's owning workspace
       else if (req.path.includes('/social/accounts/') && req.params.id) {
@@ -54,11 +67,7 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
           throw new NotFoundError(`Social account with ID '${req.params.id}' was not found.`);
         }
         workspaceId = accountWsId;
-        if (headerWs && headerWs !== workspaceId) {
-          throw new ForbiddenError(
-            "Header X-Workspace-ID does not match the social account's owning workspace",
-          );
-        }
+        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'social account');
       }
       // 4. SEC-07: Scope invitation revocation by the invitation's owning workspace
       else if (
@@ -74,11 +83,7 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
           throw new NotFoundError(`Invitation with ID '${req.params.id}' was not found.`);
         }
         workspaceId = inviteWsId;
-        if (headerWs && headerWs !== workspaceId) {
-          throw new ForbiddenError(
-            "Header X-Workspace-ID does not match the invitation's owning workspace",
-          );
-        }
+        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'invitation');
       }
       // 5. Scope chat channel routes by the channel's owning workspace
       else if (req.path.includes('/chat/channels/') && req.params.channelId) {
@@ -91,11 +96,7 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
           throw new NotFoundError(`Channel '${req.params.channelId}' was not found.`);
         }
         workspaceId = channelWsId;
-        if (headerWs && headerWs !== workspaceId) {
-          throw new ForbiddenError(
-            "Header X-Workspace-ID does not match the channel's owning workspace",
-          );
-        }
+        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'channel');
       }
       // 5b. Scope media asset item routes by the asset's owning workspace
       else if (
@@ -113,11 +114,7 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
           throw new NotFoundError(`Media asset with ID '${req.params.id}' was not found.`);
         }
         workspaceId = mediaWsId;
-        if (headerWs && headerWs !== workspaceId) {
-          throw new ForbiddenError(
-            "Header X-Workspace-ID does not match the media asset's owning workspace",
-          );
-        }
+        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'media asset');
       }
       // 6. Explicit route param workspaceId
       else if (req.params.workspaceId) {
@@ -132,7 +129,9 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
           );
         }
       }
-      // 8. Header or query parameter
+      // Header or query parameter (multi-workspace selection; membership is
+      // verified below via getMemberRole, so a header can never grant access to
+      // a workspace the user is not a member of).
       else if (headerWs) {
         workspaceId = headerWs;
       } else if (req.query.workspaceId) {

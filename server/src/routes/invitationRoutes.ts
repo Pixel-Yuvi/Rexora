@@ -10,11 +10,12 @@ import { authMiddleware } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/rbacGuard.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
 import { authRateLimiter } from '../middlewares/rateLimiter.js';
+import { uuidString } from '../utils/uuidSchema.js';
 
 export const invitationRoutes = Router();
 
 const createInvitationSchema = z.object({
-  workspaceId: z.string().guid('Valid workspace UUID is required'),
+  workspaceId: uuidString('Valid workspace UUID is required'),
   email: z.string().email('Valid invitee email address is required'),
   role: z.enum(['admin', 'editor', 'analyst', 'viewer']),
 });
