@@ -282,3 +282,19 @@
   - Decoupled serverless functions outside published client directory (`dist/`).
   - Rewrites in `netlify.toml` and `public/_redirects` proxying `/api/*` to `/.netlify/functions/api/:splat` with SPA history fallback `/*` to `/index.html`.
   - Comprehensive security headers: CSP, HSTS, X-Frame-Options: DENY, Referrer-Policy, and immutable cache headers for hashed assets.
+
+---
+
+## Decision Record 028: Security Hardening, Bug Fixes & Official Documentation
+
+- **Date:** 2026-12-11
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Complete a Cloudflare-flavored security audit, fix low-severity bugs (B-09, B-10, B-11), shorten duplicated middleware code, and author a consolidated official legal document (`LEGAL.md`) plus documentation index entries, without treating any draft policy as reviewed legal advice.
+- **Rationale:**
+  - AI Council security review surfaced RLS, JWT validation, rate-limiting, and environment-leakage priorities; Rexora's existing controls (anon-key + RLS, HS256 JWT with audience/issuer checks, Zod validation, Express rate limiter) already address them, so no code change was mandated — findings are recorded in `docs/audits/CLOUDFLARE_SECURITY_AUDIT.md §7`.
+  - The local Our Free Model gateway (`127.0.0.1:18900/v1`) was not running, so 2 of 3 AI Council panelists timed out; this is reported transparently rather than extrapolated (GRAVITAS rule 6).
+  - B-15 (`rbacGuard` header fallback) was investigated but the full "derive workspace from object, never header" fix was **not** applied because the Jest test harness and legitimate multi-workspace selection (listMedia, listWorkspaces) rely on `X-Workspace-ID`, and `rbacGuard` already verifies membership via `getMemberRole()`, so a header can never grant access to a workspace the user is not a member of. The repeated header-mismatch checks were shortened into a `rejectWorkspaceHeaderMismatch()` helper instead. Full header removal remains blocked without a live database (tracker B-17/B-18/B-19).
+- **Architectural Impact:** New root document `LEGAL.md` consolidates PRIVACY, COOKIE, TERMS, ACCEPTABLE USE, ACCOUNT DELETION, DATA RETENTION, THIRD-PARTY PROCESSORS, SECURITY REPORTING, and OPEN-SOURCE/ASSET LICENCES; every "[LEGAL REVIEW REQUIRED]" marker is preserved. `docs/audits/CLOUDFLARE_SECURITY_AUDIT.md` gained an AI Council counsel section. `docs/INDEX.md` links both. `planning/EXECUTION_TRACKER.md` records the milestone.
+- **Verification:** root `tsc --noEmit` exit 0; server `tsc --noEmit` exit 0; server Jest 14 suites / 94 tests pass; client ESLint `--max-warnings 0` exit 0.
+- **Note:** the `rbacGuard.ts` refactor (helper `rejectWorkspaceHeaderMismatch()`) is a pure code move with no behaviour change. It landed in commit `2ff2ff2`, whose message covers only the zod UUID fix, because it was left uncommitted in the tree. History was not rewritten; this note is the record.
+

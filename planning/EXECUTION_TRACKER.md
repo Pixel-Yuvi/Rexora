@@ -319,6 +319,13 @@
   - Authored `OBSERVABILITY.md` (structured JSON logging, correlation IDs, health probes).
   - Authored `INCIDENT_RESPONSE.md` (Sev-1 to Sev-4 escalation procedures, 5-phase incident lifecycle).
   - Authored `OPERATIONS_RUNBOOK.md` (worker daemons, token reconnects, 1-click rollback procedures).
-- [x] **Final Master Release Documentation & 12 Acceptance Gates:**
-  - Authored `PLAYWRIGHT_TEST_REPORT.md`, `ACCESSIBILITY_FINAL_REPORT.md`, `RELEASE_NOTES.md`, `PRODUCTION_CHECKLIST.md`, `PRODUCTION_READINESS_REPORT.md`, and `FINAL_RELEASE_REPORT.md`.
-  - Verified 12 Final Release Acceptance Gates: **100% PASSED**.
+- [x] **Security hardening, bug fixes & official documentation (2026-12-11):**
+  - Ran AI Council security review (`scripts/ai-council.mjs`); one panelist returned live findings (RLS, JWT validation, rate limiting, env leakage), two timed out because the local OFM gateway (`127.0.0.1:18900/v1`) is not running — reported transparently.
+  - Enhanced `docs/audits/CLOUDFLARE_SECURITY_AUDIT.md` with AI Council counsel section.
+  - Authored consolidated `LEGAL.md` (privacy, cookie, terms, acceptable use, account deletion, data retention, third-party processors, security reporting, open-source/asset licences) with all "[LEGAL REVIEW REQUIRED]" disclaimers preserved.
+  - Added `LEGAL.md` and the Cloudflare audit to `docs/INDEX.md`.
+  - Fixed B-09: Accounts card StatusIndicator renders "Simulated" in demo mode instead of "Connected".
+  - Fixed B-10: Login version label now `v1.0.0` matching `package.json`.
+  - Fixed B-11: Analytics `growthHistory` uses a varied sample series instead of a near-flat monotone block.
+  - Shortened `server/src/middlewares/rbacGuard.ts`: extracted repeated header-mismatch checks into `rejectWorkspaceHeaderMismatch()` helper.
+  - Verification: root `tsc --noEmit` exit 0, server `tsc --noEmit` exit 0, server Jest 14 suites / 94 tests pass, client ESLint `--max-warnings 0` exit 0.
