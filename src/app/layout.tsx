@@ -25,12 +25,57 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://rexora-app.netlify.app';
+
 export const metadata: Metadata = {
-  title: 'Rexora — Social Media Operations & Local Clipping Studio',
+  metadataBase: new URL(appUrl),
+  title: {
+    default: 'Rexora — Your Social Media Workspace',
+    template: '%s · Rexora',
+  },
   description:
-    'Minimal dark studio for creators and agencies: local MIT WebCodecs MP4 clipping, multi-channel previews, scheduling, and RBAC approvals.',
+    'Plan, approve and schedule social content for YouTube, Instagram and Facebook. Clip video and record voice on your own device.',
+  applicationName: 'Rexora',
+  keywords: [
+    'social media workspace',
+    'social media calendar',
+    'content scheduling',
+    'creator workflow',
+    'video clipping',
+    'voiceover studio',
+    'team approvals',
+  ],
+  alternates: { canonical: '/' },
   icons: {
     icon: '/assets/branding/rexora-mark.svg',
+    apple: '/assets/branding/rexora-mark.svg',
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'Rexora',
+    title: 'Rexora — Your Social Media Workspace',
+    description:
+      'Plan, approve and schedule social content. Clip video and record voice on your own device.',
+    url: '/',
+    images: [
+      {
+        url: '/docs-assets/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Rexora — your social media workspace',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Rexora — Your Social Media Workspace',
+    description:
+      'Plan, approve and schedule social content. Clip video and record voice on your own device.',
+    images: ['/docs-assets/og-image.jpg'],
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
