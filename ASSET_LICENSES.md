@@ -1,34 +1,80 @@
-# REXORA — Dependency, Media & Brand Asset Provenance Audit
+# REXORA — Asset Licences and Provenance
 
-**Last Verified:** 2026-12-08  
-**Compliance Outcome:** **100% Permissive (Zero GPL / AGPL Runtime Dependencies)**
+Every visual asset in this repository is listed here with its source and licence. If an asset is not listed, it must not be published.
 
----
-
-## 1. GPL Removal & Creative Studio Video Pipeline
-
-| Item                                                      | Previous State                                                      | Current Verified State                                                                                                            | License       |
-| :-------------------------------------------------------- | :------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------- | :------------ |
-| `@ffmpeg/core` (`0.12.10`) + `public/ffmpeg/` (`32.3 MB`) | Bundled `GPL-2.0-or-later` WASM runtime                             | **Uninstalled & Deleted** after WebCodecs Playwright verification passed                                                          | N/A (Removed) |
-| `@ffmpeg/ffmpeg` (`0.12.15`), `@ffmpeg/util` (`0.12.2`)   | MIT wrapper for GPL WASM binary                                     | **Uninstalled**                                                                                                                   | N/A (Removed) |
-| **`mp4-muxer` (`5.2.2`)** + W3C WebCodecs/Canvas2D        | Not installed (`mediabunny` rejected for `MPL-2.0` copyleft vs MIT) | Active MP4 container muxer paired with `VideoEncoder` / `AudioEncoder` / `Canvas2D` (`src/services/localAutoClipperWebCodecs.ts`) | **MIT**       |
+**Rule:** no image from Google Images, Pinterest, image-search results, screenshots of other products, or any source with unclear rights.
 
 ---
 
-## 2. Installed Runtime & Dev Packages License Summary
+## 1. Original Rexora artwork (owned)
 
-Verified directly from installed `node_modules/*/package.json` manifests:
+| Asset | Path | Creator | Licence | Attribution |
+|---|---|---|---|---|
+| Mascot Rexi | `docs/assets/mascots/rexi-welcome.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
+| Mascot Nova | `docs/assets/mascots/nova-explain.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
+| Mascot Pixel | `docs/assets/mascots/pixel-create.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
+| Mascot Astra | `docs/assets/mascots/astra-protect.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
+| Hero banner | `docs/assets/branding/hero.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
+| Open Graph card | `docs/assets/branding/og-image.jpg` | Generated art plus Rexora typography | © Rexora, all rights reserved | None |
+| Rexora wordmark, mark, icon | `public/assets/branding/*.svg`, `assets/branding/*.svg` | Rexora | © Rexora, all rights reserved | None |
 
-- **Frontend Dependencies (`package.json`):** Next.js `15.5.29` (`MIT`), React `19.3.1` (`MIT`), React DOM `19.3.1` (`MIT`), TanStack Query `5.107.1` (`MIT`), Motion `12.43.0` (`MIT`), Anime.js `4.0.0` (`MIT`), Recharts `2.15.4` (`MIT`), Radix UI packages (`MIT`), Tailwind CSS `3.4.19` (`MIT`), Lucide React `1.70.0` (`ISC`), `mp4-muxer` `5.2.2` (`MIT`), `@netlify/plugin-nextjs` `5.16.10` (`MIT`), `serverless-http` `4.0.0` (`MIT`), TypeScript `5.9.3` (`Apache-2.0`).
-- **Backend Dependencies (`server/package.json`):** `@supabase/supabase-js` `2.119.0` (`MIT`), Express `4.22.3` (`MIT`), Helmet `8.3.0` (`MIT`), CORS `2.8.6` (`MIT`), `express-rate-limit` `7.5.1` (`MIT`), `jsonwebtoken` `9.0.3` (`MIT`), `bcryptjs` `2.4.3` (`MIT`), Zod `3.25.76` (`MIT`), `dotenv` `16.6.1` (`BSD-2-Clause`), `serverless-http` `4.0.0` (`MIT`).
+See [`docs/assets/mascots/MANIFEST.md`](docs/assets/mascots/MANIFEST.md) for character descriptions and alt text.
 
----
+## 2. Application screenshots (owned)
 
-## 3. Fonts, Brand Marks, Promo & Mock Asset Provenance
+| Asset | Path | Source | Licence |
+|---|---|---|---|
+| Product captures | `public/assets/promo/*.png`, `docs/assets/screenshots/*` | Captured from a local build of this repository with Playwright | © Rexora, all rights reserved |
 
-| Asset Location                                                                                                                    | Owner / Provenance                                                  | License / Rights                                                                                       | Notes                                                                                                                                                                                                                                                     |
-| :-------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `public/assets/branding/*.svg` (`rexora-mark.svg`, `rexora-icon.svg`, `rexora-logo-horizontal.svg`, `rexora-mark-monochrome.svg`) | Original Rexora SVG brand marks                                     | Original / Rexora Proprietary                                                                          | Zero watermarks; primary marks for app UI & documentation                                                                                                                                                                                                 |
-| `public/Logo.png`, `rexora-logo-legacy-reference.png`, `rexora-logo-universal.png`                                                | Third-party Scalebranding preview (`scalebranding.com/logo/419305`) | Watermarked Preview (Not cleared for commercial marketing hero)                                        | Excluded from README/marketing showcases; replace PNGs with exports from `rexora-icon.svg` before public release                                                                                                                                          |
-| `public/assets/promo/*.png` (`01..20`), `public/rexora-motion.webm`, `public/rexora-promo.mp4`                                    | Generated locally via Playwright & Motion pipeline from Rexora UI   | Original / Rexora Proprietary                                                                          | Zero external stock branding                                                                                                                                                                                                                              |
-| `src/mocks/*` & `server/src/integrations/__mocks__/*`                                                                             | Demo Sandbox fixtures                                               | Sample preview URLs (isolated strictly to Demo Sandbox UI; excluded from authenticated Postgres flows) | Non-mock fallbacks in `authService.ts`, `commentService.ts`, `chatService.ts`, `youtubeConnector.ts`, `instagramConnector.ts`, `facebookConnector.ts`, `usePresence.ts`, and `MediaLibraryPage.tsx` replaced cleanly with Rexora initials / local assets. |
+Screenshots show the Rexora interface only. They contain no customer data: the workspace shown is the built-in demo workspace with sample records.
+
+## 3. Fonts
+
+| Font | Files | Licence | Attribution |
+|---|---|---|---|
+| Montserrat | `public/fonts/Montserrat-ExtraBold.ttf` | SIL Open Font License 1.1 | Not required |
+| Anton | `public/fonts/Anton-Regular.ttf` | SIL Open Font License 1.1 | Not required |
+| Bebas Neue | `public/fonts/BebasNeue-Regular.ttf` | SIL Open Font License 1.1 | Not required |
+| Plus Jakarta Sans | `public/fonts/PlusJakartaSans-Bold.ttf` | SIL Open Font License 1.1 | Not required |
+| Inter | `public/fonts/Inter-Bold.ttf` | SIL Open Font License 1.1 | Not required |
+| JetBrains Mono | `public/fonts/JetBrainsMono-Bold.ttf` | SIL Open Font License 1.1 | Not required |
+| Oswald | `public/fonts/Oswald-Bold.ttf` | SIL Open Font License 1.1 | Not required |
+
+The OFL permits embedding and web use. The font files are not modified. Italic styles and the OFL text are obtained from the upstream releases.
+
+Bricolage Grotesque, DM Sans and JetBrains Mono are also loaded through `next/font/google` at build time, under the same OFL.
+
+## 4. Code dependencies with attribution duties
+
+| Package | Licence | Duty |
+|---|---|---|
+| `mp4-muxer` | MIT | Keep the licence text with the distributed bundle |
+| `serverless-http` | MIT | Keep the licence text |
+| `lucide-react` | ISC | Keep the licence text |
+| `recharts` | MIT | Keep the licence text |
+| `@radix-ui/*` | MIT | Keep the licence text |
+| `@tanstack/react-query` | MIT | Keep the licence text |
+| `animejs` | MIT | Keep the licence text |
+| `motion` | MIT | Keep the licence text |
+
+No GPL, LGPL or AGPL runtime dependency is part of the production bundle. The audit behind that claim is in [`docs/reports/phase-e/CREATIVE_STUDIO_LICENSE_REPORT.md`](docs/reports/phase-e/CREATIVE_STUDIO_LICENSE_REPORT.md).
+
+## 5. Material removed from the published tree
+
+| Path | Why | Status |
+|---|---|---|
+| `Images se download kro/` | 19 personal phone screenshots. Not Rexora content and not licensed for publication | Removed from Git; files stay on the owner's disk |
+| `design/references/` | Screenshots of other products, kept as internal design reference | Removed from Git; rights not documented |
+| `design/screenshots/` | Working captures with outdated UI | Removed from Git |
+| `research/` | Scraped research notes with unverified provenance | Removed from Git |
+| `.agents/` (1,115 files) | Third-party agent framework, not part of the product | Still on disk; not part of the product documentation |
+
+None of these may be reused in public documentation.
+
+## 6. External images
+
+**None.** No stock photograph, icon pack or third-party illustration is published in this repository. If one is added later, record: file name, source URL, creator, licence, attribution duty, download date and commercial-use status, before the commit.
+
+## 7. Reporting a problem
+
+If you believe an asset here infringes your rights, open an issue or email the address in [`SUPPORT.md`](SUPPORT.md). The asset will be removed while the claim is checked.
