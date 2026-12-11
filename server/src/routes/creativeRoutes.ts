@@ -12,14 +12,14 @@ import { validateRequest } from '../middlewares/validateRequest.js';
 export const creativeRoutes = Router();
 
 const saveCreativeProjectSchema = z.object({
-  id: z.string().guid().optional(),
+  id: z.string().uuid().optional(),
   title: z.string().trim().min(1, 'Project title is required').max(140),
   mode: z.enum(['clipper', 'voice', 'motion']),
   projectState: z
     .record(z.string(), z.unknown())
     .default({})
     .refine((val) => JSON.stringify(val).length <= 65536, 'projectState exceeds 64 KB size limit'),
-  lastExportMediaId: z.string().guid().optional(),
+  lastExportMediaId: z.string().uuid().optional(),
 });
 
 creativeRoutes.get(
