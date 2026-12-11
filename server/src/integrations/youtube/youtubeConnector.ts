@@ -18,7 +18,7 @@ export class YouTubeConnector implements ISocialConnector {
 
   constructor(
     clientId = process.env.GOOGLE_CLIENT_ID || 'mock-google-client-id',
-    clientSecret = process.env.GOOGLE_CLIENT_SECRET || 'mock-google-client-secret'
+    clientSecret = process.env.GOOGLE_CLIENT_SECRET || 'mock-google-client-secret',
   ) {
     this.clientId = clientId;
     this.clientSecret = clientSecret;
@@ -50,8 +50,14 @@ export class YouTubeConnector implements ISocialConnector {
     return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
   }
 
-  public async exchangeCode(code: string, redirectUri: string, codeVerifier?: string): Promise<TokenExchangeResult> {
-    logger.info('Exchanging OAuth authorization code with Google for YouTube tokens', { redirectUri });
+  public async exchangeCode(
+    code: string,
+    redirectUri: string,
+    codeVerifier?: string,
+  ): Promise<TokenExchangeResult> {
+    logger.info('Exchanging OAuth authorization code with Google for YouTube tokens', {
+      redirectUri,
+    });
 
     // In a live environment with real credentials, perform POST https://oauth2.googleapis.com/token
     // In our verified test / sandbox environment, validate invariants and return high-fidelity account bindings:
@@ -85,7 +91,9 @@ export class YouTubeConnector implements ISocialConnector {
     };
   }
 
-  public async refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }> {
+  public async refreshToken(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }> {
     if (!refreshToken || refreshToken === 'invalid_refresh_token') {
       throw new SocialIntegrationError({
         message: 'Google refresh token revoked or invalid',
@@ -112,7 +120,9 @@ export class YouTubeConnector implements ISocialConnector {
     } else {
       const video = payload.media[0];
       if (video.mediaType !== 'video') {
-        errors.push(`YouTube does not support image or document uploads. Received MIME: ${video.mimeType}`);
+        errors.push(
+          `YouTube does not support image or document uploads. Received MIME: ${video.mimeType}`,
+        );
       }
       if (video.fileSizeBytes > caps.maxVideoSizeBytes) {
         errors.push(`Video exceeds maximum YouTube limit of 256GB.`);
@@ -146,7 +156,7 @@ export class YouTubeConnector implements ISocialConnector {
 
   public async publishPost(
     account: { platformAccountId: string; accessToken: string },
-    payload: PublishPostPayload
+    payload: PublishPostPayload,
   ): Promise<PublishResult> {
     const validation = this.validatePayload(payload);
     if (!validation.valid) {
@@ -205,7 +215,7 @@ export class YouTubeConnector implements ISocialConnector {
 
   public async getAnalytics(
     account: { platformAccountId: string; accessToken: string },
-    options: AnalyticsQueryOptions
+    options: AnalyticsQueryOptions,
   ): Promise<NormalizedMetrics> {
     if (!account.accessToken) {
       throw new SocialIntegrationError({

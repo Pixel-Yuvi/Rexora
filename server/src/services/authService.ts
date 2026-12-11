@@ -47,7 +47,10 @@ const TEST_SANDBOX_HASH =
     : undefined;
 
 function deterministicUuidFromEmail(email: string): string {
-  const hash = crypto.createHash('sha256').update(`rexora-user:${email.trim().toLowerCase()}`).digest('hex');
+  const hash = crypto
+    .createHash('sha256')
+    .update(`rexora-user:${email.trim().toLowerCase()}`)
+    .digest('hex');
   return [
     hash.slice(0, 8),
     hash.slice(8, 12),
@@ -97,7 +100,8 @@ export class AuthService {
         ]
       : [];
 
-  private goTrueSettingsCache: { expiresAt: number; google: boolean; github: boolean } | null = null;
+  private goTrueSettingsCache: { expiresAt: number; google: boolean; github: boolean } | null =
+    null;
   private usedAuthCodes = new Map<string, number>();
 
   private pruneUsedAuthCodes(): void {
@@ -109,7 +113,7 @@ export class AuthService {
 
   private async probeGoTrueOAuthRedirect(
     provider: OAuthIdentityProvider,
-    redirectTo: string
+    redirectTo: string,
   ): Promise<{ ok: boolean; errorMessage?: string }> {
     const query = new URLSearchParams({
       provider,
@@ -133,7 +137,8 @@ export class AuthService {
     } catch (err) {
       return {
         ok: false,
-        errorMessage: err instanceof Error ? err.message : 'Unable to reach Supabase OAuth endpoint',
+        errorMessage:
+          err instanceof Error ? err.message : 'Unable to reach Supabase OAuth endpoint',
       };
     }
   }
@@ -239,7 +244,7 @@ export class AuthService {
         role: 'authenticated',
       },
       env.SUPABASE_JWT_SECRET,
-      { expiresIn: expiresInSeconds }
+      { expiresIn: expiresInSeconds },
     );
   }
 
@@ -295,7 +300,9 @@ export class AuthService {
       });
 
       if (error || !data.user || !data.session) {
-        throw new UnauthorizedError(error?.message || 'Invalid email or password credentials provided');
+        throw new UnauthorizedError(
+          error?.message || 'Invalid email or password credentials provided',
+        );
       }
 
       const authUser: AuthUser = {
@@ -432,7 +439,7 @@ export class AuthService {
         fullName,
         provider: 'email',
       },
-      passwordHash
+      passwordHash,
     );
 
     return {
@@ -447,7 +454,7 @@ export class AuthService {
     const normalizedEmail = email.trim().toLowerCase();
     if (!isSupabaseConfigured()) {
       throw new ServiceUnavailableError(
-        'Passwordless Gmail/Email links require SUPABASE_URL and SUPABASE_ANON_KEY to be configured in Netlify environment variables.'
+        'Passwordless Gmail/Email links require SUPABASE_URL and SUPABASE_ANON_KEY to be configured in Netlify environment variables.',
       );
     }
 
@@ -484,7 +491,7 @@ export class AuthService {
         callbackUrl,
         codeVerifier,
         15 * 60 * 1000,
-        intent
+        intent,
       );
 
       const scopes = ['openid', 'email', 'profile'];
@@ -520,7 +527,7 @@ export class AuthService {
         callbackUrl,
         undefined,
         15 * 60 * 1000,
-        intent
+        intent,
       );
 
       const query = new URLSearchParams({
@@ -567,7 +574,7 @@ export class AuthService {
         : 'GITHUB_CLIENT_ID & GITHUB_CLIENT_SECRET (or SUPABASE_URL & SUPABASE_ANON_KEY)';
 
     throw new ServiceUnavailableError(
-      `${provider.toUpperCase()} OAuth is not configured on the backend yet. Configure ${missingVars} in Netlify Environment Variables.`
+      `${provider.toUpperCase()} OAuth is not configured on the backend yet. Configure ${missingVars} in Netlify Environment Variables.`,
     );
   }
 
@@ -592,7 +599,9 @@ export class AuthService {
 
     if (params.provider === 'google') {
       if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
-        throw new ServiceUnavailableError('Google OAuth client credentials are missing on the server.');
+        throw new ServiceUnavailableError(
+          'Google OAuth client credentials are missing on the server.',
+        );
       }
 
       const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -616,7 +625,7 @@ export class AuthService {
 
       if (!tokenRes.ok || !tokenJson.access_token) {
         throw new UnauthorizedError(
-          tokenJson.error_description || tokenJson.error || 'Google OAuth code exchange failed'
+          tokenJson.error_description || tokenJson.error || 'Google OAuth code exchange failed',
         );
       }
 
@@ -644,7 +653,9 @@ export class AuthService {
       };
     } else {
       if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
-        throw new ServiceUnavailableError('GitHub OAuth client credentials are missing on the server.');
+        throw new ServiceUnavailableError(
+          'GitHub OAuth client credentials are missing on the server.',
+        );
       }
 
       const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
@@ -669,7 +680,7 @@ export class AuthService {
 
       if (!tokenRes.ok || !tokenJson.access_token) {
         throw new UnauthorizedError(
-          tokenJson.error_description || tokenJson.error || 'GitHub OAuth code exchange failed'
+          tokenJson.error_description || tokenJson.error || 'GitHub OAuth code exchange failed',
         );
       }
 
@@ -699,7 +710,8 @@ export class AuthService {
           primary: boolean;
           verified: boolean;
         }>;
-        const primaryVerified = emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified);
+        const primaryVerified =
+          emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified);
         if (primaryVerified?.email) {
           resolvedEmail = primaryVerified.email;
         }
@@ -746,7 +758,7 @@ export class AuthService {
       }
       if (!userId) {
         throw new UnauthorizedError(
-          'Unable to resolve verified Supabase user record for OAuth account. Verify SUPABASE_SERVICE_ROLE_KEY configuration.'
+          'Unable to resolve verified Supabase user record for OAuth account. Verify SUPABASE_SERVICE_ROLE_KEY configuration.',
         );
       }
     } else if (isPersistentStoreRequired()) {
@@ -778,7 +790,7 @@ export class AuthService {
         provider: params.provider,
         intent,
         exp: Date.now() + 90_000,
-      })
+      }),
     );
 
     return {
@@ -789,7 +801,9 @@ export class AuthService {
     };
   }
 
-  public exchangeOAuthCode(authCode: string): AuthTokens & { provider: OAuthIdentityProvider; intent: string } {
+  public exchangeOAuthCode(
+    authCode: string,
+  ): AuthTokens & { provider: OAuthIdentityProvider; intent: string } {
     try {
       this.pruneUsedAuthCodes();
       const decrypted = tokenManager.decryptToken(authCode);
@@ -823,12 +837,16 @@ export class AuthService {
 
   async resolveExternalBearerToken(accessToken: string): Promise<AuthUser> {
     if (!isSupabaseConfigured()) {
-      throw new UnauthorizedError('Supabase session verification is unavailable when Supabase is not configured.');
+      throw new UnauthorizedError(
+        'Supabase session verification is unavailable when Supabase is not configured.',
+      );
     }
     const supabase = getSupabaseAnon();
     const { data, error } = await supabase.auth.getUser(accessToken);
     if (error || !data?.user) {
-      throw new UnauthorizedError(error?.message || 'Supabase session token is invalid or expired.');
+      throw new UnauthorizedError(
+        error?.message || 'Supabase session token is invalid or expired.',
+      );
     }
     const providerRaw = data.user.app_metadata?.provider;
     const provider = providerRaw === 'google' || providerRaw === 'github' ? providerRaw : 'email';
@@ -923,7 +941,9 @@ export class AuthService {
       if (isPersistentStoreRequired()) {
         throw new ServiceUnavailableError('Password reset requires live Supabase configuration.');
       }
-      return { message: `If an account exists for ${normalizedEmail}, a password recovery email will be sent.` };
+      return {
+        message: `If an account exists for ${normalizedEmail}, a password recovery email will be sent.`,
+      };
     }
 
     const supabase = getSupabaseAnon();
@@ -969,8 +989,14 @@ export class AuthService {
       preferredTheme?: 'dark' | 'light' | 'system';
       uiPreferences?: Record<string, unknown>;
     },
-    accessToken?: string
-  ): Promise<AuthUser & { timezone?: string; preferredTheme?: string; uiPreferences?: Record<string, unknown> }> {
+    accessToken?: string,
+  ): Promise<
+    AuthUser & {
+      timezone?: string;
+      preferredTheme?: string;
+      uiPreferences?: Record<string, unknown>;
+    }
+  > {
     const profileRepo = getProfileRepository();
     if (profileRepo) {
       const updated = await profileRepo.updateOwnProfile(userId, updates, accessToken);

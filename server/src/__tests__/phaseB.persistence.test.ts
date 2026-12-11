@@ -20,10 +20,7 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
   const workspaceB = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
   const makeToken = (userId: string, email: string, exp?: number) =>
-    jwt.sign(
-      { sub: userId, email, ...(exp ? { exp } : {}) },
-      env.SUPABASE_JWT_SECRET
-    );
+    jwt.sign({ sub: userId, email, ...(exp ? { exp } : {}) }, env.SUPABASE_JWT_SECRET);
 
   const ownerAToken = makeToken('11111111-1111-1111-1111-111111111111', 'yuvraj@rexora.io');
   const adminAToken = makeToken('22222222-2222-2222-2222-222222222222', 'elena@rexora.io');
@@ -47,14 +44,16 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
 
       const setCookies = signInRes.headers['set-cookie'] as unknown as string[] | undefined;
       expect(Array.isArray(setCookies)).toBe(true);
-      expect(setCookies?.some((c) => c.startsWith('rexora_sb_access_token=') && c.includes('HttpOnly'))).toBe(true);
-      expect(setCookies?.some((c) => c.startsWith('rexora_sb_refresh_token=') && c.includes('HttpOnly'))).toBe(true);
+      expect(
+        setCookies?.some((c) => c.startsWith('rexora_sb_access_token=') && c.includes('HttpOnly')),
+      ).toBe(true);
+      expect(
+        setCookies?.some((c) => c.startsWith('rexora_sb_refresh_token=') && c.includes('HttpOnly')),
+      ).toBe(true);
 
       const cookieHeader = (setCookies || []).map((c) => c.split(';')[0]).join('; ');
 
-      const meCookieRes = await request(app)
-        .get('/api/v1/auth/me')
-        .set('Cookie', cookieHeader);
+      const meCookieRes = await request(app).get('/api/v1/auth/me').set('Cookie', cookieHeader);
       expect(meCookieRes.status).toBe(200);
       expect(meCookieRes.body.user.email).toBe('yuvraj@rexora.io');
 
@@ -75,7 +74,7 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
       const expired = makeToken(
         '11111111-1111-1111-1111-111111111111',
         'yuvraj@rexora.io',
-        Math.floor(Date.now() / 1000) - 120
+        Math.floor(Date.now() / 1000) - 120,
       );
 
       const meRes = await request(app)
@@ -197,7 +196,11 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
         .patch(`/api/v1/posts/${postId}`)
         .set('Authorization', `Bearer ${ownerAToken}`)
         .set('X-Workspace-ID', wsId)
-        .send({ content: 'Updated persistent draft content ready for schedule', status: 'SCHEDULED', scheduledAt: '2026-12-10T10:00:00Z' });
+        .send({
+          content: 'Updated persistent draft content ready for schedule',
+          status: 'SCHEDULED',
+          scheduledAt: '2026-12-10T10:00:00Z',
+        });
       expect(editRes.status).toBe(200);
       expect(editRes.body.data.status).toBe('SCHEDULED');
 
@@ -248,11 +251,16 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
       expect(verifyRes.body.data.tokenHash).toBeUndefined();
 
       // Invalid token -> 404
-      const invalidRes = await request(app).get('/api/v1/invitations/verify?token=nonexistent-token-12345');
+      const invalidRes = await request(app).get(
+        '/api/v1/invitations/verify?token=nonexistent-token-12345',
+      );
       expect(invalidRes.status).toBe(404);
 
       // Empty email claim guard -> 403
-      const emptyEmailToken = jwt.sign({ sub: '66666666-6666-6666-6666-666666666666' }, env.SUPABASE_JWT_SECRET);
+      const emptyEmailToken = jwt.sign(
+        { sub: '66666666-6666-6666-6666-666666666666' },
+        env.SUPABASE_JWT_SECRET,
+      );
       const emptyEmailRes = await request(app)
         .post('/api/v1/invitations/accept')
         .set('Authorization', `Bearer ${emptyEmailToken}`)
@@ -295,7 +303,10 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
       const storedInv = db.invitations.find((i) => i.id === expiredCreated.invitation.id)!;
       storedInv.expiresAt = new Date(Date.now() - 60_000).toISOString();
 
-      const expiredUserToken = makeToken('99999999-9999-9999-9999-999999999999', 'expired.user@rexora.io');
+      const expiredUserToken = makeToken(
+        '99999999-9999-9999-9999-999999999999',
+        'expired.user@rexora.io',
+      );
       const expiredRes = await request(app)
         .post('/api/v1/invitations/accept')
         .set('Authorization', `Bearer ${expiredUserToken}`)
@@ -364,7 +375,10 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
         });
         expect(upsertMock).toHaveBeenCalled();
         expect(updateMock).toHaveBeenCalledWith(
-          expect.objectContaining({ token_expires_at: '2026-12-30T00:00:00.000Z', status: 'active' })
+          expect.objectContaining({
+            token_expires_at: '2026-12-30T00:00:00.000Z',
+            status: 'active',
+          }),
         );
         expect(updateEqMock).toHaveBeenCalledWith('id', 'sa-yt-1');
       } finally {
@@ -377,33 +391,66 @@ describe('Phase B: Auth, Profiles, Workspaces, Invitations, Posts & RLS Security
   describe('5. SQL Migration 001..008 Static RLS & Security-Definer Invariant Check', () => {
     it('enforces RLS on all 23 public tables and hardens privilege escalation & search_path in migration 008', () => {
       const migDir = path.resolve(process.cwd(), '..', 'supabase', 'migrations');
-      const sql03 = fs.readFileSync(path.join(migDir, '20261110000003_row_level_security.sql'), 'utf-8');
-      const sql05 = fs.readFileSync(path.join(migDir, '20261129000005_security_hardening_and_rpc.sql'), 'utf-8');
-      const sql06 = fs.readFileSync(path.join(migDir, '20261201000006_access_control_and_profiles_sync.sql'), 'utf-8');
-      const sql08 = fs.readFileSync(path.join(migDir, '20261206000008_phase_b_rls_and_persistence_hardening.sql'), 'utf-8');
+      const sql03 = fs.readFileSync(
+        path.join(migDir, '20261110000003_row_level_security.sql'),
+        'utf-8',
+      );
+      const sql05 = fs.readFileSync(
+        path.join(migDir, '20261129000005_security_hardening_and_rpc.sql'),
+        'utf-8',
+      );
+      const sql06 = fs.readFileSync(
+        path.join(migDir, '20261201000006_access_control_and_profiles_sync.sql'),
+        'utf-8',
+      );
+      const sql08 = fs.readFileSync(
+        path.join(migDir, '20261206000008_phase_b_rls_and_persistence_hardening.sql'),
+        'utf-8',
+      );
 
       // Every table has ENABLE ROW LEVEL SECURITY across 003/005/006
       const rlsTables = [
-        'profiles', 'workspaces', 'workspace_settings', 'workspace_members', 'workspace_invitations',
-        'social_accounts', 'encrypted_social_tokens', 'posts', 'post_targets', 'post_versions',
-        'publishing_jobs', 'analytics_snapshots', 'analytics_metrics', 'media_folders', 'media_assets',
-        'tasks', 'comments', 'chat_channels', 'chat_messages', 'notifications', 'activity_logs',
+        'profiles',
+        'workspaces',
+        'workspace_settings',
+        'workspace_members',
+        'workspace_invitations',
+        'social_accounts',
+        'encrypted_social_tokens',
+        'posts',
+        'post_targets',
+        'post_versions',
+        'publishing_jobs',
+        'analytics_snapshots',
+        'analytics_metrics',
+        'media_folders',
+        'media_assets',
+        'tasks',
+        'comments',
+        'chat_channels',
+        'chat_messages',
+        'notifications',
+        'activity_logs',
       ];
       for (const tbl of rlsTables) {
         expect(sql03).toContain(`ALTER TABLE public.${tbl} ENABLE ROW LEVEL SECURITY;`);
       }
       expect(sql05).toContain('ALTER TABLE public.chat_channel_members ENABLE ROW LEVEL SECURITY;');
-      expect(sql06).toContain('ALTER TABLE public.workspace_access_requests ENABLE ROW LEVEL SECURITY;');
+      expect(sql06).toContain(
+        'ALTER TABLE public.workspace_access_requests ENABLE ROW LEVEL SECURITY;',
+      );
 
       // Migration 008 enforces SET search_path = '', privilege-escalation guards & atomic invite RPC
-      expect(sql08).toContain("CREATE POLICY members_insert_admin");
+      expect(sql08).toContain('CREATE POLICY members_insert_admin');
       expect(sql08).toContain("AND role IN ('editor', 'analyst', 'viewer')");
-      expect(sql08).toContain("CREATE POLICY posts_update_editor");
+      expect(sql08).toContain('CREATE POLICY posts_update_editor');
       expect(sql08).toContain("AND status IN ('DRAFT', 'PENDING_APPROVAL', 'SCHEDULED')");
-      expect(sql08).toContain("trg_posts_protect_immutable_fields");
-      expect(sql08).toContain("CREATE OR REPLACE FUNCTION public.claim_next_scheduled_posts");
+      expect(sql08).toContain('trg_posts_protect_immutable_fields');
+      expect(sql08).toContain('CREATE OR REPLACE FUNCTION public.claim_next_scheduled_posts');
       expect(sql08).toContain("SET search_path = ''");
-      expect(sql08).toContain("CREATE OR REPLACE FUNCTION public.accept_workspace_invitation(p_token_hash TEXT)");
+      expect(sql08).toContain(
+        'CREATE OR REPLACE FUNCTION public.accept_workspace_invitation(p_token_hash TEXT)',
+      );
     });
   });
 });

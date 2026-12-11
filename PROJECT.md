@@ -4,7 +4,7 @@
 **Classification:** Enterprise Social Media Operations & Analytics Platform  
 **Architecture:** Single Page Application (React 19 / Vite) + Layered Express Backend + Supabase PostgreSQL  
 **Engine:** GSD Core v1.20.1  
-**Orchestrator:** Google Antigravity 2.0  
+**Orchestrator:** Google Antigravity 2.0
 
 ---
 
@@ -13,6 +13,7 @@
 Rexora empowers modern content creators, growth agencies, and social marketing teams to plan, schedule, publish, analyze, and collaborate across YouTube, Instagram, and Facebook through a unified, high-density dashboard.
 
 ### Core Pillars
+
 1. **Unified Multi-Platform Operations:** Centralized calendar, bulk post composer, asset media library, and cross-network publishing pipeline.
 2. **Real-Time Analytical Intelligence:** Bento-style analytics widgets, engagement rate heatmaps, follower growth metrics, and high-density tabular reporting.
 3. **Collaborative Workspaces:** Team permission roles (Admin, Creator, Viewer), asset review approvals, live presence, and contextual comment threads.

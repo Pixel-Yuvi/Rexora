@@ -10,16 +10,12 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
-import {
-  FileText,
-  Download,
-  Printer,
-  Calendar,
-} from 'lucide-react';
+import { FileText, Download, Printer, Calendar } from 'lucide-react';
 
 export const ReportsPage: React.FC = () => {
   const { currentWorkspace } = useWorkspace();
-  const { analytics, provenance, breakdown, leaderboard, isAuthenticated } = useWorkspaceAnalytics('30d');
+  const { analytics, provenance, breakdown, leaderboard, isAuthenticated } =
+    useWorkspaceAnalytics('30d');
   const { posts } = useWorkspacePosts();
   const { channels } = useWorkspaceChannels();
   const { addToast } = useToast();
@@ -62,7 +58,8 @@ export const ReportsPage: React.FC = () => {
       `Total Audience,"${totalAudience.toLocaleString()}",${channels.length} channels,${reportRange}`,
       `Average Engagement Rate,"${analytics.averageEngagementRate.value}",${provenance},${reportRange}`,
       ...channels.map(
-        (c) => `${c.platform.toUpperCase()} (${c.handle}),"${c.followersCount.toLocaleString()}",${c.status},${reportRange}`
+        (c) =>
+          `${c.platform.toUpperCase()} (${c.handle}),"${c.followersCount.toLocaleString()}",${c.status},${reportRange}`,
       ),
     ].join('\n');
 
@@ -88,7 +85,10 @@ export const ReportsPage: React.FC = () => {
 
   return (
     <div ref={pageRef} className="space-y-6">
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Executive Intelligence &amp; Reports
@@ -99,7 +99,12 @@ export const ReportsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleDownloadCsv} className="gap-1.5 text-xs">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleDownloadCsv}
+            className="gap-1.5 text-xs"
+          >
             <Download className="w-3.5 h-3.5" />
             Download CSV
           </Button>
@@ -123,7 +128,9 @@ export const ReportsPage: React.FC = () => {
           >
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <FileText className={`w-4 h-4 ${selectedTemplate === tpl.id ? 'text-primary' : 'text-muted'}`} />
+                <FileText
+                  className={`w-4 h-4 ${selectedTemplate === tpl.id ? 'text-primary' : 'text-muted'}`}
+                />
                 <Badge variant="outline" className="text-[10px] font-mono">
                   {tpl.badge}
                 </Badge>
@@ -142,7 +149,9 @@ export const ReportsPage: React.FC = () => {
         <CardHeader className="p-6 border-b border-border/80 bg-surface-elevated/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-base font-black tracking-wider font-mono text-primary">REXORA</span>
+              <span className="text-base font-black tracking-wider font-mono text-primary">
+                REXORA
+              </span>
               <span className="text-muted">•</span>
               <span className="text-sm font-semibold text-foreground">{currentWorkspace.name}</span>
             </div>
@@ -177,29 +186,41 @@ export const ReportsPage: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded-lg border border-border bg-surface-elevated">
                 <span className="text-[10px] text-muted font-mono block">Total Net Reach</span>
-                <span className="text-lg font-bold font-mono text-foreground">{analytics.totalReach.value}</span>
+                <span className="text-lg font-bold font-mono text-foreground">
+                  {analytics.totalReach.value}
+                </span>
                 <span className="text-[10px] text-emerald-400 font-mono block">
                   {isAuthenticated ? provenance : '+18.4% growth'}
                 </span>
               </div>
               <div className="p-3 rounded-lg border border-border bg-surface-elevated">
                 <span className="text-[10px] text-muted font-mono block">Audience Engagements</span>
-                <span className="text-lg font-bold font-mono text-foreground">{analytics.totalEngagement.value}</span>
+                <span className="text-lg font-bold font-mono text-foreground">
+                  {analytics.totalEngagement.value}
+                </span>
                 <span className="text-[10px] text-emerald-400 font-mono block">
                   {isAuthenticated ? `${channels.length} channels` : '+12.8% lift'}
                 </span>
               </div>
               <div className="p-3 rounded-lg border border-border bg-surface-elevated">
-                <span className="text-[10px] text-muted font-mono block">Average Engagement Rate</span>
-                <span className="text-lg font-bold font-mono text-foreground">{analytics.averageEngagementRate.value}</span>
+                <span className="text-[10px] text-muted font-mono block">
+                  Average Engagement Rate
+                </span>
+                <span className="text-lg font-bold font-mono text-foreground">
+                  {analytics.averageEngagementRate.value}
+                </span>
                 <span className="text-[10px] text-emerald-400 font-mono block">
                   {isAuthenticated ? 'Per synced impression' : '+2.1% benchmark'}
                 </span>
               </div>
               <div className="p-3 rounded-lg border border-border bg-surface-elevated">
                 <span className="text-[10px] text-muted font-mono block">Published Dispatches</span>
-                <span className="text-lg font-bold font-mono text-foreground">{publishedCount} Posts</span>
-                <span className="text-[10px] text-emerald-400 font-mono block">Derived from active workspace</span>
+                <span className="text-lg font-bold font-mono text-foreground">
+                  {publishedCount} Posts
+                </span>
+                <span className="text-[10px] text-emerald-400 font-mono block">
+                  Derived from active workspace
+                </span>
               </div>
             </div>
           </div>
@@ -230,22 +251,24 @@ export const ReportsPage: React.FC = () => {
                       const reachStr = isAuthenticated
                         ? (platformStats?.reach ?? 0).toLocaleString()
                         : c.platform === 'youtube'
-                        ? '785,000'
-                        : c.platform === 'instagram'
-                        ? '462,000'
-                        : '181,500';
+                          ? '785,000'
+                          : c.platform === 'instagram'
+                            ? '462,000'
+                            : '181,500';
                       const engStr = isAuthenticated
                         ? `${platformStats?.engagement ?? 0}%`
                         : c.platform === 'youtube'
-                        ? '5.4%'
-                        : c.platform === 'instagram'
-                        ? '6.2%'
-                        : '2.8%';
+                          ? '5.4%'
+                          : c.platform === 'instagram'
+                            ? '6.2%'
+                            : '2.8%';
                       return (
                         <tr key={c.id}>
                           <td className="p-2.5 font-bold uppercase">{c.platform}</td>
                           <td className="p-2.5 text-muted">{c.handle}</td>
-                          <td className="p-2.5 text-right font-semibold">{c.followersCount.toLocaleString()}</td>
+                          <td className="p-2.5 text-right font-semibold">
+                            {c.followersCount.toLocaleString()}
+                          </td>
                           <td className="p-2.5 text-right text-emerald-400">{reachStr}</td>
                           <td className="p-2.5 text-right">{engStr}</td>
                         </tr>
@@ -275,11 +298,15 @@ export const ReportsPage: React.FC = () => {
                     >
                       <div className="flex items-center gap-3">
                         <span className="font-mono font-bold text-muted">0{idx + 1}</span>
-                        <p className="line-clamp-1 max-w-lg text-foreground font-medium">{item.title}</p>
+                        <p className="line-clamp-1 max-w-lg text-foreground font-medium">
+                          {item.title}
+                        </p>
                       </div>
                       <div className="flex items-center gap-4 font-mono text-xs">
                         <span className="text-muted">{item.platform.toUpperCase()}</span>
-                        <span className="text-emerald-400 font-bold">{item.views.toLocaleString()} views</span>
+                        <span className="text-emerald-400 font-bold">
+                          {item.views.toLocaleString()} views
+                        </span>
                       </div>
                     </div>
                   ))
@@ -292,11 +319,17 @@ export const ReportsPage: React.FC = () => {
                   >
                     <div className="flex items-center gap-3">
                       <span className="font-mono font-bold text-muted">0{idx + 1}</span>
-                      <p className="line-clamp-1 max-w-lg text-foreground font-medium">{p.masterCaption}</p>
+                      <p className="line-clamp-1 max-w-lg text-foreground font-medium">
+                        {p.masterCaption}
+                      </p>
                     </div>
                     <div className="flex items-center gap-4 font-mono text-xs">
-                      <span className="text-muted">{p.targetChannels[0]?.platform.toUpperCase()}</span>
-                      <span className="text-emerald-400 font-bold">{p.viewsCount?.toLocaleString() || '18.4K'} views</span>
+                      <span className="text-muted">
+                        {p.targetChannels[0]?.platform.toUpperCase()}
+                      </span>
+                      <span className="text-emerald-400 font-bold">
+                        {p.viewsCount?.toLocaleString() || '18.4K'} views
+                      </span>
                     </div>
                   </div>
                 ))

@@ -8,7 +8,7 @@ export const createChannelSchema = z.object({
   name: z.string().min(2, 'Channel name must be at least 2 characters').max(50),
   topic: z.string().max(200).optional(),
   isPrivate: z.boolean().optional(),
-  memberIds: z.array(z.string().uuid()).max(100).optional(),
+  memberIds: z.array(z.string().guid()).max(100).optional(),
 });
 
 const listMessagesQuerySchema = z.object({
@@ -17,7 +17,7 @@ const listMessagesQuerySchema = z.object({
 
 export const sendMessageSchema = z.object({
   message: z.string().min(1, 'Message cannot be empty').max(5000),
-  attachments: z.array(z.record(z.unknown())).optional(),
+  attachments: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
 export class ChatController {
@@ -56,7 +56,13 @@ export class ChatController {
       const { channelId } = req.params;
       const { limit } = listMessagesQuerySchema.parse(req.query);
 
-      const messages = await chatService.listMessages(workspaceId, channelId, limit, req.user?.id, req.accessToken);
+      const messages = await chatService.listMessages(
+        workspaceId,
+        channelId,
+        limit,
+        req.user?.id,
+        req.accessToken,
+      );
       res.json({ data: messages });
     } catch (err) {
       next(err);

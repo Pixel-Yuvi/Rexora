@@ -59,7 +59,8 @@ const WORKFLOW_CAPABILITIES = [
 ];
 
 const SUPABASE_CALLBACK_URL = `${(process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://kndyzyvzsflqywygqgep.supabase.co').replace(/\/$/, '')}/auth/v1/callback`;
-const DIRECT_GOOGLE_CALLBACK_URL = 'https://rexora-app.netlify.app/api/v1/auth/oauth/google/callback';
+const DIRECT_GOOGLE_CALLBACK_URL =
+  'https://rexora-app.netlify.app/api/v1/auth/oauth/google/callback';
 
 function sanitizeOAuthError(raw: string | null): string | null {
   if (!raw) return null;
@@ -68,7 +69,8 @@ function sanitizeOAuthError(raw: string | null): string | null {
 }
 
 export const LoginPage: React.FC = () => {
-  const { signIn, signUp, sendMagicLink, requestPasswordReset, enterDemoSandbox, isLoading } = useAuth();
+  const { signIn, signUp, sendMagicLink, requestPasswordReset, enterDemoSandbox, isLoading } =
+    useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -80,7 +82,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [error, setError] = useState<string | null>(() =>
-    sanitizeOAuthError(searchParams?.get('oauth_error') ?? null)
+    sanitizeOAuthError(searchParams?.get('oauth_error') ?? null),
   );
   const [notice, setNotice] = useState<string | null>(null);
   const [providers, setProviders] = useState<AuthProvidersStatus | null>(null);
@@ -163,8 +165,7 @@ export const LoginPage: React.FC = () => {
 
       if (session.requiresEmailConfirmation) {
         setNotice(
-          session.message ||
-            'Check your email inbox for a verification link before signing in.'
+          session.message || 'Check your email inbox for a verification link before signing in.',
         );
         return;
       }
@@ -179,7 +180,10 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleOAuthRedirect = (provider: 'google' | 'github', intent: 'login' | 'authorize' = 'login') => {
+  const handleOAuthRedirect = (
+    provider: 'google' | 'github',
+    intent: 'login' | 'authorize' = 'login',
+  ) => {
     setError(null);
     window.location.assign(authService.getOAuthStartUrl(provider, intent));
   };
@@ -223,15 +227,11 @@ export const LoginPage: React.FC = () => {
               <span className="font-heading text-sm font-semibold tracking-tight text-foreground leading-none">
                 Rexora
               </span>
-              <span className="text-xs text-muted mt-0.5">
-                Media Studio
-              </span>
+              <span className="text-xs text-muted mt-0.5">Media Studio</span>
             </div>
           </div>
 
-          <span className="text-xs font-mono text-muted">
-            v1.3
-          </span>
+          <span className="text-xs font-mono text-muted">v1.3</span>
         </div>
 
         {/* Center Typography + Clean Hairline List (Impeccable anti-card-in-card grammar) */}
@@ -241,7 +241,8 @@ export const LoginPage: React.FC = () => {
               Cut locally. Schedule everywhere.
             </h1>
             <p className="text-[15px] text-muted leading-relaxed max-w-[46ch]">
-              Focused, zero-upload production control for teams shipping short-form video and multi-channel campaigns.
+              Focused, zero-upload production control for teams shipping short-form video and
+              multi-channel campaigns.
             </p>
           </div>
 
@@ -267,9 +268,7 @@ export const LoginPage: React.FC = () => {
                     <div className="font-heading text-sm font-semibold text-foreground">
                       {item.title}
                     </div>
-                    <p className="text-[13px] text-muted leading-relaxed">
-                      {item.detail}
-                    </p>
+                    <p className="text-[13px] text-muted leading-relaxed">{item.detail}</p>
                   </div>
                 </button>
               );
@@ -278,7 +277,10 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {/* Minimal Footer */}
-        <div data-gate-stagger className="flex items-center justify-between text-xs text-muted pt-4">
+        <div
+          data-gate-stagger
+          className="flex items-center justify-between text-xs text-muted pt-4"
+        >
           <span>Local WebCodecs MP4 &middot; Scoped Access Control</span>
           <button
             type="button"
@@ -366,7 +368,9 @@ export const LoginPage: React.FC = () => {
                   className="inline-flex items-center gap-1 text-xs font-mono text-muted hover:text-foreground transition-colors"
                 >
                   <span>{providers?.google.configured ? 'OAuth Ready' : 'Setup'}</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showGoogleHelper ? 'rotate-180' : ''}`} />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${showGoogleHelper ? 'rotate-180' : ''}`}
+                  />
                 </button>
               </div>
             </div>
@@ -381,10 +385,27 @@ export const LoginPage: React.FC = () => {
                 {!providers?.google.configured && (
                   <div className="text-muted leading-relaxed space-y-1.5">
                     <p>
-                      <span className="font-medium text-foreground">Option 1 (Supabase):</span> Authentication &rarr; Sign In / Providers &rarr; Google &rarr; paste Client ID &amp; Secret + Callback URL below.
+                      <span className="font-medium text-foreground">Option 1 (Supabase):</span>{' '}
+                      Authentication &rarr; Sign In / Providers &rarr; Google &rarr; paste Client ID
+                      &amp; Secret + Callback URL below.
                     </p>
                     <p>
-                      <span className="font-medium text-foreground">Option 2 (Netlify Direct):</span> Set <code className="text-[11px] font-mono text-foreground">GOOGLE_CLIENT_ID</code> &amp; <code className="text-[11px] font-mono text-foreground">GOOGLE_CLIENT_SECRET</code> in Netlify Env Variables &amp; add <code className="text-[11px] font-mono text-foreground break-all">{DIRECT_GOOGLE_CALLBACK_URL}</code> in Google Cloud Console.
+                      <span className="font-medium text-foreground">
+                        Option 2 (Netlify Direct):
+                      </span>{' '}
+                      Set{' '}
+                      <code className="text-[11px] font-mono text-foreground">
+                        GOOGLE_CLIENT_ID
+                      </code>{' '}
+                      &amp;{' '}
+                      <code className="text-[11px] font-mono text-foreground">
+                        GOOGLE_CLIENT_SECRET
+                      </code>{' '}
+                      in Netlify Env Variables &amp; add{' '}
+                      <code className="text-[11px] font-mono text-foreground break-all">
+                        {DIRECT_GOOGLE_CALLBACK_URL}
+                      </code>{' '}
+                      in Google Cloud Console.
                     </p>
                   </div>
                 )}
@@ -416,7 +437,10 @@ export const LoginPage: React.FC = () => {
             <form ref={formFlowRef} onSubmit={handleSubmit} className="space-y-3.5">
               {mode === 'signup' && (
                 <div>
-                  <label htmlFor="auth-fullname" className="text-xs font-medium text-muted block mb-1.5">
+                  <label
+                    htmlFor="auth-fullname"
+                    className="text-xs font-medium text-muted block mb-1.5"
+                  >
                     Full name
                   </label>
                   <Input

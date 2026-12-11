@@ -41,14 +41,16 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const mapped = rows.map((w) =>
           w.id === membership.workspaceId || w.slug === membership.workspaceSlug
             ? { ...w, role: membership.role }
-            : w
+            : w,
         );
         setLiveWorkspaces(mapped);
       } else {
         setLiveWorkspaces(rows);
       }
     } catch (err) {
-      setWorkspaceError(err instanceof Error ? err.message : 'Unable to load authorized workspaces.');
+      setWorkspaceError(
+        err instanceof Error ? err.message : 'Unable to load authorized workspaces.',
+      );
       setLiveWorkspaces([]);
     } finally {
       setLiveLoading(false);
@@ -147,7 +149,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   };
 
-  const createWorkspace = async (data: { name: string; slug: string; timezone: string }): Promise<Workspace> => {
+  const createWorkspace = async (data: {
+    name: string;
+    slug: string;
+    timezone: string;
+  }): Promise<Workspace> => {
     if (authMode === 'authenticated') {
       const created = await httpWorkspaceService.createWorkspace(data);
       setLiveWorkspaces((prev) => [...prev, created]);
@@ -164,7 +170,13 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const updateWorkspaceSettings = async (
     workspaceId: string,
-    updates: { name?: string; slug?: string; timezone?: string; requireApproval?: boolean; brandVoice?: string }
+    updates: {
+      name?: string;
+      slug?: string;
+      timezone?: string;
+      requireApproval?: boolean;
+      brandVoice?: string;
+    },
   ): Promise<Workspace> => {
     if (authMode === 'authenticated') {
       const updated = await httpWorkspaceService.updateWorkspaceSettings(workspaceId, updates);

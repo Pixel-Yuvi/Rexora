@@ -11,18 +11,18 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
       ref={ref}
       className={cn(
         'rounded-xl border border-border glass-3d text-foreground card-3d-lift',
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 Card.displayName = 'Card';
 
 export const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('flex flex-col space-y-1.5 p-5', className)} {...props} />
-  )
+  ),
 );
 CardHeader.displayName = 'CardHeader';
 
@@ -49,14 +49,14 @@ CardDescription.displayName = 'CardDescription';
 export const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('p-5 pt-0', className)} {...props} />
-  )
+  ),
 );
 CardContent.displayName = 'CardContent';
 
 export const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('flex items-center p-5 pt-0', className)} {...props} />
-  )
+  ),
 );
 CardFooter.displayName = 'CardFooter';
 
@@ -92,7 +92,9 @@ export const StatisticCard: React.FC<StatisticCardProps> = ({
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xs font-medium text-muted font-sans truncate">{title}</CardTitle>
         {icon && (
-          <div className="text-muted group-hover:text-primary transition-colors shrink-0">{icon}</div>
+          <div className="text-muted group-hover:text-primary transition-colors shrink-0">
+            {icon}
+          </div>
         )}
       </CardHeader>
       <CardContent className="space-y-2.5">
@@ -106,7 +108,7 @@ export const StatisticCard: React.FC<StatisticCardProps> = ({
                 <span
                   className={cn(
                     'inline-flex items-center gap-0.5 font-medium tabular-nums',
-                    isPositive ? 'text-success' : 'text-danger'
+                    isPositive ? 'text-success' : 'text-danger',
                   )}
                 >
                   {isPositive ? (
@@ -119,7 +121,9 @@ export const StatisticCard: React.FC<StatisticCardProps> = ({
                 <span className="text-muted/80 truncate">{timeframe}</span>
               </div>
             ) : (
-              timeframe && <div className="text-[11px] font-mono text-muted mt-1 truncate">{timeframe}</div>
+              timeframe && (
+                <div className="text-[11px] font-mono text-muted mt-1 truncate">{timeframe}</div>
+              )
             )}
           </div>
 

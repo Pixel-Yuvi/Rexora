@@ -28,7 +28,7 @@ export function useWorkspacePosts() {
       ...p,
       authorName: p.authorId === user?.id ? user.fullName || user.email : p.authorName,
     }),
-    [user?.id, user?.fullName, user?.email]
+    [user?.id, user?.fullName, user?.email],
   );
 
   const refreshPosts = useCallback(async () => {
@@ -64,12 +64,12 @@ export function useWorkspacePosts() {
         await httpPostService.createPost({
           ...data,
           workspaceId: currentWorkspace.id,
-        })
+        }),
       );
       setLivePosts((prev) => [created, ...prev.filter((p) => p.id !== created.id)]);
       return created;
     },
-    [isAuthenticated, demo, currentWorkspace.id, withAuthorName]
+    [isAuthenticated, demo, currentWorkspace.id, withAuthorName],
   );
 
   const updatePost = useCallback(
@@ -80,12 +80,12 @@ export function useWorkspacePosts() {
         return { ...(existing || ({} as Post)), ...data };
       }
       const updated = withAuthorName(
-        await httpPostService.updatePost(postId, currentWorkspace.id, data)
+        await httpPostService.updatePost(postId, currentWorkspace.id, data),
       );
       setLivePosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
       return updated;
     },
-    [isAuthenticated, demo, currentWorkspace.id, withAuthorName]
+    [isAuthenticated, demo, currentWorkspace.id, withAuthorName],
   );
 
   const deletePost = useCallback(
@@ -97,7 +97,7 @@ export function useWorkspacePosts() {
       await httpPostService.deletePost(postId, currentWorkspace.id);
       setLivePosts((prev) => prev.filter((p) => p.id !== postId));
     },
-    [isAuthenticated, demo, currentWorkspace.id]
+    [isAuthenticated, demo, currentWorkspace.id],
   );
 
   const approvePost = useCallback(
@@ -106,10 +106,12 @@ export function useWorkspacePosts() {
         demo.approvePost(postId);
         return;
       }
-      const approved = withAuthorName(await httpPostService.approvePost(postId, currentWorkspace.id));
+      const approved = withAuthorName(
+        await httpPostService.approvePost(postId, currentWorkspace.id),
+      );
       setLivePosts((prev) => prev.map((p) => (p.id === postId ? approved : p)));
     },
-    [isAuthenticated, demo, currentWorkspace.id, withAuthorName]
+    [isAuthenticated, demo, currentWorkspace.id, withAuthorName],
   );
 
   const schedulePost = useCallback(
@@ -122,11 +124,11 @@ export function useWorkspacePosts() {
         await httpPostService.updatePost(postId, currentWorkspace.id, {
           status: 'scheduled',
           scheduledAt,
-        })
+        }),
       );
       setLivePosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
     },
-    [isAuthenticated, demo, currentWorkspace.id, withAuthorName]
+    [isAuthenticated, demo, currentWorkspace.id, withAuthorName],
   );
 
   const getPostById = useCallback(
@@ -136,7 +138,7 @@ export function useWorkspacePosts() {
       }
       return httpPostService.getPostById(postId, currentWorkspace.id);
     },
-    [isAuthenticated, demo.posts, currentWorkspace.id]
+    [isAuthenticated, demo.posts, currentWorkspace.id],
   );
 
   return {

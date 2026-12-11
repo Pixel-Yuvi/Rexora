@@ -47,41 +47,56 @@ const updateSettingsSchema = z.object({
 });
 
 workspaceRoutes.get('/', authMiddleware, listWorkspaces);
-workspaceRoutes.post('/', authMiddleware, validateRequest({ body: createWorkspaceSchema }), createWorkspace);
-workspaceRoutes.get('/:id', authMiddleware, requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']), getWorkspace);
+workspaceRoutes.post(
+  '/',
+  authMiddleware,
+  validateRequest({ body: createWorkspaceSchema }),
+  createWorkspace,
+);
+workspaceRoutes.get(
+  '/:id',
+  authMiddleware,
+  requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
+  getWorkspace,
+);
 workspaceRoutes.patch(
   '/:id',
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: updateWorkspaceSchema }),
-  updateWorkspace
+  updateWorkspace,
 );
-workspaceRoutes.get('/:id/members', authMiddleware, requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']), listMembers);
+workspaceRoutes.get(
+  '/:id/members',
+  authMiddleware,
+  requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
+  listMembers,
+);
 workspaceRoutes.patch(
   '/:id/members/:memberId',
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: updateMemberRoleSchema }),
-  updateMemberRole
+  updateMemberRole,
 );
 workspaceRoutes.delete(
   '/:id/members/:memberId',
   authMiddleware,
   requireRole(['owner', 'admin']),
-  removeMember
+  removeMember,
 );
 workspaceRoutes.get(
   '/:id/settings',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
-  getWorkspaceSettings
+  getWorkspaceSettings,
 );
 workspaceRoutes.patch(
   '/:id/settings',
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: updateSettingsSchema }),
-  updateWorkspaceSettings
+  updateWorkspaceSettings,
 );
 const permissionsSchema = z
   .object({
@@ -125,39 +140,39 @@ workspaceRoutes.get(
   '/:id/activity',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
-  listWorkspaceActivity
+  listWorkspaceActivity,
 );
 workspaceRoutes.get(
   '/:id/admin/overview',
   authMiddleware,
   requireRole(['owner', 'admin']),
-  getAdminOverview
+  getAdminOverview,
 );
 workspaceRoutes.post(
   '/:id/admin/approve',
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: approveAccessSchema }),
-  approveAccessRequest
+  approveAccessRequest,
 );
 workspaceRoutes.post(
   '/:id/admin/reject',
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: rejectAccessSchema }),
-  rejectAccessRequest
+  rejectAccessRequest,
 );
 workspaceRoutes.patch(
   '/:id/admin/members/:memberId/permissions',
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: updatePermissionsSchema }),
-  updateMemberPermissions
+  updateMemberPermissions,
 );
 workspaceRoutes.put(
   '/:id/admin/policy',
   authMiddleware,
   requireRole(['owner', 'admin']),
   validateRequest({ body: updateAdminPolicySchema }),
-  updateAdminPolicy
+  updateAdminPolicy,
 );

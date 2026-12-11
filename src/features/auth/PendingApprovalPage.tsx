@@ -60,7 +60,8 @@ export const PendingApprovalPage: React.FC = () => {
             </Badge>
           </div>
           <CardDescription className="text-xs">
-            Rexora enforces strict company access control — only Owner-verified members may operate automation tools.
+            Rexora enforces strict company access control — only Owner-verified members may operate
+            automation tools.
           </CardDescription>
         </CardHeader>
 

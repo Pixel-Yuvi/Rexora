@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { httpCreativeProjectService, type CreativeProjectDto } from '@/adapters/http-api-adapter';
 import { useWorkspaceMedia } from '@/hooks/useWorkspaceMedia';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { useToast } from '@/components/ui/toast';
@@ -20,6 +21,7 @@ import {
   generateLocalTestSourceVideo,
   renderShortWithWebCodecs,
   resolveFontPreset,
+  validateVideoFileInput,
   type CaptionCase,
   type CaptionFontId,
   type CaptionPosition,
@@ -42,18 +44,30 @@ import {
   Scissors,
   Video,
   CheckCircle2,
-  Loader2,
   Shield,
   Terminal,
   Copy,
   Check,
   Subtitles,
+  AudioWaveform,
+  Bot,
+  History,
+  LayoutGrid,
+  XCircle,
+  RotateCcw,
+  Save,
 } from 'lucide-react';
 
-type StudioTab = 'clipper' | 'motion';
+type StudioTab = 'overview' | 'clipper' | 'voice' | 'motion' | 'ai' | 'history';
 import { ClipperIngestPanel } from './ClipperIngestPanel';
 import { ClipperStylingGrid } from './ClipperStylingGrid';
 import { MotionGeneratorPanel } from './MotionGeneratorPanel';
+import { VideoTimelineEditor, type TimelineSegment } from './VideoTimelineEditor';
+import { VoiceStudioPanel } from './VoiceStudioPanel';
+import { AiCreationPanel } from './AiCreationPanel';
+import { CreativeOverviewPanel } from './CreativeOverviewPanel';
+import { ExportHistoryPanel, type StudioExportHistoryItem } from './ExportHistoryPanel';
+import type { ExportedAudioResult } from '@/services/voiceStudioAudio';
 
 const FRAMING_OPTIONS: Array<{ id: ClipFramingMode; label: string; sub: string }> = [
   { id: '9x16-crop', label: '9:16 Smart Crop', sub: 'Full vertical Reels / YT Shorts' },
@@ -69,18 +83,87 @@ export const CreativeStudioPage: React.FC = () => {
   const { currentWorkspace } = useWorkspace();
   const { addToast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [activeTab, setActiveTab] = useState<StudioTab>('clipper');
 
+  useEffect(() => {
+    const t = searchParams?.get('tab') as StudioTab | null;
+    if (t && ['overview', 'clipper', 'voice', 'motion', 'ai', 'history'].includes(t)) {
+      setActiveTab(t);
+    }
+  }, [searchParams]);
+
+  // Shared Export History & Project Persistence State
+  const [exportHistory, setExportHistory] = useState<StudioExportHistoryItem[]>([]);
+  const [savedProjects, setSavedProjects] = useState<CreativeProjectDto[]>([]);
+  const [activeProjectId, setActiveProjectId] = useState<string | undefined>(undefined);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
+  const [voiceTeleprompterText, setVoiceTeleprompterText] = useState<string>('');
+
+  const refreshProjects = useCallback(async () => {
+    if (!isAuthenticated || !currentWorkspace?.id) {
+      setSavedProjects([]);
+      return;
+    }
+    try {
+      const items = await httpCreativeProjectService.listProjects(currentWorkspace.id);
+      setSavedProjects(items);
+    } catch {
+      // ignore initial project list errors cleanly
+    }
+  }, [isAuthenticated, currentWorkspace?.id]);
+
+  useEffect(() => {
+    void refreshProjects();
+  }, [refreshProjects]);
+
+  const committedVaultUrlsRef = useRef<Set<string>>(new Set());
+  const exportHistoryUrlsRef = useRef<Set<string>>(new Set());
+
+  const recordExportHistory = useCallback((item: StudioExportHistoryItem) => {
+    exportHistoryUrlsRef.current.add(item.url);
+    setExportHistory((prev) => {
+      const next = [item, ...prev.filter((x) => x.id !== item.id)];
+      if (next.length > 20) {
+        const evicted = next.slice(20);
+        for (const ev of evicted) {
+          exportHistoryUrlsRef.current.delete(ev.url);
+          if (!committedVaultUrlsRef.current.has(ev.url)) {
+            URL.revokeObjectURL(ev.url);
+          }
+        }
+        return next.slice(0, 20);
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const histUrls = exportHistoryUrlsRef.current;
+    const vaultUrls = committedVaultUrlsRef.current;
+    return () => {
+      histUrls.forEach((u) => {
+        if (!vaultUrls.has(u)) {
+          URL.revokeObjectURL(u);
+        }
+      });
+      histUrls.clear();
+    };
+  }, []);
+
   // =========================================================================
-  // TAB 1: LOCAL AI AUTO-CLIPPER V2 + FFMPEG WASM STATE
+  // TAB 1: LOCAL AI AUTO-CLIPPER V2 + TIMELINE + WEBCODECS MIT STATE
   // =========================================================================
   const [sourceFile, setSourceFile] = useState<File | null>(null);
+  const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
+  const [ingestError, setIngestError] = useState<string | null>(null);
   const [sourcePreviewUrl, setSourcePreviewUrl] = useState<string | null>(null);
   const [targetClipSec, setTargetClipSec] = useState<number>(15);
   const [maxClips, setMaxClips] = useState<number>(5);
   const [framingMode, setFramingMode] = useState<ClipFramingMode>('9x16-crop');
   const [cropFocus, setCropFocus] = useState<CropFocusBias>('center');
+  const [resolutionScale, setResolutionScale] = useState<'720p' | '1080p'>('720p');
   const [transcriptText, setTranscriptText] = useState<string>('');
   const [showTranscriptBox, setShowTranscriptBox] = useState<boolean>(false);
 
@@ -89,6 +172,14 @@ export const CreativeStudioPage: React.FC = () => {
   const [analysis, setAnalysis] = useState<VideoAnalysisResult | null>(null);
   const [selectedClip, setSelectedClip] = useState<DetectedHighlightClip | null>(null);
   const [compileClipIds, setCompileClipIds] = useState<string[]>([]);
+
+  // Timeline segments with Undo / Redo stack
+  const [timelineSegments, setTimelineSegments] = useState<TimelineSegment[]>([]);
+  const [activeSegmentId, setActiveSegmentId] = useState<string | null>(null);
+  const [undoStack, setUndoStack] = useState<TimelineSegment[][]>([]);
+  const [redoStack, setRedoStack] = useState<TimelineSegment[][]>([]);
+  const [timelinePlayheadSec, setTimelinePlayheadSec] = useState<number>(0);
+  const [isSourcePlaying, setIsSourcePlaying] = useState<boolean>(false);
 
   const [trimStartSec, setTrimStartSec] = useState<number>(0);
   const [trimEndSec, setTrimEndSec] = useState<number>(15);
@@ -113,13 +204,127 @@ export const CreativeStudioPage: React.FC = () => {
   const [renderProgress, setRenderProgress] = useState<number>(0);
   const [renderStage, setRenderStage] = useState<string>('');
   const [isClipping, setIsClipping] = useState(false);
+  const [renderError, setRenderError] = useState<string | null>(null);
   const [renderedShort, setRenderedShort] = useState<RenderedShortResult | null>(null);
   const [ffmpegLogs, setFfmpegLogs] = useState<string[]>([]);
 
   const sourceVideoRef = useRef<HTMLVideoElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const committedVaultUrlsRef = useRef<Set<string>>(new Set());
   const analysisReqIdRef = useRef<number>(0);
+  const renderAbortRef = useRef<AbortController | null>(null);
+
+  const commitTimelineSegments = (next: TimelineSegment[]) => {
+    setUndoStack((u) => [...u.slice(-14), timelineSegments]);
+    setRedoStack([]);
+    setTimelineSegments(next);
+    setHasUnsavedChanges(true);
+  };
+
+  const handleUndoTimeline = () => {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1]!;
+    setUndoStack((u) => u.slice(0, -1));
+    setRedoStack((r) => [...r, timelineSegments]);
+    setTimelineSegments(prev);
+  };
+
+  const handleRedoTimeline = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1]!;
+    setRedoStack((r) => r.slice(0, -1));
+    setUndoStack((u) => [...u, timelineSegments]);
+    setTimelineSegments(next);
+  };
+
+  const handleSeekTimeline = (sec: number) => {
+    setTimelinePlayheadSec(sec);
+    if (sourceVideoRef.current) {
+      sourceVideoRef.current.currentTime = sec;
+    }
+  };
+
+  const handleToggleSourcePlay = () => {
+    const vid = sourceVideoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => undefined);
+      setIsSourcePlaying(true);
+    } else {
+      vid.pause();
+      setIsSourcePlaying(false);
+    }
+  };
+
+  const handleSelectTimelineSegment = (seg: TimelineSegment) => {
+    setActiveSegmentId(seg.id);
+    setTrimStartSec(seg.startSec);
+    setTrimEndSec(seg.endSec);
+    handleSeekTimeline(seg.startSec);
+  };
+
+  const handleSplitAtPlayhead = () => {
+    const active = timelineSegments.find((s) => s.id === activeSegmentId) ?? timelineSegments[0];
+    if (!active) return;
+    const splitPt = Number(timelinePlayheadSec.toFixed(2));
+    if (splitPt <= active.startSec + 0.5 || splitPt >= active.endSec - 0.5) {
+      addToast({
+        type: 'info',
+        title: 'Move Playhead Inside Segment',
+        message: 'Place playhead at least 0.5s inside the active segment bounds before splitting.',
+      });
+      return;
+    }
+    const left: TimelineSegment = { ...active, label: `${active.label} A`, endSec: splitPt };
+    const right: TimelineSegment = {
+      id: `${active.id}_split_${Date.now()}`,
+      label: `${active.label} B`,
+      startSec: splitPt,
+      endSec: active.endSec,
+    };
+    const next: TimelineSegment[] = [];
+    for (const s of timelineSegments) {
+      if (s.id === active.id) next.push(left, right);
+      else next.push(s);
+    }
+    commitTimelineSegments(next);
+    setActiveSegmentId(right.id);
+    setTrimStartSec(right.startSec);
+    setTrimEndSec(right.endSec);
+  };
+
+  const handleDuplicateSegment = (id: string) => {
+    const idx = timelineSegments.findIndex((s) => s.id === id);
+    if (idx === -1) return;
+    const src = timelineSegments[idx]!;
+    const dup: TimelineSegment = {
+      ...src,
+      id: `${src.id}_dup_${Date.now()}`,
+      label: `${src.label} Copy`,
+    };
+    const next = [...timelineSegments];
+    next.splice(idx + 1, 0, dup);
+    commitTimelineSegments(next);
+    setActiveSegmentId(dup.id);
+  };
+
+  const handleMoveSegment = (id: string, dir: -1 | 1) => {
+    const idx = timelineSegments.findIndex((s) => s.id === id);
+    const targetIdx = idx + dir;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= timelineSegments.length) return;
+    const next = [...timelineSegments];
+    const [item] = next.splice(idx, 1);
+    next.splice(targetIdx, 0, item!);
+    commitTimelineSegments(next);
+  };
+
+  const handleDeleteSegment = (id: string) => {
+    if (timelineSegments.length <= 1) return;
+    const next = timelineSegments.filter((s) => s.id !== id);
+    commitTimelineSegments(next);
+    if (activeSegmentId === id && next[0]) {
+      handleSelectTimelineSegment(next[0]);
+    }
+  };
 
   const safeRevokeUrl = (url?: string | null) => {
     if (url && !committedVaultUrlsRef.current.has(url)) {
@@ -139,7 +344,7 @@ export const CreativeStudioPage: React.FC = () => {
   const activeClipDur = Math.max(1.2, Number((trimEndSec - trimStartSec).toFixed(2)));
   const resolvedFont = useMemo(
     () => resolveFontPreset(fontId, selectedClip?.recommendedFontId ?? 'montserrat'),
-    [fontId, selectedClip?.recommendedFontId]
+    [fontId, selectedClip?.recommendedFontId],
   );
 
   // Sync live word-chasing ticker cleanly even before user clicks Play
@@ -151,7 +356,9 @@ export const CreativeStudioPage: React.FC = () => {
         const rel = Math.max(0, Math.min(activeClipDur, vid.currentTime - trimStartSec));
         setPreviewClockSec(rel);
       } else {
-        setPreviewClockSec((prev) => (prev + 0.1 >= activeClipDur ? 0 : Number((prev + 0.1).toFixed(2))));
+        setPreviewClockSec((prev) =>
+          prev + 0.1 >= activeClipDur ? 0 : Number((prev + 0.1).toFixed(2)),
+        );
       }
     }, 100);
     return () => window.clearInterval(timer);
@@ -159,12 +366,22 @@ export const CreativeStudioPage: React.FC = () => {
 
   const chasingCues = useMemo(() => {
     const startIdx = analysis
-      ? Math.max(0, Math.floor((trimStartSec / Math.max(1, analysis.durationSec)) * analysis.envelope100ms.length))
+      ? Math.max(
+          0,
+          Math.floor(
+            (trimStartSec / Math.max(1, analysis.durationSec)) * analysis.envelope100ms.length,
+          ),
+        )
       : 0;
     const endIdx = analysis
       ? Math.min(
           analysis.envelope100ms.length,
-          Math.max(startIdx + 5, Math.ceil((trimEndSec / Math.max(1, analysis.durationSec)) * analysis.envelope100ms.length))
+          Math.max(
+            startIdx + 5,
+            Math.ceil(
+              (trimEndSec / Math.max(1, analysis.durationSec)) * analysis.envelope100ms.length,
+            ),
+          ),
         )
       : 0;
     const envelopeSlice = analysis?.envelope100ms.slice(startIdx, endIdx);
@@ -175,7 +392,16 @@ export const CreativeStudioPage: React.FC = () => {
       casing: captionCase,
       envelopeSlice,
     });
-  }, [analysis, trimStartSec, trimEndSec, activeClipDur, hookCaption, selectedClip?.hookCaption, chaseStyle, captionCase]);
+  }, [
+    analysis,
+    trimStartSec,
+    trimEndSec,
+    activeClipDur,
+    hookCaption,
+    selectedClip?.hookCaption,
+    chaseStyle,
+    captionCase,
+  ]);
 
   const liveRecipeCommand = useMemo(
     () =>
@@ -190,16 +416,50 @@ export const CreativeStudioPage: React.FC = () => {
         burnSubtitles: burnIntoVideo,
         segmentCount: Math.max(1, compileClipIds.length),
       }),
-    [trimStartSec, trimEndSec, framingMode, cropFocus, transition, fontId, chaseStyle, burnIntoVideo, compileClipIds.length]
+    [
+      trimStartSec,
+      trimEndSec,
+      framingMode,
+      cropFocus,
+      transition,
+      fontId,
+      chaseStyle,
+      burnIntoVideo,
+      compileClipIds.length,
+    ],
   );
+
+  const handleAddQueuedFiles = (files: File[]) => {
+    setQueuedFiles((prev) => {
+      const merged = [...prev];
+      for (const f of files) {
+        if (!merged.some((x) => x.name === f.name && x.size === f.size)) merged.push(f);
+      }
+      return merged;
+    });
+    if (files[0]) {
+      void handleLoadSourceVideo(files[0]);
+    }
+  };
 
   const handleLoadSourceVideo = async (
     file: File,
     clipLen = targetClipSec,
     clipCap = maxClips,
-    scriptOverride = transcriptText
+    scriptOverride = transcriptText,
   ) => {
     const reqId = ++analysisReqIdRef.current;
+    setIngestError(null);
+    setRenderError(null);
+    try {
+      validateVideoFileInput(file);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unsupported video file';
+      setIngestError(msg);
+      addToast({ type: 'error', title: 'Unsupported Video Format', message: msg });
+      return;
+    }
+
     safeRevokeUrl(sourcePreviewUrl);
     safeRevokeUrl(renderedShort?.url);
     setRenderedShort(null);
@@ -220,10 +480,22 @@ export const CreativeStudioPage: React.FC = () => {
       const top = result.clips[0] || null;
       setSelectedClip(top);
       setCompileClipIds(result.clips.slice(0, Math.min(3, result.clips.length)).map((c) => c.id));
+      const initialSegments: TimelineSegment[] = result.clips.map((c) => ({
+        id: c.id,
+        label: c.label,
+        startSec: c.startSec,
+        endSec: c.endSec,
+      }));
+      setTimelineSegments(initialSegments);
+      setUndoStack([]);
+      setRedoStack([]);
       if (top) {
+        setActiveSegmentId(top.id);
         setTrimStartSec(top.startSec);
         setTrimEndSec(top.endSec);
+        setTimelinePlayheadSec(top.startSec);
         setHookCaption(top.hookCaption);
+        setHasUnsavedChanges(true);
         if (fontId === 'auto') {
           setAccentHex(resolveFontPreset('auto', top.recommendedFontId).defaultAccentHex);
         }
@@ -290,13 +562,17 @@ export const CreativeStudioPage: React.FC = () => {
 
   const handleRenderShort = async () => {
     if (!sourceFile) return;
+    renderAbortRef.current?.abort();
+    const controller = new AbortController();
+    renderAbortRef.current = controller;
+
     setIsClipping(true);
+    setRenderError(null);
     setRenderProgress(4);
     setRenderStage('Initializing MIT WebCodecs + mp4-muxer pipeline...');
     setFfmpegLogs([]);
 
     try {
-      safeRevokeUrl(renderedShort?.url);
       const out = await renderShortWithWebCodecs({
         file: sourceFile,
         startSec: trimStartSec,
@@ -305,7 +581,9 @@ export const CreativeStudioPage: React.FC = () => {
         cropFocus,
         transition,
         transitionDurationSec,
+        resolutionScale,
         hasAudio: analysis?.hasAudio ?? true,
+        signal: controller.signal,
         subtitles: {
           cues: chasingCues,
           fontId,
@@ -326,27 +604,58 @@ export const CreativeStudioPage: React.FC = () => {
         },
       });
       setRenderedShort(out);
+      recordExportHistory({
+        id: `exp_clip_${Date.now()}`,
+        source: 'clipper',
+        title: selectedClip?.suggestedTitle || sourceFile.name,
+        filename: out.filename,
+        mimeType: 'video/mp4',
+        sizeBytes: out.sizeBytes,
+        durationSec: out.durationSec,
+        aspectRatio: out.aspectRatio,
+        width: out.width,
+        height: out.height,
+        url: out.url,
+        createdAt: new Date().toISOString(),
+      });
       addToast({
         type: 'success',
-        title: out.subtitlesBurned ? 'MP4 + Subtitle Chasing Rendered' : 'MP4 Short Rendered Locally',
+        title: out.subtitlesBurned
+          ? 'MP4 + Subtitle Chasing Rendered'
+          : 'MP4 Short Rendered Locally',
         message: `WebCodecs encoded ${out.durationSec.toFixed(1)}s (${(out.sizeBytes / 1024 / 1024).toFixed(2)} MB) with ${resolvedFont.label}.`,
       });
     } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : typeof err === 'string' && err.trim()
-          ? err
-          : 'Local WebCodecs execution error';
-      setFfmpegLogs((prev) => [...prev.slice(-5), `ERROR: ${msg}`]);
-      addToast({
-        type: 'error',
-        title: 'WebCodecs Render Failed',
-        message: msg,
-      });
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setRenderStage('Export cancelled by user');
+        addToast({
+          type: 'info',
+          title: 'Render Cancelled',
+          message: 'Local WebCodecs encode stopped cleanly.',
+        });
+      } else {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : typeof err === 'string' && err.trim()
+              ? err
+              : 'Local WebCodecs execution error';
+        setRenderError(msg);
+        setFfmpegLogs((prev) => [...prev.slice(-5), `ERROR: ${msg}`]);
+        addToast({
+          type: 'error',
+          title: 'WebCodecs Render Failed',
+          message: msg,
+        });
+      }
     } finally {
+      if (renderAbortRef.current === controller) renderAbortRef.current = null;
       setIsClipping(false);
     }
+  };
+
+  const handleCancelRender = () => {
+    renderAbortRef.current?.abort();
   };
 
   const handleCompileReel = async () => {
@@ -361,22 +670,27 @@ export const CreativeStudioPage: React.FC = () => {
       return;
     }
 
+    renderAbortRef.current?.abort();
+    const controller = new AbortController();
+    renderAbortRef.current = controller;
+
     setIsClipping(true);
+    setRenderError(null);
     setRenderProgress(4);
     setRenderStage(`Compiling ${chosen.length} moments with ${transition} transition...`);
     setFfmpegLogs([]);
 
     try {
-      safeRevokeUrl(renderedShort?.url);
-      const td = transition === 'cut' ? 0 : Math.min(0.75, Math.max(0.2, transitionDurationSec));
       const totalReelDur = Math.max(
         1.2,
-        chosen.reduce((acc, c) => acc + c.durationSec, 0) - Math.max(0, chosen.length - 1) * td
+        chosen.reduce((acc, c) => acc + c.durationSec, 0),
       );
       const reelCues = buildChasingCaptionCues({
         durationSec: totalReelDur,
         scriptText: chosen
-          .map((c) => (c.id === selectedClip?.id && hookCaption.trim() ? hookCaption.trim() : c.hookCaption))
+          .map((c) =>
+            c.id === selectedClip?.id && hookCaption.trim() ? hookCaption.trim() : c.hookCaption,
+          )
           .join('. '),
         chaseStyle,
         casing: captionCase,
@@ -389,7 +703,9 @@ export const CreativeStudioPage: React.FC = () => {
         cropFocus,
         transition,
         transitionDurationSec,
+        resolutionScale,
         hasAudio: analysis.hasAudio,
+        signal: controller.signal,
         subtitles: {
           cues: reelCues,
           fontId,
@@ -410,25 +726,50 @@ export const CreativeStudioPage: React.FC = () => {
         },
       });
       setRenderedShort(out);
+      recordExportHistory({
+        id: `exp_reel_${Date.now()}`,
+        source: 'clipper',
+        title: `${chosen.length}-Clip Transition Reel (${out.aspectRatio})`,
+        filename: out.filename,
+        mimeType: 'video/mp4',
+        sizeBytes: out.sizeBytes,
+        durationSec: out.durationSec,
+        aspectRatio: out.aspectRatio,
+        width: out.width,
+        height: out.height,
+        url: out.url,
+        createdAt: new Date().toISOString(),
+      });
       addToast({
         type: 'success',
         title: `${chosen.length}-Clip Transition Reel Ready`,
         message: `Stitched with ${transition} transition + ${resolvedFont.label} locally (${(out.sizeBytes / 1024 / 1024).toFixed(2)} MB).`,
       });
     } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : typeof err === 'string' && err.trim()
-          ? err
-          : 'Local WebCodecs compilation error';
-      setFfmpegLogs((prev) => [...prev.slice(-5), `ERROR: ${msg}`]);
-      addToast({
-        type: 'error',
-        title: 'Transition Reel Failed',
-        message: msg,
-      });
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setRenderStage('Reel compilation cancelled');
+        addToast({
+          type: 'info',
+          title: 'Render Cancelled',
+          message: 'Transition reel compilation cancelled cleanly.',
+        });
+      } else {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : typeof err === 'string' && err.trim()
+              ? err
+              : 'Local WebCodecs compilation error';
+        setRenderError(msg);
+        setFfmpegLogs((prev) => [...prev.slice(-5), `ERROR: ${msg}`]);
+        addToast({
+          type: 'error',
+          title: 'Transition Reel Failed',
+          message: msg,
+        });
+      }
     } finally {
+      if (renderAbortRef.current === controller) renderAbortRef.current = null;
       setIsClipping(false);
     }
   };
@@ -454,26 +795,45 @@ export const CreativeStudioPage: React.FC = () => {
 
   const handleDownloadSrt = () => {
     const srtContent = generateClipSrtSubtitles(chasingCues);
-    triggerTextDownload(srtContent, `${selectedClip?.id || 'rexora_clip'}.srt`, 'Subtitles Exported (.srt)');
+    triggerTextDownload(
+      srtContent,
+      `${selectedClip?.id || 'rexora_clip'}.srt`,
+      'Subtitles Exported (.srt)',
+    );
   };
 
   const handleDownloadAss = () => {
     const assText = generateAssKaraokeSubtitles({
       cues: chasingCues,
       width: framingMode === '16x9' ? 1280 : 720,
-      height: framingMode === '16x9' ? 720 : framingMode === '1x1' ? 720 : framingMode === '4x5' ? 900 : 1280,
+      height:
+        framingMode === '16x9'
+          ? 720
+          : framingMode === '1x1'
+            ? 720
+            : framingMode === '4x5'
+              ? 900
+              : 1280,
       fontPreset: resolvedFont,
       chaseStyle: chaseStyle === 'off' ? 'sweep' : chaseStyle,
       position: captionPos,
       accentHex,
       fontSizeScale,
     });
-    triggerTextDownload(assText, `${selectedClip?.id || 'rexora_clip'}_karaoke.ass`, 'Karaoke ASS Exported (.ass)');
+    triggerTextDownload(
+      assText,
+      `${selectedClip?.id || 'rexora_clip'}_karaoke.ass`,
+      'Karaoke ASS Exported (.ass)',
+    );
   };
 
   const handleDownloadVtt = () => {
     const vttText = generateClipVttSubtitles(chasingCues);
-    triggerTextDownload(vttText, `${selectedClip?.id || 'rexora_clip'}.vtt`, 'WebVTT Exported (.vtt)');
+    triggerTextDownload(
+      vttText,
+      `${selectedClip?.id || 'rexora_clip'}.vtt`,
+      'WebVTT Exported (.vtt)',
+    );
   };
 
   const handleCopyRecipe = async () => {
@@ -486,9 +846,214 @@ export const CreativeStudioPage: React.FC = () => {
     }
   };
 
+  const saveProjectSnapshot = async (lastExportMediaId?: string) => {
+    const projectTitle =
+      selectedClip?.suggestedTitle ||
+      sourceFile?.name.replace(/\.[^.]+$/, '') ||
+      'Rexora Creative Project';
+    const snapshot = {
+      framingMode,
+      cropFocus,
+      resolutionScale,
+      trimStartSec,
+      trimEndSec,
+      hookCaption,
+      transcriptText,
+      timelineSegments,
+      fontId,
+      chaseStyle,
+      captionPos,
+      captionCase,
+      accentHex,
+      transition,
+      voiceTeleprompterText,
+    };
+    const mode: 'clipper' | 'voice' | 'motion' =
+      activeTab === 'voice' ? 'voice' : activeTab === 'motion' ? 'motion' : 'clipper';
+
+    if (!isAuthenticated || !currentWorkspace?.id) {
+      setHasUnsavedChanges(false);
+      addToast({
+        type: 'info',
+        title: 'Sandbox Snapshot Updated',
+        message: 'Saved in browser session state. Sign in to persist projects to Supabase.',
+      });
+      return;
+    }
+
+    try {
+      const saved = await httpCreativeProjectService.saveProject(currentWorkspace.id, {
+        id: activeProjectId,
+        title: projectTitle,
+        mode,
+        projectState: snapshot,
+        lastExportMediaId,
+      });
+      setActiveProjectId(saved.id);
+      setHasUnsavedChanges(false);
+      await refreshProjects();
+      addToast({
+        type: 'success',
+        title: 'Project Saved to Workspace',
+        message: `"${saved.title}" persisted cleanly.`,
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Project Save Failed',
+        message: err instanceof Error ? err.message : 'Unable to save workspace creative project.',
+      });
+    }
+  };
+
+  const handleLoadSavedProject = (proj: CreativeProjectDto) => {
+    const st = (proj.projectState || {}) as Record<string, unknown>;
+    setActiveProjectId(proj.id);
+    if (typeof st.framingMode === 'string') setFramingMode(st.framingMode as ClipFramingMode);
+    if (typeof st.cropFocus === 'string') setCropFocus(st.cropFocus as CropFocusBias);
+    if (st.resolutionScale === '720p' || st.resolutionScale === '1080p')
+      setResolutionScale(st.resolutionScale);
+    if (typeof st.fontId === 'string') setFontId(st.fontId as CaptionFontId);
+    if (typeof st.chaseStyle === 'string') setChaseStyle(st.chaseStyle as SubtitleChaseStyle);
+    if (typeof st.captionPos === 'string') setCaptionPos(st.captionPos as CaptionPosition);
+    if (typeof st.captionCase === 'string') setCaptionCase(st.captionCase as CaptionCase);
+    if (typeof st.accentHex === 'string') setAccentHex(st.accentHex);
+    if (typeof st.transition === 'string') setTransition(st.transition as TransitionStyle);
+    if (typeof st.hookCaption === 'string') setHookCaption(st.hookCaption);
+    if (typeof st.transcriptText === 'string') setTranscriptText(st.transcriptText);
+    if (typeof st.trimStartSec === 'number') setTrimStartSec(st.trimStartSec);
+    if (typeof st.trimEndSec === 'number') setTrimEndSec(st.trimEndSec);
+    if (typeof st.voiceTeleprompterText === 'string')
+      setVoiceTeleprompterText(st.voiceTeleprompterText);
+    if (Array.isArray(st.timelineSegments))
+      setTimelineSegments(st.timelineSegments as TimelineSegment[]);
+    setActiveTab(proj.mode === 'voice' ? 'voice' : proj.mode === 'motion' ? 'motion' : 'clipper');
+    setHasUnsavedChanges(false);
+    addToast({
+      type: 'success',
+      title: 'Project Restored',
+      message: `Loaded "${proj.title}" parameters.`,
+    });
+  };
+
+  const handleDeleteSavedProject = async (projectId: string) => {
+    if (!isAuthenticated || !currentWorkspace?.id) return;
+    try {
+      await httpCreativeProjectService.deleteProject(projectId, currentWorkspace.id);
+      if (activeProjectId === projectId) setActiveProjectId(undefined);
+      await refreshProjects();
+      addToast({
+        type: 'info',
+        title: 'Project Deleted',
+        message: 'Removed saved creative project.',
+      });
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Delete Failed',
+        message: err instanceof Error ? err.message : 'Unable to delete saved project.',
+      });
+    }
+  };
+
+  const handleSaveAudioToVault = async (
+    exported: ExportedAudioResult,
+    title: string,
+    openInComposer: boolean,
+  ) => {
+    try {
+      let createdId: string;
+      if (isAuthenticated) {
+        const file = new File([exported.blob], exported.filename, { type: exported.mimeType });
+        const created = await uploadFile(file);
+        createdId = created.id;
+      } else {
+        committedVaultUrlsRef.current.add(exported.url);
+        const created = uploadDemoMedia({
+          title,
+          filename: exported.filename,
+          fileType: 'audio',
+          mimeType: exported.mimeType,
+          sizeBytes: exported.sizeBytes,
+          width: 0,
+          height: 0,
+          aspectRatio: '16:9',
+          durationSeconds: exported.durationSec,
+          url: exported.url,
+          tags: ['voice-studio', exported.format, 'local-audio'],
+        });
+        createdId = created.id;
+      }
+      addToast({
+        type: 'success',
+        title: 'Audio Saved to Media Library',
+        message: `"${title}" stored cleanly in workspace vault.`,
+      });
+      if (openInComposer) {
+        router.push(`/app/${currentWorkspace.slug}/studio?mediaId=${createdId}`);
+      }
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Audio Save Failed',
+        message: err instanceof Error ? err.message : 'Unable to upload audio export.',
+      });
+    }
+  };
+
+  const handleSaveHistoryItemToVault = async (
+    item: StudioExportHistoryItem,
+    openInComposer: boolean,
+  ) => {
+    try {
+      let createdId: string;
+      if (isAuthenticated) {
+        const res = await fetch(item.url);
+        const blob = await res.blob();
+        const file = new File([blob], item.filename, { type: item.mimeType });
+        const created = await uploadFile(file);
+        createdId = created.id;
+      } else {
+        committedVaultUrlsRef.current.add(item.url);
+        const fileType = item.mimeType.startsWith('audio/')
+          ? 'audio'
+          : item.mimeType.startsWith('video/')
+            ? 'video'
+            : 'image';
+        const created = uploadDemoMedia({
+          title: item.title,
+          filename: item.filename,
+          fileType,
+          mimeType: item.mimeType,
+          sizeBytes: item.sizeBytes,
+          width: item.width ?? 1080,
+          height: item.height ?? 1920,
+          durationSeconds: item.durationSec,
+          aspectRatio: (item.aspectRatio as '16:9' | '9:16' | '1:1' | '4:5') || '9:16',
+          url: item.url,
+          tags: ['creative-studio', item.source],
+        });
+        createdId = created.id;
+      }
+      addToast({
+        type: 'success',
+        title: 'Saved to Media Library',
+        message: `"${item.title}" added to workspace Media Vault.`,
+      });
+      if (openInComposer) {
+        router.push(`/app/${currentWorkspace.slug}/studio?mediaId=${createdId}`);
+      }
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Upload Failed',
+        message: err instanceof Error ? err.message : 'Unable to save export to Media Vault.',
+      });
+    }
+  };
+
   const handleSaveShortToVault = async (openInComposer: boolean) => {
     if (!renderedShort) return;
-    committedVaultUrlsRef.current.add(renderedShort.url);
 
     try {
       let createdId: string;
@@ -502,6 +1067,7 @@ export const CreativeStudioPage: React.FC = () => {
         createdId = created.id;
         createdTitle = created.title || createdTitle;
       } else {
+        committedVaultUrlsRef.current.add(renderedShort.url);
         const created = uploadDemoMedia({
           title: createdTitle,
           filename: renderedShort.filename,
@@ -530,7 +1096,8 @@ export const CreativeStudioPage: React.FC = () => {
       addToast({
         type: 'error',
         title: 'Save to Vault Failed',
-        message: err instanceof Error ? err.message : 'Unable to save exported clip to workspace vault.',
+        message:
+          err instanceof Error ? err.message : 'Unable to save exported clip to workspace vault.',
       });
     }
   };
@@ -539,7 +1106,7 @@ export const CreativeStudioPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Studio Header + Mode Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <AudioWaveBadge className="w-10 h-10 shrink-0 hidden sm:block" />
           <div>
@@ -547,51 +1114,123 @@ export const CreativeStudioPage: React.FC = () => {
               <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
                 Creative Motion Studio &amp; AI Auto-Clipper
               </h1>
-              <Badge variant="outline" className="text-[10px] font-mono border-primary/40 text-primary">
-                WebCodecs MIT • $0 Local Render
+              <Badge
+                variant="outline"
+                className="text-[10px] font-mono border-primary/40 text-primary"
+              >
+                WebCodecs MIT • Voice Studio • Zero GPL
               </Badge>
+              {hasUnsavedChanges && (
+                <Badge
+                  variant="outline"
+                  className="text-[10px] font-mono border-warning/40 text-warning"
+                >
+                  Unsaved local changes
+                </Badge>
+              )}
             </div>
             <p className="text-xs text-muted font-mono mt-0.5">
-              100ms VAD boundary clipping, Auto-Font Canvas burn-in, Subtitle Chasing &amp; WebCodecs mp4-muxer
+              Local Video Clipper, Web Audio Voice Studio, Bang Motion Templates &amp; AI Creation —
+              stays on device until Vault Save
             </p>
           </div>
         </div>
 
-        <AnimatedTabs
-          layoutId="creative-studio-tab"
-          size="md"
-          value={activeTab}
-          onChange={setActiveTab}
-          options={[
-            {
-              id: 'clipper',
-              label: (
-                <>
-                  <Scissors className="w-3.5 h-3.5" />
-                  <span>AI Auto-Clipper (WebCodecs)</span>
-                </>
-              ),
-            },
-            {
-              id: 'motion',
-              label: (
-                <>
-                  <Clapperboard className="w-3.5 h-3.5" />
-                  <span>3D Motion Generator</span>
-                </>
-              ),
-            },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void saveProjectSnapshot()}
+            className="gap-1.5 text-xs"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>Save Project</span>
+          </Button>
+          <AnimatedTabs
+            layoutId="creative-studio-tab"
+            size="sm"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              {
+                id: 'overview',
+                label: (
+                  <>
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <span>Overview</span>
+                  </>
+                ),
+              },
+              {
+                id: 'clipper',
+                label: (
+                  <>
+                    <Scissors className="w-3.5 h-3.5" />
+                    <span>Video Clipper</span>
+                  </>
+                ),
+              },
+              {
+                id: 'voice',
+                label: (
+                  <>
+                    <AudioWaveform className="w-3.5 h-3.5" />
+                    <span>Voice Studio</span>
+                  </>
+                ),
+              },
+              {
+                id: 'motion',
+                label: (
+                  <>
+                    <Clapperboard className="w-3.5 h-3.5" />
+                    <span>3D Motion Generator</span>
+                  </>
+                ),
+              },
+              {
+                id: 'ai',
+                label: (
+                  <>
+                    <Bot className="w-3.5 h-3.5" />
+                    <span>AI Creation</span>
+                  </>
+                ),
+              },
+              {
+                id: 'history',
+                label: (
+                  <>
+                    <History className="w-3.5 h-3.5" />
+                    <span>Export History ({exportHistory.length})</span>
+                  </>
+                ),
+              },
+            ]}
+          />
+        </div>
       </div>
 
+      {activeTab === 'overview' && (
+        <CreativeOverviewPanel
+          onNavigate={setActiveTab}
+          exportCount={exportHistory.length}
+          savedProjects={savedProjects}
+          isAuthenticated={isAuthenticated}
+        />
+      )}
+
       {/* =================================================================== */}
-      {/* TAB 1: LOCAL AI AUTO-CLIPPER V2 + FFMPEG WASM                      */}
+      {/* TAB 1: LOCAL AI AUTO-CLIPPER V2 + TIMELINE + WEBCODECS MIT         */}
       {/* =================================================================== */}
       {activeTab === 'clipper' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">          <ClipperIngestPanel
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <ClipperIngestPanel
             fileInputRef={fileInputRef}
             sourceFile={sourceFile}
+            queuedFiles={queuedFiles}
+            ingestError={ingestError}
             analysis={analysis}
             selectedClip={selectedClip}
             compileClipIds={compileClipIds}
@@ -612,6 +1251,7 @@ export const CreativeStudioPage: React.FC = () => {
             setFramingMode={setFramingMode}
             framingOptions={FRAMING_OPTIONS}
             handleLoadSourceVideo={handleLoadSourceVideo}
+            handleAddQueuedFiles={handleAddQueuedFiles}
             handleGenerateLocalDemo={handleGenerateLocalDemo}
             handleSelectHighlight={handleSelectHighlight}
             handleCompileReel={handleCompileReel}
@@ -628,7 +1268,16 @@ export const CreativeStudioPage: React.FC = () => {
                     3. WebCodecs MIT Studio &amp; Subtitle Chasing
                   </CardTitle>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Export resolution scale"
+                    value={resolutionScale}
+                    onChange={(e) => setResolutionScale(e.target.value as '720p' | '1080p')}
+                    className="px-2 py-1.5 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
+                  >
+                    <option value="720p">720p Fast</option>
+                    <option value="1080p">1080p HD</option>
+                  </select>
                   <Button
                     type="button"
                     variant="outline"
@@ -639,23 +1288,51 @@ export const CreativeStudioPage: React.FC = () => {
                     <Terminal className="w-3.5 h-3.5 text-primary" />
                     <span>{showFilterRecipe ? 'Hide Recipe' : 'WebCodecs Recipe'}</span>
                   </Button>
-                  <Button
-                    size="sm"
-                    disabled={!sourceFile || isClipping}
-                    onClick={handleRenderShort}
-                    className="gap-1.5 text-xs"
-                  >
-                    {isClipping ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
+                  {isClipping ? (
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      onClick={handleCancelRender}
+                      className="gap-1.5 text-xs"
+                    >
+                      <XCircle className="w-3.5 h-3.5" />
+                      <span>Cancel Render</span>
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      disabled={!sourceFile || isClipping}
+                      onClick={handleRenderShort}
+                      className="gap-1.5 text-xs"
+                    >
                       <Scissors className="w-3.5 h-3.5" />
-                    )}
-                    <span>{isClipping ? 'Rendering...' : 'Render Short via WebCodecs (.mp4)'}</span>
-                  </Button>
+                      <span>Render Short via WebCodecs (.mp4)</span>
+                    </Button>
+                  )}
                 </div>
               </CardHeader>
 
               <CardContent className="p-4 space-y-4">
+                {renderError && (
+                  <div
+                    role="alert"
+                    className="p-2.5 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2"
+                  >
+                    <span>{renderError}</span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={handleRenderShort}
+                      className="gap-1 text-xs"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Retry</span>
+                    </Button>
+                  </div>
+                )}
+
                 {showFilterRecipe && (
                   <div className="p-3 rounded-xl border border-primary/30 bg-background/90 space-y-2">
                     <div className="flex items-center justify-between text-[10px] font-mono text-primary">
@@ -665,7 +1342,11 @@ export const CreativeStudioPage: React.FC = () => {
                         onClick={handleCopyRecipe}
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-elevated border border-border text-foreground hover:border-primary/50"
                       >
-                        {copiedRecipe ? <Check className="w-3 h-3 text-primary" /> : <Copy className="w-3 h-3" />}
+                        {copiedRecipe ? (
+                          <Check className="w-3 h-3 text-primary" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
                         <span>{copiedRecipe ? 'Copied' : 'Copy'}</span>
                       </button>
                     </div>
@@ -684,6 +1365,14 @@ export const CreativeStudioPage: React.FC = () => {
                           ref={sourceVideoRef}
                           src={sourcePreviewUrl}
                           controls
+                          onTimeUpdate={() => {
+                            if (sourceVideoRef.current) {
+                              setTimelinePlayheadSec(sourceVideoRef.current.currentTime);
+                            }
+                          }}
+                          onPlay={() => setIsSourcePlaying(true)}
+                          onPause={() => setIsSourcePlaying(false)}
+                          onEnded={() => setIsSourcePlaying(false)}
                           className="w-full h-full object-contain"
                         />
                       ) : (
@@ -711,7 +1400,8 @@ export const CreativeStudioPage: React.FC = () => {
                       <span className="flex items-center gap-1.5">
                         <Subtitles className="w-3.5 h-3.5 text-primary" />
                         <span>
-                          Chase Clock: {previewClockSec.toFixed(1)}s / {activeClipDur.toFixed(1)}s ({resolvedFont.label})
+                          Chase Clock: {previewClockSec.toFixed(1)}s / {activeClipDur.toFixed(1)}s (
+                          {resolvedFont.label})
                         </span>
                       </span>
                       <div className="flex items-center gap-2">
@@ -741,36 +1431,38 @@ export const CreativeStudioPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Visual Audio Waveform with Active Clip Highlight */}
+                    {/* Interactive Zoomable Timeline, Playhead, Split/Dup/Reorder & Metadata */}
                     {analysis && (
-                      <div className="p-3 rounded-xl border border-border bg-surface-elevated/60 space-y-2">
-                        <div className="flex items-center justify-between text-[10px] font-mono text-muted">
-                          <span>100MS AUDIO ENVELOPE WAVEFORM</span>
-                          <span>
-                            Window: {trimStartSec.toFixed(1)}s → {trimEndSec.toFixed(1)}s (
-                            {Math.max(0.5, trimEndSec - trimStartSec).toFixed(1)}s)
-                          </span>
-                        </div>
-                        <div className="h-14 flex items-end gap-[2px]">
-                          {analysis.waveform.map((amp, i) => {
-                            const barTime = (i / analysis.waveform.length) * analysis.durationSec;
-                            const inClip = barTime >= trimStartSec && barTime <= trimEndSec;
-                            return (
-                              <div
-                                key={i}
-                                onClick={() => {
-                                  if (sourceVideoRef.current) sourceVideoRef.current.currentTime = barTime;
-                                }}
-                                title={`${barTime.toFixed(1)}s`}
-                                className={`flex-1 rounded-t cursor-pointer transition-colors ${
-                                  inClip ? 'bg-primary' : 'bg-muted/30 hover:bg-muted/60'
-                                }`}
-                                style={{ height: `${Math.max(12, Math.round(amp * 52))}px` }}
-                              />
-                            );
-                          })}
-                        </div>
-                      </div>
+                      <VideoTimelineEditor
+                        durationSec={analysis.durationSec}
+                        playheadSec={timelinePlayheadSec}
+                        isPlaying={isSourcePlaying}
+                        waveform={analysis.waveform}
+                        segments={timelineSegments}
+                        activeSegmentId={activeSegmentId}
+                        trimStartSec={trimStartSec}
+                        trimEndSec={trimEndSec}
+                        canUndo={undoStack.length > 0}
+                        canRedo={redoStack.length > 0}
+                        metadata={{
+                          fileName: analysis.fileName,
+                          width: analysis.width,
+                          height: analysis.height,
+                          sizeBytes: analysis.sizeBytes,
+                          hasAudio: analysis.hasAudio,
+                          audioChannels: analysis.audioChannels,
+                          sampleRate: analysis.sampleRate,
+                        }}
+                        onSeek={handleSeekTimeline}
+                        onTogglePlay={handleToggleSourcePlay}
+                        onSelectSegment={handleSelectTimelineSegment}
+                        onSplitAtPlayhead={handleSplitAtPlayhead}
+                        onDuplicateSegment={handleDuplicateSegment}
+                        onMoveSegment={handleMoveSegment}
+                        onDeleteSegment={handleDeleteSegment}
+                        onUndo={handleUndoTimeline}
+                        onRedo={handleRedoTimeline}
+                      />
                     )}
 
                     {/* Fine Trim Controls */}
@@ -789,8 +1481,19 @@ export const CreativeStudioPage: React.FC = () => {
                             onChange={(e) => {
                               const nextStart = Number(e.target.value);
                               setTrimStartSec(nextStart);
-                              if (trimEndSec <= nextStart + 1) {
-                                setTrimEndSec(Math.min(analysis.durationSec, nextStart + 2));
+                              const nextEnd =
+                                trimEndSec <= nextStart + 1
+                                  ? Math.min(analysis.durationSec, nextStart + 2)
+                                  : trimEndSec;
+                              if (nextEnd !== trimEndSec) setTrimEndSec(nextEnd);
+                              if (activeSegmentId) {
+                                setTimelineSegments((prev) =>
+                                  prev.map((s) =>
+                                    s.id === activeSegmentId
+                                      ? { ...s, startSec: nextStart, endSec: nextEnd }
+                                      : s,
+                                  ),
+                                );
                               }
                             }}
                             className="w-full accent-[#23C7AD]"
@@ -806,7 +1509,17 @@ export const CreativeStudioPage: React.FC = () => {
                             max={analysis.durationSec}
                             step={0.2}
                             value={trimEndSec}
-                            onChange={(e) => setTrimEndSec(Number(e.target.value))}
+                            onChange={(e) => {
+                              const nextEnd = Number(e.target.value);
+                              setTrimEndSec(nextEnd);
+                              if (activeSegmentId) {
+                                setTimelineSegments((prev) =>
+                                  prev.map((s) =>
+                                    s.id === activeSegmentId ? { ...s, endSec: nextEnd } : s,
+                                  ),
+                                );
+                              }
+                            }}
                             className="w-full accent-[#23C7AD]"
                           />
                         </div>
@@ -843,7 +1556,9 @@ export const CreativeStudioPage: React.FC = () => {
                               {resolvedFont.label}
                             </Badge>
                             <Badge variant="outline" className="border-border text-muted">
-                              {renderedShort.subtitlesBurned ? `Burned ${chaseStyle}` : 'Clean Video'}
+                              {renderedShort.subtitlesBurned
+                                ? `Burned ${chaseStyle}`
+                                : 'Clean Video'}
                             </Badge>
                           </div>
                         </div>
@@ -855,7 +1570,8 @@ export const CreativeStudioPage: React.FC = () => {
                           </div>
                           <AnimeSignalGraphics bars={16} />
                           <div className="text-[11px] font-mono text-muted leading-relaxed">
-                            Single Short or Multi-Moment Transition Reel renders cleanly on device with Canvas2D + mp4-muxer.
+                            Single Short or Multi-Moment Transition Reel renders cleanly on device
+                            with Canvas2D + mp4-muxer.
                           </div>
                         </div>
                       )}
@@ -955,13 +1671,23 @@ export const CreativeStudioPage: React.FC = () => {
           </div>
         </div>
       )}
+      {activeTab === 'voice' && (
+        <VoiceStudioPanel
+          scriptPromptText={voiceTeleprompterText || hookCaption}
+          onSaveAudioToVault={handleSaveAudioToVault}
+          onRecordExportHistory={recordExportHistory}
+          addToast={addToast}
+        />
+      )}
       {activeTab === 'motion' && (
         <MotionGeneratorPanel
           uploadMedia={async (payload) => {
             if (isAuthenticated) {
               const res = await fetch(payload.url);
               const blob = await res.blob();
-              const file = new File([blob], payload.filename, { type: payload.mimeType || 'image/png' });
+              const file = new File([blob], payload.filename, {
+                type: payload.mimeType || 'image/png',
+              });
               const created = await uploadFile(file);
               return { id: created.id, title: created.title || payload.title };
             }
@@ -969,7 +1695,49 @@ export const CreativeStudioPage: React.FC = () => {
             return { id: created.id, title: created.title };
           }}
           addToast={addToast}
-          onOpenStudioWithMedia={(mediaId) => router.push(`/app/${currentWorkspace.slug}/studio?mediaId=${mediaId}`)}
+          onOpenStudioWithMedia={(mediaId) =>
+            router.push(`/app/${currentWorkspace.slug}/studio?mediaId=${mediaId}`)
+          }
+          onRecordExportHistory={recordExportHistory}
+        />
+      )}
+      {activeTab === 'ai' && (
+        <AiCreationPanel
+          workspaceId={currentWorkspace.id}
+          isAuthenticated={isAuthenticated}
+          initialText={transcriptText || hookCaption}
+          onApplyToClipperCaptions={(text) => {
+            setTranscriptText(text);
+            setHookCaption(text.split(/\r?\n/)[0]?.slice(0, 120) || text.slice(0, 120));
+            setActiveTab('clipper');
+            addToast({
+              type: 'success',
+              title: 'Sent to Clipper',
+              message: 'Script applied to subtitle chasing.',
+            });
+          }}
+          onSendToVoiceTeleprompter={(text) => {
+            setVoiceTeleprompterText(text);
+            setActiveTab('voice');
+            addToast({
+              type: 'success',
+              title: 'Sent to Voice Studio',
+              message: 'Script loaded into Voice Studio teleprompter.',
+            });
+          }}
+          addToast={addToast}
+        />
+      )}
+      {activeTab === 'history' && (
+        <ExportHistoryPanel
+          exportsList={exportHistory}
+          savedProjects={savedProjects}
+          isAuthenticated={isAuthenticated}
+          hasUnsavedLocalChanges={hasUnsavedChanges}
+          onSaveProjectSnapshot={saveProjectSnapshot}
+          onLoadProject={handleLoadSavedProject}
+          onDeleteProject={handleDeleteSavedProject}
+          onSaveExportToVault={handleSaveHistoryItemToVault}
         />
       )}
     </div>

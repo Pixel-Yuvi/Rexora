@@ -45,7 +45,8 @@ export const PostCommentThread: React.FC<PostCommentThreadProps> = ({
         authorId: 'user-elena',
         authorName: 'Yuvraj',
         authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
-        content: 'Please double-check the thumbnail aspect ratio before scheduling to YouTube Shorts.',
+        content:
+          'Please double-check the thumbnail aspect ratio before scheduling to YouTube Shorts.',
         createdAt: new Date(Date.now() - 3600000).toISOString(),
       },
       {
@@ -148,7 +149,9 @@ export const PostCommentThread: React.FC<PostCommentThreadProps> = ({
             <div
               key={comment.id}
               className={`p-3 rounded-lg text-xs transition-colors ${
-                isOwn ? 'bg-surface-elevated/70 border border-emerald-500/20' : 'bg-surface-muted/50 border border-border-subtle'
+                isOwn
+                  ? 'bg-surface-elevated/70 border border-emerald-500/20'
+                  : 'bg-surface-muted/50 border border-border-subtle'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
@@ -162,7 +165,10 @@ export const PostCommentThread: React.FC<PostCommentThreadProps> = ({
                 </div>
                 <div className="flex items-center space-x-2">
                   <span className="text-[10px] text-text-muted">
-                    {new Date(comment.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(comment.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </span>
                   {isOwn && (
                     <button

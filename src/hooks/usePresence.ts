@@ -114,7 +114,16 @@ export function usePresence(channelName: string, currentUser?: Partial<PresenceU
       }
       refreshUsers();
     };
-  }, [authMode, channelName, currentUser?.userId, currentUser?.name, currentUser?.avatar, currentUser?.role, currentUser?.activeSection, refreshUsers]);
+  }, [
+    authMode,
+    channelName,
+    currentUser?.userId,
+    currentUser?.name,
+    currentUser?.avatar,
+    currentUser?.role,
+    currentUser?.activeSection,
+    refreshUsers,
+  ]);
 
   return {
     activeUsers,

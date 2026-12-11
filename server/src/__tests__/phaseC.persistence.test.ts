@@ -126,7 +126,7 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
       jest
         .spyOn(
           supabaseMod.supabaseStorage as unknown as { getAdminClient: () => unknown },
-          'getAdminClient'
+          'getAdminClient',
         )
         .mockReturnValue({
           storage: {
@@ -146,7 +146,7 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
             fileName: 'clip.mp4',
             mimeType: 'video/mp4',
             fileSizeBytes: 1_024_000,
-          })
+          }),
         ).rejects.toThrow();
       } finally {
         (env as { SUPABASE_URL: string }).SUPABASE_URL = origUrl;
@@ -167,7 +167,9 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
         });
 
       expect(patchRes.status).toBe(200);
-      expect(patchRes.body.data.brandVoice).toBe('Bold technical storytelling with concrete benchmarks.');
+      expect(patchRes.body.data.brandVoice).toBe(
+        'Bold technical storytelling with concrete benchmarks.',
+      );
 
       const getRes = await request(app)
         .get(`/api/v1/workspaces/${workspaceA}/settings`)
@@ -175,7 +177,9 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
         .set('X-Workspace-ID', workspaceA);
 
       expect(getRes.status).toBe(200);
-      expect(getRes.body.data.brandVoice).toBe('Bold technical storytelling with concrete benchmarks.');
+      expect(getRes.body.data.brandVoice).toBe(
+        'Bold technical storytelling with concrete benchmarks.',
+      );
     });
 
     it('enforces sole-owner protection and RBAC on DELETE /workspaces/:id/members/:memberId', async () => {
@@ -199,7 +203,7 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
 
       // Cannot remove sole owner -> 400 or 403
       const ownerMember = db.members.find(
-        (m) => m.workspaceId === workspaceA && m.role === 'owner'
+        (m) => m.workspaceId === workspaceA && m.role === 'owner',
       );
       expect(ownerMember).toBeDefined();
       const removeOwnerTry = await request(app)
@@ -272,7 +276,7 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
       jest
         .spyOn(
           supabaseMod.supabaseStorage as unknown as { getAdminClient: () => unknown },
-          'getAdminClient'
+          'getAdminClient',
         )
         .mockReturnValue({ storage: fakeStorage });
       jest.spyOn(supabaseMod, 'getSupabaseForUser').mockReturnValue({
@@ -292,15 +296,9 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
 
         // Verify SupabaseWorkspaceRepository.getMemberRole resolves by workspace_members.id via .or()
         const wsRepo = new SupabaseWorkspaceRepository();
-        const foundMember = await wsRepo.getMemberRole(
-          validWsId,
-          validMemberId,
-          'user-jwt-token'
-        );
+        const foundMember = await wsRepo.getMemberRole(validWsId, validMemberId, 'user-jwt-token');
         expect(foundMember?.role).toBe('editor');
-        expect(orMock).toHaveBeenCalledWith(
-          `user_id.eq.${validMemberId},id.eq.${validMemberId}`
-        );
+        expect(orMock).toHaveBeenCalledWith(`user_id.eq.${validMemberId},id.eq.${validMemberId}`);
 
         // If repo.delete returns false, Storage object must NOT be deleted
         jest.spyOn(mediaRepo, 'delete').mockResolvedValueOnce(false);
@@ -310,7 +308,7 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
             workspaceId: workspaceA,
             actorId: '11111111-1111-1111-1111-111111111111',
             actorRole: 'owner',
-          })
+          }),
         ).rejects.toThrow();
         expect(removeStorageMock).not.toHaveBeenCalled();
 
@@ -336,7 +334,7 @@ describe('Phase C: Persistent Media Vault, Workspace Brand Voice & Member Remova
         '..',
         'supabase',
         'migrations',
-        '20261208000009_phase_c_media_and_settings.sql'
+        '20261208000009_phase_c_media_and_settings.sql',
       );
       const sql09 = fs.readFileSync(migPath, 'utf-8');
 

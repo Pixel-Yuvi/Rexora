@@ -4,7 +4,10 @@ import { youtubeConnector } from '../integrations/youtube/youtubeConnector.js';
 import { instagramConnector } from '../integrations/instagram/instagramConnector.js';
 import { facebookConnector } from '../integrations/facebook/facebookConnector.js';
 import { MockSocialConnector } from '../integrations/__mocks__/mockSocialConnector.js';
-import { calculateBackoffSeconds, SocialIntegrationError } from '../integrations/core/integrationErrors.js';
+import {
+  calculateBackoffSeconds,
+  SocialIntegrationError,
+} from '../integrations/core/integrationErrors.js';
 
 describe('Social Platform Connectors & OAuth Management Suite', () => {
   const testWorkspaceId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -56,7 +59,11 @@ describe('Social Platform Connectors & OAuth Management Suite', () => {
 
   describe('2. Cryptographic OAuth State & PKCE Nonce Verification', () => {
     it('generates signed tamper-proof state and validates successfully', () => {
-      const state = oauthManager.generateState(testWorkspaceId, 'youtube', 'http://localhost:5173/auth/callback');
+      const state = oauthManager.generateState(
+        testWorkspaceId,
+        'youtube',
+        'http://localhost:5173/auth/callback',
+      );
       const payload = oauthManager.verifyState(state);
 
       expect(payload.workspaceId).toBe(testWorkspaceId);
@@ -66,7 +73,11 @@ describe('Social Platform Connectors & OAuth Management Suite', () => {
     });
 
     it('rejects state token when signature is altered (tampering guard)', () => {
-      const state = oauthManager.generateState(testWorkspaceId, 'instagram', 'http://localhost:5173/auth/callback');
+      const state = oauthManager.generateState(
+        testWorkspaceId,
+        'instagram',
+        'http://localhost:5173/auth/callback',
+      );
       const [payloadPart] = state.split('.');
       const alteredState = `${payloadPart}.invalid_tampered_signature_signature_signature`;
 
@@ -75,7 +86,12 @@ describe('Social Platform Connectors & OAuth Management Suite', () => {
 
     it('rejects expired state token', () => {
       // 0 TTL => immediately expired
-      const expiredState = oauthManager.generateState(testWorkspaceId, 'facebook', 'http://localhost:5173/auth/callback', -1000);
+      const expiredState = oauthManager.generateState(
+        testWorkspaceId,
+        'facebook',
+        'http://localhost:5173/auth/callback',
+        -1000,
+      );
       expect(() => oauthManager.verifyState(expiredState)).toThrow('OAuth state token has expired');
     });
 
@@ -117,7 +133,7 @@ describe('Social Platform Connectors & OAuth Management Suite', () => {
             },
           ],
           isShortsOrReels: true,
-        }
+        },
       );
 
       expect(result.success).toBe(true);
@@ -142,7 +158,7 @@ describe('Social Platform Connectors & OAuth Management Suite', () => {
               aspectRatio: '1:1',
             },
           ],
-        }
+        },
       );
 
       expect(result.success).toBe(true);
@@ -158,7 +174,7 @@ describe('Social Platform Connectors & OAuth Management Suite', () => {
           postId: 'p-3',
           workspaceId: testWorkspaceId,
           content: 'Check out our new engineering blog on https://rexora.io/blog',
-        }
+        },
       );
 
       expect(result.success).toBe(true);
@@ -188,8 +204,8 @@ describe('Social Platform Connectors & OAuth Management Suite', () => {
       await expect(
         mockIG.publishPost(
           { platformAccountId: 'acc-1', accessToken: 'token-1' },
-          { postId: 'p-4', workspaceId: testWorkspaceId, content: 'Test post' }
-        )
+          { postId: 'p-4', workspaceId: testWorkspaceId, content: 'Test post' },
+        ),
       ).rejects.toMatchObject({
         code: 'RATE_LIMITED',
         isRetryable: true,

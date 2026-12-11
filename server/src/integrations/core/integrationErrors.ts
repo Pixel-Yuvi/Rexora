@@ -46,7 +46,11 @@ export class SocialIntegrationError extends Error {
  * Calculates exponential backoff with full jitter to avoid thundering herd problem.
  * Formula: min(maxSeconds, baseSeconds * 2^attempt) * (0.5 + Math.random() * 0.5)
  */
-export function calculateBackoffSeconds(attempt: number, baseSeconds = 60, maxSeconds = 900): number {
+export function calculateBackoffSeconds(
+  attempt: number,
+  baseSeconds = 60,
+  maxSeconds = 900,
+): number {
   const exponential = Math.min(maxSeconds, baseSeconds * Math.pow(2, Math.max(0, attempt)));
   const jitter = 0.5 + Math.random() * 0.5;
   return Math.round(exponential * jitter);

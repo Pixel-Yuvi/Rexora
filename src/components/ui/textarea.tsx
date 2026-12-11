@@ -19,14 +19,14 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent',
             'disabled:cursor-not-allowed disabled:opacity-50',
             error && 'border-danger focus-visible:ring-danger',
-            className
+            className,
           )}
           {...props}
         />
         {error && <p className="mt-1 text-xs text-danger">{error}</p>}
       </div>
     );
-  }
+  },
 );
 
 Textarea.displayName = 'Textarea';

@@ -12,7 +12,9 @@ export function getSupabaseAdmin(): SupabaseClient {
       Boolean(env.SUPABASE_SERVICE_ROLE_KEY) &&
       env.SUPABASE_SERVICE_ROLE_KEY !== 'mock-service-role-key-development';
     if (!hasServiceKey && isPersistentStoreRequired()) {
-      throw new ServiceUnavailableError('SUPABASE_SERVICE_ROLE_KEY is required for privileged server database operations.');
+      throw new ServiceUnavailableError(
+        'SUPABASE_SERVICE_ROLE_KEY is required for privileged server database operations.',
+      );
     }
     const key = hasServiceKey ? env.SUPABASE_SERVICE_ROLE_KEY : env.SUPABASE_ANON_KEY;
     supabaseAdmin = createClient(env.SUPABASE_URL, key, {
@@ -51,18 +53,26 @@ export function getSupabaseForUser(accessToken: string): SupabaseClient {
   });
 }
 
-export const ALLOWED_MIME_TYPES: Record<string, 'image' | 'video' | 'document'> = {
+export const ALLOWED_MIME_TYPES: Record<string, 'image' | 'video' | 'audio' | 'document'> = {
   'image/jpeg': 'image',
   'image/png': 'image',
   'image/webp': 'image',
   'video/mp4': 'video',
   'video/quicktime': 'video',
+  'video/webm': 'video',
+  'audio/wav': 'audio',
+  'audio/x-wav': 'audio',
+  'audio/webm': 'audio',
+  'audio/mpeg': 'audio',
+  'audio/mp4': 'audio',
+  'audio/ogg': 'audio',
   'application/pdf': 'document',
 };
 
-export const MAX_FILE_SIZES: Record<'image' | 'video' | 'document', number> = {
+export const MAX_FILE_SIZES: Record<'image' | 'video' | 'audio' | 'document', number> = {
   image: 50 * 1024 * 1024, // 50MB
   video: 500 * 1024 * 1024, // 500MB
+  audio: 100 * 1024 * 1024, // 100MB
   document: 20 * 1024 * 1024, // 20MB
 };
 
@@ -80,11 +90,15 @@ export class SupabaseStorageService {
     return getSupabaseAdmin();
   }
 
-  validateFileParams(mimeType: string, fileSizeBytes: number): 'image' | 'video' | 'document' {
-    const mediaType = ALLOWED_MIME_TYPES[mimeType];
+  validateFileParams(
+    mimeType: string,
+    fileSizeBytes: number,
+  ): 'image' | 'video' | 'audio' | 'document' {
+    const cleanMime = mimeType.split(';')[0]!.trim().toLowerCase();
+    const mediaType = ALLOWED_MIME_TYPES[cleanMime];
     if (!mediaType) {
       throw new BadRequestError(
-        `Unsupported media type: '${mimeType}'. Allowed formats: JPEG, PNG, WebP, MP4, QuickTime, PDF.`
+        `Unsupported media type: '${mimeType}'. Allowed formats: JPEG, PNG, WebP, MP4, QuickTime, WebM, WAV, WebM Audio, MP3, M4A, OGG, PDF.`,
       );
     }
 
@@ -92,7 +106,7 @@ export class SupabaseStorageService {
     if (fileSizeBytes > maxSize) {
       const maxMb = maxSize / (1024 * 1024);
       throw new BadRequestError(
-        `File size exceeds limit for ${mediaType}s. Maximum allowed is ${maxMb}MB.`
+        `File size exceeds limit for ${mediaType}s. Maximum allowed is ${maxMb}MB.`,
       );
     }
 
@@ -108,7 +122,8 @@ export class SupabaseStorageService {
   }): Promise<PresignedUploadResponse> {
     this.validateFileParams(params.mimeType, params.fileSizeBytes);
 
-    const rawExt = (params.fileName.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+    const rawExt =
+      (params.fileName.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
     const assetId = crypto.randomUUID();
     const safeFolder = params.folderId ? params.folderId.replace(/[^a-zA-Z0-9_-]/g, '') : 'root';
     const storagePath = `workspaces/${params.workspaceId}/${safeFolder || 'root'}/${assetId}.${rawExt}`;
@@ -139,7 +154,7 @@ export class SupabaseStorageService {
       }
     } else if (isPersistentStoreRequired()) {
       throw new ServiceUnavailableError(
-        'STORAGE_UNCONFIGURED: Supabase storage credentials are required outside sandbox/test mode.'
+        'STORAGE_UNCONFIGURED: Supabase storage credentials are required outside sandbox/test mode.',
       );
     }
 
@@ -155,20 +170,25 @@ export class SupabaseStorageService {
   async deleteObject(storagePath: string): Promise<void> {
     if (!isSupabaseConfigured()) {
       if (isPersistentStoreRequired()) {
-        throw new ServiceUnavailableError('STORAGE_UNCONFIGURED: Supabase storage credentials are required.');
+        throw new ServiceUnavailableError(
+          'STORAGE_UNCONFIGURED: Supabase storage credentials are required.',
+        );
       }
       return;
     }
     const client = this.getAdminClient();
     const { error } = await client.storage.from(this.bucketName).remove([storagePath]);
     if (error && !/not found/i.test(error.message || '')) {
-      logger.warn('Failed to remove media object from Supabase Storage', { storagePath, error: error.message });
+      logger.warn('Failed to remove media object from Supabase Storage', {
+        storagePath,
+        error: error.message,
+      });
     }
   }
 
   async createSignedReadUrls(
     storagePaths: string[],
-    expiresInSeconds = 3600
+    expiresInSeconds = 3600,
   ): Promise<Record<string, string>> {
     if (!isSupabaseConfigured() || storagePaths.length === 0) {
       return {};

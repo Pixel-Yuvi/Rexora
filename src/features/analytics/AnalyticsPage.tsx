@@ -8,18 +8,19 @@ import { useWorkspaceAnalytics, DateRangeWindow } from '@/hooks/useWorkspaceAnal
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DEMOGRAPHIC_DATA } from '@/mocks/analytics';
 import { useToast } from '@/components/ui/toast';
 import { useAnimeStagger } from '@/lib/motion';
-import {
-  Download,
-  Users,
-  Sparkles,
-  Clock,
-  RefreshCw,
-} from 'lucide-react';
+import { Download, Users, Sparkles, Clock, RefreshCw } from 'lucide-react';
 import {
   AreaChart,
   Area,
@@ -37,18 +38,14 @@ export const AnalyticsPage: React.FC = () => {
   const { posts } = useWorkspacePosts();
   const { channels } = useWorkspaceChannels();
 
-  const [activeTab, setActiveTab] = useState<'combined' | 'youtube' | 'instagram' | 'facebook'>('combined');
+  const [activeTab, setActiveTab] = useState<'combined' | 'youtube' | 'instagram' | 'facebook'>(
+    'combined',
+  );
   const [dateRange, setDateRange] = useState<DateRangeWindow>('30d');
   const [isSyncingMetrics, setIsSyncingMetrics] = useState(false);
 
-  const {
-    analytics,
-    provenance,
-    breakdown,
-    leaderboard,
-    isAuthenticated,
-    syncWorkspaceMetrics,
-  } = useWorkspaceAnalytics(dateRange);
+  const { analytics, provenance, breakdown, leaderboard, isAuthenticated, syncWorkspaceMetrics } =
+    useWorkspaceAnalytics(dateRange);
 
   const pageRef = useRef<HTMLDivElement>(null);
   useAnimeStagger(pageRef, '[data-anime-stagger]', [activeTab]);
@@ -92,7 +89,7 @@ export const AnalyticsPage: React.FC = () => {
     const rows = publishedPosts
       .map(
         (p) =>
-          `"${p.id}","${p.authorName}","${p.targetChannels[0]?.platform || 'all'}","${p.status}",${p.likesCount || 0},${p.commentsCount || 0},${p.viewsCount || 0},"${p.createdAt}"`
+          `"${p.id}","${p.authorName}","${p.targetChannels[0]?.platform || 'all'}","${p.status}",${p.likesCount || 0},${p.commentsCount || 0},${p.viewsCount || 0},"${p.createdAt}"`,
       )
       .join('\n');
     const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8;' });
@@ -113,13 +110,19 @@ export const AnalyticsPage: React.FC = () => {
 
   return (
     <div ref={pageRef} className="space-y-6">
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
               Cross-Network Analytics Intelligence
             </h1>
-            <Badge variant="outline" className="border-primary/40 text-primary font-mono text-[10px]">
+            <Badge
+              variant="outline"
+              className="border-primary/40 text-primary font-mono text-[10px]"
+            >
               {isAuthenticated
                 ? provenance === 'live_synced'
                   ? 'LIVE SYNCED POSTGRES'
@@ -229,15 +232,17 @@ export const AnalyticsPage: React.FC = () => {
               {isAuthenticated
                 ? liveReachForTab
                 : activeTab === 'youtube'
-                ? '785,000'
-                : activeTab === 'instagram'
-                ? '462,000'
-                : activeTab === 'facebook'
-                ? '181,500'
-                : String(analytics.totalReach.value)}
+                  ? '785,000'
+                  : activeTab === 'instagram'
+                    ? '462,000'
+                    : activeTab === 'facebook'
+                      ? '181,500'
+                      : String(analytics.totalReach.value)}
             </span>
             {!isAuthenticated && (
-              <span className="text-xs font-mono text-success tabular-nums">+{analytics.totalReach.changePercent}%</span>
+              <span className="text-xs font-mono text-success tabular-nums">
+                +{analytics.totalReach.changePercent}%
+              </span>
             )}
           </div>
           <div className="text-xs text-muted">vs previous {dateRange.toUpperCase()} window</div>
@@ -250,12 +255,12 @@ export const AnalyticsPage: React.FC = () => {
               {isAuthenticated
                 ? String(analytics.totalEngagement.value)
                 : activeTab === 'youtube'
-                ? '42,400'
-                : activeTab === 'instagram'
-                ? '31,800'
-                : activeTab === 'facebook'
-                ? '10,120'
-                : String(analytics.totalEngagement.value)}
+                  ? '42,400'
+                  : activeTab === 'instagram'
+                    ? '31,800'
+                    : activeTab === 'facebook'
+                      ? '10,120'
+                      : String(analytics.totalEngagement.value)}
             </span>
             {!isAuthenticated && (
               <span className="text-xs font-mono text-success tabular-nums">
@@ -273,12 +278,12 @@ export const AnalyticsPage: React.FC = () => {
               {isAuthenticated
                 ? liveEngagementRateForTab
                 : activeTab === 'youtube'
-                ? '5.40%'
-                : activeTab === 'instagram'
-                ? '6.20%'
-                : activeTab === 'facebook'
-                ? '2.80%'
-                : String(analytics.averageEngagementRate.value)}
+                  ? '5.40%'
+                  : activeTab === 'instagram'
+                    ? '6.20%'
+                    : activeTab === 'facebook'
+                      ? '2.80%'
+                      : String(analytics.averageEngagementRate.value)}
             </span>
             {!isAuthenticated && (
               <span className="text-xs font-mono text-success tabular-nums">
@@ -307,20 +312,31 @@ export const AnalyticsPage: React.FC = () => {
       <div data-anime-stagger className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className="lg:col-span-7 border-border bg-surface">
           <CardHeader className="pb-2 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold">Net Reach &amp; Impressions Velocity</CardTitle>
+            <CardTitle className="text-sm font-semibold">
+              Net Reach &amp; Impressions Velocity
+            </CardTitle>
             <p className="text-xs text-muted font-mono">Daily cumulative views across channels</p>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={analytics.growthHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <AreaChart
+                  data={analytics.growthHistory}
+                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                >
                   <defs>
                     <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#23C7AD" stopOpacity={0.4} />
                       <stop offset="95%" stopColor="#23C7AD" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="date" stroke="#92A8A4" fontSize={11} fontFamily="monospace" tickLine={false} />
+                  <XAxis
+                    dataKey="date"
+                    stroke="#92A8A4"
+                    fontSize={11}
+                    fontFamily="monospace"
+                    tickLine={false}
+                  />
                   <YAxis
                     stroke="#92A8A4"
                     fontSize={11}
@@ -343,10 +359,10 @@ export const AnalyticsPage: React.FC = () => {
                       activeTab === 'youtube'
                         ? 'youtube'
                         : activeTab === 'instagram'
-                        ? 'instagram'
-                        : activeTab === 'facebook'
-                        ? 'facebook'
-                        : 'youtube'
+                          ? 'instagram'
+                          : activeTab === 'facebook'
+                            ? 'facebook'
+                            : 'youtube'
                     }
                     name="Views & Reach"
                     stroke="#23C7AD"
@@ -369,15 +385,26 @@ export const AnalyticsPage: React.FC = () => {
           <CardContent className="pt-4">
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={analytics.platformBreakdown} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-                  <XAxis dataKey="platform" stroke="#92A8A4" fontSize={11} fontFamily="monospace" tickLine={false} />
+                <BarChart
+                  data={analytics.platformBreakdown}
+                  margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+                >
+                  <XAxis
+                    dataKey="platform"
+                    stroke="#92A8A4"
+                    fontSize={11}
+                    fontFamily="monospace"
+                    tickLine={false}
+                  />
                   <YAxis
                     width={42}
                     stroke="#92A8A4"
                     fontSize={11}
                     fontFamily="monospace"
                     tickLine={false}
-                    tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
+                    tickFormatter={(v: number) =>
+                      v >= 1000 ? `${Math.round(v / 1000)}k` : String(v)
+                    }
                   />
                   <Tooltip
                     contentStyle={{
@@ -388,8 +415,20 @@ export const AnalyticsPage: React.FC = () => {
                       fontSize: '12px',
                     }}
                   />
-                  <Bar dataKey="reach" name="Net Reach" fill="#23C7AD" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  <Bar dataKey="followers" name="Followers" fill="#55A9DE" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar
+                    dataKey="reach"
+                    name="Net Reach"
+                    fill="#23C7AD"
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    dataKey="followers"
+                    name="Followers"
+                    fill="#55A9DE"
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -426,37 +465,59 @@ export const AnalyticsPage: React.FC = () => {
                   <Sparkles className="w-4 h-4 text-primary" />
                   <span>Your Weekly Takeaway (Sandbox)</span>
                 </CardTitle>
-                <p className="text-xs text-muted font-mono">Simulated signal preview for sandbox exploration</p>
+                <p className="text-xs text-muted font-mono">
+                  Simulated signal preview for sandbox exploration
+                </p>
               </CardHeader>
               <CardContent className="p-0 divide-y divide-border">
                 <div className="px-5 py-3.5 flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-xs font-semibold text-foreground">Top Channel Momentum</div>
-                    <div className="text-xs text-muted mt-0.5">YouTube Shorts led organic reach (+18.4% WoW)</div>
+                    <div className="text-xs font-semibold text-foreground">
+                      Top Channel Momentum
+                    </div>
+                    <div className="text-xs text-muted mt-0.5">
+                      YouTube Shorts led organic reach (+18.4% WoW)
+                    </div>
                   </div>
-                  <Badge variant="success" className="text-[10px] font-mono tabular-nums">+18.4%</Badge>
+                  <Badge variant="success" className="text-[10px] font-mono tabular-nums">
+                    +18.4%
+                  </Badge>
                 </div>
                 <div className="px-5 py-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <Clock className="w-4 h-4 text-primary shrink-0" />
                     <div>
-                      <div className="text-xs font-semibold text-foreground">Best Window: 18:00–20:30 IST</div>
-                      <div className="text-xs text-muted mt-0.5">6.2% engagement lift on 9:16 vertical cuts</div>
+                      <div className="text-xs font-semibold text-foreground">
+                        Best Window: 18:00–20:30 IST
+                      </div>
+                      <div className="text-xs text-muted mt-0.5">
+                        6.2% engagement lift on 9:16 vertical cuts
+                      </div>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-[10px] font-mono text-primary border-primary/40">PEAK</Badge>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-mono text-primary border-primary/40"
+                  >
+                    PEAK
+                  </Badge>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="lg:col-span-7 border-border bg-surface">
               <CardHeader className="pb-2 border-b border-border/60">
-                <CardTitle className="text-sm font-semibold">Optimal Posting Heatmap (7D Peak Matrix)</CardTitle>
+                <CardTitle className="text-sm font-semibold">
+                  Optimal Posting Heatmap (7D Peak Matrix)
+                </CardTitle>
                 <p className="text-xs text-muted font-mono">Sandbox posting activity windows</p>
               </CardHeader>
               <CardContent className="pt-4 space-y-2">
                 {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, dIdx) => (
-                  <div key={day} className="grid grid-cols-12 items-center gap-1.5 text-[10px] font-mono">
+                  <div
+                    key={day}
+                    className="grid grid-cols-12 items-center gap-1.5 text-[10px] font-mono"
+                  >
                     <span className="col-span-1 text-muted">{day}</span>
                     {Array.from({ length: 11 }).map((_, slotIdx) => {
                       const weight = ((dIdx * 3 + slotIdx * 5) % 10) / 10;
@@ -464,10 +525,10 @@ export const AnalyticsPage: React.FC = () => {
                         weight >= 0.8
                           ? 'bg-primary shadow-specular-teal'
                           : weight >= 0.5
-                          ? 'bg-primary/50'
-                          : weight >= 0.25
-                          ? 'bg-primary/20'
-                          : 'bg-surface-elevated';
+                            ? 'bg-primary/50'
+                            : weight >= 0.25
+                              ? 'bg-primary/20'
+                              : 'bg-surface-elevated';
                       return (
                         <div
                           key={slotIdx}
@@ -498,7 +559,10 @@ export const AnalyticsPage: React.FC = () => {
                       <span className="font-semibold text-foreground">{item.percentage}%</span>
                     </div>
                     <div className="w-full h-1.5 bg-surface-elevated rounded-full overflow-hidden">
-                      <div className="h-full bg-primary rounded-full" style={{ width: `${item.percentage}%` }} />
+                      <div
+                        className="h-full bg-primary rounded-full"
+                        style={{ width: `${item.percentage}%` }}
+                      />
                     </div>
                   </div>
                 ))}
@@ -520,9 +584,14 @@ export const AnalyticsPage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2 font-mono">
                       <div className="w-20 h-1.5 bg-surface-elevated rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${c.percentage * 2}%` }} />
+                        <div
+                          className="h-full bg-emerald-400 rounded-full"
+                          style={{ width: `${c.percentage * 2}%` }}
+                        />
                       </div>
-                      <span className="text-foreground font-semibold w-8 text-right">{c.percentage}%</span>
+                      <span className="text-foreground font-semibold w-8 text-right">
+                        {c.percentage}%
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -570,8 +639,12 @@ export const AnalyticsPage: React.FC = () => {
       {/* Top Performing Content Leaderboard */}
       <Card className="border-border bg-surface overflow-hidden">
         <CardHeader className="pb-3 border-b border-border/60">
-          <CardTitle className="text-sm font-semibold">Top Performing Content Leaderboard</CardTitle>
-          <p className="text-xs text-muted font-mono">Ranked by impressions and audience engagement</p>
+          <CardTitle className="text-sm font-semibold">
+            Top Performing Content Leaderboard
+          </CardTitle>
+          <p className="text-xs text-muted font-mono">
+            Ranked by impressions and audience engagement
+          </p>
         </CardHeader>
         <CardContent className="p-0">
           {isAuthenticated ? (
@@ -592,11 +665,18 @@ export const AnalyticsPage: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                   {leaderboard.slice(0, 5).map((item, idx) => (
-                    <TableRow key={item.postId} className="hover:bg-surface-elevated/40 transition-colors">
-                      <TableCell className="text-center font-mono font-bold text-muted">0{idx + 1}</TableCell>
+                    <TableRow
+                      key={item.postId}
+                      className="hover:bg-surface-elevated/40 transition-colors"
+                    >
+                      <TableCell className="text-center font-mono font-bold text-muted">
+                        0{idx + 1}
+                      </TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          <p className="text-xs font-medium text-foreground line-clamp-1">{item.title}</p>
+                          <p className="text-xs font-medium text-foreground line-clamp-1">
+                            {item.title}
+                          </p>
                           <Badge variant="outline" className="text-[10px] font-mono px-1 py-0">
                             {item.platform.toUpperCase()}
                           </Badge>
@@ -638,8 +718,13 @@ export const AnalyticsPage: React.FC = () => {
               </TableHeader>
               <TableBody>
                 {publishedPosts.slice(0, 5).map((post, index) => (
-                  <TableRow key={post.id} className="hover:bg-surface-elevated/40 transition-colors">
-                    <TableCell className="text-center font-mono font-bold text-muted">0{index + 1}</TableCell>
+                  <TableRow
+                    key={post.id}
+                    className="hover:bg-surface-elevated/40 transition-colors"
+                  >
+                    <TableCell className="text-center font-mono font-bold text-muted">
+                      0{index + 1}
+                    </TableCell>
                     <TableCell>
                       {post.thumbnailUrl ? (
                         <img
@@ -655,10 +740,16 @@ export const AnalyticsPage: React.FC = () => {
                     </TableCell>
                     <TableCell>
                       <div className="space-y-1">
-                        <p className="text-xs font-medium text-foreground line-clamp-1">{post.masterCaption}</p>
+                        <p className="text-xs font-medium text-foreground line-clamp-1">
+                          {post.masterCaption}
+                        </p>
                         <div className="flex items-center gap-1.5">
                           {post.targetChannels.map((c) => (
-                            <Badge key={c.channelId} variant="outline" className="text-[10px] font-mono px-1 py-0">
+                            <Badge
+                              key={c.channelId}
+                              variant="outline"
+                              className="text-[10px] font-mono px-1 py-0"
+                            >
                               {c.platform.toUpperCase()}
                             </Badge>
                           ))}

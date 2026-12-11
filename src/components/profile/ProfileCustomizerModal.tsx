@@ -42,7 +42,10 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, profileId, user?.fullName, user?.avatarUrl]);
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, target: 'avatar' | 'banner') => {
+  const handleFileUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    target: 'avatar' | 'banner',
+  ) => {
     const file = e.target.files?.[0];
     e.currentTarget.value = '';
     if (!file) return;
@@ -52,7 +55,11 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
       if (target === 'avatar') {
         setDraft((p) => ({ ...p, avatarUrl: reader.result as string }));
       } else {
-        setDraft((p) => ({ ...p, bannerPreset: 'custom', customBannerUrl: reader.result as string }));
+        setDraft((p) => ({
+          ...p,
+          bannerPreset: 'custom',
+          customBannerUrl: reader.result as string,
+        }));
       }
     };
     reader.readAsDataURL(file);
@@ -99,7 +106,13 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="button" size="sm" onClick={handleSave} disabled={saving} className="gap-1.5">
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleSave}
+            disabled={saving}
+            className="gap-1.5"
+          >
             <Sparkles className="w-3.5 h-3.5" />
             <span>{saving ? 'Saving...' : 'Save Profile Style'}</span>
           </Button>
@@ -110,7 +123,10 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
         {/* Live Discord Preview */}
         <div className="lg:col-span-5 space-y-3">
           <div className="text-[11px] font-mono text-muted uppercase">Live Card Preview</div>
-          <DiscordProfileCard profile={draft} roleLabel={profileId === 'usr_yuvraj' ? 'OWNER' : 'TEAM'} />
+          <DiscordProfileCard
+            profile={draft}
+            roleLabel={profileId === 'usr_yuvraj' ? 'OWNER' : 'TEAM'}
+          />
         </div>
 
         {/* Customization Controls */}
@@ -138,7 +154,9 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
               <label className="text-muted block mb-1">Presence Status</label>
               <select
                 value={draft.status}
-                onChange={(e) => setDraft((p) => ({ ...p, status: e.target.value as DiscordStatus }))}
+                onChange={(e) =>
+                  setDraft((p) => ({ ...p, status: e.target.value as DiscordStatus }))
+                }
                 className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-foreground font-mono"
               >
                 <option value="online">Online (Green)</option>
@@ -190,7 +208,9 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
                   onClick={() => setDraft((p) => ({ ...p, avatarUrl: av.url }))}
                   title={av.label}
                   className={`h-11 w-11 rounded-full overflow-hidden border-2 transition-all ${
-                    draft.avatarUrl === av.url ? 'border-primary scale-105' : 'border-border opacity-80 hover:opacity-100'
+                    draft.avatarUrl === av.url
+                      ? 'border-primary scale-105'
+                      : 'border-border opacity-80 hover:opacity-100'
                   }`}
                 >
                   <img src={av.url} alt={av.label} className="h-full w-full object-cover" />
@@ -246,7 +266,10 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
                       : 'border-border bg-surface-elevated hover:border-primary/40'
                   }`}
                 >
-                  <div className="h-6 rounded mb-1.5" style={{ backgroundImage: bp.gradientStyle }} />
+                  <div
+                    className="h-6 rounded mb-1.5"
+                    style={{ backgroundImage: bp.gradientStyle }}
+                  />
                   <div className="font-medium text-foreground text-[11px] truncate">{bp.label}</div>
                 </button>
               ))}

@@ -11,12 +11,12 @@ router.get(
   authMiddleware,
   requireRole(['owner', 'admin']),
   requireCapability('manage_channels'),
-  (req, res, next) => socialAuthController.connect(req, res, next)
+  (req, res, next) => socialAuthController.connect(req, res, next),
 );
 
 // OAuth Callback: Validates signed HMAC state
 router.get('/auth/social/:platform/callback', (req, res, next) =>
-  socialAuthController.callback(req, res, next)
+  socialAuthController.callback(req, res, next),
 );
 
 // Account Management Routes: Workspace authenticated
@@ -24,7 +24,7 @@ router.get(
   '/social/accounts',
   authMiddleware,
   requireRole(['owner', 'admin', 'editor', 'analyst', 'viewer']),
-  (req, res, next) => socialAuthController.listAccounts(req, res, next)
+  (req, res, next) => socialAuthController.listAccounts(req, res, next),
 );
 
 router.delete(
@@ -32,7 +32,7 @@ router.delete(
   authMiddleware,
   requireRole(['owner', 'admin']),
   requireCapability('manage_channels'),
-  (req, res, next) => socialAuthController.disconnect(req, res, next)
+  (req, res, next) => socialAuthController.disconnect(req, res, next),
 );
 
 router.post(
@@ -40,7 +40,7 @@ router.post(
   authMiddleware,
   requireRole(['owner', 'admin']),
   requireCapability('manage_channels'),
-  (req, res, next) => socialAuthController.refresh(req, res, next)
+  (req, res, next) => socialAuthController.refresh(req, res, next),
 );
 
 export default router;

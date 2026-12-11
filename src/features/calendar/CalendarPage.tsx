@@ -13,13 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
 import { useAnimeStagger } from '@/lib/motion';
 import type { SocialPlatform } from '@/types/channels';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Clock,
-  Eye,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Clock, Eye } from 'lucide-react';
 
 const DAYS_OF_WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -31,7 +25,14 @@ function formatIsoDate(d: Date): string {
 }
 
 export const CalendarPage: React.FC = () => {
-  const { posts, isAuthenticated, error: postsError, refreshPosts, createPost, schedulePost } = useWorkspacePosts();
+  const {
+    posts,
+    isAuthenticated,
+    error: postsError,
+    refreshPosts,
+    createPost,
+    schedulePost,
+  } = useWorkspacePosts();
   const { currentWorkspace } = useWorkspace();
   const { openDrawer } = useDrawer();
   const { addToast } = useToast();
@@ -40,10 +41,12 @@ export const CalendarPage: React.FC = () => {
   const [platformFilter, setPlatformFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [currentMonthDate, setCurrentMonthDate] = useState<Date>(() =>
-    isAuthenticated ? new Date(new Date().getFullYear(), new Date().getMonth(), 1) : new Date(2026, 10, 1)
+    isAuthenticated
+      ? new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+      : new Date(2026, 10, 1),
   );
   const [selectedDateStr, setSelectedDateStr] = useState<string>(() =>
-    isAuthenticated ? formatIsoDate(new Date()) : '2026-11-14'
+    isAuthenticated ? formatIsoDate(new Date()) : '2026-11-14',
   );
   const [draggedPostId, setDraggedPostId] = useState<string | null>(null);
 
@@ -51,7 +54,7 @@ export const CalendarPage: React.FC = () => {
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [isQuickSubmitting, setIsQuickSubmitting] = useState(false);
   const [quickDate, setQuickDate] = useState(() =>
-    isAuthenticated ? formatIsoDate(new Date()) : '2026-11-15'
+    isAuthenticated ? formatIsoDate(new Date()) : '2026-11-15',
   );
   const [quickTime, setQuickTime] = useState('18:00');
   const [quickCaption, setQuickCaption] = useState('');
@@ -60,7 +63,10 @@ export const CalendarPage: React.FC = () => {
 
   useAnimeStagger(pageRef, '[data-anime-stagger]', [viewMode]);
 
-  const monthLabel = currentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const monthLabel = currentMonthDate.toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
   const todayStr = formatIsoDate(new Date());
 
   // Real dynamic Mon-Sun month matrix (padded to 35 or 42 cells)
@@ -137,7 +143,10 @@ export const CalendarPage: React.FC = () => {
   const filteredPosts = useMemo(() => {
     return posts.filter((p) => {
       if (!p.scheduledAt && p.status !== 'published') return false;
-      if (platformFilter !== 'all' && !p.targetChannels.some((c) => c.platform === platformFilter)) {
+      if (
+        platformFilter !== 'all' &&
+        !p.targetChannels.some((c) => c.platform === platformFilter)
+      ) {
         return false;
       }
       if (statusFilter !== 'all' && p.status !== statusFilter) {
@@ -172,7 +181,12 @@ export const CalendarPage: React.FC = () => {
           {
             channelId: `chan_${quickPlatform}_1`,
             platform: quickPlatform,
-            handle: quickPlatform === 'youtube' ? '@SummitHQ' : quickPlatform === 'instagram' ? '@summitgear' : 'SummitApparelPage',
+            handle:
+              quickPlatform === 'youtube'
+                ? '@SummitHQ'
+                : quickPlatform === 'instagram'
+                  ? '@summitgear'
+                  : 'SummitApparelPage',
           },
         ],
       });
@@ -207,13 +221,17 @@ export const CalendarPage: React.FC = () => {
           </Button>
         </div>
       )}
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             Visual Publishing Calendar
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
-            Default Timezone: {currentWorkspace.timezone || 'Asia/Kolkata'} • Real-time dispatch schedule
+            Default Timezone: {currentWorkspace.timezone || 'Asia/Kolkata'} • Real-time dispatch
+            schedule
           </p>
         </div>
 
@@ -280,7 +298,9 @@ export const CalendarPage: React.FC = () => {
       {/* Filter Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-surface p-3 rounded-xl border border-border text-xs">
         <div className="flex items-center gap-3">
-          <span className="font-semibold text-muted font-mono uppercase text-[11px]">Filter by:</span>
+          <span className="font-semibold text-muted font-mono uppercase text-[11px]">
+            Filter by:
+          </span>
 
           <select
             value={platformFilter}
@@ -361,8 +381,8 @@ export const CalendarPage: React.FC = () => {
                           isToday
                             ? 'bg-primary text-primary-foreground font-bold'
                             : cell.isCurrentMonth
-                            ? 'text-foreground'
-                            : 'text-muted/50'
+                              ? 'text-foreground'
+                              : 'text-muted/50'
                         }`}
                       >
                         {cell.day}
@@ -400,8 +420,8 @@ export const CalendarPage: React.FC = () => {
                               isPending
                                 ? 'bg-amber-500/10 border-amber-500/40 text-amber-300'
                                 : isPublished
-                                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
-                                : 'bg-primary/10 border-primary/40 text-primary'
+                                  ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                                  : 'bg-primary/10 border-primary/40 text-primary'
                             }`}
                           >
                             <div className="flex items-center justify-between text-[10px] font-mono mb-0.5">
@@ -409,8 +429,8 @@ export const CalendarPage: React.FC = () => {
                                 {post.targetChannels[0]?.platform === 'youtube'
                                   ? '🔴 YT'
                                   : post.targetChannels[0]?.platform === 'instagram'
-                                  ? '🟣 IG'
-                                  : '🔵 FB'}
+                                    ? '🟣 IG'
+                                    : '🔵 FB'}
                               </span>
                               <span className="text-muted/80">{timeStr}</span>
                             </div>
@@ -456,7 +476,9 @@ export const CalendarPage: React.FC = () => {
                     onDrop={() => handleDropOnDate(wd.dateStr)}
                     className="p-2 space-y-2 hover:bg-surface-elevated/30 transition-colors cursor-pointer"
                   >
-                    <div className="text-right text-xs font-mono text-muted mb-2">{wd.shortDate}</div>
+                    <div className="text-right text-xs font-mono text-muted mb-2">
+                      {wd.shortDate}
+                    </div>
                     {dayPosts.map((p) => (
                       <div
                         key={p.id}
@@ -554,7 +576,9 @@ export const CalendarPage: React.FC = () => {
                         </Badge>
                         <span className="text-xs font-mono text-muted flex items-center gap-1">
                           <Clock className="w-3 h-3 text-primary" />
-                          {post.scheduledAt ? `${post.scheduledAt.slice(11, 16)} UTC` : 'Unscheduled'}
+                          {post.scheduledAt
+                            ? `${post.scheduledAt.slice(11, 16)} UTC`
+                            : 'Unscheduled'}
                         </span>
                       </div>
                       <p className="text-xs text-foreground font-medium max-w-xl">
@@ -582,7 +606,12 @@ export const CalendarPage: React.FC = () => {
             <Button variant="outline" size="sm" onClick={() => setQuickCreateOpen(false)}>
               Cancel
             </Button>
-            <Button size="sm" onClick={handleQuickCreateSubmit} disabled={isQuickSubmitting} className="gap-1.5">
+            <Button
+              size="sm"
+              onClick={handleQuickCreateSubmit}
+              disabled={isQuickSubmitting}
+              className="gap-1.5"
+            >
               <Plus className="w-3.5 h-3.5" />
               {isQuickSubmitting ? 'Scheduling...' : 'Place on Calendar'}
             </Button>

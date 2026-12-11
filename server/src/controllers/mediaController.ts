@@ -3,7 +3,11 @@ import { mediaService } from '../services/mediaService.js';
 import { UnauthorizedError } from '../utils/problemDetails.js';
 import { getWorkspaceId } from '../utils/workspaceHelper.js';
 
-export async function createUploadUrl(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function createUploadUrl(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     const workspaceId = getWorkspaceId(req);
     const { folderId, fileName, mimeType, fileSizeBytes } = req.body;
@@ -22,7 +26,11 @@ export async function createUploadUrl(req: Request, res: Response, next: NextFun
   }
 }
 
-export async function confirmUpload(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function confirmUpload(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   try {
     if (!req.user) throw new UnauthorizedError();
     const workspaceId = getWorkspaceId(req);

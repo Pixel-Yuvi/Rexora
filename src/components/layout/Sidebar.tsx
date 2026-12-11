@@ -130,16 +130,39 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
     {
       title: 'WORKSPACE',
       items: [
-        { label: 'Overview', href: `/app/${currentWorkspace.slug}/overview`, icon: LayoutDashboard },
-        { label: 'Analytics', href: `/app/${currentWorkspace.slug}/analytics`, icon: BarChart3, capability: 'view_analytics' },
-        { label: 'Connected Accounts', href: `/app/${currentWorkspace.slug}/accounts`, icon: Share2, capability: 'manage_channels' },
+        {
+          label: 'Overview',
+          href: `/app/${currentWorkspace.slug}/overview`,
+          icon: LayoutDashboard,
+        },
+        {
+          label: 'Analytics',
+          href: `/app/${currentWorkspace.slug}/analytics`,
+          icon: BarChart3,
+          capability: 'view_analytics',
+        },
+        {
+          label: 'Connected Accounts',
+          href: `/app/${currentWorkspace.slug}/accounts`,
+          icon: Share2,
+          capability: 'manage_channels',
+        },
       ],
     },
     {
       title: 'PUBLISHING',
       items: [
-        { label: 'Content Studio', href: `/app/${currentWorkspace.slug}/studio`, icon: PenSquare, capability: 'publish_posts' },
-        { label: 'Content Calendar', href: `/app/${currentWorkspace.slug}/calendar`, icon: Calendar },
+        {
+          label: 'Content Studio',
+          href: `/app/${currentWorkspace.slug}/studio`,
+          icon: PenSquare,
+          capability: 'publish_posts',
+        },
+        {
+          label: 'Content Calendar',
+          href: `/app/${currentWorkspace.slug}/calendar`,
+          icon: Calendar,
+        },
         { label: 'Posts Repository', href: `/app/${currentWorkspace.slug}/posts`, icon: Layers },
         {
           label: 'Approvals',
@@ -153,7 +176,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
     {
       title: 'ASSETS',
       items: [
-        { label: 'Media Library', href: `/app/${currentWorkspace.slug}/media`, icon: FolderOpen, capability: 'manage_media' },
+        {
+          label: 'Media Library',
+          href: `/app/${currentWorkspace.slug}/media`,
+          icon: FolderOpen,
+          capability: 'manage_media',
+        },
         {
           label: 'Creative Studio',
           href: `/app/${currentWorkspace.slug}/creative-studio`,
@@ -167,7 +195,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
       title: 'COLLABORATION',
       items: [
         { label: 'Team', href: `/app/${currentWorkspace.slug}/team`, icon: Users2 },
-        { label: 'Team Chat', href: `/app/${currentWorkspace.slug}/chat`, icon: MessageSquare, badge: 'Live' },
+        {
+          label: 'Team Chat',
+          href: `/app/${currentWorkspace.slug}/chat`,
+          icon: MessageSquare,
+          badge: 'Live',
+        },
         {
           label: 'Notifications',
           href: `/app/${currentWorkspace.slug}/notifications`,
@@ -180,7 +213,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
     {
       title: 'MANAGEMENT',
       items: [
-        { label: 'Reports', href: `/app/${currentWorkspace.slug}/reports`, icon: FileSpreadsheet, capability: 'view_analytics' },
+        {
+          label: 'Reports',
+          href: `/app/${currentWorkspace.slug}/reports`,
+          icon: FileSpreadsheet,
+          capability: 'view_analytics',
+        },
         {
           label: 'Admin Control',
           href: `/app/${currentWorkspace.slug}/admin`,
@@ -209,7 +247,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
       aria-label="Main Navigation"
       className={cn(
         'relative hidden md:flex flex-col border-r border-border bg-sidebar transition-all duration-200 ease-out select-none',
-        isCollapsed ? 'w-[68px]' : 'w-[240px]'
+        isCollapsed ? 'w-[68px]' : 'w-[240px]',
       )}
     >
       {/* Brand Header */}
@@ -265,13 +303,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
                       isActive
                         ? 'bg-surface-active text-foreground font-semibold border border-border'
                         : 'text-muted hover:bg-surface-elevated/80 hover:text-foreground border border-transparent',
-                      isCollapsed && 'justify-center px-0'
+                      isCollapsed && 'justify-center px-0',
                     )}
                   >
                     <Icon
                       className={cn(
                         'h-4 w-4 shrink-0 transition-colors',
-                        isActive ? 'text-primary' : 'text-muted group-hover:text-foreground'
+                        isActive ? 'text-primary' : 'text-muted group-hover:text-foreground',
                       )}
                     />
                     {!isCollapsed && (

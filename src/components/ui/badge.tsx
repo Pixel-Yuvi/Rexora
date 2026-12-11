@@ -4,10 +4,16 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: 'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral' | 'outline';
+  variant?:
+    'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral' | 'outline';
 }
 
-export const Badge: React.FC<BadgeProps> = ({ className, variant = 'default', children, ...props }) => {
+export const Badge: React.FC<BadgeProps> = ({
+  className,
+  variant = 'default',
+  children,
+  ...props
+}) => {
   const variants = {
     default: 'bg-primary/15 text-primary border border-primary/30',
     primary: 'bg-primary text-primary-foreground font-semibold',
@@ -24,7 +30,7 @@ export const Badge: React.FC<BadgeProps> = ({ className, variant = 'default', ch
       className={cn(
         'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium tracking-wide uppercase font-mono select-none',
         variants[variant],
-        className
+        className,
       )}
       {...props}
     >

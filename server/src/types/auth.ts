@@ -75,7 +75,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<WorkspaceRole, MemberPermissions> 
 
 export function resolveMemberPermissions(
   role: WorkspaceRole,
-  overrides?: Partial<MemberPermissions>
+  overrides?: Partial<MemberPermissions>,
 ): MemberPermissions {
   if (role === 'owner') {
     return { ...DEFAULT_ROLE_PERMISSIONS.owner };

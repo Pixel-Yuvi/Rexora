@@ -10,7 +10,11 @@ export class ChatService {
     return channel.createdBy === userId || (channel.memberIds?.includes(userId) ?? false);
   }
 
-  public async listChannels(workspaceId: string, userId?: string, accessToken?: string): Promise<ChatChannelRecord[]> {
+  public async listChannels(
+    workspaceId: string,
+    userId?: string,
+    accessToken?: string,
+  ): Promise<ChatChannelRecord[]> {
     return getChatRepository().listChannels(workspaceId, userId, accessToken);
   }
 
@@ -24,7 +28,11 @@ export class ChatService {
     accessToken?: string;
   }): Promise<ChatChannelRecord> {
     const cleanName = params.name.toLowerCase().replace(/[^a-z0-9-_]/g, '-');
-    const existing = await getChatRepository().findChannelByName(params.workspaceId, cleanName, params.accessToken);
+    const existing = await getChatRepository().findChannelByName(
+      params.workspaceId,
+      cleanName,
+      params.accessToken,
+    );
     if (existing) {
       throw new BadRequestError(`Channel #${cleanName} already exists in this workspace.`);
     }
@@ -38,7 +46,7 @@ export class ChatService {
         isPrivate: params.isPrivate ?? false,
         memberIds: params.memberIds,
       },
-      params.accessToken
+      params.accessToken,
     );
   }
 
@@ -47,7 +55,7 @@ export class ChatService {
     channelId: string,
     limit = 50,
     userId?: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<ChatMessageRecord[]> {
     const channel = await getChatRepository().getChannel(channelId, workspaceId, accessToken);
     if (!channel) {
@@ -89,7 +97,7 @@ export class ChatService {
         message: params.message,
         attachments: params.attachments || [],
       },
-      params.accessToken
+      params.accessToken,
     );
 
     const channelName = realtimeService.getChatChannel(params.channelId);

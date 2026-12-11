@@ -13,7 +13,8 @@ export async function generateLocalTestSourceVideo(durationSec = 10): Promise<Fi
   if (!ctx) throw new Error('Canvas 2D context unavailable');
 
   const AudioCtx =
-    window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const audioCtx = new AudioCtx();
   const dest = audioCtx.createMediaStreamDestination();
 
@@ -118,8 +119,14 @@ export function getViralScoreBreakdown(clip: DetectedHighlightClip): {
   pacing: number;
   audio: number;
 } {
-  const hook = Math.min(99, Math.max(72, Math.round(clip.hookEnergy * 0.45 + clip.viralScore * 0.55)));
-  const pacing = Math.min(98, Math.max(70, Math.round(clip.viralScore - 3 + (clip.durationSec <= 18 ? 4 : 0))));
+  const hook = Math.min(
+    99,
+    Math.max(72, Math.round(clip.hookEnergy * 0.45 + clip.viralScore * 0.55)),
+  );
+  const pacing = Math.min(
+    98,
+    Math.max(70, Math.round(clip.viralScore - 3 + (clip.durationSec <= 18 ? 4 : 0))),
+  );
   const audio = Math.min(99, Math.max(74, clip.viralScore));
   return { hook, pacing, audio };
 }

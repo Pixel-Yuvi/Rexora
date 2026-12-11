@@ -17,7 +17,7 @@ const jsonRpcRequestSchema = z.object({
   jsonrpc: z.literal('2.0'),
   id: z.union([z.string(), z.number(), z.null()]).optional(),
   method: z.string().min(1),
-  params: z.record(z.unknown()).optional(),
+  params: z.record(z.string(), z.unknown()).optional(),
 });
 
 const listPostsArgsSchema = z.object({
@@ -29,14 +29,19 @@ const listPostsArgsSchema = z.object({
 const createDraftSchema = z.object({
   title: z.string().trim().min(3).max(160).optional(),
   content: z.string().trim().min(3).max(5000),
-  targetPlatforms: z.array(z.enum(['youtube', 'instagram', 'facebook'])).min(1).max(3).optional(),
+  targetPlatforms: z
+    .array(z.enum(['youtube', 'instagram', 'facebook']))
+    .min(1)
+    .max(3)
+    .optional(),
   tags: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
 });
 
 export const REXORA_MCP_TOOLS = [
   {
     name: 'list_posts',
-    description: 'List posts inside the authorized Rexora workspace filtered by status or platform.',
+    description:
+      'List posts inside the authorized Rexora workspace filtered by status or platform.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -48,7 +53,8 @@ export const REXORA_MCP_TOOLS = [
   },
   {
     name: 'create_draft_post',
-    description: 'Create a new DRAFT post in the authorized workspace (requires owner, admin, or editor role).',
+    description:
+      'Create a new DRAFT post in the authorized workspace (requires owner, admin, or editor role).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -118,32 +124,37 @@ export async function handleRexoraMcpRequest(rawBody: unknown, ctx: McpExecution
   }
 
   const toolName = typeof params?.name === 'string' ? params.name : '';
-  const args = (params?.arguments && typeof params.arguments === 'object' ? params.arguments : {}) as Record<
-    string,
-    unknown
-  >;
+  const args = (
+    params?.arguments && typeof params.arguments === 'object' ? params.arguments : {}
+  ) as Record<string, unknown>;
 
   let data: unknown;
   switch (toolName) {
     case 'list_posts': {
       const safeArgs = listPostsArgsSchema.safeParse(args);
       if (!safeArgs.success) {
-        return rpcError(id, -32602, safeArgs.error.issues[0]?.message || 'Invalid list_posts arguments');
+        return rpcError(
+          id,
+          -32602,
+          safeArgs.error.issues[0]?.message || 'Invalid list_posts arguments',
+        );
       }
-      data = await postService.listPosts(
-        ctx.workspaceId,
-        safeArgs.data,
-        ctx.accessToken
-      );
+      data = await postService.listPosts(ctx.workspaceId, safeArgs.data, ctx.accessToken);
       break;
     }
     case 'create_draft_post': {
       if (!['owner', 'admin', 'editor'].includes(ctx.role)) {
-        throw new ForbiddenError(`MCP tool 'create_draft_post' requires owner, admin, or editor role (got '${ctx.role}').`);
+        throw new ForbiddenError(
+          `MCP tool 'create_draft_post' requires owner, admin, or editor role (got '${ctx.role}').`,
+        );
       }
       const safeDraft = createDraftSchema.safeParse(args);
       if (!safeDraft.success) {
-        return rpcError(id, -32602, safeDraft.error.issues[0]?.message || 'Invalid create_draft_post arguments');
+        return rpcError(
+          id,
+          -32602,
+          safeDraft.error.issues[0]?.message || 'Invalid create_draft_post arguments',
+        );
       }
       const draft = safeDraft.data;
       data = await postService.createPost(
@@ -156,7 +167,7 @@ export async function handleRexoraMcpRequest(rawBody: unknown, ctx: McpExecution
           targetPlatforms: draft.targetPlatforms || ['youtube'],
           tags: draft.tags || [],
         },
-        { accessToken: ctx.accessToken, actorRole: ctx.role }
+        { accessToken: ctx.accessToken, actorRole: ctx.role },
       );
       break;
     }

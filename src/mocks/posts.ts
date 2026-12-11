@@ -6,12 +6,15 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_yuvraj',
     authorName: 'Yuvraj',
-    authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'The new alpine series drops tomorrow at dawn. Engineered for extremes, built for the summit. #alpinelife #outdoorclimbing #rexora',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'The new alpine series drops tomorrow at dawn. Engineered for extremes, built for the summit. #alpinelife #outdoorclimbing #rexora',
     mediaUrls: [
       'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1600&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
     targetChannels: [
       { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
       { channelId: 'chan_yt_1', platform: 'youtube', handle: '@SummitHQ' },
@@ -30,12 +33,15 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_adhyayan',
     authorName: 'Adhyayan',
-    authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Testing the ultra-light ripstop windproof shell at 14,000 feet in the Rockies. Zero draft penetration. #rockies #gearreview #verticalclimb',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Testing the ultra-light ripstop windproof shell at 14,000 feet in the Rockies. Zero draft penetration. #rockies #gearreview #verticalclimb',
     mediaUrls: [
       'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1080&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=400&auto=format&fit=crop&q=80',
     targetChannels: [
       { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
       { channelId: 'chan_yt_1', platform: 'youtube', handle: '@SummitHQ' },
@@ -54,12 +60,15 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_utkarsh',
     authorName: 'Utkarsh',
-    authorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Weekend expedition announcement! Check our bio link for the winter pack list and hydration protocol. #summitapparel #wintertrail #trekking',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Weekend expedition announcement! Check our bio link for the winter pack list and hydration protocol. #summitapparel #wintertrail #trekking',
     mediaUrls: [
       'https://images.unsplash.com/photo-1544441893-675973e31985?w=1200&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&auto=format&fit=crop&q=80',
     targetChannels: [
       { channelId: 'chan_fb_1', platform: 'facebook', handle: 'SummitApparelPage' },
       { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
@@ -79,15 +88,16 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_kshitij',
     authorName: 'Kshitij',
-    authorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Glacier traverse training video now live on YouTube! Learn how 3-point ice anchoring saves lives. #glacierclimbing #iceclimbing #mountaineering',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Glacier traverse training video now live on YouTube! Learn how 3-point ice anchoring saves lives. #glacierclimbing #iceclimbing #mountaineering',
     mediaUrls: [
       'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1080&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&auto=format&fit=crop&q=80',
-    targetChannels: [
-      { channelId: 'chan_yt_1', platform: 'youtube', handle: '@SummitHQ' },
-    ],
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&auto=format&fit=crop&q=80',
+    targetChannels: [{ channelId: 'chan_yt_1', platform: 'youtube', handle: '@SummitHQ' }],
     status: 'pending_approval',
     scheduledAt: '2026-11-14T16:00:00Z',
     retryCount: 0,
@@ -102,12 +112,15 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_utkarsh',
     authorName: 'Utkarsh',
-    authorAvatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Sunrise over Mont Blanc captured with the Apex Pro camera rig. What summit is on your bucket list this season? #montblanc #alps #summitvibes',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Sunrise over Mont Blanc captured with the Apex Pro camera rig. What summit is on your bucket list this season? #montblanc #alps #summitvibes',
     mediaUrls: [
       'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1600&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&auto=format&fit=crop&q=80',
     targetChannels: [
       { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
       { channelId: 'chan_fb_1', platform: 'facebook', handle: 'SummitApparelPage' },
@@ -126,15 +139,16 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_yuvraj',
     authorName: 'Yuvraj',
-    authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Craftsmanship in every millimeter. Our new aerospace titanium carabiners weigh 38% less than traditional alloy. #titanium #climbequipment #gearporn',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Craftsmanship in every millimeter. Our new aerospace titanium carabiners weigh 38% less than traditional alloy. #titanium #climbequipment #gearporn',
     mediaUrls: [
       'https://images.unsplash.com/photo-1522163182402-834f871fd851?w=1200&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1522163182402-834f871fd851?w=400&auto=format&fit=crop&q=80',
-    targetChannels: [
-      { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
-    ],
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1522163182402-834f871fd851?w=400&auto=format&fit=crop&q=80',
+    targetChannels: [{ channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' }],
     status: 'draft',
     retryCount: 0,
     commentsCount: 0,
@@ -148,12 +162,15 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_adhyayan',
     authorName: 'Adhyayan',
-    authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Customer appreciation giveaway: We are gifting 3 lucky followers the complete Winter Expedition Kit. Tag 2 climbing buddies to enter! #giveaway #climbinggear',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Customer appreciation giveaway: We are gifting 3 lucky followers the complete Winter Expedition Kit. Tag 2 climbing buddies to enter! #giveaway #climbinggear',
     mediaUrls: [
       'https://images.unsplash.com/photo-1544441893-675973e31985?w=1200&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&auto=format&fit=crop&q=80',
     targetChannels: [
       { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
       { channelId: 'chan_fb_1', platform: 'facebook', handle: 'SummitApparelPage' },
@@ -172,12 +189,15 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_utkarsh',
     authorName: 'Utkarsh',
-    authorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Basecamp dusk at 12,000 feet. Fire, tea, and route planning for tomorrow morning summit assault. #basecamp #nightsky #alpineadventure',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Basecamp dusk at 12,000 feet. Fire, tea, and route planning for tomorrow morning summit assault. #basecamp #nightsky #alpineadventure',
     mediaUrls: [
       'https://images.unsplash.com/photo-1510312305653-8ed496efae75?w=1600&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?w=400&auto=format&fit=crop&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1510312305653-8ed496efae75?w=400&auto=format&fit=crop&q=80',
     targetChannels: [
       { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
       { channelId: 'chan_fb_1', platform: 'facebook', handle: 'SummitApparelPage' },
@@ -198,15 +218,16 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_utkarsh',
     authorName: 'Utkarsh',
-    authorAvatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Trail running intervals on vertical granite. Tested the new hydration vest ergonomics. No bounce, zero friction. #trailrunning #skyrunning #endurance',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Trail running intervals on vertical granite. Tested the new hydration vest ergonomics. No bounce, zero friction. #trailrunning #skyrunning #endurance',
     mediaUrls: [
       'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=1200&auto=format&fit=crop&q=80',
     ],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=400&auto=format&fit=crop&q=80',
-    targetChannels: [
-      { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
-    ],
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=400&auto=format&fit=crop&q=80',
+    targetChannels: [{ channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' }],
     status: 'scheduled',
     scheduledAt: '2026-11-17T08:00:00Z',
     retryCount: 0,
@@ -221,8 +242,10 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_adhyayan',
     authorName: 'Adhyayan',
-    authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Livestream Q&A tomorrow: Ask our lead gear designers anything about cold weather thermal layering. #askusanything #geartech',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Livestream Q&A tomorrow: Ask our lead gear designers anything about cold weather thermal layering. #askusanything #geartech',
     mediaUrls: [],
     thumbnailUrl: undefined,
     targetChannels: [
@@ -231,7 +254,8 @@ export const INITIAL_POSTS: Post[] = [
     ],
     status: 'failed',
     scheduledAt: '2026-11-07T14:00:00Z',
-    failureReason: 'OAuth token expired for Facebook Page API. Requires reconnecting authentication.',
+    failureReason:
+      'OAuth token expired for Facebook Page API. Requires reconnecting authentication.',
     retryCount: 3,
     commentsCount: 0,
     likesCount: 0,
@@ -244,13 +268,13 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_kshitij',
     authorName: 'Kshitij',
-    authorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
-    masterCaption: 'Early concept draft: Winter Solstice brand film announcement teaser. Needs executive sign-off on music rights.',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
+    masterCaption:
+      'Early concept draft: Winter Solstice brand film announcement teaser. Needs executive sign-off on music rights.',
     mediaUrls: [],
     thumbnailUrl: undefined,
-    targetChannels: [
-      { channelId: 'chan_yt_1', platform: 'youtube', handle: '@SummitHQ' },
-    ],
+    targetChannels: [{ channelId: 'chan_yt_1', platform: 'youtube', handle: '@SummitHQ' }],
     status: 'draft',
     retryCount: 0,
     commentsCount: 0,
@@ -264,13 +288,12 @@ export const INITIAL_POSTS: Post[] = [
     workspaceId: 'ws_summit',
     authorId: 'usr_yuvraj',
     authorName: 'Yuvraj',
-    authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    authorAvatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     masterCaption: 'Summit Series 2027 R&D Sneak Peek. Feedback loop closed.',
     mediaUrls: [],
     thumbnailUrl: undefined,
-    targetChannels: [
-      { channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' },
-    ],
+    targetChannels: [{ channelId: 'chan_ig_1', platform: 'instagram', handle: '@summitgear' }],
     status: 'cancelled',
     retryCount: 0,
     commentsCount: 0,

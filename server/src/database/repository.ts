@@ -1,5 +1,9 @@
 import { WorkspaceRole, MemberAccessStatus, MemberPermissions } from '../types/auth.js';
-import { SocialPlatform, PlatformAccountType, SocialAccountStatus } from '../integrations/core/providerInterface.js';
+import {
+  SocialPlatform,
+  PlatformAccountType,
+  SocialAccountStatus,
+} from '../integrations/core/providerInterface.js';
 
 export interface WorkspaceRecord {
   id: string;
@@ -105,7 +109,17 @@ export interface PostRecord {
   authorId: string;
   title: string;
   content: string;
-  status: 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'PARTIALLY_PUBLISHED' | 'FAILED' | 'CANCELLED';
+  status:
+    | 'DRAFT'
+    | 'PENDING_APPROVAL'
+    | 'APPROVED'
+    | 'REJECTED'
+    | 'SCHEDULED'
+    | 'PUBLISHING'
+    | 'PUBLISHED'
+    | 'PARTIALLY_PUBLISHED'
+    | 'FAILED'
+    | 'CANCELLED';
   scheduledAt?: string;
   publishedAt?: string;
   targetPlatforms: string[];
@@ -151,9 +165,21 @@ export interface MediaAssetRecord {
   fileName: string;
   mimeType: string;
   fileSizeBytes: number;
-  mediaType: 'image' | 'video' | 'document';
+  mediaType: 'image' | 'video' | 'audio' | 'document';
   uploaderId: string;
   createdAt: string;
+}
+
+export interface CreativeProjectRecord {
+  id: string;
+  workspaceId: string;
+  authorId: string;
+  title: string;
+  mode: 'clipper' | 'voice' | 'motion';
+  projectState: Record<string, unknown>;
+  lastExportMediaId?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CommentRecord {
@@ -391,7 +417,8 @@ class InMemoryDatabase {
       workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
       authorId: '11111111-1111-1111-1111-111111111111',
       title: 'Q4 Product Launch Announcement',
-      content: 'Introducing Rexora v2.0: The sovereign social command deck built for high-tempo agencies.',
+      content:
+        'Introducing Rexora v2.0: The sovereign social command deck built for high-tempo agencies.',
       status: 'PUBLISHED',
       scheduledAt: new Date(Date.now() - 2 * 86400000).toISOString(),
       publishedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
@@ -420,7 +447,8 @@ class InMemoryDatabase {
       workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
       authorId: '33333333-3333-3333-3333-333333333333',
       title: 'Holiday Campaign Teaser Reel',
-      content: 'Behind the scenes at Lumina Studio. Production is in full swing for the Winter Drop.',
+      content:
+        'Behind the scenes at Lumina Studio. Production is in full swing for the Winter Drop.',
       status: 'PENDING_APPROVAL',
       targetPlatforms: ['instagram', 'facebook'],
       mediaIds: [],
@@ -432,6 +460,7 @@ class InMemoryDatabase {
 
   public publishingJobs: PublishingJobRecord[] = [];
   public media: MediaAssetRecord[] = [];
+  public creativeProjects: CreativeProjectRecord[] = [];
   public comments: CommentRecord[] = [];
   public chatChannels: ChatChannelRecord[] = [
     {

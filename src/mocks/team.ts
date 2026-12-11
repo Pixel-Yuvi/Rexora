@@ -7,15 +7,43 @@ export const AUTOMATION_CAPABILITY_META: Array<{
   label: string;
   description: string;
 }> = [
-  { key: 'publish_posts', label: 'Publish Posts', description: 'Create, schedule, and dispatch posts' },
+  {
+    key: 'publish_posts',
+    label: 'Publish Posts',
+    description: 'Create, schedule, and dispatch posts',
+  },
   { key: 'use_ai_studio', label: 'AI Studio', description: 'Use AI caption & channel adaptation' },
-  { key: 'use_creative_studio', label: 'Motion Studio', description: 'Generate motion graphics & export to vault' },
-  { key: 'run_scheduler', label: 'Automation Queue', description: 'Trigger and manage scheduled cron dispatches' },
-  { key: 'manage_channels', label: 'Social Channels', description: 'Connect, refresh, or disconnect OAuth accounts' },
-  { key: 'approve_content', label: 'Content Approvals', description: 'Approve or reject team drafts' },
+  {
+    key: 'use_creative_studio',
+    label: 'Motion Studio',
+    description: 'Generate motion graphics & export to vault',
+  },
+  {
+    key: 'run_scheduler',
+    label: 'Automation Queue',
+    description: 'Trigger and manage scheduled cron dispatches',
+  },
+  {
+    key: 'manage_channels',
+    label: 'Social Channels',
+    description: 'Connect, refresh, or disconnect OAuth accounts',
+  },
+  {
+    key: 'approve_content',
+    label: 'Content Approvals',
+    description: 'Approve or reject team drafts',
+  },
   { key: 'manage_media', label: 'Media Vault', description: 'Upload and remove studio assets' },
-  { key: 'view_analytics', label: 'Analytics & Reports', description: 'Inspect metrics and export reports' },
-  { key: 'admin_control', label: 'Admin Panel', description: 'Approve members and manage company gate' },
+  {
+    key: 'view_analytics',
+    label: 'Analytics & Reports',
+    description: 'Inspect metrics and export reports',
+  },
+  {
+    key: 'admin_control',
+    label: 'Admin Panel',
+    description: 'Approve members and manage company gate',
+  },
 ];
 
 export const DEFAULT_CAPABILITIES_BY_ROLE: Record<TeamRole, MemberPermissions> = {
@@ -108,7 +136,8 @@ export const INITIAL_ACCESS_REQUESTS: AccessRequestItem[] = [
     userId: 'usr_req_ananya',
     email: 'utkarsh.ops@gmail.com',
     fullName: 'Utkarsh',
-    avatarUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&auto=format&fit=crop&q=80',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&auto=format&fit=crop&q=80',
     provider: 'google',
     requestedRole: 'editor',
     status: 'pending',
@@ -119,7 +148,8 @@ export const INITIAL_ACCESS_REQUESTS: AccessRequestItem[] = [
     userId: 'usr_req_rohan',
     email: 'kshitij.studio@gmail.com',
     fullName: 'Kshitij',
-    avatarUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120&auto=format&fit=crop&q=80',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120&auto=format&fit=crop&q=80',
     provider: 'github',
     requestedRole: 'editor',
     status: 'pending',
@@ -134,7 +164,8 @@ export const INITIAL_TEAM: TeamMember[] = [
     name: 'Yuvraj',
     email: 'yuvraj@rexora.io',
     role: 'owner',
-    avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=180&auto=format&fit=crop&q=80',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=180&auto=format&fit=crop&q=80',
     twoFactorEnabled: true,
     status: 'active',
     lastActiveAt: 'Just now',
@@ -146,7 +177,8 @@ export const INITIAL_TEAM: TeamMember[] = [
     name: 'Utkarsh',
     email: 'utkarsh@rexora.io',
     role: 'admin',
-    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=180&auto=format&fit=crop&q=80',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=180&auto=format&fit=crop&q=80',
     twoFactorEnabled: true,
     status: 'active',
     lastActiveAt: '12 mins ago',
@@ -158,7 +190,8 @@ export const INITIAL_TEAM: TeamMember[] = [
     name: 'Kshitij',
     email: 'kshitij@rexora.io',
     role: 'editor',
-    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=180&auto=format&fit=crop&q=80',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=180&auto=format&fit=crop&q=80',
     twoFactorEnabled: true,
     status: 'active',
     lastActiveAt: '1 hour ago',
@@ -170,7 +203,8 @@ export const INITIAL_TEAM: TeamMember[] = [
     name: 'Adhyayan',
     email: 'adhyayan@rexora.io',
     role: 'analyst',
-    avatarUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=180&auto=format&fit=crop&q=80',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=180&auto=format&fit=crop&q=80',
     twoFactorEnabled: true,
     status: 'active',
     lastActiveAt: '3 hours ago',

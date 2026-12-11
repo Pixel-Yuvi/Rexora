@@ -24,7 +24,13 @@ export class OAuthManager {
       ? Buffer.from(process.env.OAUTH_STATE_SECRET, 'utf8')
       : Buffer.from(env.TOKEN_ENCRYPTION_KEY, 'utf8');
     this.secret = Buffer.from(
-      crypto.hkdfSync('sha256', baseMaterial, Buffer.alloc(0), Buffer.from('rexora-oauth-state-v1'), 32)
+      crypto.hkdfSync(
+        'sha256',
+        baseMaterial,
+        Buffer.alloc(0),
+        Buffer.from('rexora-oauth-state-v1'),
+        32,
+      ),
     );
   }
 
@@ -38,7 +44,7 @@ export class OAuthManager {
     redirectUri: string,
     codeVerifierOrTtl?: string | number,
     ttlMs = 15 * 60 * 1000,
-    intent?: 'login' | 'authorize'
+    intent?: 'login' | 'authorize',
   ): string {
     let codeVerifier: string | undefined;
     let actualTtlMs = ttlMs;
@@ -62,7 +68,10 @@ export class OAuthManager {
 
     const payloadStr = JSON.stringify(payload);
     const payloadB64 = Buffer.from(payloadStr).toString('base64url');
-    const signature = crypto.createHmac('sha256', this.secret).update(payloadB64).digest('base64url');
+    const signature = crypto
+      .createHmac('sha256', this.secret)
+      .update(payloadB64)
+      .digest('base64url');
 
     return `${payloadB64}.${signature}`;
   }
@@ -83,7 +92,10 @@ export class OAuthManager {
     }
 
     const [payloadB64, signature] = parts;
-    const expectedSignature = crypto.createHmac('sha256', this.secret).update(payloadB64).digest('base64url');
+    const expectedSignature = crypto
+      .createHmac('sha256', this.secret)
+      .update(payloadB64)
+      .digest('base64url');
 
     // Timing-safe comparison to prevent timing attacks
     const sigBuf = Buffer.from(signature);
@@ -112,7 +124,9 @@ export class OAuthManager {
 
     if (Date.now() > payload.expiresAt) {
       const errorPlatform: SocialPlatform =
-        payload.platform === 'youtube' || payload.platform === 'instagram' || payload.platform === 'facebook'
+        payload.platform === 'youtube' ||
+        payload.platform === 'instagram' ||
+        payload.platform === 'facebook'
           ? payload.platform
           : 'youtube';
       throw new SocialIntegrationError({

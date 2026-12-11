@@ -13,7 +13,7 @@ export class TokenManager {
     const hexKey = env.TOKEN_ENCRYPTION_KEY.trim();
     if (!/^[0-9a-fA-F]{64}$/.test(hexKey)) {
       throw new Error(
-        'SECURITY VIOLATION: TOKEN_ENCRYPTION_KEY must be exactly 64 hexadecimal characters (32 bytes for AES-256-GCM).'
+        'SECURITY VIOLATION: TOKEN_ENCRYPTION_KEY must be exactly 64 hexadecimal characters (32 bytes for AES-256-GCM).',
       );
     }
     this.encryptionKey = Buffer.from(hexKey, 'hex');
@@ -109,10 +109,16 @@ export class TokenManager {
               : params.tokenExpiresAt;
           const { error: accErr } = await client
             .from('social_accounts')
-            .update({ token_expires_at: expiresIso, status: 'active', updated_at: new Date().toISOString() })
+            .update({
+              token_expires_at: expiresIso,
+              status: 'active',
+              updated_at: new Date().toISOString(),
+            })
             .eq('id', params.accountId);
           if (accErr) {
-            logger.warn('Failed to sync social_accounts.token_expires_at during token save', { accErr });
+            logger.warn('Failed to sync social_accounts.token_expires_at during token save', {
+              accErr,
+            });
           }
         }
         return;
@@ -120,10 +126,15 @@ export class TokenManager {
         if (isPersistentStoreRequired()) {
           throw err;
         }
-        logger.warn('Falling back to in-memory encrypted token storage in non-production test/dev', { err });
+        logger.warn(
+          'Falling back to in-memory encrypted token storage in non-production test/dev',
+          { err },
+        );
       }
     } else if (isPersistentStoreRequired()) {
-      throw new Error('SUPABASE_UNCONFIGURED: Cannot persist encrypted OAuth tokens without Supabase.');
+      throw new Error(
+        'SUPABASE_UNCONFIGURED: Cannot persist encrypted OAuth tokens without Supabase.',
+      );
     }
 
     // In-Memory store fallback
@@ -148,7 +159,7 @@ export class TokenManager {
    * Fetches and decrypts credentials for an account.
    */
   public async getDecryptedTokens(
-    accountId: string
+    accountId: string,
   ): Promise<{ accessToken: string; refreshToken?: string; scopes: string[] }> {
     let encryptedRecord: (typeof db.encryptedTokens)[number] | undefined;
     if (isSupabaseConfigured()) {
@@ -222,7 +233,10 @@ export class TokenManager {
   public async deleteTokens(accountId: string): Promise<void> {
     if (isSupabaseConfigured()) {
       const client = getSupabaseAdmin();
-      const { error } = await client.from('encrypted_social_tokens').delete().eq('account_id', accountId);
+      const { error } = await client
+        .from('encrypted_social_tokens')
+        .delete()
+        .eq('account_id', accountId);
       if (error && isPersistentStoreRequired()) {
         throw new Error(`Failed to delete OAuth tokens from Supabase: ${error.message}`);
       }

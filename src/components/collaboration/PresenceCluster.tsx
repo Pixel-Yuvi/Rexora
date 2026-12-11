@@ -24,7 +24,10 @@ export const PresenceCluster: React.FC<PresenceClusterProps> = ({
   const overflowCount = Math.max(0, activeUsers.length - maxDisplay);
 
   return (
-    <div className={`flex items-center space-x-1.5 shrink-0 whitespace-nowrap ${className}`} aria-label="Active teammates currently present">
+    <div
+      className={`flex items-center space-x-1.5 shrink-0 whitespace-nowrap ${className}`}
+      aria-label="Active teammates currently present"
+    >
       <div className="flex -space-x-2 overflow-hidden items-center shrink-0">
         {displayUsers.map((user) => (
           <div

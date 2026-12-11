@@ -59,16 +59,20 @@ export function useWorkspaceChat() {
         setError(err instanceof Error ? err.message : 'Failed to load channel messages');
       }
     },
-    [isAuthenticated, currentWorkspace?.id]
+    [isAuthenticated, currentWorkspace?.id],
   );
 
   const createChannel = useCallback(
     async (name: string, topic?: string, isPrivate = false): Promise<ChatChannel> => {
-      const created = await httpChatService.createChannel(currentWorkspace.id, { name, topic, isPrivate });
+      const created = await httpChatService.createChannel(currentWorkspace.id, {
+        name,
+        topic,
+        isPrivate,
+      });
       setLiveChannels((prev) => [...prev, created]);
       return created;
     },
-    [currentWorkspace?.id]
+    [currentWorkspace?.id],
   );
 
   const sendMessage = useCallback(
@@ -88,7 +92,7 @@ export function useWorkspaceChat() {
         [channelId]: [...(prev[channelId] || []), enriched],
       }));
     },
-    [isAuthenticated, demo, currentWorkspace?.id, user?.fullName, user?.avatarUrl]
+    [isAuthenticated, demo, currentWorkspace?.id, user?.fullName, user?.avatarUrl],
   );
 
   const toggleReaction = useCallback(
@@ -97,7 +101,7 @@ export function useWorkspaceChat() {
         demo.toggleReaction(channelId, messageId, emoji);
       }
     },
-    [isAuthenticated, demo]
+    [isAuthenticated, demo],
   );
 
   return {

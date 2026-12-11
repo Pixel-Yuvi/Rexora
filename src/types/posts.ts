@@ -26,11 +26,16 @@ export interface Post {
   authorName: string;
   authorAvatar?: string;
   masterCaption: string;
-  platformOverrides?: Partial<Record<SocialPlatform, {
-    customCaption?: string;
-    title?: string;
-    firstComment?: string;
-  }>>;
+  platformOverrides?: Partial<
+    Record<
+      SocialPlatform,
+      {
+        customCaption?: string;
+        title?: string;
+        firstComment?: string;
+      }
+    >
+  >;
   mediaUrls: string[];
   thumbnailUrl?: string;
   targetChannels: Array<{

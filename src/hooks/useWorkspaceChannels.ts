@@ -56,7 +56,7 @@ export function useWorkspaceChannels() {
       await httpChannelService.syncChannel(channelId, currentWorkspace.id);
       await refreshChannels();
     },
-    [isAuthenticated, demo, currentWorkspace?.id, refreshChannels]
+    [isAuthenticated, demo, currentWorkspace?.id, refreshChannels],
   );
 
   const disconnectChannel = useCallback(
@@ -68,7 +68,7 @@ export function useWorkspaceChannels() {
       await httpChannelService.disconnect(channelId, currentWorkspace.id);
       setLiveChannels((prev) => prev.filter((c) => c.id !== channelId));
     },
-    [isAuthenticated, demo, currentWorkspace?.id]
+    [isAuthenticated, demo, currentWorkspace?.id],
   );
 
   const initiateOAuthConnect = useCallback(
@@ -79,7 +79,7 @@ export function useWorkspaceChannels() {
           : 'http://localhost:3000/auth/social-callback';
       return httpChannelService.initiateConnect(platform, redirectUri, currentWorkspace.id);
     },
-    [currentWorkspace?.id]
+    [currentWorkspace?.id],
   );
 
   return {

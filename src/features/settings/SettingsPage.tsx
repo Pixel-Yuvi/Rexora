@@ -67,7 +67,11 @@ const INITIAL_BLOCKS: CampaignBlock[] = [
 
 export const SettingsPage: React.FC = () => {
   const { authMode, user, membership, isOwnerOrAdmin } = useAuth();
-  const { currentWorkspace, updateWorkspaceSettings: updateLiveWorkspaceSettings, refreshWorkspaces } = useWorkspace();
+  const {
+    currentWorkspace,
+    updateWorkspaceSettings: updateLiveWorkspaceSettings,
+    refreshWorkspaces,
+  } = useWorkspace();
   const {
     theme,
     setTheme,
@@ -79,7 +83,13 @@ export const SettingsPage: React.FC = () => {
     setGradientAnimated,
   } = useTheme();
   const { getProfile } = useProfileCustomization();
-  const { posts: demoPosts, channels: demoChannels, media: demoMedia, updateWorkspaceSettings: updateDemoWorkspaceSettings, resetDemoData } = useDemoStore();
+  const {
+    posts: demoPosts,
+    channels: demoChannels,
+    media: demoMedia,
+    updateWorkspaceSettings: updateDemoWorkspaceSettings,
+    resetDemoData,
+  } = useDemoStore();
   const { posts: workspacePosts } = useWorkspacePosts();
   const { media: workspaceMedia } = useWorkspaceMedia();
   const { addToast } = useToast();
@@ -92,9 +102,17 @@ export const SettingsPage: React.FC = () => {
   >('general');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const featuredProfileId = isAuthenticated ? user?.id || 'usr_current' : 'usr_yuvraj';
-  const featuredName = isAuthenticated ? user?.fullName || user?.email || 'Workspace Member' : 'Yuvraj';
-  const featuredRoleLabel = isAuthenticated ? (membership?.role || 'viewer').toUpperCase() : 'OWNER';
-  const myProfile = getProfile(featuredProfileId, featuredName, isAuthenticated ? user?.avatarUrl : undefined);
+  const featuredName = isAuthenticated
+    ? user?.fullName || user?.email || 'Workspace Member'
+    : 'Yuvraj';
+  const featuredRoleLabel = isAuthenticated
+    ? (membership?.role || 'viewer').toUpperCase()
+    : 'OWNER';
+  const myProfile = getProfile(
+    featuredProfileId,
+    featuredName,
+    isAuthenticated ? user?.avatarUrl : undefined,
+  );
 
   const [workspaceName, setWorkspaceName] = useState(currentWorkspace.name);
   const [workspaceSlug, setWorkspaceSlug] = useState(currentWorkspace.slug);
@@ -115,7 +133,12 @@ export const SettingsPage: React.FC = () => {
     setWorkspaceName(currentWorkspace.name);
     setWorkspaceSlug(currentWorkspace.slug);
     setTimezone(currentWorkspace.timezone || 'Asia/Kolkata');
-  }, [currentWorkspace.id, currentWorkspace.name, currentWorkspace.slug, currentWorkspace.timezone]);
+  }, [
+    currentWorkspace.id,
+    currentWorkspace.name,
+    currentWorkspace.slug,
+    currentWorkspace.timezone,
+  ]);
 
   useEffect(() => {
     if (isAuthenticated && activeTab === 'danger') {
@@ -254,7 +277,9 @@ export const SettingsPage: React.FC = () => {
     {
       code: 'local_webcodecs_renders',
       label: 'Local WebCodecs MP4 Clip Renders',
-      used: activeMedia.filter((m) => m.tags?.includes('webcodecs-local') || m.tags?.includes('ffmpeg-local')).length,
+      used: activeMedia.filter(
+        (m) => m.tags?.includes('webcodecs-local') || m.tags?.includes('ffmpeg-local'),
+      ).length,
       quota: 'Unlimited ($0.00 / render)',
       status: 'On-Device',
     },
@@ -284,17 +309,26 @@ export const SettingsPage: React.FC = () => {
   return (
     <div ref={pageRef} className="space-y-6">
       {/* Top Banner */}
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Workspace Governance &amp; Settings
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
-            Configure {currentWorkspace.name} ({currentWorkspace.slug}) policies, usage metering, and mobile schema
+            Configure {currentWorkspace.name} ({currentWorkspace.slug}) policies, usage metering,
+            and mobile schema
           </p>
         </div>
 
-        <Button size="sm" onClick={handleSaveGeneral} disabled={isSaving || !canEditSettings} className="gap-1.5 shadow-sm">
+        <Button
+          size="sm"
+          onClick={handleSaveGeneral}
+          disabled={isSaving || !canEditSettings}
+          className="gap-1.5 shadow-sm"
+        >
           <CheckCircle2 className="w-3.5 h-3.5" />
           <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
         </Button>
@@ -336,7 +370,9 @@ export const SettingsPage: React.FC = () => {
             </CardHeader>
             <CardContent className="pt-4 space-y-4">
               <div>
-                <label className="text-xs font-medium text-muted block mb-1">Workspace Display Name</label>
+                <label className="text-xs font-medium text-muted block mb-1">
+                  Workspace Display Name
+                </label>
                 <Input
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
@@ -345,9 +381,13 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted block mb-1">URL Workspace Slug</label>
+                <label className="text-xs font-medium text-muted block mb-1">
+                  URL Workspace Slug
+                </label>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-mono text-muted whitespace-nowrap shrink-0">rexora-app.netlify.app/app/</span>
+                  <span className="text-xs font-mono text-muted whitespace-nowrap shrink-0">
+                    rexora-app.netlify.app/app/
+                  </span>
                   <Input
                     value={workspaceSlug}
                     onChange={(e) => setWorkspaceSlug(e.target.value)}
@@ -395,7 +435,8 @@ export const SettingsPage: React.FC = () => {
                 <span>AMOLED Surface &amp; Green / Red Gradient Theme Engine</span>
               </CardTitle>
               <CardDescription>
-                Customize true-black AMOLED contrast, green-to-red aura effects, and motion intensity
+                Customize true-black AMOLED contrast, green-to-red aura effects, and motion
+                intensity
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-4 space-y-5 text-xs">
@@ -426,7 +467,9 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-muted font-medium block mb-2">Theme Gradient Aura Effect</label>
+                <label className="text-muted font-medium block mb-2">
+                  Theme Gradient Aura Effect
+                </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {[
                     {
@@ -464,7 +507,10 @@ export const SettingsPage: React.FC = () => {
                           : 'border-border bg-surface-elevated hover:border-primary/40'
                       }`}
                     >
-                      <div className="h-2 w-full rounded-full mb-2" style={{ backgroundImage: g.swatch }} />
+                      <div
+                        className="h-2 w-full rounded-full mb-2"
+                        style={{ backgroundImage: g.swatch }}
+                      />
                       <div className="font-semibold text-foreground">{g.label}</div>
                       <div className="text-[10px] text-muted mt-0.5">{g.sub}</div>
                     </button>
@@ -474,7 +520,9 @@ export const SettingsPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border">
                 <div>
-                  <label className="text-muted font-medium block mb-1.5">Gradient Effect Intensity</label>
+                  <label className="text-muted font-medium block mb-1.5">
+                    Gradient Effect Intensity
+                  </label>
                   <div className="grid grid-cols-2 gap-2">
                     {(['subtle', 'vivid'] as const).map((lvl) => (
                       <button
@@ -494,7 +542,9 @@ export const SettingsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-muted font-medium block mb-1.5">Animated Effects &amp; Frames</label>
+                  <label className="text-muted font-medium block mb-1.5">
+                    Animated Effects &amp; Frames
+                  </label>
                   <button
                     type="button"
                     onClick={() => setGradientAnimated(!gradientAnimated)}
@@ -528,7 +578,9 @@ export const SettingsPage: React.FC = () => {
           <Card className="border-border bg-surface">
             <CardHeader className="pb-3 border-b border-border/60">
               <CardTitle className="text-sm font-semibold">Workspace Brand Mark</CardTitle>
-              <CardDescription>Logo shown in navigation, login portal, and exported reports</CardDescription>
+              <CardDescription>
+                Logo shown in navigation, login portal, and exported reports
+              </CardDescription>
             </CardHeader>
             <CardContent className="pt-4 space-y-4">
               <div className="flex items-center gap-4">
@@ -541,7 +593,9 @@ export const SettingsPage: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-foreground">Rexora Studio Vector</h4>
-                  <p className="text-xs text-muted">SVG emblem configured with Obsidian Slate &amp; Sage palette</p>
+                  <p className="text-xs text-muted">
+                    SVG emblem configured with Obsidian Slate &amp; Sage palette
+                  </p>
                   <Button
                     size="sm"
                     variant="outline"
@@ -563,8 +617,12 @@ export const SettingsPage: React.FC = () => {
 
           <Card className="border-border bg-surface">
             <CardHeader className="pb-3 border-b border-border/60">
-              <CardTitle className="text-sm font-semibold">Brand Voice &amp; AI Copywriting Tone</CardTitle>
-              <CardDescription>Shared voice profile used by Content Studio and publishing guardrails</CardDescription>
+              <CardTitle className="text-sm font-semibold">
+                Brand Voice &amp; AI Copywriting Tone
+              </CardTitle>
+              <CardDescription>
+                Shared voice profile used by Content Studio and publishing guardrails
+              </CardDescription>
             </CardHeader>
             <CardContent className="pt-4 space-y-2">
               <textarea
@@ -590,7 +648,9 @@ export const SettingsPage: React.FC = () => {
           <Card className="border-border bg-surface">
             <CardHeader className="pb-3 border-b border-border/60">
               <CardTitle className="text-sm font-semibold">Editorial Sign-Off Safeguards</CardTitle>
-              <CardDescription>Rules preventing unauthorized dispatches to connected channels</CardDescription>
+              <CardDescription>
+                Rules preventing unauthorized dispatches to connected channels
+              </CardDescription>
             </CardHeader>
             <CardContent className="pt-0 divide-y divide-border/70">
               <div className="flex items-start justify-between gap-4 py-4">
@@ -600,7 +660,8 @@ export const SettingsPage: React.FC = () => {
                     <span>Enforce Multi-Person Approval Policy</span>
                   </span>
                   <p className="text-xs text-muted leading-relaxed">
-                    Require at least one Owner or Admin review before posts dispatch to connected channels.
+                    Require at least one Owner or Admin review before posts dispatch to connected
+                    channels.
                   </p>
                 </div>
                 <input
@@ -652,7 +713,8 @@ export const SettingsPage: React.FC = () => {
                   </div>
                   <div className="text-right shrink-0 space-y-0.5">
                     <div className="text-sm font-heading font-bold tabular-nums text-foreground">
-                      {metric.used} <span className="text-xs font-normal text-muted">/ {metric.quota}</span>
+                      {metric.used}{' '}
+                      <span className="text-xs font-normal text-muted">/ {metric.quota}</span>
                     </div>
                     <div className="text-[11px] font-mono text-primary">{metric.status}</div>
                   </div>
@@ -694,7 +756,9 @@ export const SettingsPage: React.FC = () => {
                         value={blk.title}
                         onChange={(e) => {
                           const v = e.target.value;
-                          setBlocks((prev) => prev.map((b) => (b.id === blk.id ? { ...b, title: v } : b)));
+                          setBlocks((prev) =>
+                            prev.map((b) => (b.id === blk.id ? { ...b, title: v } : b)),
+                          );
                         }}
                         aria-label={`Title for block ${idx + 1}`}
                         className="bg-transparent text-xs font-semibold text-foreground focus:outline-none border-b border-transparent focus:border-primary"
@@ -784,7 +848,8 @@ export const SettingsPage: React.FC = () => {
             </CardHeader>
             <CardContent className="pt-4 space-y-4">
               <p className="text-xs text-muted leading-relaxed">
-                Purge local changes in browser storage and reload initial posts, team members, and 90-day fixtures cleanly.
+                Purge local changes in browser storage and reload initial posts, team members, and
+                90-day fixtures cleanly.
               </p>
 
               <Button
@@ -824,7 +889,8 @@ export const SettingsPage: React.FC = () => {
         }
       >
         <p className="text-xs text-muted leading-relaxed">
-          This will purge local changes in your browser storage and reload original posts, team members, and telemetry fixtures. Proceed?
+          This will purge local changes in your browser storage and reload original posts, team
+          members, and telemetry fixtures. Proceed?
         </p>
       </Modal>
 

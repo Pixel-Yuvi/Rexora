@@ -12,12 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
-import {
-  History,
-  Download,
-  Search,
-  Clock,
-} from 'lucide-react';
+import { History, Download, Search, Clock } from 'lucide-react';
 
 export const ActivityLogPage: React.FC = () => {
   const { activity: demoActivity } = useDemoStore();
@@ -41,7 +36,9 @@ export const ActivityLogPage: React.FC = () => {
       const rows = await httpActivityService.listActivity(currentWorkspace.id, 100);
       setLiveActivity(rows);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load workspace audit activity trail.');
+      setError(
+        err instanceof Error ? err.message : 'Unable to load workspace audit activity trail.',
+      );
     } finally {
       setIsLoading(false);
     }
@@ -90,7 +87,7 @@ export const ActivityLogPage: React.FC = () => {
           escapeCsvCell(a.description),
           escapeCsvCell(a.targetEntityId),
           escapeCsvCell(a.timestamp),
-        ].join(',')
+        ].join(','),
       )
       .join('\n');
 
@@ -150,7 +147,10 @@ export const ActivityLogPage: React.FC = () => {
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2">
+        <div
+          role="alert"
+          className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2"
+        >
           <span>{error}</span>
           <Button size="sm" variant="outline" onClick={loadActivity} className="text-xs">
             Retry
@@ -208,47 +208,51 @@ export const ActivityLogPage: React.FC = () => {
               No audit activity entries found matching your filters.
             </div>
           ) : (
-          <div className="divide-y divide-border">
-            {filtered.map((item) => (
-              <div
-                key={item.id}
-                className="p-4 flex items-start justify-between gap-4 hover:bg-surface-elevated/40 transition-colors"
-              >
-                <div className="flex items-start gap-3">
-                  {item.actorAvatar ? (
-                    <img
-                      src={item.actorAvatar}
-                      alt={item.actorName}
-                      className="w-8 h-8 rounded-full object-cover border border-border shrink-0 mt-0.5"
-                    />
-                  ) : (
-                    <div
-                      aria-hidden="true"
-                      className="w-8 h-8 rounded-full border border-border bg-surface-elevated text-foreground text-xs font-mono font-semibold flex items-center justify-center shrink-0 mt-0.5"
-                    >
-                      {(item.actorName || 'R').slice(0, 2).toUpperCase()}
-                    </div>
-                  )}
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-foreground">{item.actorName}</span>
-                      {getActionBadge(item.action)}
-                      <span className="text-[10px] font-mono text-muted uppercase">({item.category})</span>
-                    </div>
-                    <p className="text-xs text-muted leading-relaxed max-w-xl">{item.description}</p>
-                    <div className="text-[10px] font-mono text-muted/70">
-                      Entity: #{item.targetEntityId} • {item.targetEntityType}
+            <div className="divide-y divide-border">
+              {filtered.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-4 flex items-start justify-between gap-4 hover:bg-surface-elevated/40 transition-colors"
+                >
+                  <div className="flex items-start gap-3">
+                    {item.actorAvatar ? (
+                      <img
+                        src={item.actorAvatar}
+                        alt={item.actorName}
+                        className="w-8 h-8 rounded-full object-cover border border-border shrink-0 mt-0.5"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="w-8 h-8 rounded-full border border-border bg-surface-elevated text-foreground text-xs font-mono font-semibold flex items-center justify-center shrink-0 mt-0.5"
+                      >
+                        {(item.actorName || 'R').slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-foreground">{item.actorName}</span>
+                        {getActionBadge(item.action)}
+                        <span className="text-[10px] font-mono text-muted uppercase">
+                          ({item.category})
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted leading-relaxed max-w-xl">
+                        {item.description}
+                      </p>
+                      <div className="text-[10px] font-mono text-muted/70">
+                        Entity: #{item.targetEntityId} • {item.targetEntityType}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="text-right text-xs font-mono text-muted shrink-0 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-primary" />
-                  <span>{item.timestamp}</span>
+                  <div className="text-right text-xs font-mono text-muted shrink-0 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-primary" />
+                    <span>{item.timestamp}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
           )}
         </CardContent>
       </Card>

@@ -164,7 +164,11 @@ export const StudioAssistantPanel: React.FC<StudioAssistantPanelProps> = ({
                     onClick={() => handleCopy(msg.id, msg.content)}
                     className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
                   >
-                    {copiedId === msg.id ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                    {copiedId === msg.id ? (
+                      <Check className="w-3 h-3 text-success" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
                     <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
                   </button>
                   <button

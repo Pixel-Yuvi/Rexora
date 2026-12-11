@@ -22,7 +22,9 @@ test.describe('Phase A3 Security Headers Verification across SSR, Static & API R
     });
   }
 
-  test('Enforces DENY framing, nosniff, Referrer-Policy & HSTS on Express API health route', async ({ request }) => {
+  test('Enforces DENY framing, nosniff, Referrer-Policy & HSTS on Express API health route', async ({
+    request,
+  }) => {
     const response = await request.get('/api/health');
     expect(response.status()).toBe(200);
     const headers = response.headers();

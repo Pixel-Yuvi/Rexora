@@ -5,7 +5,11 @@ import { connectorRegistry } from '../integrations/core/connectorRegistry.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { oauthManager } from '../integrations/core/oauthManager.js';
 import { SocialPlatform } from '../integrations/core/providerInterface.js';
-import { NotFoundError, BadRequestError, ServiceUnavailableError } from '../utils/problemDetails.js';
+import {
+  NotFoundError,
+  BadRequestError,
+  ServiceUnavailableError,
+} from '../utils/problemDetails.js';
 import { logger } from '../utils/logger.js';
 
 function assertRedirectUriAllowed(redirectUri: string): void {
@@ -19,7 +23,9 @@ function assertRedirectUriAllowed(redirectUri: string): void {
     throw new BadRequestError('Invalid OAuth redirectUri format.');
   }
   if (!allowedOrigins.includes(parsed.origin)) {
-    throw new BadRequestError(`OAuth redirectUri origin '${parsed.origin}' is not in ALLOWED_ORIGINS.`);
+    throw new BadRequestError(
+      `OAuth redirectUri origin '${parsed.origin}' is not in ALLOWED_ORIGINS.`,
+    );
   }
 }
 
@@ -30,18 +36,18 @@ function assertProviderOAuthConfigured(platform: SocialPlatform): void {
   if (platform === 'youtube') {
     if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
       throw new ServiceUnavailableError(
-        'YouTube OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET environment variables on the backend.'
+        'YouTube OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET environment variables on the backend.',
       );
     }
     return;
   }
   const hasMeta = Boolean(
     (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID) &&
-    (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET)
+    (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET),
   );
   if (!hasMeta) {
     throw new ServiceUnavailableError(
-      `${platform} OAuth requires META_APP_ID/META_APP_SECRET (or FACEBOOK_APP_ID/FACEBOOK_APP_SECRET) configured on the backend.`
+      `${platform} OAuth requires META_APP_ID/META_APP_SECRET (or FACEBOOK_APP_ID/FACEBOOK_APP_SECRET) configured on the backend.`,
     );
   }
 }
@@ -60,9 +66,13 @@ export class SocialAccountService {
       params.workspaceId,
       params.platform,
       params.redirectUri,
-      codeVerifier
+      codeVerifier,
     );
-    const authorizationUrl = connector.getAuthorizationUrl(state, params.redirectUri, codeChallenge);
+    const authorizationUrl = connector.getAuthorizationUrl(
+      state,
+      params.redirectUri,
+      codeChallenge,
+    );
 
     return {
       authorizationUrl,
@@ -85,7 +95,7 @@ export class SocialAccountService {
     }
     if (params.expectedPlatform && params.expectedPlatform !== statePayload.platform) {
       throw new BadRequestError(
-        `OAuth callback platform '${params.expectedPlatform}' does not match signed state platform '${statePayload.platform}'.`
+        `OAuth callback platform '${params.expectedPlatform}' does not match signed state platform '${statePayload.platform}'.`,
       );
     }
     const platform: SocialPlatform = statePayload.platform;
@@ -100,14 +110,14 @@ export class SocialAccountService {
     const tokenResult = await connector.exchangeCode(
       params.code,
       statePayload.redirectUri,
-      statePayload.codeVerifier
+      statePayload.codeVerifier,
     );
 
     const repo = getSocialAccountRepository();
     const existing = await repo.findByPlatformAccount(
       statePayload.workspaceId,
       platform,
-      tokenResult.platformAccountId
+      tokenResult.platformAccountId,
     );
     const account = await repo.upsert({
       workspaceId: statePayload.workspaceId,
@@ -117,7 +127,9 @@ export class SocialAccountService {
       avatarUrl: tokenResult.avatarUrl,
       accountType: tokenResult.accountType,
       status: 'active',
-      tokenExpiresAt: tokenResult.tokenExpiresAt ? tokenResult.tokenExpiresAt.toISOString() : undefined,
+      tokenExpiresAt: tokenResult.tokenExpiresAt
+        ? tokenResult.tokenExpiresAt.toISOString()
+        : undefined,
       metadata: tokenResult.metadata || {},
     });
 
@@ -139,14 +151,17 @@ export class SocialAccountService {
     return account;
   }
 
-  public async listAccounts(workspaceId: string, accessToken?: string): Promise<SocialAccountRecord[]> {
+  public async listAccounts(
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<SocialAccountRecord[]> {
     return getSocialAccountRepository().listByWorkspace(workspaceId, accessToken);
   }
 
   public async getAccountById(
     workspaceId: string,
     accountId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<SocialAccountRecord> {
     const account = await getSocialAccountRepository().getById(accountId, workspaceId, accessToken);
     if (!account) {
@@ -155,7 +170,11 @@ export class SocialAccountService {
     return account;
   }
 
-  public async disconnectAccount(workspaceId: string, accountId: string, accessToken?: string): Promise<void> {
+  public async disconnectAccount(
+    workspaceId: string,
+    accountId: string,
+    accessToken?: string,
+  ): Promise<void> {
     const deleted = await getSocialAccountRepository().delete(accountId, workspaceId, accessToken);
     if (!deleted) {
       throw new NotFoundError(`Social account ${accountId} not found.`);
@@ -168,7 +187,7 @@ export class SocialAccountService {
   public async refreshAccountToken(
     accountId: string,
     workspaceId?: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<void> {
     const repo = getSocialAccountRepository();
     const account = workspaceId
@@ -176,7 +195,9 @@ export class SocialAccountService {
       : await repo.getByIdForWorker(accountId);
     if (!account) {
       throw new NotFoundError(
-        workspaceId ? `Social account ${accountId} not found in workspace.` : `Account not found: ${accountId}`
+        workspaceId
+          ? `Social account ${accountId} not found in workspace.`
+          : `Account not found: ${accountId}`,
       );
     }
 
@@ -188,7 +209,9 @@ export class SocialAccountService {
     const refreshTask = (async () => {
       const { refreshToken, scopes } = await tokenManager.getDecryptedTokens(accountId);
       if (!refreshToken) {
-        throw new BadRequestError(`No refresh token available for account ${accountId}. Please reconnect.`);
+        throw new BadRequestError(
+          `No refresh token available for account ${accountId}. Please reconnect.`,
+        );
       }
 
       const connector = connectorRegistry.get(account.platform);
@@ -202,7 +225,9 @@ export class SocialAccountService {
         tokenExpiresAt: refreshed.tokenExpiresAt,
       });
 
-      const expiryIso = refreshed.tokenExpiresAt ? refreshed.tokenExpiresAt.toISOString() : account.tokenExpiresAt;
+      const expiryIso = refreshed.tokenExpiresAt
+        ? refreshed.tokenExpiresAt.toISOString()
+        : account.tokenExpiresAt;
       await repo.updateStatusAndExpiry(accountId, 'active', expiryIso);
     })().finally(() => {
       this.refreshLocks.delete(accountId);

@@ -5,6 +5,7 @@
 The database layer runs on PostgreSQL 15+ via Supabase, enforcing strict multi-tenant isolation, enterprise data integrity, and Row Level Security (RLS) across all 21 public tables.
 
 ### Tables (21 Total)
+
 1. `public.profiles` - User accounts mirroring Supabase Auth (`auth.users`).
 2. `public.workspaces` - Primary multi-tenant boundary.
 3. `public.workspace_settings` - Workspace configuration, timezones, and notification preferences.
@@ -28,6 +29,7 @@ The database layer runs on PostgreSQL 15+ via Supabase, enforcing strict multi-t
 21. `public.activity_logs` - Sovereign audit trail.
 
 ### Security Definer Functions & RLS
+
 - All 21 tables have `ENABLE ROW LEVEL SECURITY`.
 - `is_workspace_member(UUID)` and `has_workspace_role(UUID, TEXT[])` are defined with `SECURITY DEFINER` and `SET search_path = ''`.
 - Queries utilize `(SELECT auth.uid())` subquery wrapping for cached execution plan optimization.

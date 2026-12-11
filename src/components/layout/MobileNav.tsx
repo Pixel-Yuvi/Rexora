@@ -54,11 +54,7 @@ export const MobileNav: React.FC = () => {
       {/* Mobile Drawer Overlay */}
       {menuOpen && (
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm md:hidden animate-in fade-in-0">
-          <div
-            className="fixed inset-0"
-            onClick={() => setMenuOpen(false)}
-            aria-hidden="true"
-          />
+          <div className="fixed inset-0" onClick={() => setMenuOpen(false)} aria-hidden="true" />
           <div className="fixed bottom-16 left-0 right-0 max-h-[70vh] overflow-y-auto bg-surface-elevated border-t border-border p-4 rounded-t-2xl shadow-2xl z-10 space-y-2">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-muted">
@@ -85,7 +81,7 @@ export const MobileNav: React.FC = () => {
                       'flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium transition-colors',
                       isActive
                         ? 'border-primary/50 bg-primary/10 text-primary'
-                        : 'border-border bg-surface text-foreground hover:bg-surface-active'
+                        : 'border-border bg-surface text-foreground hover:bg-surface-active',
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -126,7 +122,7 @@ export const MobileNav: React.FC = () => {
               href={item.href}
               className={cn(
                 'flex flex-col items-center justify-center gap-1 py-1 px-3 text-[10px] font-medium transition-colors',
-                isActive ? 'text-primary' : 'text-muted hover:text-foreground'
+                isActive ? 'text-primary' : 'text-muted hover:text-foreground',
               )}
             >
               <Icon className="h-4 w-4" />
@@ -139,7 +135,7 @@ export const MobileNav: React.FC = () => {
           onClick={() => setMenuOpen(!menuOpen)}
           className={cn(
             'flex flex-col items-center justify-center gap-1 py-1 px-3 text-[10px] font-medium transition-colors',
-            menuOpen ? 'text-primary' : 'text-muted hover:text-foreground'
+            menuOpen ? 'text-primary' : 'text-muted hover:text-foreground',
           )}
           aria-label="More navigation"
         >

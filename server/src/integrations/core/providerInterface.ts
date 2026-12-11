@@ -149,9 +149,21 @@ export interface AnalyticsQueryOptions {
 export interface ISocialConnector {
   readonly platform: SocialPlatform;
   getAuthorizationUrl(state: string, redirectUri: string, codeChallenge?: string): string;
-  exchangeCode(code: string, redirectUri: string, codeVerifier?: string): Promise<TokenExchangeResult>;
-  refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }>;
-  publishPost(account: { platformAccountId: string; accessToken: string }, payload: PublishPostPayload): Promise<PublishResult>;
-  getAnalytics(account: { platformAccountId: string; accessToken: string }, options: AnalyticsQueryOptions): Promise<NormalizedMetrics>;
+  exchangeCode(
+    code: string,
+    redirectUri: string,
+    codeVerifier?: string,
+  ): Promise<TokenExchangeResult>;
+  refreshToken(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }>;
+  publishPost(
+    account: { platformAccountId: string; accessToken: string },
+    payload: PublishPostPayload,
+  ): Promise<PublishResult>;
+  getAnalytics(
+    account: { platformAccountId: string; accessToken: string },
+    options: AnalyticsQueryOptions,
+  ): Promise<NormalizedMetrics>;
   validatePayload(payload: PublishPostPayload): { valid: boolean; errors: string[] };
 }

@@ -15,7 +15,8 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif_01',
     category: 'approvals',
     title: 'New Post Awaiting Approval',
-    message: 'Adhyayan submitted "Testing ultra-light ripstop windproof shell" for YouTube & Instagram.',
+    message:
+      'Adhyayan submitted "Testing ultra-light ripstop windproof shell" for YouTube & Instagram.',
     timestamp: '15 mins ago',
     isRead: false,
     actionUrl: '/app/summit-agency/approvals',
@@ -26,7 +27,8 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif_02',
     category: 'accounts',
     title: 'Facebook Page Token Expiring Soon',
-    message: 'OAuth token for SummitApparelPage will expire in 4 days. Re-authenticate to ensure scheduled posts publish.',
+    message:
+      'OAuth token for SummitApparelPage will expire in 4 days. Re-authenticate to ensure scheduled posts publish.',
     timestamp: '2 hours ago',
     isRead: false,
     actionUrl: '/app/summit-agency/accounts',
@@ -48,7 +50,8 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif_04',
     category: 'approvals',
     title: 'Kshitij Approved Post',
-    message: 'Post #post-8821 (Alpine Series Drops) was approved and moved into the automated publishing pipeline.',
+    message:
+      'Post #post-8821 (Alpine Series Drops) was approved and moved into the automated publishing pipeline.',
     timestamp: 'Yesterday at 4:10 PM',
     isRead: true,
     actionUrl: '/app/summit-agency/calendar',
@@ -59,7 +62,8 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif_05',
     category: 'publishing',
     title: 'Publish Dispatch Warning',
-    message: 'Livestream Q&A (#post-8830) failed to publish on Facebook due to expired OAuth permissions.',
+    message:
+      'Livestream Q&A (#post-8830) failed to publish on Facebook due to expired OAuth permissions.',
     timestamp: 'Nov 7, 2:01 PM',
     isRead: true,
     actionUrl: '/app/summit-agency/accounts',

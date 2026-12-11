@@ -11,6 +11,7 @@ import notificationRoutes from './notificationRoutes.js';
 import chatRoutes from './chatRoutes.js';
 import { aiRoutes } from './aiRoutes.js';
 import { mcpRoutes } from './mcpRoutes.js';
+import { creativeRoutes } from './creativeRoutes.js';
 
 export const v1Router = Router();
 
@@ -19,6 +20,7 @@ v1Router.use('/workspaces', workspaceRoutes);
 v1Router.use('/posts', postRoutes);
 v1Router.use('/analytics', analyticsRoutes);
 v1Router.use('/media', mediaRoutes);
+v1Router.use('/creative', creativeRoutes);
 v1Router.use('/invitations', invitationRoutes);
 v1Router.use('/ai', aiRoutes);
 v1Router.use('/mcp', mcpRoutes);

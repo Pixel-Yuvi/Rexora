@@ -60,12 +60,19 @@ export class MockSocialConnector implements ISocialConnector {
       platformAccountId: `mock_${this.platform}_acc_123`,
       accountName: `Mock ${this.platform.toUpperCase()} Account`,
       avatarUrl: `https://images.unsplash.com/mock-${this.platform}.png`,
-      accountType: this.platform === 'youtube' ? 'channel' : this.platform === 'instagram' ? 'creator' : 'page',
+      accountType:
+        this.platform === 'youtube'
+          ? 'channel'
+          : this.platform === 'instagram'
+            ? 'creator'
+            : 'page',
       metadata: { mock: true },
     };
   }
 
-  public async refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }> {
+  public async refreshToken(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date }> {
     if (this.options.simulateTokenExpired || refreshToken === 'revoked_token') {
       throw new SocialIntegrationError({
         message: 'Refresh token revoked by user',
@@ -92,7 +99,7 @@ export class MockSocialConnector implements ISocialConnector {
 
   public async publishPost(
     account: { platformAccountId: string; accessToken: string },
-    payload: PublishPostPayload
+    payload: PublishPostPayload,
   ): Promise<PublishResult> {
     if (this.options.latencyMs) {
       await new Promise((res) => setTimeout(res, this.options.latencyMs));
@@ -143,7 +150,7 @@ export class MockSocialConnector implements ISocialConnector {
 
   public async getAnalytics(
     _account: { platformAccountId: string; accessToken: string },
-    _options: AnalyticsQueryOptions
+    _options: AnalyticsQueryOptions,
   ): Promise<NormalizedMetrics> {
     return {
       views: 12500,

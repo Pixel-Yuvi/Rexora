@@ -25,7 +25,9 @@ test.describe('Rexora Upgraded Workflows & Visual Checks', () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test('Creative Studio canvas renders, scrubs, and hands off asset to Content Studio', async ({ page }) => {
+  test('Creative Studio canvas renders, scrubs, and hands off asset to Content Studio', async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
       sessionStorage.setItem('rexora_sandbox_active', '1');
     });
@@ -56,7 +58,9 @@ test.describe('Rexora Upgraded Workflows & Visual Checks', () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test('Calendar month stepper and views update dynamically with zero horizontal overflow', async ({ page }) => {
+  test('Calendar month stepper and views update dynamically with zero horizontal overflow', async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
       sessionStorage.setItem('rexora_sandbox_active', '1');
     });
@@ -73,11 +77,16 @@ test.describe('Rexora Upgraded Workflows & Visual Checks', () => {
     await page.waitForTimeout(200);
     await page.screenshot({ path: path.join(screenshotDir, '15-calendar-week.png') });
 
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
+    );
     expect(overflow).toBeFalsy();
   });
 
-  test('WebCodecs Auto-Clipper detects Best Moments, Auto-Font, Subtitle Chasing, Transitions & renders MP4 locally', async ({ page, isMobile }) => {
+  test('WebCodecs Auto-Clipper detects Best Moments, Auto-Font, Subtitle Chasing, Transitions & renders MP4 locally', async ({
+    page,
+    isMobile,
+  }) => {
     test.skip(Boolean(isMobile), 'Run full WebCodecs MP4 render once on Desktop Chrome');
     test.setTimeout(90000);
 

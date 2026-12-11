@@ -10,7 +10,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useToast } from '@/components/ui/toast';
 import { useAnimeStagger } from '@/lib/motion';
 import { useProfileCustomization } from '@/lib/profile-customization';
@@ -18,15 +25,7 @@ import { DiscordProfileCard, getAvatarFrameStyle } from '@/components/profile/Di
 import { ProfileCustomizerModal } from '@/components/profile/ProfileCustomizerModal';
 import { StatusIndicator } from '@/components/ui/status-indicator';
 import type { TeamMember, TeamRole } from '@/mocks';
-import {
-  UserPlus,
-  ShieldCheck,
-  ShieldAlert,
-  Trash2,
-  Copy,
-  Check,
-  Sparkles,
-} from 'lucide-react';
+import { UserPlus, ShieldCheck, ShieldAlert, Trash2, Copy, Check, Sparkles } from 'lucide-react';
 
 export const TeamPage: React.FC = () => {
   const { team: demoTeam, inviteTeamMember, updateMemberRole, removeMember } = useDemoStore();
@@ -78,18 +77,31 @@ export const TeamPage: React.FC = () => {
 
   const team = isAuthenticated ? liveTeam : demoTeam;
   const featuredProfileId = isAuthenticated ? user?.id || 'usr_current' : 'usr_yuvraj';
-  const featuredName = isAuthenticated ? user?.fullName || user?.email || 'Workspace Member' : 'Yuvraj';
-  const featuredRoleLabel = isAuthenticated ? (membership?.role || 'viewer').toUpperCase() : 'OWNER';
-  const myProfile = getProfile(featuredProfileId, featuredName, isAuthenticated ? user?.avatarUrl : undefined);
+  const featuredName = isAuthenticated
+    ? user?.fullName || user?.email || 'Workspace Member'
+    : 'Yuvraj';
+  const featuredRoleLabel = isAuthenticated
+    ? (membership?.role || 'viewer').toUpperCase()
+    : 'OWNER';
+  const myProfile = getProfile(
+    featuredProfileId,
+    featuredName,
+    isAuthenticated ? user?.avatarUrl : undefined,
+  );
 
   useAnimeStagger(pageRef, '[data-anime-stagger]', []);
 
   const handleInvite = async () => {
     if (!inviteEmail.trim()) {
-      addToast({ type: 'error', title: 'Email Required', message: 'Enter a valid corporate email address.' });
+      addToast({
+        type: 'error',
+        title: 'Email Required',
+        message: 'Enter a valid corporate email address.',
+      });
       return;
     }
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rexora-app.netlify.app';
+    const origin =
+      typeof window !== 'undefined' ? window.location.origin : 'https://rexora-app.netlify.app';
     if (!isAuthenticated) {
       const member = inviteTeamMember(inviteEmail, inviteRole, inviteName);
       const link = `${origin}/login?invite=inv_${member.id}&ws=${currentWorkspace.slug}`;
@@ -109,7 +121,8 @@ export const TeamPage: React.FC = () => {
         role: inviteRole,
       })) as unknown as { id?: string; token?: string; inviteUrl?: string };
       const inviteToken = created?.token || created?.id || 'pending';
-      const link = created?.inviteUrl || `${origin}/login?invite=${inviteToken}&ws=${currentWorkspace.slug}`;
+      const link =
+        created?.inviteUrl || `${origin}/login?invite=${inviteToken}&ws=${currentWorkspace.slug}`;
       setGeneratedLink(link);
       await loadTeam();
       addToast({
@@ -196,7 +209,10 @@ export const TeamPage: React.FC = () => {
   return (
     <div ref={pageRef} className="space-y-6">
       {/* Top Banner */}
-      <div data-anime-stagger className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             Team Members & Access Control (RBAC)
@@ -207,10 +223,14 @@ export const TeamPage: React.FC = () => {
         </div>
 
         {canManageTeam && (
-          <Button size="sm" onClick={() => {
-            setGeneratedLink(null);
-            setInviteModalOpen(true);
-          }} className="gap-1.5 shadow-sm">
+          <Button
+            size="sm"
+            onClick={() => {
+              setGeneratedLink(null);
+              setInviteModalOpen(true);
+            }}
+            className="gap-1.5 shadow-sm"
+          >
             <UserPlus className="h-3.5 w-3.5" />
             Invite Team Member
           </Button>
@@ -218,7 +238,10 @@ export const TeamPage: React.FC = () => {
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2">
+        <div
+          role="alert"
+          className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger flex items-center justify-between gap-2"
+        >
           <span>{error}</span>
           <Button size="sm" variant="outline" onClick={loadTeam} className="text-xs">
             Retry
@@ -244,7 +267,10 @@ export const TeamPage: React.FC = () => {
           { role: 'Analyst', desc: 'Read analytics, export reports, audit logs' },
           { role: 'Viewer', desc: 'Read-only access to calendar and drafts' },
         ].map((item) => (
-          <div key={item.role} className="p-3 rounded-xl border border-border bg-surface text-xs space-y-1">
+          <div
+            key={item.role}
+            className="p-3 rounded-xl border border-border bg-surface text-xs space-y-1"
+          >
             <span className="font-bold text-foreground font-mono">{item.role}</span>
             <p className="text-muted text-[11px] leading-tight">{item.desc}</p>
           </div>
@@ -272,11 +298,17 @@ export const TeamPage: React.FC = () => {
               {team.map((member) => {
                 const mp = getProfile(member.id, member.name, member.avatarUrl);
                 return (
-                  <TableRow key={member.id} className="hover:bg-surface-elevated/40 transition-colors">
+                  <TableRow
+                    key={member.id}
+                    className="hover:bg-surface-elevated/40 transition-colors"
+                  >
                     {/* Member Name & Email */}
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <div className="rounded-full shrink-0" style={getAvatarFrameStyle(mp.avatarEffect)}>
+                        <div
+                          className="rounded-full shrink-0"
+                          style={getAvatarFrameStyle(mp.avatarEffect)}
+                        >
                           <img
                             src={mp.avatarUrl || member.avatarUrl}
                             alt={mp.displayName || member.name}
@@ -285,10 +317,14 @@ export const TeamPage: React.FC = () => {
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-foreground">{mp.displayName || member.name}</span>
+                            <span className="text-xs font-semibold text-foreground">
+                              {mp.displayName || member.name}
+                            </span>
                             <span className="text-[10px] font-mono text-muted">{mp.handle}</span>
                           </div>
-                          <div className="text-[11px] font-mono text-muted truncate">{member.email}</div>
+                          <div className="text-[11px] font-mono text-muted truncate">
+                            {member.email}
+                          </div>
                         </div>
                       </div>
                     </TableCell>
@@ -344,7 +380,9 @@ export const TeamPage: React.FC = () => {
 
                     {/* Last Active */}
                     <TableCell>
-                      <span className="text-xs font-mono text-muted tabular-nums">{member.lastActiveAt}</span>
+                      <span className="text-xs font-mono text-muted tabular-nums">
+                        {member.lastActiveAt}
+                      </span>
                     </TableCell>
 
                     {/* Style + Remove Action */}
@@ -360,16 +398,17 @@ export const TeamPage: React.FC = () => {
                         </button>
                         {canManageTeam &&
                           member.role !== 'owner' &&
-                          (!isAuthenticated || (member.id !== user?.id && member.email !== user?.email)) && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemove(member.id, member.name)}
-                            className="p-1.5 hover:bg-danger/10 rounded text-muted hover:text-danger transition-colors"
-                            title="Remove Member"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
+                          (!isAuthenticated ||
+                            (member.id !== user?.id && member.email !== user?.email)) && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemove(member.id, member.name)}
+                              className="p-1.5 hover:bg-danger/10 rounded text-muted hover:text-danger transition-colors"
+                              title="Remove Member"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -408,7 +447,9 @@ export const TeamPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-muted block mb-1">Corporate Email Address</label>
+                <label className="text-xs font-medium text-muted block mb-1">
+                  Corporate Email Address
+                </label>
                 <Input
                   type="email"
                   placeholder="jordan@summitagency.io"
@@ -426,7 +467,9 @@ export const TeamPage: React.FC = () => {
                   className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-xs font-mono text-foreground focus:outline-hidden"
                 >
                   <option value="admin">Admin — Manage channels, workflows, and members</option>
-                  <option value="editor">Editor — Compose, edit, and schedule approved posts</option>
+                  <option value="editor">
+                    Editor — Compose, edit, and schedule approved posts
+                  </option>
                   <option value="analyst">Analyst — Read telemetry, run reports and exports</option>
                   <option value="viewer">Viewer — Read-only calendar and draft inspection</option>
                 </select>
@@ -454,8 +497,17 @@ export const TeamPage: React.FC = () => {
 
               <div className="p-3 rounded-lg border border-border bg-surface-elevated flex items-center justify-between gap-2 text-xs font-mono">
                 <span className="truncate text-primary">{generatedLink}</span>
-                <Button size="sm" variant="outline" onClick={handleCopyLink} className="shrink-0 gap-1 text-xs">
-                  {hasCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCopyLink}
+                  className="shrink-0 gap-1 text-xs"
+                >
+                  {hasCopied ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
                   {hasCopied ? 'Copied' : 'Copy'}
                 </Button>
               </div>

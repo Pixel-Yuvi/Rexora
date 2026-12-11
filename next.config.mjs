@@ -26,7 +26,13 @@ const WORKSPACE_SHORTCUTS = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  serverExternalPackages: ['serverless-http', 'express', '@supabase/supabase-js', 'bcryptjs', 'jsonwebtoken'],
+  serverExternalPackages: [
+    'serverless-http',
+    'express',
+    '@supabase/supabase-js',
+    'bcryptjs',
+    'jsonwebtoken',
+  ],
   outputFileTracingRoot: path.resolve(__dirname),
   outputFileTracingIncludes: {
     '/api/[[...slug]]': ['./server/dist/**/*', './server/node_modules/**/*'],
@@ -43,8 +49,14 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-XSS-Protection', value: '1; mode=block' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
-          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(self), geolocation=(), payment=()',
+          },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000; includeSubDomains; preload',
+          },
           {
             key: 'Content-Security-Policy',
             value:
@@ -60,17 +72,10 @@ const nextConfig = {
       process.env.VITE_SUPABASE_URL ||
       'https://kndyzyvzsflqywygqgep.supabase.co',
     NEXT_PUBLIC_SUPABASE_ANON_KEY:
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      process.env.VITE_SUPABASE_ANON_KEY ||
-      '',
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '',
     NEXT_PUBLIC_API_BASE_URL:
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      process.env.VITE_API_BASE_URL ||
-      '',
-    NEXT_PUBLIC_API_MODE:
-      process.env.NEXT_PUBLIC_API_MODE ||
-      process.env.VITE_API_MODE ||
-      'demo',
+      process.env.NEXT_PUBLIC_API_BASE_URL || process.env.VITE_API_BASE_URL || '',
+    NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE || process.env.VITE_API_MODE || 'demo',
   },
   async redirects() {
     return WORKSPACE_SHORTCUTS.map(([src, dest]) => ({

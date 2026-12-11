@@ -39,7 +39,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ) {
         setGradientThemeState(savedGrad);
       }
-      const savedIntensity = localStorage.getItem(INTENSITY_STORAGE_KEY) as GradientIntensity | null;
+      const savedIntensity = localStorage.getItem(
+        INTENSITY_STORAGE_KEY,
+      ) as GradientIntensity | null;
       if (savedIntensity === 'subtle' || savedIntensity === 'vivid') {
         setGradientIntensityState(savedIntensity);
       }

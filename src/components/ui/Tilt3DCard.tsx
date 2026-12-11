@@ -37,7 +37,9 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
     const py = (e.clientY - rect.top) / rect.height;
     const rx = (0.5 - py) * intensity * 2;
     const ry = (px - 0.5) * intensity * 2;
-    setTransform(`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`);
+    setTransform(
+      `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`,
+    );
     setSpotlight({ x: px * 100, y: py * 100, active: true });
   };
 
@@ -47,7 +49,11 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
   };
 
   return (
-    <div className="perspective-stage" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+    <div
+      className="perspective-stage"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
       <div
         ref={ref}
         style={{
@@ -59,7 +65,7 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
         }}
         className={cn(
           'relative rounded-xl border border-border glass-3d overflow-hidden',
-          className
+          className,
         )}
         {...props}
       >

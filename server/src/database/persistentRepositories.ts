@@ -2,13 +2,18 @@ import crypto from 'crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { isPersistentStoreRequired, isSupabaseConfigured } from '../config/env.js';
 import { getSupabaseAdmin, getSupabaseForUser } from '../integrations/supabase.js';
-import { PlatformAccountType, SocialAccountStatus, SocialPlatform } from '../integrations/core/providerInterface.js';
+import {
+  PlatformAccountType,
+  SocialAccountStatus,
+  SocialPlatform,
+} from '../integrations/core/providerInterface.js';
 import {
   ActivityLogRecord,
   AnalyticsMetricRecord,
   AnalyticsSnapshotRecord,
   ChatChannelRecord,
   ChatMessageRecord,
+  CreativeProjectRecord,
   MediaAssetRecord,
   NotificationRecord,
   PostRecord,
@@ -62,11 +67,18 @@ export interface ListPostsQuery {
 export interface IProfileRepository {
   getById(id: string, accessToken?: string): Promise<UserProfileRecord | null>;
   getByEmail(email: string): Promise<UserProfileRecord | null>;
-  upsertProfile(profile: Partial<UserProfileRecord> & { id: string; email: string }): Promise<UserProfileRecord>;
+  upsertProfile(
+    profile: Partial<UserProfileRecord> & { id: string; email: string },
+  ): Promise<UserProfileRecord>;
   updateOwnProfile(
     userId: string,
-    updates: Partial<Pick<UserProfileRecord, 'fullName' | 'avatarUrl' | 'timezone' | 'preferredTheme' | 'uiPreferences'>>,
-    accessToken?: string
+    updates: Partial<
+      Pick<
+        UserProfileRecord,
+        'fullName' | 'avatarUrl' | 'timezone' | 'preferredTheme' | 'uiPreferences'
+      >
+    >,
+    accessToken?: string,
   ): Promise<UserProfileRecord>;
 }
 
@@ -74,7 +86,7 @@ export interface IPostRepository {
   listByWorkspace(
     workspaceId: string,
     query: ListPostsQuery,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<{ rows: PostRecord[]; totalCount: number }>;
   getById(postId: string, workspaceId: string, accessToken?: string): Promise<PostRecord | null>;
   findWorkspaceId(postId: string, accessToken?: string): Promise<string | null>;
@@ -91,7 +103,7 @@ export interface IPostRepository {
       tags: string[];
       mediaIds: string[];
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<PostRecord>;
   update(
     postId: string,
@@ -112,7 +124,7 @@ export interface IPostRepository {
         | 'rejectionReason'
       >
     >,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<PostRecord>;
   delete(postId: string, workspaceId: string, accessToken?: string): Promise<boolean>;
 }
@@ -120,19 +132,22 @@ export interface IPostRepository {
 export interface IInvitationRepository {
   create(
     record: Omit<WorkspaceInvitationRecord, 'id' | 'createdAt'>,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceInvitationRecord>;
   findByTokenHash(tokenHash: string): Promise<WorkspaceInvitationRecord | null>;
   findWorkspaceId(invitationId: string, accessToken?: string): Promise<string | null>;
-  acceptAtomic(params: {
-    invitationId: string;
-    tokenHash: string;
-    workspaceId: string;
-    userId: string;
-    userEmail: string;
-    role: WorkspaceRole;
-    invitedBy: string;
-  }, accessToken?: string): Promise<{ workspaceId: string; role: WorkspaceRole }>;
+  acceptAtomic(
+    params: {
+      invitationId: string;
+      tokenHash: string;
+      workspaceId: string;
+      userId: string;
+      userEmail: string;
+      role: WorkspaceRole;
+      invitedBy: string;
+    },
+    accessToken?: string,
+  ): Promise<{ workspaceId: string; role: WorkspaceRole }>;
   revoke(invitationId: string, workspaceId: string, accessToken?: string): Promise<void>;
   listPending(workspaceId: string, accessToken?: string): Promise<WorkspaceInvitationRecord[]>;
 }
@@ -145,36 +160,44 @@ export interface IWorkspaceRepository {
     name: string,
     slug: string,
     timezone?: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceRecord>;
   update(
     workspaceId: string,
     updates: { name?: string; slug?: string },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceRecord>;
-  getMemberRole(workspaceId: string, userId: string, accessToken?: string): Promise<WorkspaceMemberRecord | null>;
+  getMemberRole(
+    workspaceId: string,
+    userId: string,
+    accessToken?: string,
+  ): Promise<WorkspaceMemberRecord | null>;
   listMembers(
     workspaceId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<Array<WorkspaceMemberRecord & { email: string; name: string; avatarUrl?: string }>>;
   updateMemberRole(
     workspaceId: string,
     memberOrUserId: string,
     newRole: WorkspaceRole,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceMemberRecord>;
-  removeMember(
-    workspaceId: string,
-    memberOrUserId: string,
-    accessToken?: string
-  ): Promise<boolean>;
+  removeMember(workspaceId: string, memberOrUserId: string, accessToken?: string): Promise<boolean>;
   getSettings(workspaceId: string, accessToken?: string): Promise<WorkspaceSettingsRecord>;
-  listActivityLogs(workspaceId: string, limit: number, accessToken?: string): Promise<ActivityLogRecord[]>;
+  listActivityLogs(
+    workspaceId: string,
+    limit: number,
+    accessToken?: string,
+  ): Promise<ActivityLogRecord[]>;
 }
 
 export interface IMediaRepository {
   listByWorkspace(workspaceId: string, accessToken?: string): Promise<MediaAssetRecord[]>;
-  getById(mediaId: string, workspaceId: string, accessToken?: string): Promise<MediaAssetRecord | null>;
+  getById(
+    mediaId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<MediaAssetRecord | null>;
   findWorkspaceId(mediaId: string, accessToken?: string): Promise<string | null>;
   create(
     input: {
@@ -185,18 +208,52 @@ export interface IMediaRepository {
       fileName: string;
       mimeType: string;
       fileSizeBytes: number;
-      mediaType: 'image' | 'video' | 'document';
+      mediaType: 'image' | 'video' | 'audio' | 'document';
       uploaderId: string;
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<MediaAssetRecord>;
   delete(mediaId: string, workspaceId: string, accessToken?: string): Promise<boolean>;
 }
 
+export interface ICreativeProjectRepository {
+  listByWorkspace(workspaceId: string, accessToken?: string): Promise<CreativeProjectRecord[]>;
+  getById(
+    projectId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<CreativeProjectRecord | null>;
+  upsert(
+    input: {
+      id?: string;
+      workspaceId: string;
+      authorId: string;
+      title: string;
+      mode: 'clipper' | 'voice' | 'motion';
+      projectState: Record<string, unknown>;
+      lastExportMediaId?: string;
+    },
+    accessToken?: string,
+  ): Promise<CreativeProjectRecord>;
+  delete(projectId: string, workspaceId: string, accessToken?: string): Promise<boolean>;
+}
+
 export interface IChatRepository {
-  listChannels(workspaceId: string, userId?: string, accessToken?: string): Promise<ChatChannelRecord[]>;
-  getChannel(channelId: string, workspaceId: string, accessToken?: string): Promise<ChatChannelRecord | null>;
-  findChannelByName(workspaceId: string, name: string, accessToken?: string): Promise<ChatChannelRecord | null>;
+  listChannels(
+    workspaceId: string,
+    userId?: string,
+    accessToken?: string,
+  ): Promise<ChatChannelRecord[]>;
+  getChannel(
+    channelId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<ChatChannelRecord | null>;
+  findChannelByName(
+    workspaceId: string,
+    name: string,
+    accessToken?: string,
+  ): Promise<ChatChannelRecord | null>;
   createChannel(
     input: {
       workspaceId: string;
@@ -206,9 +263,14 @@ export interface IChatRepository {
       memberIds?: string[];
       createdBy: string;
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<ChatChannelRecord>;
-  listMessages(channelId: string, workspaceId: string, limit: number, accessToken?: string): Promise<ChatMessageRecord[]>;
+  listMessages(
+    channelId: string,
+    workspaceId: string,
+    limit: number,
+    accessToken?: string,
+  ): Promise<ChatMessageRecord[]>;
   createMessage(
     input: {
       channelId: string;
@@ -219,29 +281,43 @@ export interface IChatRepository {
       message: string;
       attachments: Record<string, unknown>[];
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<ChatMessageRecord>;
 }
 
 export interface INotificationRepository {
-  listForUser(workspaceId: string, userId: string, unreadOnly: boolean, accessToken?: string): Promise<NotificationRecord[]>;
+  listForUser(
+    workspaceId: string,
+    userId: string,
+    unreadOnly: boolean,
+    accessToken?: string,
+  ): Promise<NotificationRecord[]>;
   getUnreadCount(workspaceId: string, userId: string, accessToken?: string): Promise<number>;
   create(
-    input: Omit<NotificationRecord, 'id' | 'isRead' | 'readAt' | 'createdAt'>
+    input: Omit<NotificationRecord, 'id' | 'isRead' | 'readAt' | 'createdAt'>,
   ): Promise<NotificationRecord>;
-  markAsRead(workspaceId: string, userId: string, notificationId: string, accessToken?: string): Promise<NotificationRecord | null>;
+  markAsRead(
+    workspaceId: string,
+    userId: string,
+    notificationId: string,
+    accessToken?: string,
+  ): Promise<NotificationRecord | null>;
   markAllAsRead(workspaceId: string, userId: string, accessToken?: string): Promise<number>;
 }
 
 export interface ISocialAccountRepository {
   listByWorkspace(workspaceId: string, accessToken?: string): Promise<SocialAccountRecord[]>;
   listActiveByWorkspace(workspaceId: string): Promise<SocialAccountRecord[]>;
-  getById(accountId: string, workspaceId: string, accessToken?: string): Promise<SocialAccountRecord | null>;
+  getById(
+    accountId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<SocialAccountRecord | null>;
   getByIdForWorker(accountId: string): Promise<SocialAccountRecord | null>;
   findByPlatformAccount(
     workspaceId: string,
     platform: SocialPlatform,
-    platformAccountId: string
+    platformAccountId: string,
   ): Promise<SocialAccountRecord | null>;
   upsert(input: {
     workspaceId: string;
@@ -254,23 +330,43 @@ export interface ISocialAccountRepository {
     tokenExpiresAt?: string;
     metadata: Record<string, unknown>;
   }): Promise<SocialAccountRecord>;
-  updateStatusAndExpiry(accountId: string, status: SocialAccountStatus, tokenExpiresAt?: string): Promise<void>;
+  updateStatusAndExpiry(
+    accountId: string,
+    status: SocialAccountStatus,
+    tokenExpiresAt?: string,
+  ): Promise<void>;
   delete(accountId: string, workspaceId: string, accessToken?: string): Promise<boolean>;
 }
 
 export interface IAnalyticsRepository {
-  insertMetric(record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }): Promise<AnalyticsMetricRecord>;
-  replaceDailyAccountMetric(record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }): Promise<AnalyticsMetricRecord>;
-  listMetrics(workspaceId: string, sinceIso?: string, accessToken?: string): Promise<AnalyticsMetricRecord[]>;
+  insertMetric(
+    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string },
+  ): Promise<AnalyticsMetricRecord>;
+  replaceDailyAccountMetric(
+    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string },
+  ): Promise<AnalyticsMetricRecord>;
+  listMetrics(
+    workspaceId: string,
+    sinceIso?: string,
+    accessToken?: string,
+  ): Promise<AnalyticsMetricRecord[]>;
   listMetricsForWorker(workspaceId: string, sinceIso?: string): Promise<AnalyticsMetricRecord[]>;
-  upsertDailySnapshot(snapshot: Omit<AnalyticsSnapshotRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }): Promise<AnalyticsSnapshotRecord>;
-  getLatestSnapshot(workspaceId: string, accessToken?: string): Promise<AnalyticsSnapshotRecord | null>;
+  upsertDailySnapshot(
+    snapshot: Omit<AnalyticsSnapshotRecord, 'id' | 'recordedAt'> & {
+      id?: string;
+      recordedAt?: string;
+    },
+  ): Promise<AnalyticsSnapshotRecord>;
+  getLatestSnapshot(
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<AnalyticsSnapshotRecord | null>;
 }
 
 function getScopedClient(accessToken?: string, useAdminFallback = false): SupabaseClient {
   if (!isSupabaseConfigured()) {
     throw new ServiceUnavailableError(
-      'DATABASE_UNCONFIGURED: Persistent Supabase database credentials are required outside sandbox/test mode.'
+      'DATABASE_UNCONFIGURED: Persistent Supabase database credentials are required outside sandbox/test mode.',
     );
   }
   if (accessToken) {
@@ -279,11 +375,20 @@ function getScopedClient(accessToken?: string, useAdminFallback = false): Supaba
   if (useAdminFallback) {
     return getSupabaseAdmin();
   }
-  throw new ServiceUnavailableError('Authenticated user token is required for RLS-scoped database operation.');
+  throw new ServiceUnavailableError(
+    'Authenticated user token is required for RLS-scoped database operation.',
+  );
 }
 
-function mapSupabaseError(err: { code?: string; message?: string; details?: string }, context: string): never {
-  logger.error('PostgreSQL repository operation failed', { context, code: err.code, message: err.message });
+function mapSupabaseError(
+  err: { code?: string; message?: string; details?: string },
+  context: string,
+): never {
+  logger.error('PostgreSQL repository operation failed', {
+    context,
+    code: err.code,
+    message: err.message,
+  });
   if (err.code === '42501') {
     throw new ForbiddenError(err.message || 'Database row-level security denied this operation');
   }
@@ -309,7 +414,9 @@ function mapPostRow(row: Record<string, unknown>): PostRecord {
     status: String(row.status || 'DRAFT') as PostRecord['status'],
     scheduledAt: row.scheduled_at ? String(row.scheduled_at) : undefined,
     publishedAt: row.published_at ? String(row.published_at) : undefined,
-    targetPlatforms: Array.isArray(row.target_platforms) ? row.target_platforms.map(String) : ['youtube'],
+    targetPlatforms: Array.isArray(row.target_platforms)
+      ? row.target_platforms.map(String)
+      : ['youtube'],
     platformOverrides:
       row.platform_overrides && typeof row.platform_overrides === 'object'
         ? (row.platform_overrides as Partial<Record<SocialPlatform, PostVariationRecord>>)
@@ -348,7 +455,9 @@ export class SupabaseProfileRepository implements IProfileRepository {
       timezone: data.timezone || 'Asia/Kolkata',
       preferredTheme: (data.preferred_theme as UserProfileRecord['preferredTheme']) || 'dark',
       uiPreferences:
-        data.ui_preferences && typeof data.ui_preferences === 'object' ? data.ui_preferences : undefined,
+        data.ui_preferences && typeof data.ui_preferences === 'object'
+          ? data.ui_preferences
+          : undefined,
       createdAt: data.created_at,
       updatedAt: data.updated_at,
     };
@@ -371,14 +480,16 @@ export class SupabaseProfileRepository implements IProfileRepository {
       timezone: data.timezone || 'Asia/Kolkata',
       preferredTheme: (data.preferred_theme as UserProfileRecord['preferredTheme']) || 'dark',
       uiPreferences:
-        data.ui_preferences && typeof data.ui_preferences === 'object' ? data.ui_preferences : undefined,
+        data.ui_preferences && typeof data.ui_preferences === 'object'
+          ? data.ui_preferences
+          : undefined,
       createdAt: data.created_at,
       updatedAt: data.updated_at,
     };
   }
 
   async upsertProfile(
-    profile: Partial<UserProfileRecord> & { id: string; email: string }
+    profile: Partial<UserProfileRecord> & { id: string; email: string },
   ): Promise<UserProfileRecord> {
     const client = getScopedClient(undefined, true);
     const normalizedEmail = profile.email.trim().toLowerCase();
@@ -392,7 +503,7 @@ export class SupabaseProfileRepository implements IProfileRepository {
           avatar_url: profile.avatarUrl ?? null,
           updated_at: new Date().toISOString(),
         },
-        { onConflict: 'id' }
+        { onConflict: 'id' },
       )
       .select('*')
       .single();
@@ -411,8 +522,13 @@ export class SupabaseProfileRepository implements IProfileRepository {
 
   async updateOwnProfile(
     userId: string,
-    updates: Partial<Pick<UserProfileRecord, 'fullName' | 'avatarUrl' | 'timezone' | 'preferredTheme' | 'uiPreferences'>>,
-    accessToken?: string
+    updates: Partial<
+      Pick<
+        UserProfileRecord,
+        'fullName' | 'avatarUrl' | 'timezone' | 'preferredTheme' | 'uiPreferences'
+      >
+    >,
+    accessToken?: string,
   ): Promise<UserProfileRecord> {
     const client = getScopedClient(accessToken, false);
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -437,7 +553,9 @@ export class SupabaseProfileRepository implements IProfileRepository {
       timezone: data.timezone || 'Asia/Kolkata',
       preferredTheme: (data.preferred_theme as UserProfileRecord['preferredTheme']) || 'dark',
       uiPreferences:
-        data.ui_preferences && typeof data.ui_preferences === 'object' ? data.ui_preferences : undefined,
+        data.ui_preferences && typeof data.ui_preferences === 'object'
+          ? data.ui_preferences
+          : undefined,
       createdAt: data.created_at,
       updatedAt: data.updated_at,
     };
@@ -448,7 +566,7 @@ export class SupabasePostRepository implements IPostRepository {
   async listByWorkspace(
     workspaceId: string,
     query: ListPostsQuery,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<{ rows: PostRecord[]; totalCount: number }> {
     if (!isUuid(workspaceId)) return { rows: [], totalCount: 0 };
     const client = getScopedClient(accessToken);
@@ -467,14 +585,17 @@ export class SupabasePostRepository implements IPostRepository {
       builder = builder.overlaps('target_platforms', query.platforms);
     }
     if (query.search && query.search.trim()) {
-      const q = query.search.trim().replace(/[^a-zA-Z0-9\s_-]/g, ' ').trim();
+      const q = query.search
+        .trim()
+        .replace(/[^a-zA-Z0-9\s_-]/g, ' ')
+        .trim();
       if (q) {
         builder = builder.or(`title.ilike.%${q}%,content.ilike.%${q}%`);
       }
     }
     if (query.cursorCreatedAt && query.cursorId) {
       builder = builder.or(
-        `created_at.lt.${query.cursorCreatedAt},and(created_at.eq.${query.cursorCreatedAt},id.lt.${query.cursorId})`
+        `created_at.lt.${query.cursorCreatedAt},and(created_at.eq.${query.cursorCreatedAt},id.lt.${query.cursorId})`,
       );
     }
 
@@ -488,7 +609,11 @@ export class SupabasePostRepository implements IPostRepository {
     };
   }
 
-  async getById(postId: string, workspaceId: string, accessToken?: string): Promise<PostRecord | null> {
+  async getById(
+    postId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<PostRecord | null> {
     if (!isUuid(postId) || !isUuid(workspaceId)) return null;
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -504,7 +629,11 @@ export class SupabasePostRepository implements IPostRepository {
   async findWorkspaceId(postId: string, accessToken?: string): Promise<string | null> {
     if (!isUuid(postId)) return null;
     const client = getScopedClient(accessToken, true);
-    const { data, error } = await client.from('posts').select('workspace_id').eq('id', postId).maybeSingle();
+    const { data, error } = await client
+      .from('posts')
+      .select('workspace_id')
+      .eq('id', postId)
+      .maybeSingle();
     if (error) mapSupabaseError(error, 'posts.findWorkspaceId');
     return data?.workspace_id ? String(data.workspace_id) : null;
   }
@@ -522,7 +651,7 @@ export class SupabasePostRepository implements IPostRepository {
       tags: string[];
       mediaIds: string[];
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<PostRecord> {
     const client = getScopedClient(accessToken);
     const candidateMediaIds = (input.mediaIds || []).filter((id) => isUuid(id));
@@ -577,7 +706,7 @@ export class SupabasePostRepository implements IPostRepository {
         | 'rejectionReason'
       >
     >,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<PostRecord> {
     if (!isUuid(postId) || !isUuid(workspaceId)) {
       throw new NotFoundError(`Post with ID '${postId}' not found in this workspace.`);
@@ -589,7 +718,8 @@ export class SupabasePostRepository implements IPostRepository {
     if (updates.status !== undefined) patch.status = updates.status;
     if (updates.scheduledAt !== undefined) patch.scheduled_at = updates.scheduledAt ?? null;
     if (updates.targetPlatforms !== undefined) patch.target_platforms = updates.targetPlatforms;
-    if (updates.platformOverrides !== undefined) patch.platform_overrides = updates.platformOverrides;
+    if (updates.platformOverrides !== undefined)
+      patch.platform_overrides = updates.platformOverrides;
     if (updates.tags !== undefined) patch.tags = updates.tags;
     if (updates.mediaIds !== undefined) {
       const candidateIds = updates.mediaIds.filter((id) => isUuid(id));
@@ -641,7 +771,7 @@ export class SupabasePostRepository implements IPostRepository {
 export class SupabaseInvitationRepository implements IInvitationRepository {
   async create(
     record: Omit<WorkspaceInvitationRecord, 'id' | 'createdAt'>,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceInvitationRecord> {
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -716,7 +846,7 @@ export class SupabaseInvitationRepository implements IInvitationRepository {
       role: WorkspaceRole;
       invitedBy: string;
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<{ workspaceId: string; role: WorkspaceRole }> {
     // Prefer DB-level transactional RPC when migration 008 is applied; only fall back if RPC missing
     if (accessToken) {
@@ -727,7 +857,11 @@ export class SupabaseInvitationRepository implements IInvitationRepository {
       if (!rpcErr && rpcData) {
         return rpcData as { workspaceId: string; role: WorkspaceRole };
       }
-      if (rpcErr && rpcErr.code !== 'PGRST202' && !rpcErr.message.includes('Could not find the function')) {
+      if (
+        rpcErr &&
+        rpcErr.code !== 'PGRST202' &&
+        !rpcErr.message.includes('Could not find the function')
+      ) {
         if (rpcErr.message.includes('Unauthorized:')) throw new UnauthorizedError(rpcErr.message);
         if (rpcErr.message.includes('Forbidden:')) throw new ForbiddenError(rpcErr.message);
         if (rpcErr.message.includes('NotFound:')) throw new NotFoundError(rpcErr.message);
@@ -749,8 +883,7 @@ export class SupabaseInvitationRepository implements IInvitationRepository {
       .eq('user_id', params.userId)
       .maybeSingle();
 
-    const resolvedRole: WorkspaceRole =
-      existingMember?.role === 'owner' ? 'owner' : params.role;
+    const resolvedRole: WorkspaceRole = existingMember?.role === 'owner' ? 'owner' : params.role;
 
     const { data: claimed, error: claimErr } = await admin
       .from('workspace_invitations')
@@ -779,7 +912,7 @@ export class SupabaseInvitationRepository implements IInvitationRepository {
         approved_by: params.invitedBy,
         approved_at: now,
       },
-      { onConflict: 'workspace_id,user_id' }
+      { onConflict: 'workspace_id,user_id' },
     );
     if (memberErr) {
       // Roll back accepted_at claim on member write failure
@@ -818,7 +951,10 @@ export class SupabaseInvitationRepository implements IInvitationRepository {
     if (!data) throw new NotFoundError('Invitation record not found');
   }
 
-  async listPending(workspaceId: string, accessToken?: string): Promise<WorkspaceInvitationRecord[]> {
+  async listPending(
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<WorkspaceInvitationRecord[]> {
     if (!isUuid(workspaceId)) return [];
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -849,7 +985,9 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
     const client = getScopedClient(accessToken);
     const { data, error } = await client
       .from('workspaces')
-      .select('id, name, slug, owner_id, plan, created_at, updated_at, workspace_members!inner(role, user_id, status), workspace_settings(timezone)')
+      .select(
+        'id, name, slug, owner_id, plan, created_at, updated_at, workspace_members!inner(role, user_id, status), workspace_settings(timezone)',
+      )
       .eq('workspace_members.user_id', userId)
       .eq('workspace_members.status', 'approved')
       .order('created_at', { ascending: true });
@@ -899,7 +1037,7 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
     name: string,
     slug: string,
     timezone = 'Asia/Kolkata',
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceRecord> {
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -910,10 +1048,7 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
     if (error) mapSupabaseError(error, 'workspaces.create');
 
     // Update default settings timezone & owner member permissions cleanly via admin/user scope
-    await client
-      .from('workspace_settings')
-      .update({ timezone })
-      .eq('workspace_id', data.id);
+    await client.from('workspace_settings').update({ timezone }).eq('workspace_id', data.id);
 
     return {
       id: data.id,
@@ -929,7 +1064,7 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
   async update(
     workspaceId: string,
     updates: { name?: string; slug?: string },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceRecord> {
     if (!isUuid(workspaceId)) throw new NotFoundError(`Workspace '${workspaceId}' not found.`);
     const client = getScopedClient(accessToken);
@@ -957,7 +1092,7 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
   async getMemberRole(
     workspaceIdOrSlug: string,
     userId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceMemberRecord | null> {
     if (!isUuid(userId)) return null;
     const client = getScopedClient(accessToken);
@@ -991,13 +1126,15 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
 
   async listMembers(
     workspaceId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<Array<WorkspaceMemberRecord & { email: string; name: string; avatarUrl?: string }>> {
     if (!isUuid(workspaceId)) return [];
     const client = getScopedClient(accessToken);
     const { data, error } = await client
       .from('workspace_members')
-      .select('id, workspace_id, user_id, role, status, permissions, approved_by, approved_at, created_at, profiles!workspace_members_user_id_fkey(email, full_name, avatar_url)')
+      .select(
+        'id, workspace_id, user_id, role, status, permissions, approved_by, approved_at, created_at, profiles!workspace_members_user_id_fkey(email, full_name, avatar_url)',
+      )
       .eq('workspace_id', workspaceId)
       .order('created_at', { ascending: true });
 
@@ -1016,7 +1153,9 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
         approvedBy: row.approved_by ? String(row.approved_by) : undefined,
         approvedAt: row.approved_at ? String(row.approved_at) : undefined,
         createdAt: String(row.created_at),
-        email: prof?.email ? String(prof.email) : `member-${String(row.user_id).slice(0, 8)}@rexora.io`,
+        email: prof?.email
+          ? String(prof.email)
+          : `member-${String(row.user_id).slice(0, 8)}@rexora.io`,
         name: prof?.full_name ? String(prof.full_name) : 'Workspace Member',
         avatarUrl: prof?.avatar_url ? String(prof.avatar_url) : undefined,
       };
@@ -1027,7 +1166,7 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
     workspaceId: string,
     memberOrUserId: string,
     newRole: WorkspaceRole,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<WorkspaceMemberRecord> {
     if (!isUuid(workspaceId) || !isUuid(memberOrUserId)) {
       throw new NotFoundError('Member record not found in specified workspace.');
@@ -1080,7 +1219,7 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
   async removeMember(
     workspaceId: string,
     memberOrUserId: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<boolean> {
     if (!isUuid(workspaceId) || !isUuid(memberOrUserId)) {
       throw new NotFoundError('Member record not found in specified workspace.');
@@ -1141,14 +1280,20 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
       workspaceId: data.workspace_id,
       requireApproval: Boolean(data.approval_workflow_enabled ?? true),
       requireMemberApproval: Boolean(data.require_member_approval ?? true),
-      approvedEmailAllowlist: Array.isArray(data.approved_email_allowlist) ? data.approved_email_allowlist : [],
+      approvedEmailAllowlist: Array.isArray(data.approved_email_allowlist)
+        ? data.approved_email_allowlist
+        : [],
       defaultTimezone: String(data.timezone || 'Asia/Kolkata'),
       brandVoice: String(data.brand_voice || 'Authoritative studio voice'),
       updatedAt: String(data.updated_at || new Date().toISOString()),
     };
   }
 
-  async listActivityLogs(workspaceId: string, limit: number, accessToken?: string): Promise<ActivityLogRecord[]> {
+  async listActivityLogs(
+    workspaceId: string,
+    limit: number,
+    accessToken?: string,
+  ): Promise<ActivityLogRecord[]> {
     if (!isUuid(workspaceId)) return [];
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -1176,19 +1321,24 @@ export class SupabaseWorkspaceRepository implements IWorkspaceRepository {
 // ============================================================================
 
 export class InMemoryPostTestRepository implements IPostRepository {
-  async listByWorkspace(workspaceId: string, query: ListPostsQuery): Promise<{ rows: PostRecord[]; totalCount: number }> {
+  async listByWorkspace(
+    workspaceId: string,
+    query: ListPostsQuery,
+  ): Promise<{ rows: PostRecord[]; totalCount: number }> {
     let matching = db.posts.filter((p) => p.workspaceId === workspaceId);
     if (query.statuses && query.statuses.length > 0) {
       matching = matching.filter((p) => query.statuses!.includes(p.status));
     }
     if (query.platforms && query.platforms.length > 0) {
       matching = matching.filter((p) =>
-        p.targetPlatforms.some((tp) => query.platforms!.includes(tp.toLowerCase()))
+        p.targetPlatforms.some((tp) => query.platforms!.includes(tp.toLowerCase())),
       );
     }
     if (query.search && query.search.trim()) {
       const q = query.search.trim().toLowerCase();
-      matching = matching.filter((p) => p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q));
+      matching = matching.filter(
+        (p) => p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q),
+      );
     }
     matching.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     const totalCount = matching.length;
@@ -1243,7 +1393,7 @@ export class InMemoryPostTestRepository implements IPostRepository {
   async update(
     postId: string,
     workspaceId: string,
-    updates: Partial<PostRecord>
+    updates: Partial<PostRecord>,
   ): Promise<PostRecord> {
     const post = await this.getById(postId, workspaceId);
     if (!post) throw new NotFoundError(`Post with ID '${postId}' not found in this workspace.`);
@@ -1260,7 +1410,9 @@ export class InMemoryPostTestRepository implements IPostRepository {
 }
 
 export class InMemoryInvitationTestRepository implements IInvitationRepository {
-  async create(record: Omit<WorkspaceInvitationRecord, 'id' | 'createdAt'>): Promise<WorkspaceInvitationRecord> {
+  async create(
+    record: Omit<WorkspaceInvitationRecord, 'id' | 'createdAt'>,
+  ): Promise<WorkspaceInvitationRecord> {
     const created: WorkspaceInvitationRecord = {
       ...record,
       id: crypto.randomUUID(),
@@ -1293,7 +1445,7 @@ export class InMemoryInvitationTestRepository implements IInvitationRepository {
     inv.acceptedAt = new Date().toISOString();
 
     const existingMember = db.members.find(
-      (m) => m.workspaceId === params.workspaceId && m.userId === params.userId
+      (m) => m.workspaceId === params.workspaceId && m.userId === params.userId,
     );
     if (existingMember) {
       if (existingMember.role !== 'owner') {
@@ -1314,14 +1466,16 @@ export class InMemoryInvitationTestRepository implements IInvitationRepository {
   }
 
   async revoke(invitationId: string, workspaceId: string): Promise<void> {
-    const invite = db.invitations.find((i) => i.id === invitationId && i.workspaceId === workspaceId);
+    const invite = db.invitations.find(
+      (i) => i.id === invitationId && i.workspaceId === workspaceId,
+    );
     if (!invite) throw new NotFoundError('Invitation record not found');
     invite.revokedAt = new Date().toISOString();
   }
 
   async listPending(workspaceId: string): Promise<WorkspaceInvitationRecord[]> {
     return db.invitations.filter(
-      (i) => i.workspaceId === workspaceId && !i.acceptedAt && !i.revokedAt
+      (i) => i.workspaceId === workspaceId && !i.acceptedAt && !i.revokedAt,
     );
   }
 }
@@ -1355,7 +1509,11 @@ export class SupabaseMediaRepository implements IMediaRepository {
     return (data || []).map((row) => this.mapRow(row as Record<string, unknown>));
   }
 
-  async getById(mediaId: string, workspaceId: string, accessToken?: string): Promise<MediaAssetRecord | null> {
+  async getById(
+    mediaId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<MediaAssetRecord | null> {
     if (!isUuid(mediaId) || !isUuid(workspaceId)) return null;
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -1389,10 +1547,10 @@ export class SupabaseMediaRepository implements IMediaRepository {
       fileName: string;
       mimeType: string;
       fileSizeBytes: number;
-      mediaType: 'image' | 'video' | 'document';
+      mediaType: 'image' | 'video' | 'audio' | 'document';
       uploaderId: string;
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<MediaAssetRecord> {
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -1450,7 +1608,7 @@ export class InMemoryMediaTestRepository implements IMediaRepository {
     fileName: string;
     mimeType: string;
     fileSizeBytes: number;
-    mediaType: 'image' | 'video' | 'document';
+    mediaType: 'image' | 'video' | 'audio' | 'document';
     uploaderId: string;
   }): Promise<MediaAssetRecord> {
     const asset: MediaAssetRecord = {
@@ -1480,7 +1638,9 @@ export class InMemoryMediaTestRepository implements IMediaRepository {
 
 export class SupabaseChatRepository implements IChatRepository {
   private mapChannel(row: Record<string, unknown>): ChatChannelRecord {
-    const memberIdsRaw = Array.isArray(row.member_ids) ? (row.member_ids as unknown[]).map(String) : undefined;
+    const memberIdsRaw = Array.isArray(row.member_ids)
+      ? (row.member_ids as unknown[]).map(String)
+      : undefined;
     return {
       id: String(row.id),
       workspaceId: String(row.workspace_id),
@@ -1494,7 +1654,10 @@ export class SupabaseChatRepository implements IChatRepository {
     };
   }
 
-  private mapMessage(row: Record<string, unknown>, profilesById?: Map<string, { fullName?: string; avatarUrl?: string }>): ChatMessageRecord {
+  private mapMessage(
+    row: Record<string, unknown>,
+    profilesById?: Map<string, { fullName?: string; avatarUrl?: string }>,
+  ): ChatMessageRecord {
     const authorId = String(row.author_id);
     const prof = profilesById?.get(authorId);
     return {
@@ -1505,14 +1668,20 @@ export class SupabaseChatRepository implements IChatRepository {
       authorName: prof?.fullName || 'Workspace Member',
       authorAvatar: prof?.avatarUrl,
       message: String(row.message),
-      attachments: Array.isArray(row.attachments) ? (row.attachments as Record<string, unknown>[]) : [],
+      attachments: Array.isArray(row.attachments)
+        ? (row.attachments as Record<string, unknown>[])
+        : [],
       isEdited: Boolean(row.is_edited),
       createdAt: String(row.created_at),
       updatedAt: String(row.updated_at),
     };
   }
 
-  async listChannels(workspaceId: string, userId?: string, accessToken?: string): Promise<ChatChannelRecord[]> {
+  async listChannels(
+    workspaceId: string,
+    userId?: string,
+    accessToken?: string,
+  ): Promise<ChatChannelRecord[]> {
     if (!isUuid(workspaceId)) return [];
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -1524,10 +1693,18 @@ export class SupabaseChatRepository implements IChatRepository {
     if (error) mapSupabaseError(error, 'chat.listChannels');
     return (data || [])
       .map((r) => this.mapChannel(r))
-      .filter((c) => !c.isPrivate || (userId ? c.createdBy === userId || (c.memberIds?.includes(userId) ?? false) : false));
+      .filter(
+        (c) =>
+          !c.isPrivate ||
+          (userId ? c.createdBy === userId || (c.memberIds?.includes(userId) ?? false) : false),
+      );
   }
 
-  async getChannel(channelId: string, workspaceId: string, accessToken?: string): Promise<ChatChannelRecord | null> {
+  async getChannel(
+    channelId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<ChatChannelRecord | null> {
     if (!isUuid(channelId) || !isUuid(workspaceId)) return null;
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -1541,7 +1718,11 @@ export class SupabaseChatRepository implements IChatRepository {
     return data ? this.mapChannel(data) : null;
   }
 
-  async findChannelByName(workspaceId: string, name: string, accessToken?: string): Promise<ChatChannelRecord | null> {
+  async findChannelByName(
+    workspaceId: string,
+    name: string,
+    accessToken?: string,
+  ): Promise<ChatChannelRecord | null> {
     if (!isUuid(workspaceId)) return null;
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -1564,7 +1745,7 @@ export class SupabaseChatRepository implements IChatRepository {
       memberIds?: string[];
       createdBy: string;
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<ChatChannelRecord> {
     const client = getScopedClient(accessToken);
     const memberIds = input.isPrivate
@@ -1587,13 +1768,20 @@ export class SupabaseChatRepository implements IChatRepository {
     return this.mapChannel(data);
   }
 
-  async listMessages(channelId: string, workspaceId: string, limit: number, accessToken?: string): Promise<ChatMessageRecord[]> {
+  async listMessages(
+    channelId: string,
+    workspaceId: string,
+    limit: number,
+    accessToken?: string,
+  ): Promise<ChatMessageRecord[]> {
     if (!isUuid(channelId) || !isUuid(workspaceId)) return [];
     const safeLimit = Math.min(Math.max(Number.isFinite(limit) ? Math.floor(limit) : 50, 1), 200);
     const client = getScopedClient(accessToken);
     const { data, error } = await client
       .from('chat_messages')
-      .select('id,channel_id,workspace_id,author_id,message,attachments,is_edited,created_at,updated_at')
+      .select(
+        'id,channel_id,workspace_id,author_id,message,attachments,is_edited,created_at,updated_at',
+      )
       .eq('channel_id', channelId)
       .eq('workspace_id', workspaceId)
       .order('created_at', { ascending: false })
@@ -1628,7 +1816,7 @@ export class SupabaseChatRepository implements IChatRepository {
       message: string;
       attachments: Record<string, unknown>[];
     },
-    accessToken?: string
+    accessToken?: string,
   ): Promise<ChatMessageRecord> {
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -1640,7 +1828,9 @@ export class SupabaseChatRepository implements IChatRepository {
         message: input.message,
         attachments: input.attachments,
       })
-      .select('id,channel_id,workspace_id,author_id,message,attachments,is_edited,created_at,updated_at')
+      .select(
+        'id,channel_id,workspace_id,author_id,message,attachments,is_edited,created_at,updated_at',
+      )
       .single();
 
     if (error) mapSupabaseError(error, 'chat.createMessage');
@@ -1655,7 +1845,9 @@ export class InMemoryChatTestRepository implements IChatRepository {
     return db.chatChannels.filter(
       (c) =>
         c.workspaceId === workspaceId &&
-        (!c.isPrivate || (Boolean(userId) && (c.createdBy === userId || (c.memberIds?.includes(userId!) ?? false))))
+        (!c.isPrivate ||
+          (Boolean(userId) &&
+            (c.createdBy === userId || (c.memberIds?.includes(userId!) ?? false)))),
     );
   }
 
@@ -1675,7 +1867,9 @@ export class InMemoryChatTestRepository implements IChatRepository {
     memberIds?: string[];
     createdBy: string;
   }): Promise<ChatChannelRecord> {
-    const existing = db.chatChannels.find((c) => c.workspaceId === input.workspaceId && c.name === input.name);
+    const existing = db.chatChannels.find(
+      (c) => c.workspaceId === input.workspaceId && c.name === input.name,
+    );
     if (existing) {
       throw new BadRequestError(`Channel #${input.name} already exists in this workspace.`);
     }
@@ -1686,7 +1880,9 @@ export class InMemoryChatTestRepository implements IChatRepository {
       name: input.name,
       topic: input.topic,
       isPrivate: input.isPrivate,
-      memberIds: input.isPrivate ? Array.from(new Set([input.createdBy, ...(input.memberIds ?? [])])) : undefined,
+      memberIds: input.isPrivate
+        ? Array.from(new Set([input.createdBy, ...(input.memberIds ?? [])]))
+        : undefined,
       createdBy: input.createdBy,
       createdAt: now,
       updatedAt: now,
@@ -1695,7 +1891,11 @@ export class InMemoryChatTestRepository implements IChatRepository {
     return channel;
   }
 
-  async listMessages(channelId: string, workspaceId: string, limit: number): Promise<ChatMessageRecord[]> {
+  async listMessages(
+    channelId: string,
+    workspaceId: string,
+    limit: number,
+  ): Promise<ChatMessageRecord[]> {
     return db.chatMessages
       .filter((m) => m.channelId === channelId && m.workspaceId === workspaceId)
       .slice(-limit);
@@ -1747,12 +1947,19 @@ export class SupabaseNotificationRepository implements INotificationRepository {
     };
   }
 
-  async listForUser(workspaceId: string, userId: string, unreadOnly: boolean, accessToken?: string): Promise<NotificationRecord[]> {
+  async listForUser(
+    workspaceId: string,
+    userId: string,
+    unreadOnly: boolean,
+    accessToken?: string,
+  ): Promise<NotificationRecord[]> {
     if (!isUuid(workspaceId) || !isUuid(userId)) return [];
     const client = getScopedClient(accessToken);
     let q = client
       .from('notifications')
-      .select('id,workspace_id,user_id,actor_id,type,title,message,entity_type,entity_id,is_read,read_at,created_at')
+      .select(
+        'id,workspace_id,user_id,actor_id,type,title,message,entity_type,entity_id,is_read,read_at,created_at',
+      )
       .eq('workspace_id', workspaceId)
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
@@ -1778,7 +1985,9 @@ export class SupabaseNotificationRepository implements INotificationRepository {
     return count ?? 0;
   }
 
-  async create(input: Omit<NotificationRecord, 'id' | 'isRead' | 'readAt' | 'createdAt'>): Promise<NotificationRecord> {
+  async create(
+    input: Omit<NotificationRecord, 'id' | 'isRead' | 'readAt' | 'createdAt'>,
+  ): Promise<NotificationRecord> {
     const client = getSupabaseAdmin();
     const { data, error } = await client
       .from('notifications')
@@ -1792,14 +2001,21 @@ export class SupabaseNotificationRepository implements INotificationRepository {
         entity_type: input.entityType,
         entity_id: isUuid(input.entityId) ? input.entityId : input.workspaceId,
       })
-      .select('id,workspace_id,user_id,actor_id,type,title,message,entity_type,entity_id,is_read,read_at,created_at')
+      .select(
+        'id,workspace_id,user_id,actor_id,type,title,message,entity_type,entity_id,is_read,read_at,created_at',
+      )
       .single();
 
     if (error) mapSupabaseError(error, 'notifications.create');
     return this.mapRow(data);
   }
 
-  async markAsRead(workspaceId: string, userId: string, notificationId: string, accessToken?: string): Promise<NotificationRecord | null> {
+  async markAsRead(
+    workspaceId: string,
+    userId: string,
+    notificationId: string,
+    accessToken?: string,
+  ): Promise<NotificationRecord | null> {
     if (!isUuid(notificationId) || !isUuid(workspaceId) || !isUuid(userId)) return null;
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -1808,7 +2024,9 @@ export class SupabaseNotificationRepository implements INotificationRepository {
       .eq('id', notificationId)
       .eq('workspace_id', workspaceId)
       .eq('user_id', userId)
-      .select('id,workspace_id,user_id,actor_id,type,title,message,entity_type,entity_id,is_read,read_at,created_at')
+      .select(
+        'id,workspace_id,user_id,actor_id,type,title,message,entity_type,entity_id,is_read,read_at,created_at',
+      )
       .maybeSingle();
 
     if (error) mapSupabaseError(error, 'notifications.markAsRead');
@@ -1832,17 +2050,27 @@ export class SupabaseNotificationRepository implements INotificationRepository {
 }
 
 export class InMemoryNotificationTestRepository implements INotificationRepository {
-  async listForUser(workspaceId: string, userId: string, unreadOnly: boolean): Promise<NotificationRecord[]> {
+  async listForUser(
+    workspaceId: string,
+    userId: string,
+    unreadOnly: boolean,
+  ): Promise<NotificationRecord[]> {
     return db.notifications
-      .filter((n) => n.workspaceId === workspaceId && n.userId === userId && (!unreadOnly || !n.isRead))
+      .filter(
+        (n) => n.workspaceId === workspaceId && n.userId === userId && (!unreadOnly || !n.isRead),
+      )
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   async getUnreadCount(workspaceId: string, userId: string): Promise<number> {
-    return db.notifications.filter((n) => n.workspaceId === workspaceId && n.userId === userId && !n.isRead).length;
+    return db.notifications.filter(
+      (n) => n.workspaceId === workspaceId && n.userId === userId && !n.isRead,
+    ).length;
   }
 
-  async create(input: Omit<NotificationRecord, 'id' | 'isRead' | 'readAt' | 'createdAt'>): Promise<NotificationRecord> {
+  async create(
+    input: Omit<NotificationRecord, 'id' | 'isRead' | 'readAt' | 'createdAt'>,
+  ): Promise<NotificationRecord> {
     const record: NotificationRecord = {
       id: crypto.randomUUID(),
       ...input,
@@ -1853,9 +2081,13 @@ export class InMemoryNotificationTestRepository implements INotificationReposito
     return record;
   }
 
-  async markAsRead(workspaceId: string, userId: string, notificationId: string): Promise<NotificationRecord | null> {
+  async markAsRead(
+    workspaceId: string,
+    userId: string,
+    notificationId: string,
+  ): Promise<NotificationRecord | null> {
     const notification = db.notifications.find(
-      (n) => n.id === notificationId && n.workspaceId === workspaceId && n.userId === userId
+      (n) => n.id === notificationId && n.workspaceId === workspaceId && n.userId === userId,
     );
     if (!notification) return null;
     notification.isRead = true;
@@ -1900,7 +2132,9 @@ export class SupabaseSocialAccountRepository implements ISocialAccountRepository
     const client = getScopedClient(accessToken);
     const { data, error } = await client
       .from('social_accounts')
-      .select('id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at')
+      .select(
+        'id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at',
+      )
       .eq('workspace_id', workspaceId)
       .order('created_at', { ascending: false });
 
@@ -1913,7 +2147,9 @@ export class SupabaseSocialAccountRepository implements ISocialAccountRepository
     const client = getSupabaseAdmin();
     const { data, error } = await client
       .from('social_accounts')
-      .select('id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at')
+      .select(
+        'id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at',
+      )
       .eq('workspace_id', workspaceId)
       .eq('status', 'active');
 
@@ -1921,12 +2157,18 @@ export class SupabaseSocialAccountRepository implements ISocialAccountRepository
     return (data || []).map((r) => this.mapRow(r));
   }
 
-  async getById(accountId: string, workspaceId: string, accessToken?: string): Promise<SocialAccountRecord | null> {
+  async getById(
+    accountId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<SocialAccountRecord | null> {
     if (!isUuid(accountId) || !isUuid(workspaceId)) return null;
     const client = getScopedClient(accessToken);
     const { data, error } = await client
       .from('social_accounts')
-      .select('id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at')
+      .select(
+        'id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at',
+      )
       .eq('id', accountId)
       .eq('workspace_id', workspaceId)
       .maybeSingle();
@@ -1940,7 +2182,9 @@ export class SupabaseSocialAccountRepository implements ISocialAccountRepository
     const client = getSupabaseAdmin();
     const { data, error } = await client
       .from('social_accounts')
-      .select('id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at')
+      .select(
+        'id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at',
+      )
       .eq('id', accountId)
       .maybeSingle();
 
@@ -1951,13 +2195,15 @@ export class SupabaseSocialAccountRepository implements ISocialAccountRepository
   async findByPlatformAccount(
     workspaceId: string,
     platform: SocialPlatform,
-    platformAccountId: string
+    platformAccountId: string,
   ): Promise<SocialAccountRecord | null> {
     if (!isUuid(workspaceId)) return null;
     const client = getSupabaseAdmin();
     const { data, error } = await client
       .from('social_accounts')
-      .select('id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at')
+      .select(
+        'id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at',
+      )
       .eq('workspace_id', workspaceId)
       .eq('platform', platform)
       .eq('platform_account_id', platformAccountId)
@@ -1993,16 +2239,22 @@ export class SupabaseSocialAccountRepository implements ISocialAccountRepository
           token_expires_at: input.tokenExpiresAt ?? null,
           metadata: input.metadata,
         },
-        { onConflict: 'workspace_id,platform,platform_account_id' }
+        { onConflict: 'workspace_id,platform,platform_account_id' },
       )
-      .select('id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at')
+      .select(
+        'id,workspace_id,platform,account_name,platform_account_id,avatar_url,account_type,status,token_expires_at,metadata,created_at,updated_at',
+      )
       .single();
 
     if (error) mapSupabaseError(error, 'socialAccounts.upsert');
     return this.mapRow(data);
   }
 
-  async updateStatusAndExpiry(accountId: string, status: SocialAccountStatus, tokenExpiresAt?: string): Promise<void> {
+  async updateStatusAndExpiry(
+    accountId: string,
+    status: SocialAccountStatus,
+    tokenExpiresAt?: string,
+  ): Promise<void> {
     if (!isUuid(accountId)) return;
     const client = getSupabaseAdmin();
     const updates: Record<string, unknown> = { status };
@@ -2048,14 +2300,14 @@ export class InMemorySocialAccountTestRepository implements ISocialAccountReposi
   async findByPlatformAccount(
     workspaceId: string,
     platform: SocialPlatform,
-    platformAccountId: string
+    platformAccountId: string,
   ): Promise<SocialAccountRecord | null> {
     return (
       db.socialAccounts.find(
         (a) =>
           a.workspaceId === workspaceId &&
           a.platform === platform &&
-          a.platformAccountId === platformAccountId
+          a.platformAccountId === platformAccountId,
       ) ?? null
     );
   }
@@ -2071,7 +2323,11 @@ export class InMemorySocialAccountTestRepository implements ISocialAccountReposi
     tokenExpiresAt?: string;
     metadata: Record<string, unknown>;
   }): Promise<SocialAccountRecord> {
-    const existing = await this.findByPlatformAccount(input.workspaceId, input.platform, input.platformAccountId);
+    const existing = await this.findByPlatformAccount(
+      input.workspaceId,
+      input.platform,
+      input.platformAccountId,
+    );
     const now = new Date().toISOString();
     if (existing) {
       existing.accountName = input.accountName;
@@ -2092,7 +2348,11 @@ export class InMemorySocialAccountTestRepository implements ISocialAccountReposi
     return created;
   }
 
-  async updateStatusAndExpiry(accountId: string, status: SocialAccountStatus, tokenExpiresAt?: string): Promise<void> {
+  async updateStatusAndExpiry(
+    accountId: string,
+    status: SocialAccountStatus,
+    tokenExpiresAt?: string,
+  ): Promise<void> {
     const account = db.socialAccounts.find((a) => a.id === accountId);
     if (!account) return;
     account.status = status;
@@ -2101,7 +2361,9 @@ export class InMemorySocialAccountTestRepository implements ISocialAccountReposi
   }
 
   async delete(accountId: string, workspaceId: string): Promise<boolean> {
-    const idx = db.socialAccounts.findIndex((a) => a.id === accountId && a.workspaceId === workspaceId);
+    const idx = db.socialAccounts.findIndex(
+      (a) => a.id === accountId && a.workspaceId === workspaceId,
+    );
     if (idx < 0) return false;
     db.socialAccounts.splice(idx, 1);
     return true;
@@ -2146,7 +2408,7 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
   }
 
   async insertMetric(
-    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }
+    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string },
   ): Promise<AnalyticsMetricRecord> {
     const client = getSupabaseAdmin();
     const { data, error } = await client
@@ -2154,7 +2416,8 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
       .insert({
         workspace_id: record.workspaceId,
         post_id: record.postId && isUuid(record.postId) ? record.postId : null,
-        social_account_id: record.socialAccountId && isUuid(record.socialAccountId) ? record.socialAccountId : null,
+        social_account_id:
+          record.socialAccountId && isUuid(record.socialAccountId) ? record.socialAccountId : null,
         platform: record.platform,
         views: record.views,
         likes: record.likes,
@@ -2174,7 +2437,7 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
   }
 
   async replaceDailyAccountMetric(
-    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }
+    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string },
   ): Promise<AnalyticsMetricRecord> {
     const client = getSupabaseAdmin();
     const dayPrefix = (record.recordedAt || new Date().toISOString()).split('T')[0];
@@ -2190,7 +2453,11 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
     return this.insertMetric(record);
   }
 
-  async listMetrics(workspaceId: string, sinceIso?: string, accessToken?: string): Promise<AnalyticsMetricRecord[]> {
+  async listMetrics(
+    workspaceId: string,
+    sinceIso?: string,
+    accessToken?: string,
+  ): Promise<AnalyticsMetricRecord[]> {
     if (!isUuid(workspaceId)) return [];
     const client = getScopedClient(accessToken);
     let q = client
@@ -2206,7 +2473,10 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
     return (data || []).map((r) => this.mapMetric(r));
   }
 
-  async listMetricsForWorker(workspaceId: string, sinceIso?: string): Promise<AnalyticsMetricRecord[]> {
+  async listMetricsForWorker(
+    workspaceId: string,
+    sinceIso?: string,
+  ): Promise<AnalyticsMetricRecord[]> {
     if (!isUuid(workspaceId)) return [];
     const client = getSupabaseAdmin();
     let q = client
@@ -2223,7 +2493,10 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
   }
 
   async upsertDailySnapshot(
-    snapshot: Omit<AnalyticsSnapshotRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }
+    snapshot: Omit<AnalyticsSnapshotRecord, 'id' | 'recordedAt'> & {
+      id?: string;
+      recordedAt?: string;
+    },
   ): Promise<AnalyticsSnapshotRecord> {
     const client = getSupabaseAdmin();
     const { data, error } = await client
@@ -2242,7 +2515,7 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
           platform_breakdown: snapshot.platformBreakdown,
           recorded_at: snapshot.recordedAt || new Date().toISOString(),
         },
-        { onConflict: 'workspace_id,period_type,period_start' }
+        { onConflict: 'workspace_id,period_type,period_start' },
       )
       .select('*')
       .single();
@@ -2251,7 +2524,10 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
     return this.mapSnapshot(data);
   }
 
-  async getLatestSnapshot(workspaceId: string, accessToken?: string): Promise<AnalyticsSnapshotRecord | null> {
+  async getLatestSnapshot(
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<AnalyticsSnapshotRecord | null> {
     if (!isUuid(workspaceId)) return null;
     const client = getScopedClient(accessToken);
     const { data, error } = await client
@@ -2269,7 +2545,7 @@ export class SupabaseAnalyticsRepository implements IAnalyticsRepository {
 
 export class InMemoryAnalyticsTestRepository implements IAnalyticsRepository {
   async insertMetric(
-    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }
+    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string },
   ): Promise<AnalyticsMetricRecord> {
     const created: AnalyticsMetricRecord = {
       id: record.id || crypto.randomUUID(),
@@ -2281,7 +2557,7 @@ export class InMemoryAnalyticsTestRepository implements IAnalyticsRepository {
   }
 
   async replaceDailyAccountMetric(
-    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }
+    record: Omit<AnalyticsMetricRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string },
   ): Promise<AnalyticsMetricRecord> {
     const dayPrefix = (record.recordedAt || new Date().toISOString()).split('T')[0];
     db.analyticsMetrics = db.analyticsMetrics.filter(
@@ -2291,7 +2567,7 @@ export class InMemoryAnalyticsTestRepository implements IAnalyticsRepository {
           m.socialAccountId &&
           m.socialAccountId === record.socialAccountId &&
           m.recordedAt.startsWith(dayPrefix)
-        )
+        ),
     );
     return this.insertMetric(record);
   }
@@ -2299,22 +2575,29 @@ export class InMemoryAnalyticsTestRepository implements IAnalyticsRepository {
   async listMetrics(workspaceId: string, sinceIso?: string): Promise<AnalyticsMetricRecord[]> {
     const sinceMs = sinceIso ? new Date(sinceIso).getTime() : 0;
     return db.analyticsMetrics.filter(
-      (m) => m.workspaceId === workspaceId && (!sinceIso || new Date(m.recordedAt).getTime() >= sinceMs)
+      (m) =>
+        m.workspaceId === workspaceId && (!sinceIso || new Date(m.recordedAt).getTime() >= sinceMs),
     );
   }
 
-  async listMetricsForWorker(workspaceId: string, sinceIso?: string): Promise<AnalyticsMetricRecord[]> {
+  async listMetricsForWorker(
+    workspaceId: string,
+    sinceIso?: string,
+  ): Promise<AnalyticsMetricRecord[]> {
     return this.listMetrics(workspaceId, sinceIso);
   }
 
   async upsertDailySnapshot(
-    snapshot: Omit<AnalyticsSnapshotRecord, 'id' | 'recordedAt'> & { id?: string; recordedAt?: string }
+    snapshot: Omit<AnalyticsSnapshotRecord, 'id' | 'recordedAt'> & {
+      id?: string;
+      recordedAt?: string;
+    },
   ): Promise<AnalyticsSnapshotRecord> {
     const idx = db.analyticsSnapshots.findIndex(
       (s) =>
         s.workspaceId === snapshot.workspaceId &&
         s.periodType === snapshot.periodType &&
-        s.periodStart === snapshot.periodStart
+        s.periodStart === snapshot.periodStart,
     );
     const saved: AnalyticsSnapshotRecord = {
       id: snapshot.id || crypto.randomUUID(),
@@ -2344,7 +2627,208 @@ export interface RepositoryOverrides {
   notificationRepo?: INotificationRepository;
   socialAccountRepo?: ISocialAccountRepository;
   analyticsRepo?: IAnalyticsRepository;
+  creativeProjectRepo?: ICreativeProjectRepository;
 }
+
+export class SupabaseCreativeProjectRepository implements ICreativeProjectRepository {
+  private mapRow(row: Record<string, unknown>): CreativeProjectRecord {
+    return {
+      id: String(row.id),
+      workspaceId: String(row.workspace_id),
+      authorId: String(row.author_id),
+      title: String(row.title),
+      mode: String(row.mode) as CreativeProjectRecord['mode'],
+      projectState: (row.project_state as Record<string, unknown>) || {},
+      lastExportMediaId: row.last_export_media_id ? String(row.last_export_media_id) : undefined,
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+  }
+
+  async listByWorkspace(
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<CreativeProjectRecord[]> {
+    if (!isUuid(workspaceId)) return [];
+    const client = getScopedClient(accessToken);
+    const { data, error } = await client
+      .from('creative_projects')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .order('updated_at', { ascending: false })
+      .limit(100);
+    if (error) mapSupabaseError(error, 'creativeProjects.listByWorkspace');
+    return (data || []).map((row) => this.mapRow(row as Record<string, unknown>));
+  }
+
+  async getById(
+    projectId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<CreativeProjectRecord | null> {
+    if (!isUuid(projectId) || !isUuid(workspaceId)) return null;
+    const client = getScopedClient(accessToken);
+    const { data, error } = await client
+      .from('creative_projects')
+      .select('*')
+      .eq('id', projectId)
+      .eq('workspace_id', workspaceId)
+      .maybeSingle();
+    if (error) mapSupabaseError(error, 'creativeProjects.getById');
+    return data ? this.mapRow(data as Record<string, unknown>) : null;
+  }
+
+  async upsert(
+    input: {
+      id?: string;
+      workspaceId: string;
+      authorId: string;
+      title: string;
+      mode: 'clipper' | 'voice' | 'motion';
+      projectState: Record<string, unknown>;
+      lastExportMediaId?: string;
+    },
+    accessToken?: string,
+  ): Promise<CreativeProjectRecord> {
+    const client = getScopedClient(accessToken);
+    if (input.lastExportMediaId) {
+      if (!isUuid(input.lastExportMediaId)) {
+        throw new ForbiddenError('lastExportMediaId must belong to the active workspace.');
+      }
+      const ownedMedia = await supabaseMediaRepo.getById(
+        input.lastExportMediaId,
+        input.workspaceId,
+        accessToken,
+      );
+      if (!ownedMedia) {
+        throw new ForbiddenError('lastExportMediaId does not belong to the authorized workspace.');
+      }
+    }
+
+    if (input.id && isUuid(input.id)) {
+      const { data, error } = await client
+        .from('creative_projects')
+        .update({
+          title: input.title,
+          mode: input.mode,
+          project_state: input.projectState,
+          last_export_media_id: isUuid(input.lastExportMediaId) ? input.lastExportMediaId : null,
+        })
+        .eq('id', input.id)
+        .eq('workspace_id', input.workspaceId)
+        .select('*')
+        .maybeSingle();
+      if (error) mapSupabaseError(error, 'creativeProjects.update');
+      if (data) return this.mapRow(data as Record<string, unknown>);
+      throw new ForbiddenError('Creative project does not exist in the active workspace.');
+    }
+
+    const { data, error } = await client
+      .from('creative_projects')
+      .insert({
+        id: crypto.randomUUID(),
+        workspace_id: input.workspaceId,
+        author_id: input.authorId,
+        title: input.title,
+        mode: input.mode,
+        project_state: input.projectState,
+        last_export_media_id: isUuid(input.lastExportMediaId) ? input.lastExportMediaId : null,
+      })
+      .select('*')
+      .single();
+    if (error) mapSupabaseError(error, 'creativeProjects.insert');
+    return this.mapRow(data as Record<string, unknown>);
+  }
+
+  async delete(projectId: string, workspaceId: string, accessToken?: string): Promise<boolean> {
+    if (!isUuid(projectId) || !isUuid(workspaceId)) return false;
+    const client = getScopedClient(accessToken);
+    const { data, error } = await client
+      .from('creative_projects')
+      .delete()
+      .eq('id', projectId)
+      .eq('workspace_id', workspaceId)
+      .select('id')
+      .maybeSingle();
+    if (error) mapSupabaseError(error, 'creativeProjects.delete');
+    return Boolean(data);
+  }
+}
+
+export class InMemoryCreativeProjectTestRepository implements ICreativeProjectRepository {
+  async listByWorkspace(workspaceId: string): Promise<CreativeProjectRecord[]> {
+    return db.creativeProjects
+      .filter((p) => p.workspaceId === workspaceId)
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  }
+
+  async getById(projectId: string, workspaceId: string): Promise<CreativeProjectRecord | null> {
+    return (
+      db.creativeProjects.find((p) => p.id === projectId && p.workspaceId === workspaceId) ?? null
+    );
+  }
+
+  async upsert(input: {
+    id?: string;
+    workspaceId: string;
+    authorId: string;
+    title: string;
+    mode: 'clipper' | 'voice' | 'motion';
+    projectState: Record<string, unknown>;
+    lastExportMediaId?: string;
+  }): Promise<CreativeProjectRecord> {
+    if (input.lastExportMediaId) {
+      const ownedMedia = db.media.find(
+        (m) => m.id === input.lastExportMediaId && m.workspaceId === input.workspaceId,
+      );
+      if (!ownedMedia) {
+        throw new ForbiddenError('lastExportMediaId does not belong to the authorized workspace.');
+      }
+    }
+
+    const now = new Date().toISOString();
+    if (input.id) {
+      const anyMatch = db.creativeProjects.find((p) => p.id === input.id);
+      if (anyMatch && anyMatch.workspaceId !== input.workspaceId) {
+        throw new ForbiddenError('Creative project does not belong to the active workspace.');
+      }
+      if (anyMatch) {
+        anyMatch.title = input.title;
+        anyMatch.mode = input.mode;
+        anyMatch.projectState = input.projectState;
+        anyMatch.lastExportMediaId = input.lastExportMediaId;
+        anyMatch.updatedAt = now;
+        return anyMatch;
+      }
+      throw new NotFoundError(`Creative project '${input.id}' not found in workspace.`);
+    }
+    const created: CreativeProjectRecord = {
+      id: crypto.randomUUID(),
+      workspaceId: input.workspaceId,
+      authorId: input.authorId,
+      title: input.title,
+      mode: input.mode,
+      projectState: input.projectState,
+      lastExportMediaId: input.lastExportMediaId,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.creativeProjects.unshift(created);
+    return created;
+  }
+
+  async delete(projectId: string, workspaceId: string): Promise<boolean> {
+    const idx = db.creativeProjects.findIndex(
+      (p) => p.id === projectId && p.workspaceId === workspaceId,
+    );
+    if (idx === -1) return false;
+    db.creativeProjects.splice(idx, 1);
+    return true;
+  }
+}
+
+const supabaseCreativeProjectRepo = new SupabaseCreativeProjectRepository();
+const memoryCreativeProjectRepo = new InMemoryCreativeProjectTestRepository();
 
 const supabaseProfileRepo = new SupabaseProfileRepository();
 const supabasePostRepo = new SupabasePostRepository();
@@ -2373,7 +2857,7 @@ export function setRepositoryOverrides(overrides: RepositoryOverrides | null): v
 function assertNotUnconfiguredProduction(): void {
   if (isPersistentStoreRequired() && !isSupabaseConfigured()) {
     throw new ServiceUnavailableError(
-      'DATABASE_UNCONFIGURED: Persistent PostgreSQL database is required in production.'
+      'DATABASE_UNCONFIGURED: Persistent PostgreSQL database is required in production.',
     );
   }
 }
@@ -2432,10 +2916,16 @@ export function getAnalyticsRepository(): IAnalyticsRepository {
   return isSupabaseConfigured() ? supabaseAnalyticsRepo : memoryAnalyticsRepo;
 }
 
+export function getCreativeProjectRepository(): ICreativeProjectRepository {
+  if (testOverrides?.creativeProjectRepo) return testOverrides.creativeProjectRepo;
+  assertNotUnconfiguredProduction();
+  return isSupabaseConfigured() ? supabaseCreativeProjectRepo : memoryCreativeProjectRepo;
+}
+
 export async function resolveOwnedEntityWorkspaceId(
   entity: 'post' | 'socialAccount' | 'invitation' | 'chatChannel' | 'media',
   id: string,
-  accessToken?: string
+  accessToken?: string,
 ): Promise<string | null> {
   assertNotUnconfiguredProduction();
   if (!isSupabaseConfigured()) {

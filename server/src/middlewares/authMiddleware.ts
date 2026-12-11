@@ -10,6 +10,8 @@ export const REFRESH_COOKIE_NAME = 'rexora_sb_refresh_token';
 interface SupabaseJwtPayload {
   sub: string;
   email?: string;
+  aud?: string | string[];
+  iss?: string;
   user_metadata?: {
     full_name?: string;
     name?: string;
@@ -24,7 +26,10 @@ interface SupabaseJwtPayload {
   exp?: number;
 }
 
-export function extractCookieValue(cookieHeader: string | undefined, name: string): string | undefined {
+export function extractCookieValue(
+  cookieHeader: string | undefined,
+  name: string,
+): string | undefined {
   if (!cookieHeader) return undefined;
   const parts = cookieHeader.split(';');
   for (const part of parts) {
@@ -55,11 +60,17 @@ export function extractBearerOrCookieToken(req: Request): string | undefined {
   return undefined;
 }
 
-export async function authMiddleware(req: Request, _res: Response, next: NextFunction): Promise<void> {
+export async function authMiddleware(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): Promise<void> {
   const token = extractBearerOrCookieToken(req);
 
   if (!token) {
-    return next(new UnauthorizedError('Missing or malformed Authorization header with Bearer token'));
+    return next(
+      new UnauthorizedError('Missing or malformed Authorization header with Bearer token'),
+    );
   }
 
   try {
@@ -71,9 +82,22 @@ export async function authMiddleware(req: Request, _res: Response, next: NextFun
       return next(new UnauthorizedError('Token payload is invalid or missing subject identifier'));
     }
 
+    // Verify audience & issuer when present (strict for real Supabase tokens).
+    // Legacy sandbox tokens signed without these claims are still accepted.
+    if (decoded.aud !== undefined) {
+      const auds = Array.isArray(decoded.aud) ? decoded.aud : [decoded.aud];
+      if (!auds.includes('authenticated')) {
+        return next(new UnauthorizedError('Token audience is invalid'));
+      }
+    }
+    if (typeof decoded.iss === 'string' && decoded.iss.length > 0) {
+      if (isSupabaseConfigured() && !decoded.iss.startsWith(env.SUPABASE_URL)) {
+        return next(new UnauthorizedError('Token issuer is invalid'));
+      }
+    }
+
     const providerRaw = decoded.app_metadata?.provider;
-    const provider =
-      providerRaw === 'google' || providerRaw === 'github' ? providerRaw : 'email';
+    const provider = providerRaw === 'google' || providerRaw === 'github' ? providerRaw : 'email';
 
     req.user = {
       id: decoded.sub,
@@ -120,7 +144,9 @@ export async function authMiddleware(req: Request, _res: Response, next: NextFun
     }
 
     if (err instanceof jwt.TokenExpiredError) {
-      return next(new UnauthorizedError('Authentication token has expired. Please refresh your session.'));
+      return next(
+        new UnauthorizedError('Authentication token has expired. Please refresh your session.'),
+      );
     }
     if (err instanceof jwt.JsonWebTokenError) {
       return next(new UnauthorizedError('Authentication token signature is invalid or tampered.'));

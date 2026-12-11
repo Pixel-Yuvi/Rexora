@@ -40,7 +40,7 @@ export class InvitationService {
         tokenHash,
         expiresAt,
       },
-      params.accessToken
+      params.accessToken,
     );
 
     return {
@@ -81,7 +81,7 @@ export class InvitationService {
     rawToken: string,
     userId: string,
     userEmail?: string,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<{ workspaceId: string; role: WorkspaceRole }> {
     const invitation = await this.verifyInvitation(rawToken);
 
@@ -102,16 +102,23 @@ export class InvitationService {
         role: invitation.role,
         invitedBy: invitation.invitedBy,
       },
-      accessToken
+      accessToken,
     );
   }
 
-  async revokeInvitation(invitationId: string, workspaceId: string, accessToken?: string): Promise<void> {
+  async revokeInvitation(
+    invitationId: string,
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<void> {
     const repo = getInvitationRepository();
     await repo.revoke(invitationId, workspaceId, accessToken);
   }
 
-  async listPending(workspaceId: string, accessToken?: string): Promise<WorkspaceInvitationRecord[]> {
+  async listPending(
+    workspaceId: string,
+    accessToken?: string,
+  ): Promise<WorkspaceInvitationRecord[]> {
     const repo = getInvitationRepository();
     return repo.listPending(workspaceId, accessToken);
   }

@@ -8,15 +8,7 @@ import { Modal } from '@/components/ui/modal';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useToast } from '@/components/ui/toast';
 import { useAnimeStagger } from '@/lib/motion';
-import {
-  Hash,
-  Lock,
-  Send,
-  Users,
-  Search,
-  Sparkles,
-  Plus,
-} from 'lucide-react';
+import { Hash, Lock, Send, Users, Search, Sparkles, Plus } from 'lucide-react';
 
 export const ChatPage: React.FC = () => {
   const {
@@ -61,7 +53,7 @@ export const ChatPage: React.FC = () => {
 
   const messages = useMemo(
     () => (activeChannel ? chatMessages[activeChannel.id] || [] : []),
-    [chatMessages, activeChannel]
+    [chatMessages, activeChannel],
   );
 
   useEffect(() => {
@@ -88,7 +80,10 @@ export const ChatPage: React.FC = () => {
   const handleCreateChannel = async () => {
     if (!newChannelName.trim()) return;
     try {
-      const created = await createChannel(newChannelName.trim(), newChannelTopic.trim() || undefined);
+      const created = await createChannel(
+        newChannelName.trim(),
+        newChannelTopic.trim() || undefined,
+      );
       setActiveChannelId(created.id);
       setNewChannelOpen(false);
       setNewChannelName('');
@@ -120,7 +115,10 @@ export const ChatPage: React.FC = () => {
 
   return (
     <div ref={pageRef} className="h-[calc(100vh-140px)] flex flex-col space-y-4">
-      <div data-anime-stagger className="flex items-center justify-between pb-2 border-b border-border">
+      <div
+        data-anime-stagger
+        className="flex items-center justify-between pb-2 border-b border-border"
+      >
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             Team Collaboration &amp; Dispatch Chat
@@ -130,7 +128,12 @@ export const ChatPage: React.FC = () => {
           </p>
         </div>
         {isAuthenticated && (
-          <Button size="sm" variant="outline" onClick={() => setNewChannelOpen(true)} className="gap-1.5 text-xs">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setNewChannelOpen(true)}
+            className="gap-1.5 text-xs"
+          >
             <Plus className="w-3.5 h-3.5" />
             New Channel
           </Button>
@@ -166,7 +169,8 @@ export const ChatPage: React.FC = () => {
                 .filter(
                   (c) =>
                     !c.isDirectMessage &&
-                    (!channelSearch.trim() || c.name.toLowerCase().includes(channelSearch.toLowerCase()))
+                    (!channelSearch.trim() ||
+                      c.name.toLowerCase().includes(channelSearch.toLowerCase())),
                 )
                 .map((c) => (
                   <button
@@ -204,7 +208,8 @@ export const ChatPage: React.FC = () => {
                   .filter(
                     (c) =>
                       c.isDirectMessage &&
-                      (!channelSearch.trim() || c.name.toLowerCase().includes(channelSearch.toLowerCase()))
+                      (!channelSearch.trim() ||
+                        c.name.toLowerCase().includes(channelSearch.toLowerCase())),
                   )
                   .map((dm) => (
                     <button
@@ -297,7 +302,9 @@ export const ChatPage: React.FC = () => {
                       )}
                       <div className="space-y-1 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-foreground">{msg.senderName}</span>
+                          <span className="text-xs font-bold text-foreground">
+                            {msg.senderName}
+                          </span>
                           <span className="text-[10px] font-mono text-muted">{msg.timestamp}</span>
                         </div>
                         <p className="text-xs text-foreground/90 leading-relaxed bg-surface-elevated/40 p-2.5 rounded-xl border border-border/60 max-w-2xl whitespace-pre-wrap">
@@ -376,7 +383,12 @@ export const ChatPage: React.FC = () => {
         </div>
       </div>
 
-      <Modal open={newChannelOpen} onClose={() => setNewChannelOpen(false)} title="Create Workspace Channel" size="sm">
+      <Modal
+        open={newChannelOpen}
+        onClose={() => setNewChannelOpen(false)}
+        title="Create Workspace Channel"
+        size="sm"
+      >
         <div className="space-y-4">
           <div>
             <label className="text-xs font-medium text-muted block mb-1">Channel Name</label>
@@ -400,7 +412,11 @@ export const ChatPage: React.FC = () => {
             <Button variant="outline" size="sm" onClick={() => setNewChannelOpen(false)}>
               Cancel
             </Button>
-            <Button size="sm" onClick={() => void handleCreateChannel()} disabled={!newChannelName.trim()}>
+            <Button
+              size="sm"
+              onClick={() => void handleCreateChannel()}
+              disabled={!newChannelName.trim()}
+            >
               Create Channel
             </Button>
           </div>

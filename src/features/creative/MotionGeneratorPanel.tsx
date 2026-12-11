@@ -1,16 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  Clapperboard,
-  Download,
-  Film,
-  Pause,
-  Play,
-  RotateCcw,
-  Send,
-  Sparkles,
-} from 'lucide-react';
+import { Clapperboard, Download, Film, Pause, Play, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,13 +11,13 @@ function easeOutExpo(x: number): number {
   return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
 }
 
-type PresetId = 'launch-16x9' | 'reels-9x16' | 'proof-1x1';
+type PresetId = 'launch-16x9' | 'reels-9x16' | 'proof-1x1' | 'spotlight-4x5';
 type AccentKey = 'teal' | 'emerald' | 'amber';
 
 interface MotionPreset {
   id: PresetId;
   label: string;
-  aspectRatio: '16:9' | '9:16' | '1:1';
+  aspectRatio: '16:9' | '9:16' | '1:1' | '4:5';
   width: number;
   height: number;
   defaultHeadline: string;
@@ -42,7 +33,8 @@ const PRESETS: MotionPreset[] = [
     width: 1280,
     height: 720,
     defaultHeadline: 'SOVEREIGN COMMAND',
-    defaultSubheadline: 'Plan, schedule, and ship multi-channel releases with deterministic reliability.',
+    defaultSubheadline:
+      'Plan, schedule, and ship multi-channel releases with deterministic reliability.',
     defaultCta: 'LIVE IN REXORA V2.0',
   },
   {
@@ -62,8 +54,19 @@ const PRESETS: MotionPreset[] = [
     width: 900,
     height: 900,
     defaultHeadline: '+18.4% REACH VELOCITY',
-    defaultSubheadline: 'Unified YouTube, Instagram, and Facebook telemetry in one 3D bento cockpit.',
+    defaultSubheadline:
+      'Unified YouTube, Instagram, and Facebook telemetry in one 3D bento cockpit.',
     defaultCta: 'EXPORT EXECUTIVE BRIEF',
+  },
+  {
+    id: 'spotlight-4x5',
+    label: 'Bang Motion Feed Spotlight (4:5)',
+    aspectRatio: '4:5',
+    width: 720,
+    height: 900,
+    defaultHeadline: 'CREATOR AUDIO + VIDEO',
+    defaultSubheadline: 'Parametric kinetic typography paired with local Voice Studio narration.',
+    defaultCta: 'PUBLISH FROM REXORA',
   },
 ];
 
@@ -80,12 +83,11 @@ const SCENES = [
   { id: 3, label: '04 Climax CTA', start: 0.8 },
 ];
 
-
 export interface MotionGeneratorPanelProps {
   uploadMedia: (payload: {
     title: string;
     filename: string;
-    fileType: 'image';
+    fileType: 'image' | 'video';
     mimeType: string;
     sizeBytes: number;
     width: number;
@@ -97,12 +99,27 @@ export interface MotionGeneratorPanelProps {
   }) => Promise<{ id: string; title: string }> | { id: string; title: string };
   addToast: (toast: { type: 'success' | 'error' | 'info'; title: string; message: string }) => void;
   onOpenStudioWithMedia: (mediaId: string) => void;
+  onRecordExportHistory?: (item: {
+    id: string;
+    source: 'motion';
+    title: string;
+    filename: string;
+    mimeType: string;
+    sizeBytes: number;
+    durationSec: number;
+    aspectRatio: string;
+    width: number;
+    height: number;
+    url: string;
+    createdAt: string;
+  }) => void;
 }
 
 export function MotionGeneratorPanel({
   uploadMedia,
   addToast,
   onOpenStudioWithMedia,
+  onRecordExportHistory,
 }: MotionGeneratorPanelProps) {
   // =========================================================================
   const [presetId, setPresetId] = useState<PresetId>('launch-16x9');
@@ -115,6 +132,9 @@ export function MotionGeneratorPanel({
   const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
   const [isRendering, setIsRendering] = useState(false);
+  const [htmlTemplateMode, setHtmlTemplateMode] = useState<'canvas' | 'bang-motion' | 'promo'>(
+    'canvas',
+  );
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -136,7 +156,6 @@ export function MotionGeneratorPanel({
   };
 
   useEffect(() => {
-    
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -158,7 +177,7 @@ export function MotionGeneratorPanel({
       20,
       w * 0.65,
       h * 0.3,
-      Math.max(w, h) * 0.72
+      Math.max(w, h) * 0.72,
     );
     grad.addColorStop(0, `${accent.primary}32`);
     grad.addColorStop(0.5, `${accent.secondary}12`);
@@ -260,7 +279,8 @@ export function MotionGeneratorPanel({
       ctx.fill();
       ctx.stroke();
 
-      const fillRatio = (heights[i] ?? 0.6) * (0.4 + 0.6 * Math.abs(Math.sin(localProgress * Math.PI * 2 + i)));
+      const fillRatio =
+        (heights[i] ?? 0.6) * (0.4 + 0.6 * Math.abs(Math.sin(localProgress * Math.PI * 2 + i)));
       ctx.fillStyle = i % 2 === 0 ? accent.primary : accent.secondary;
       ctx.beginPath();
       ctx.roundRect(bx + 12, barBaseY + cardH - 22, Math.max(24, (barW - 24) * fillRatio), 8, 4);
@@ -346,7 +366,8 @@ export function MotionGeneratorPanel({
       addToast({
         type: 'error',
         title: 'Save Failed',
-        message: err instanceof Error ? err.message : 'Unable to save motion frame to workspace vault.',
+        message:
+          err instanceof Error ? err.message : 'Unable to save motion frame to workspace vault.',
       });
     } finally {
       setIsRendering(false);
@@ -368,8 +389,9 @@ export function MotionGeneratorPanel({
     setProgress(0);
     setIsPlaying(true);
 
+    let stream: MediaStream | null = null;
     try {
-      const stream = canvas.captureStream(30);
+      stream = await canvas.captureStream(30);
       const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
         ? 'video/webm;codecs=vp9'
         : 'video/webm';
@@ -394,7 +416,20 @@ export function MotionGeneratorPanel({
           a.href = url;
           a.download = `rexora-motion-${preset.id}.webm`;
           a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          onRecordExportHistory?.({
+            id: `exp_motion_${Date.now()}`,
+            source: 'motion',
+            title: `${preset.label}`,
+            filename: `rexora-motion-${preset.id}.webm`,
+            mimeType: 'video/webm',
+            sizeBytes: blob.size,
+            durationSec: recordSec,
+            aspectRatio: preset.aspectRatio,
+            width: preset.width,
+            height: preset.height,
+            url,
+            createdAt: new Date().toISOString(),
+          });
           resolve();
         };
         recorder.start(200);
@@ -415,210 +450,286 @@ export function MotionGeneratorPanel({
         message: err instanceof Error ? err.message : 'Unable to record local WebM stream',
       });
     } finally {
+      stream?.getTracks().forEach((t) => t.stop());
       setIsRendering(false);
     }
   };
 
-
   return (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isRendering}
-              onClick={handleExportMotionWebm}
-              className="gap-1.5 text-xs"
-            >
-              <Film className="w-3.5 h-3.5" />
-              Export Video (.webm)
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isRendering}
-              onClick={() => handleSaveMotionToVault(false)}
-              className="gap-1.5 text-xs"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Save Asset to Vault
-            </Button>
-            <Button
-              size="sm"
-              disabled={isRendering}
-              onClick={() => handleSaveMotionToVault(true)}
-              className="gap-1.5 text-xs shadow-sm"
-            >
-              <Send className="w-3.5 h-3.5" />
-              Save &amp; Open in Content Studio
-            </Button>
-          </div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={isRendering}
+          onClick={handleExportMotionWebm}
+          className="gap-1.5 text-xs"
+        >
+          <Film className="w-3.5 h-3.5" />
+          Export Video (.webm)
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={isRendering}
+          onClick={() => handleSaveMotionToVault(false)}
+          className="gap-1.5 text-xs"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Save Asset to Vault
+        </Button>
+        <Button
+          size="sm"
+          disabled={isRendering}
+          onClick={() => handleSaveMotionToVault(true)}
+          className="gap-1.5 text-xs shadow-sm"
+        >
+          <Send className="w-3.5 h-3.5" />
+          Save &amp; Open in Content Studio
+        </Button>
+      </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <Card className="lg:col-span-4 border-border">
-              <CardHeader className="pb-3 border-b border-border/60">
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <Clapperboard className="w-4 h-4 text-primary" />
-                  <span>Composition Parameters</span>
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Configure aspect ratio, 3D horizon palette, and campaign copy
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-4 space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted block">Format Preset</label>
-                  <div className="space-y-1.5">
-                    {PRESETS.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => handleSelectPreset(p.id)}
-                        className={`w-full text-left px-3 py-2 rounded-xl border text-xs transition-all flex items-center justify-between ${
-                          presetId === p.id
-                            ? 'bg-primary/10 border-primary text-primary font-semibold'
-                            : 'bg-surface-elevated border-border text-muted hover:text-foreground'
-                        }`}
-                      >
-                        <span>{p.label}</span>
-                        <span className="font-mono text-[10px]">
-                          {p.width}×{p.height}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted block">Headline Copy</label>
-                  <Input value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={60} />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted block">Subheadline</label>
-                  <Input value={subheadline} onChange={(e) => setSubheadline(e.target.value)} maxLength={140} />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted block">CTA Pill Label</label>
-                  <Input value={ctaText} onChange={(e) => setCtaText(e.target.value)} maxLength={40} />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-medium text-muted block mb-1">Accent Palette</label>
-                    <select
-                      value={accentKey}
-                      onChange={(e) => setAccentKey(e.target.value as AccentKey)}
-                      className="w-full px-2.5 py-2 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
-                    >
-                      {Object.entries(ACCENTS).map(([key, cfg]) => (
-                        <option key={key} value={key}>
-                          {cfg.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-muted block mb-1">Loop Duration</label>
-                    <select
-                      value={durationSec}
-                      onChange={(e) => setDurationSec(Number(e.target.value))}
-                      className="w-full px-2.5 py-2 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
-                    >
-                      <option value={5}>5 Seconds</option>
-                      <option value={15}>15 Seconds</option>
-                      <option value={30}>30 Seconds</option>
-                    </select>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="lg:col-span-8 border-border overflow-hidden">
-              <CardHeader className="pb-3 border-b border-border/60 flex flex-row items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Film className="w-4 h-4 text-primary" />
-                  <CardTitle className="text-sm font-semibold">Live 3D Motion Stage</CardTitle>
-                  <Badge variant="outline" className="text-[10px] font-mono">
-                    {preset.aspectRatio} • {(progress * durationSec).toFixed(1)}s / {durationSec}s
-                  </Badge>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Button
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <Card className="lg:col-span-4 border-border">
+          <CardHeader className="pb-3 border-b border-border/60">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <Clapperboard className="w-4 h-4 text-primary" />
+              <span>Composition Parameters</span>
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Configure aspect ratio, 3D horizon palette, and campaign copy
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4 space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted block">Format Preset</label>
+              <div className="space-y-1.5">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.id}
                     type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsPlaying((p) => !p)}
-                    className="gap-1.5 text-xs"
+                    onClick={() => handleSelectPreset(p.id)}
+                    className={`w-full text-left px-3 py-2 rounded-xl border text-xs transition-all flex items-center justify-between ${
+                      presetId === p.id
+                        ? 'bg-primary/10 border-primary text-primary font-semibold'
+                        : 'bg-surface-elevated border-border text-muted hover:text-foreground'
+                    }`}
                   >
-                    {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    {isPlaying ? 'Pause' : 'Play'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setProgress(0);
-                      setIsPlaying(true);
-                    }}
-                    aria-label="Restart playback"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
-              </CardHeader>
-
-              <CardContent className="p-4 space-y-4">
-                <div className="w-full rounded-xl border border-border bg-[#05090B] flex items-center justify-center p-4 overflow-hidden">
-                  <canvas
-                    ref={canvasRef}
-                    width={preset.width}
-                    height={preset.height}
-                    className="max-h-[420px] max-w-full w-auto h-auto rounded-lg shadow-lg"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <input
-                    type="range"
-                    min={0}
-                    max={1000}
-                    value={Math.round(progress * 1000)}
-                    onChange={(e) => {
-                      setIsPlaying(false);
-                      setProgress(Number(e.target.value) / 1000);
-                    }}
-                    aria-label="Timeline scrubber"
-                    className="w-full accent-[#23C7AD] cursor-pointer"
-                  />
-
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {SCENES.map((scene) => (
-                        <button
-                          key={scene.id}
-                          type="button"
-                          onClick={() => {
-                            setProgress(scene.start);
-                            setIsPlaying(false);
-                          }}
-                          className="px-2.5 py-1 rounded-md border border-border bg-surface-elevated hover:border-primary/50 text-[11px] font-mono text-muted hover:text-foreground transition-colors"
-                        >
-                          {scene.label}
-                        </button>
-                      ))}
-                    </div>
-                    <span className="text-[11px] font-mono text-muted flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-primary" />
-                      Client Canvas Render • Zero Cloud Cost
+                    <span>{p.label}</span>
+                    <span className="font-mono text-[10px]">
+                      {p.width}×{p.height}
                     </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted block">Headline Copy</label>
+              <Input
+                value={headline}
+                onChange={(e) => setHeadline(e.target.value)}
+                maxLength={60}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted block">Subheadline</label>
+              <Input
+                value={subheadline}
+                onChange={(e) => setSubheadline(e.target.value)}
+                maxLength={140}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted block">CTA Pill Label</label>
+              <Input value={ctaText} onChange={(e) => setCtaText(e.target.value)} maxLength={40} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-muted block mb-1">Accent Palette</label>
+                <select
+                  value={accentKey}
+                  onChange={(e) => setAccentKey(e.target.value as AccentKey)}
+                  className="w-full px-2.5 py-2 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
+                >
+                  {Object.entries(ACCENTS).map(([key, cfg]) => (
+                    <option key={key} value={key}>
+                      {cfg.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted block mb-1">Loop Duration</label>
+                <select
+                  value={durationSec}
+                  onChange={(e) => setDurationSec(Number(e.target.value))}
+                  className="w-full px-2.5 py-2 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
+                >
+                  <option value={5}>5 Seconds</option>
+                  <option value={15}>15 Seconds</option>
+                  <option value={30}>30 Seconds</option>
+                </select>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-8 border-border overflow-hidden">
+          <CardHeader className="pb-3 border-b border-border/60 flex flex-row items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Film className="w-4 h-4 text-primary" />
+              <CardTitle className="text-sm font-semibold">Live 3D Motion Stage</CardTitle>
+              <Badge variant="outline" className="text-[10px] font-mono">
+                {preset.aspectRatio} • {(progress * durationSec).toFixed(1)}s / {durationSec}s
+              </Badge>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsPlaying((p) => !p)}
+                className="gap-1.5 text-xs"
+              >
+                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                {isPlaying ? 'Pause' : 'Play'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setProgress(0);
+                  setIsPlaying(true);
+                }}
+                aria-label="Restart playback"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </Button>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <span className="text-[10px] font-mono text-muted">
+                BANG MOTION (MIT) &amp; HYPERFRAMES SEEK PROTOCOL TEMPLATES
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setHtmlTemplateMode('canvas')}
+                  className={`px-2 py-1 rounded text-[10px] font-mono border ${
+                    htmlTemplateMode === 'canvas'
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border text-muted'
+                  }`}
+                >
+                  Interactive Canvas Stage
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHtmlTemplateMode('bang-motion')}
+                  className={`px-2 py-1 rounded text-[10px] font-mono border ${
+                    htmlTemplateMode === 'bang-motion'
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border text-muted'
+                  }`}
+                >
+                  Bang Motion HTML
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHtmlTemplateMode('promo')}
+                  className={`px-2 py-1 rounded text-[10px] font-mono border ${
+                    htmlTemplateMode === 'promo'
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border text-muted'
+                  }`}
+                >
+                  Rexora 24s Promo
+                </button>
+              </div>
+            </div>
+
+            <div className="w-full rounded-xl border border-border bg-[#05090B] flex items-center justify-center p-4 overflow-hidden">
+              {htmlTemplateMode === 'canvas' ? (
+                <canvas
+                  ref={canvasRef}
+                  width={preset.width}
+                  height={preset.height}
+                  className="max-h-[420px] max-w-full w-auto h-auto rounded-lg shadow-lg"
+                />
+              ) : (
+                <div className="p-6 text-center space-y-3 max-w-md">
+                  <Clapperboard className="w-8 h-8 text-primary mx-auto" />
+                  <div className="text-sm font-semibold text-foreground">
+                    {htmlTemplateMode === 'bang-motion'
+                      ? 'Bang Motion MIT Template (30s)'
+                      : 'Rexora Showcase Promo (24s)'}
                   </div>
+                  <p className="text-xs text-muted font-mono">
+                    Static HTML5 scenes open in an isolated full-viewport window under CSP
+                    frame-ancestors security policy.
+                  </p>
+                  <a
+                    href={
+                      htmlTemplateMode === 'bang-motion'
+                        ? '/rexora-motion.html'
+                        : '/rexora-promo.html'
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-background text-xs font-semibold"
+                  >
+                    Open Template in Standalone Tab
+                  </a>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <input
+                type="range"
+                min={0}
+                max={1000}
+                value={Math.round(progress * 1000)}
+                onChange={(e) => {
+                  setIsPlaying(false);
+                  setProgress(Number(e.target.value) / 1000);
+                }}
+                aria-label="Timeline scrubber"
+                className="w-full accent-[#23C7AD] cursor-pointer"
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {SCENES.map((scene) => (
+                    <button
+                      key={scene.id}
+                      type="button"
+                      onClick={() => {
+                        setProgress(scene.start);
+                        setIsPlaying(false);
+                      }}
+                      className="px-2.5 py-1 rounded-md border border-border bg-surface-elevated hover:border-primary/50 text-[11px] font-mono text-muted hover:text-foreground transition-colors"
+                    >
+                      {scene.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[11px] font-mono text-muted flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-primary" />
+                  Client Canvas Render • Zero Cloud Cost
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }

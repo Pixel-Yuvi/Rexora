@@ -2,7 +2,15 @@
 
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, CheckCheck, Bell, CheckCircle2, AlertTriangle, MessageSquare, UserCheck } from 'lucide-react';
+import {
+  X,
+  CheckCheck,
+  Bell,
+  CheckCircle2,
+  AlertTriangle,
+  MessageSquare,
+  UserCheck,
+} from 'lucide-react';
 import { useNotifications, AppNotification } from '../../hooks/useNotifications';
 
 interface NotificationCenterDrawerProps {
@@ -39,7 +47,12 @@ export const NotificationCenterDrawer: React.FC<NotificationCenterDrawerProps> =
   };
 
   const content = (
-    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label="Notification center">
+    <div
+      className="fixed inset-0 z-50 overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Notification center"
+    >
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
@@ -135,9 +148,14 @@ export const NotificationCenterDrawer: React.FC<NotificationCenterDrawerProps> =
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
-                        <h3 className="text-xs font-semibold text-text-primary truncate">{item.title}</h3>
+                        <h3 className="text-xs font-semibold text-text-primary truncate">
+                          {item.title}
+                        </h3>
                         <span className="text-[10px] text-text-muted whitespace-nowrap ml-2">
-                          {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(item.createdAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
                         </span>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed">{item.message}</p>

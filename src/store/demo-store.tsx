@@ -69,7 +69,7 @@ interface DemoStoreContextValue extends DemoStoreState {
   approveAccessRequestDemo: (
     requestId: string,
     role: TeamRole,
-    permissions?: Partial<MemberPermissions>
+    permissions?: Partial<MemberPermissions>,
   ) => void;
   rejectAccessRequestDemo: (requestId: string) => void;
   updateMemberPermissionsDemo: (memberId: string, permissions: Partial<MemberPermissions>) => void;
@@ -165,7 +165,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       workspaceId: 'ws_summit',
       authorId: 'usr_yuvraj',
       authorName: 'Yuvraj',
-      authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+      authorAvatar:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       masterCaption: data.masterCaption || '',
       platformOverrides: data.platformOverrides,
       mediaUrls: data.mediaUrls || [],
@@ -188,7 +189,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       workspaceId: 'ws_summit',
       actorId: 'usr_yuvraj',
       actorName: 'Yuvraj',
-      actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+      actorAvatar:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       action: newPost.status === 'scheduled' ? 'schedule' : 'create',
       category: 'content',
       description: `Created post #${newId} with status '${newPost.status}'`,
@@ -210,7 +212,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setState((prev) => ({
       ...prev,
       posts: prev.posts.map((p) =>
-        p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p
+        p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p,
       ),
     }));
   }, []);
@@ -223,7 +225,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         workspaceId: 'ws_summit',
         actorId: 'usr_yuvraj',
         actorName: 'Yuvraj',
-        actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+        actorAvatar:
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'delete',
         category: 'content',
         description: `Deleted post #${id} (${target?.masterCaption?.slice(0, 30) || 'Untitled'}...)`,
@@ -247,7 +250,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         workspaceId: 'ws_summit',
         actorId: 'usr_yuvraj',
         actorName: 'Yuvraj',
-        actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+        actorAvatar:
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'approve',
         category: 'approvals',
         description: target
@@ -273,14 +277,14 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return {
         ...prev,
         posts: prev.posts.map((p) =>
-          p.id === id ? { ...p, status: 'scheduled', updatedAt: new Date().toISOString() } : p
+          p.id === id ? { ...p, status: 'scheduled', updatedAt: new Date().toISOString() } : p,
         ),
         activity: [newActivity, ...prev.activity],
         notifications: [newNotif, ...prev.notifications],
         workspaces: prev.workspaces.map((ws) =>
           ws.slug === 'summit-agency'
             ? { ...ws, pendingApprovalsCount: Math.max(0, (ws.pendingApprovalsCount ?? 0) - 1) }
-            : ws
+            : ws,
         ),
       };
     });
@@ -293,7 +297,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         workspaceId: 'ws_summit',
         actorId: 'usr_yuvraj',
         actorName: 'Yuvraj',
-        actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+        actorAvatar:
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
         action: 'reject',
         category: 'approvals',
         description: `Rejected post #${id}: ${reason}`,
@@ -312,13 +317,13 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 failureReason: reason,
                 updatedAt: new Date().toISOString(),
               }
-            : p
+            : p,
         ),
         activity: [newActivity, ...prev.activity],
         workspaces: prev.workspaces.map((ws) =>
           ws.slug === 'summit-agency'
             ? { ...ws, pendingApprovalsCount: Math.max(0, (ws.pendingApprovalsCount ?? 0) - 1) }
-            : ws
+            : ws,
         ),
       };
     });
@@ -330,7 +335,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       posts: prev.posts.map((p) =>
         p.id === id
           ? { ...p, status: 'scheduled', scheduledAt, updatedAt: new Date().toISOString() }
-          : p
+          : p,
       ),
     }));
   }, []);
@@ -339,12 +344,15 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setState((prev) => ({
       ...prev,
       posts: prev.posts.map((p) =>
-        ids.includes(p.id) ? { ...p, status: 'scheduled', updatedAt: new Date().toISOString() } : p
+        ids.includes(p.id) ? { ...p, status: 'scheduled', updatedAt: new Date().toISOString() } : p,
       ),
       workspaces: prev.workspaces.map((ws) =>
         ws.slug === 'summit-agency'
-          ? { ...ws, pendingApprovalsCount: Math.max(0, (ws.pendingApprovalsCount ?? 0) - ids.length) }
-          : ws
+          ? {
+              ...ws,
+              pendingApprovalsCount: Math.max(0, (ws.pendingApprovalsCount ?? 0) - ids.length),
+            }
+          : ws,
       ),
     }));
   }, []);
@@ -369,8 +377,13 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       width: item.width || 1920,
       height: item.height || 1080,
       aspectRatio: item.aspectRatio || '16:9',
-      url: item.url || 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=1200&auto=format&fit=crop&q=80',
-      thumbnailUrl: item.thumbnailUrl || item.url || 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=400&auto=format&fit=crop&q=80',
+      url:
+        item.url ||
+        'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=1200&auto=format&fit=crop&q=80',
+      thumbnailUrl:
+        item.thumbnailUrl ||
+        item.url ||
+        'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=400&auto=format&fit=crop&q=80',
       tags: item.tags || ['upload', 'staging'],
       usedInPostIds: [],
       createdAt: new Date().toISOString(),
@@ -391,44 +404,48 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }));
   }, []);
 
-  const inviteTeamMember = useCallback((email: string, role: TeamRole, name?: string): TeamMember => {
-    const memberName = name || (email.split('@')[0] ?? 'Member').replace('.', ' ');
-    const formattedName = memberName.charAt(0).toUpperCase() + memberName.slice(1);
-    const newMember: TeamMember = {
-      id: `usr_${Date.now()}`,
-      workspaceId: 'ws_summit',
-      name: formattedName,
-      email,
-      role,
-      avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(email)}`,
-      twoFactorEnabled: false,
-      status: 'invited',
-      lastActiveAt: 'Invite Pending',
-      joinedAt: new Date().toISOString(),
-    };
+  const inviteTeamMember = useCallback(
+    (email: string, role: TeamRole, name?: string): TeamMember => {
+      const memberName = name || (email.split('@')[0] ?? 'Member').replace('.', ' ');
+      const formattedName = memberName.charAt(0).toUpperCase() + memberName.slice(1);
+      const newMember: TeamMember = {
+        id: `usr_${Date.now()}`,
+        workspaceId: 'ws_summit',
+        name: formattedName,
+        email,
+        role,
+        avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(email)}`,
+        twoFactorEnabled: false,
+        status: 'invited',
+        lastActiveAt: 'Invite Pending',
+        joinedAt: new Date().toISOString(),
+      };
 
-    const newActivity: ActivityLogEntry = {
-      id: `act_${Date.now()}`,
-      workspaceId: 'ws_summit',
-      actorId: 'usr_yuvraj',
-      actorName: 'Yuvraj',
-      actorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-      action: 'invite',
-      category: 'team',
-      description: `Invited ${email} with role '${role}'`,
-      targetEntityId: newMember.id,
-      targetEntityType: 'member',
-      timestamp: 'Just now',
-    };
+      const newActivity: ActivityLogEntry = {
+        id: `act_${Date.now()}`,
+        workspaceId: 'ws_summit',
+        actorId: 'usr_yuvraj',
+        actorName: 'Yuvraj',
+        actorAvatar:
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+        action: 'invite',
+        category: 'team',
+        description: `Invited ${email} with role '${role}'`,
+        targetEntityId: newMember.id,
+        targetEntityType: 'member',
+        timestamp: 'Just now',
+      };
 
-    setState((prev) => ({
-      ...prev,
-      team: [...prev.team, newMember],
-      activity: [newActivity, ...prev.activity],
-    }));
+      setState((prev) => ({
+        ...prev,
+        team: [...prev.team, newMember],
+        activity: [newActivity, ...prev.activity],
+      }));
 
-    return newMember;
-  }, []);
+      return newMember;
+    },
+    [],
+  );
 
   const updateMemberRole = useCallback((id: string, role: TeamRole) => {
     setState((prev) => ({
@@ -490,27 +507,27 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         return {
           ...prev,
           accessRequests: (prev.accessRequests || []).map((r) =>
-            r.id === requestId ? { ...r, status: 'approved' as const } : r
+            r.id === requestId ? { ...r, status: 'approved' as const } : r,
           ),
           team: prev.team.some((m) => m.email.toLowerCase() === reqItem.email.toLowerCase())
             ? prev.team.map((m) =>
                 m.email.toLowerCase() === reqItem.email.toLowerCase()
                   ? { ...m, role, status: 'active' as const, permissions: resolvedPerms }
-                  : m
+                  : m,
               )
             : [...prev.team, newMember],
           activity: [logEntry, ...prev.activity],
         };
       });
     },
-    []
+    [],
   );
 
   const rejectAccessRequestDemo = useCallback((requestId: string) => {
     setState((prev) => ({
       ...prev,
       accessRequests: (prev.accessRequests || []).map((r) =>
-        r.id === requestId ? { ...r, status: 'rejected' as const } : r
+        r.id === requestId ? { ...r, status: 'rejected' as const } : r,
       ),
     }));
   }, []);
@@ -529,7 +546,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         }),
       }));
     },
-    []
+    [],
   );
 
   const updateAdminPolicyDemo = useCallback(
@@ -543,7 +560,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         approvedAllowlist: updates.approvedAllowlist ?? prev.approvedAllowlist,
       }));
     },
-    []
+    [],
   );
 
   const sendMessage = useCallback((channelId: string, text: string, attachmentUrl?: string) => {
@@ -552,7 +569,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       channelId,
       senderId: 'usr_yuvraj',
       senderName: 'Yuvraj',
-      senderAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+      senderAvatar:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
       text,
       timestamp: 'Just now',
       reactions: [],
@@ -577,7 +595,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         channelId,
         senderId: 'usr_kshitij',
         senderName: 'Kshitij',
-        senderAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
+        senderAvatar:
+          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
         text: `Got it! Synchronized with the campaign calendar and staging pipeline. 👍`,
         timestamp: 'Just now',
         reactions: [{ emoji: '⚡', count: 1, userIds: ['usr_yuvraj'] }],
@@ -608,15 +627,19 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             newReactions = m.reactions
               .map((r) =>
                 r.emoji === emoji
-                  ? { ...r, count: r.count - 1, userIds: r.userIds.filter((u) => u !== 'usr_yuvraj') }
-                  : r
+                  ? {
+                      ...r,
+                      count: r.count - 1,
+                      userIds: r.userIds.filter((u) => u !== 'usr_yuvraj'),
+                    }
+                  : r,
               )
               .filter((r) => r.count > 0);
           } else {
             newReactions = m.reactions.map((r) =>
               r.emoji === emoji
                 ? { ...r, count: r.count + 1, userIds: [...r.userIds, 'usr_yuvraj'] }
-                : r
+                : r,
             );
           }
         } else {
@@ -661,8 +684,8 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           platform === 'youtube'
             ? 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=120&auto=format&fit=crop&q=80'
             : platform === 'instagram'
-            ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80'
-            : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80',
+              ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80'
+              : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80',
         status: 'active',
         followersCount: 12500,
         tokenExpiresAt: '2027-01-01T00:00:00Z',
@@ -674,18 +697,18 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         ...prev,
         channels: [...prev.channels, newChannel],
         workspaces: prev.workspaces.map((ws) =>
-          ws.slug === 'summit-agency' ? { ...ws, channelsCount: (ws.channelsCount ?? 0) + 1 } : ws
+          ws.slug === 'summit-agency' ? { ...ws, channelsCount: (ws.channelsCount ?? 0) + 1 } : ws,
         ),
       }));
     },
-    []
+    [],
   );
 
   const disconnectChannelDemo = useCallback((channelId: string) => {
     setState((prev) => ({
       ...prev,
       channels: prev.channels.map((c) =>
-        c.id === channelId ? { ...c, status: 'disconnected' } : c
+        c.id === channelId ? { ...c, status: 'disconnected' } : c,
       ),
     }));
   }, []);
@@ -694,28 +717,31 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setState((prev) => ({
       ...prev,
       channels: prev.channels.map((c) =>
-        c.id === channelId ? { ...c, lastSyncedAt: new Date().toISOString(), status: 'active' } : c
+        c.id === channelId ? { ...c, lastSyncedAt: new Date().toISOString(), status: 'active' } : c,
       ),
     }));
   }, []);
 
-  const createWorkspace = useCallback((data: { name: string; slug: string; timezone: string }): Workspace => {
-    const newWs: Workspace = {
-      id: `ws_${Date.now()}`,
-      name: data.name,
-      slug: data.slug,
-      timezone: data.timezone || 'UTC',
-      role: 'owner',
-      pendingApprovalsCount: 0,
-      channelsCount: 0,
-      createdAt: new Date().toISOString(),
-    };
-    setState((prev) => ({
-      ...prev,
-      workspaces: [...prev.workspaces, newWs],
-    }));
-    return newWs;
-  }, []);
+  const createWorkspace = useCallback(
+    (data: { name: string; slug: string; timezone: string }): Workspace => {
+      const newWs: Workspace = {
+        id: `ws_${Date.now()}`,
+        name: data.name,
+        slug: data.slug,
+        timezone: data.timezone || 'UTC',
+        role: 'owner',
+        pendingApprovalsCount: 0,
+        channelsCount: 0,
+        createdAt: new Date().toISOString(),
+      };
+      setState((prev) => ({
+        ...prev,
+        workspaces: [...prev.workspaces, newWs],
+      }));
+      return newWs;
+    },
+    [],
+  );
 
   const updateWorkspaceSettings = useCallback((slug: string, settings: Partial<Workspace>) => {
     setState((prev) => ({
@@ -747,9 +773,18 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, []);
 
-  const getPostById = useCallback((id: string) => state.posts.find((p) => p.id === id), [state.posts]);
-  const getMediaById = useCallback((id: string) => state.media.find((m) => m.id === id), [state.media]);
-  const getChannelById = useCallback((id: string) => state.channels.find((c) => c.id === id), [state.channels]);
+  const getPostById = useCallback(
+    (id: string) => state.posts.find((p) => p.id === id),
+    [state.posts],
+  );
+  const getMediaById = useCallback(
+    (id: string) => state.media.find((m) => m.id === id),
+    [state.media],
+  );
+  const getChannelById = useCallback(
+    (id: string) => state.channels.find((c) => c.id === id),
+    [state.channels],
+  );
 
   const value = useMemo(
     () => ({
@@ -819,7 +854,7 @@ export const DemoStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       getPostById,
       getMediaById,
       getChannelById,
-    ]
+    ],
   );
 
   return <DemoStoreContext.Provider value={value}>{children}</DemoStoreContext.Provider>;

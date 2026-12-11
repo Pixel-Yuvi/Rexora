@@ -22,11 +22,14 @@ export function useRealtime<T = unknown>({
   const callbackRef = useRef(callback);
   callbackRef.current = callback;
 
-  const handleMessage = useCallback((e: CustomEvent) => {
-    if (e.detail?.channel === channelName && e.detail?.event === event) {
-      callbackRef.current(e.detail.payload as T);
-    }
-  }, [channelName, event]);
+  const handleMessage = useCallback(
+    (e: CustomEvent) => {
+      if (e.detail?.channel === channelName && e.detail?.event === event) {
+        callbackRef.current(e.detail.payload as T);
+      }
+    },
+    [channelName, event],
+  );
 
   useEffect(() => {
     if (!enabled) return;

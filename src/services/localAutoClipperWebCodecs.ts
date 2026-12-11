@@ -14,7 +14,11 @@ interface ClipSegmentSpec {
   endSec: number;
 }
 
-async function selectSupportedVideoCodec(width: number, height: number, framerate: number): Promise<{
+async function selectSupportedVideoCodec(
+  width: number,
+  height: number,
+  framerate: number,
+): Promise<{
   webcodec: string;
   muxerCodec: 'avc' | 'vp9';
 }> {
@@ -46,7 +50,9 @@ async function selectSupportedVideoCodec(width: number, height: number, framerat
   throw new Error('No supported WebCodecs video encoder profile (H.264/VP9) found.');
 }
 
-async function loadVideoElement(file: File): Promise<{ video: HTMLVideoElement; revoke: () => void }> {
+async function loadVideoElement(
+  file: File,
+): Promise<{ video: HTMLVideoElement; revoke: () => void }> {
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
   video.muted = true;
@@ -55,13 +61,17 @@ async function loadVideoElement(file: File): Promise<{ video: HTMLVideoElement; 
   video.src = url;
 
   await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Timed out loading source video metadata')), 15000);
+    const timer = setTimeout(() => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Timed out loading source video metadata'));
+    }, 15000);
     video.onloadeddata = () => {
       clearTimeout(timer);
       resolve();
     };
     video.onerror = () => {
       clearTimeout(timer);
+      URL.revokeObjectURL(url);
       reject(new Error('Failed to decode source video stream in browser.'));
     };
   });
@@ -70,7 +80,13 @@ async function loadVideoElement(file: File): Promise<{ video: HTMLVideoElement; 
 }
 
 async function seekVideoFrame(video: HTMLVideoElement, targetSec: number): Promise<void> {
-  const safeTime = Math.max(0, Math.min(Number.isFinite(video.duration) && video.duration > 0 ? video.duration - 0.02 : targetSec, targetSec));
+  const safeTime = Math.max(
+    0,
+    Math.min(
+      Number.isFinite(video.duration) && video.duration > 0 ? video.duration - 0.02 : targetSec,
+      targetSec,
+    ),
+  );
   if (Math.abs(video.currentTime - safeTime) < 0.015) {
     return;
   }
@@ -83,7 +99,7 @@ async function seekVideoFrame(video: HTMLVideoElement, targetSec: number): Promi
       clearTimeout(timer);
       resolve();
     };
-    const timer = setTimeout(done, 180);
+    const timer = setTimeout(done, 400);
     video.addEventListener('seeked', done, { once: true });
     video.currentTime = safeTime;
   });
@@ -98,7 +114,7 @@ function drawReframedVideo(
   cropFocus: NonNullable<RenderShortOptions['cropFocus']>,
   scaleMultiplier = 1,
   offsetX = 0,
-  offsetY = 0
+  offsetY = 0,
 ) {
   const vw = video.videoWidth || 960;
   const vh = video.videoHeight || 540;
@@ -163,9 +179,14 @@ function drawChasingSubtitleOverlay(
   tSec: number,
   outW: number,
   outH: number,
-  subtitles: RenderShortOptions['subtitles']
+  subtitles: RenderShortOptions['subtitles'],
 ) {
-  if (!subtitles || !subtitles.burnIntoVideo || subtitles.chaseStyle === 'off' || subtitles.cues.length === 0) {
+  if (
+    !subtitles ||
+    !subtitles.burnIntoVideo ||
+    subtitles.chaseStyle === 'off' ||
+    subtitles.cues.length === 0
+  ) {
     return;
   }
   const activeCue = subtitles.cues.find((c) => tSec >= c.startSec && tSec <= c.endSec);
@@ -185,10 +206,20 @@ function drawChasingSubtitleOverlay(
     subtitles.position === 'top'
       ? Math.round(outH * 0.14)
       : subtitles.position === 'center'
-      ? Math.round(outH * 0.5)
-      : Math.round(outH * 0.84);
+        ? Math.round(outH * 0.5)
+        : Math.round(outH * 0.84);
 
-  const words = activeCue.words.length > 0 ? activeCue.words : [{ word: activeCue.text, startSec: activeCue.startSec, endSec: activeCue.endSec, energy: 1 }];
+  const words =
+    activeCue.words.length > 0
+      ? activeCue.words
+      : [
+          {
+            word: activeCue.text,
+            startSec: activeCue.startSec,
+            endSec: activeCue.endSec,
+            energy: 1,
+          },
+        ];
   const gap = Math.round(fontSize * 0.34);
   const widths = words.map((w) => ctx.measureText(w.word).width);
   const totalWidth = widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, words.length - 1);
@@ -198,7 +229,13 @@ function drawChasingSubtitleOverlay(
     const padY = 14;
     ctx.fillStyle = 'rgba(5, 9, 11, 0.78)';
     ctx.beginPath();
-    ctx.roundRect((outW - totalWidth) / 2 - padX, yPos - fontSize / 2 - padY, totalWidth + padX * 2, fontSize + padY * 2, 14);
+    ctx.roundRect(
+      (outW - totalWidth) / 2 - padX,
+      yPos - fontSize / 2 - padY,
+      totalWidth + padX * 2,
+      fontSize + padY * 2,
+      14,
+    );
     ctx.fill();
   }
 
@@ -225,8 +262,8 @@ function drawChasingSubtitleOverlay(
         ? '#05090B'
         : accentHex
       : passed
-      ? '#FFFFFF'
-      : 'rgba(255, 255, 255, 0.78)';
+        ? '#FFFFFF'
+        : 'rgba(255, 255, 255, 0.78)';
     ctx.fillText(w.word, cursorX, drawY);
 
     if (isActive && subtitles.chaseStyle === 'underline') {
@@ -245,7 +282,7 @@ async function encodeDecodedStereoAudio(
   segments: ClipSegmentSpec[],
   transitionSec: number,
   muxer: Muxer<ArrayBufferTarget>,
-  onLog?: (line: string) => void
+  onLog?: (line: string) => void,
 ): Promise<boolean> {
   if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') {
     return false;
@@ -277,11 +314,16 @@ async function encodeDecodedStereoAudio(
 
     for (let sIdx = 0; sIdx < segments.length; sIdx++) {
       const seg = segments[sIdx]!;
-      const startSample = Math.max(0, Math.floor(seg.startSec * sampleRate));
-      const endSample = Math.min(decoded.length, Math.floor(seg.endSec * sampleRate));
-      const totalSegSamples = Math.max(0, endSample - startSample);
+      const segDur = Math.max(0.1, seg.endSec - seg.startSec);
+      const startSample = outputOffsetSamples;
+      const totalSegSamples = Math.min(
+        Math.max(0, decoded.length - startSample),
+        Math.floor(segDur * sampleRate),
+      );
       const fadeSamples =
-        sIdx > 0 && transitionSec > 0 ? Math.min(Math.floor(transitionSec * sampleRate), totalSegSamples) : 0;
+        sIdx > 0 && transitionSec > 0
+          ? Math.min(Math.floor(transitionSec * sampleRate), totalSegSamples)
+          : 0;
 
       for (let off = 0; off < totalSegSamples; off += chunkSamples) {
         if (audioFatal) throw audioFatal;
@@ -335,8 +377,10 @@ export async function renderSegmentsWithWebCodecs(params: {
   cropFocus?: RenderShortOptions['cropFocus'];
   transition?: RenderShortOptions['transition'];
   transitionDurationSec?: number;
+  resolutionScale?: '720p' | '1080p';
   subtitles?: RenderShortOptions['subtitles'];
   hasAudio?: boolean;
+  signal?: AbortSignal;
   onProgress?: (percent: number, stage: string) => void;
   onLog?: (line: string) => void;
 }): Promise<RenderedShortResult> {
@@ -347,16 +391,31 @@ export async function renderSegmentsWithWebCodecs(params: {
     cropFocus = 'center',
     transition = 'cut',
     transitionDurationSec = 0.4,
+    resolutionScale = '720p',
     subtitles,
     hasAudio = true,
+    signal,
     onProgress,
     onLog,
   } = params;
 
+  const assertNotCancelled = () => {
+    if (signal?.aborted) {
+      throw new DOMException('Render cancelled by user', 'AbortError');
+    }
+  };
+  assertNotCancelled();
+
   if (!segments || segments.length === 0) {
     throw new Error('At least one clip segment is required to render MP4.');
   }
-  const targetSpec = getFramingFilter(framing, cropFocus);
+  const baseSpec = getFramingFilter(framing, cropFocus);
+  const scaleFactor = resolutionScale === '1080p' ? 1.5 : 1;
+  const targetSpec = {
+    ...baseSpec,
+    width: Math.round((baseSpec.width * scaleFactor) / 2) * 2,
+    height: Math.round((baseSpec.height * scaleFactor) / 2) * 2,
+  };
   const fps = 24;
   const normalizedSegments = segments.map((s) => {
     const startSec = Math.max(0, Number.isFinite(s.startSec) ? s.startSec : 0);
@@ -364,7 +423,7 @@ export async function renderSegmentsWithWebCodecs(params: {
     return { startSec, endSec };
   });
   const totalDurationSec = Number(
-    normalizedSegments.reduce((acc, s) => acc + (s.endSec - s.startSec), 0).toFixed(2)
+    normalizedSegments.reduce((acc, s) => acc + (s.endSec - s.startSec), 0).toFixed(2),
   );
   const totalFrames = Math.max(fps, Math.round(totalDurationSec * fps));
 
@@ -373,102 +432,117 @@ export async function renderSegmentsWithWebCodecs(params: {
 
   const codecInfo = await selectSupportedVideoCodec(targetSpec.width, targetSpec.height, fps);
   const { video, revoke } = await loadVideoElement(file);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = targetSpec.width;
-  canvas.height = targetSpec.height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    revoke();
-    throw new Error('Canvas 2D context unavailable for WebCodecs rendering.');
-  }
-
-  const resampledBuffer = await (async () => {
-    try {
-      const AudioCtx =
-        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const OfflineCtx = window.OfflineAudioContext;
-      if (!AudioCtx || !OfflineCtx || !hasAudio || typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') {
-        return null;
-      }
-      const aCheck = await AudioEncoder.isConfigSupported({
-        codec: 'mp4a.40.2',
-        sampleRate: 48000,
-        numberOfChannels: 2,
-        bitrate: 128_000,
-      });
-      if (!aCheck.supported) return null;
-
-      const ctx = new AudioCtx();
-      let decoded: AudioBuffer;
-      try {
-        const buf = await file.arrayBuffer();
-        decoded = await ctx.decodeAudioData(buf);
-      } finally {
-        await ctx.close().catch(() => undefined);
-      }
-
-      const targetRate = 48000;
-      const totalSegSamples = normalizedSegments.reduce(
-        (acc, s) => acc + Math.max(0, Math.floor(s.endSec * targetRate) - Math.floor(s.startSec * targetRate)),
-        0
-      );
-      if (totalSegSamples <= 0) return null;
-
-      const offline = new OfflineCtx(2, Math.max(1, Math.ceil(decoded.duration * targetRate)), targetRate);
-      const src = offline.createBufferSource();
-      src.buffer = decoded;
-      src.connect(offline.destination);
-      src.start(0);
-      return await offline.startRendering();
-    } catch (err) {
-      onLog?.(`Audio pre-decode skipped cleanly: ${err instanceof Error ? err.message : String(err)}`);
-      return null;
-    }
-  })();
-
-  const muxAudioConfig: { codec: 'aac'; sampleRate: number; numberOfChannels: number } | undefined = resampledBuffer
-    ? { codec: 'aac', sampleRate: 48000, numberOfChannels: 2 }
-    : undefined;
-
-  const target = new ArrayBufferTarget();
-  const muxer = new Muxer({
-    target,
-    video: {
-      codec: codecInfo.muxerCodec,
-      width: targetSpec.width,
-      height: targetSpec.height,
-    },
-    ...(muxAudioConfig ? { audio: muxAudioConfig } : {}),
-    fastStart: 'in-memory',
-  });
-
-  let fatalEncoderError: Error | null = null;
-  const videoEncoder = new VideoEncoder({
-    output: (chunk, meta) => {
-      muxer.addVideoChunk(chunk, meta);
-    },
-    error: (err) => {
-      fatalEncoderError = err;
-      onLog?.(`VideoEncoder error: ${err.message}`);
-    },
-  });
-
-  videoEncoder.configure({
-    codec: codecInfo.webcodec,
-    width: targetSpec.width,
-    height: targetSpec.height,
-    bitrate: 2_400_000,
-    framerate: fps,
-  });
-
-  const burnSubtitlesOk = Boolean(
-    subtitles && subtitles.burnIntoVideo && subtitles.chaseStyle !== 'off' && subtitles.cues.length > 0
-  );
-  const tPreset = TRANSITION_PRESETS.find((t) => t.id === transition) ?? TRANSITION_PRESETS[0]!;
-  const transDur = tPreset.xfadeName ? Math.min(0.75, Math.max(0.2, transitionDurationSec)) : 0;
+  let videoEncoder: VideoEncoder | null = null;
 
   try {
+    const canvas = document.createElement('canvas');
+    canvas.width = targetSpec.width;
+    canvas.height = targetSpec.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Canvas 2D context unavailable for WebCodecs rendering.');
+    }
+
+    const resampledBuffer = await (async () => {
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const OfflineCtx = window.OfflineAudioContext;
+        if (
+          !AudioCtx ||
+          !OfflineCtx ||
+          !hasAudio ||
+          file.size > 150 * 1024 * 1024 ||
+          typeof AudioEncoder === 'undefined' ||
+          typeof AudioData === 'undefined'
+        ) {
+          return null;
+        }
+        const aCheck = await AudioEncoder.isConfigSupported({
+          codec: 'mp4a.40.2',
+          sampleRate: 48000,
+          numberOfChannels: 2,
+          bitrate: 128_000,
+        });
+        if (!aCheck.supported) return null;
+
+        const audioCtx = new AudioCtx();
+        let decoded: AudioBuffer;
+        try {
+          const buf = await file.arrayBuffer();
+          decoded = await audioCtx.decodeAudioData(buf);
+        } finally {
+          await audioCtx.close().catch(() => undefined);
+        }
+
+        const targetRate = 48000;
+        const offlineSamples = Math.max(1, Math.ceil(totalDurationSec * targetRate));
+        const offline = new OfflineCtx(2, offlineSamples, targetRate);
+        let outCursor = 0;
+        for (const s of normalizedSegments) {
+          const segDur = Math.max(0.1, Math.min(s.endSec, decoded.duration) - s.startSec);
+          if (segDur <= 0 || s.startSec >= decoded.duration) continue;
+          const src = offline.createBufferSource();
+          src.buffer = decoded;
+          src.connect(offline.destination);
+          src.start(outCursor, s.startSec, segDur);
+          outCursor += segDur;
+        }
+        return await offline.startRendering();
+      } catch (err) {
+        onLog?.(
+          `Audio pre-decode skipped cleanly: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        return null;
+      }
+    })();
+
+    const muxAudioConfig:
+      { codec: 'aac'; sampleRate: number; numberOfChannels: number } | undefined = resampledBuffer
+      ? { codec: 'aac', sampleRate: 48000, numberOfChannels: 2 }
+      : undefined;
+
+    const target = new ArrayBufferTarget();
+    const muxer = new Muxer({
+      target,
+      video: {
+        codec: codecInfo.muxerCodec,
+        width: targetSpec.width,
+        height: targetSpec.height,
+      },
+      ...(muxAudioConfig ? { audio: muxAudioConfig } : {}),
+      fastStart: 'in-memory',
+    });
+
+    let fatalEncoderError: Error | null = null;
+    videoEncoder = new VideoEncoder({
+      output: (chunk, meta) => {
+        muxer.addVideoChunk(chunk, meta);
+      },
+      error: (err) => {
+        fatalEncoderError = err;
+        onLog?.(`VideoEncoder error: ${err.message}`);
+      },
+    });
+
+    videoEncoder.configure({
+      codec: codecInfo.webcodec,
+      width: targetSpec.width,
+      height: targetSpec.height,
+      bitrate: 2_400_000,
+      framerate: fps,
+    });
+
+    const burnSubtitlesOk = Boolean(
+      subtitles &&
+      subtitles.burnIntoVideo &&
+      subtitles.chaseStyle !== 'off' &&
+      subtitles.cues.length > 0,
+    );
+    const tPreset = TRANSITION_PRESETS.find((t) => t.id === transition) ?? TRANSITION_PRESETS[0]!;
+    const transDur = tPreset.xfadeName ? Math.min(0.75, Math.max(0.2, transitionDurationSec)) : 0;
+
     let encodedFrameIdx = 0;
     let segStartTimeline = 0;
     const frameDurationUs = Math.round(1_000_000 / fps);
@@ -478,21 +552,11 @@ export async function renderSegmentsWithWebCodecs(params: {
       const segDur = seg.endSec - seg.startSec;
       const segFrames = Math.max(1, Math.round(segDur * fps));
 
-      await seekVideoFrame(video, seg.startSec);
-      video.playbackRate = 4;
-      await video.play().catch(() => undefined);
-
-      const wallStart = performance.now();
       for (let f = 0; f < segFrames; f++) {
-        const targetSourceSec = seg.startSec + (f / segFrames) * segDur;
-        if (!video.ended && video.currentTime < targetSourceSec) {
-          const remainingMs = ((targetSourceSec - video.currentTime) * 1000) / Math.max(1, video.playbackRate);
-          if (remainingMs > 2 && performance.now() - wallStart < segDur * 650) {
-            await new Promise<void>((r) => setTimeout(r, Math.min(25, Math.ceil(remainingMs))));
-          }
-        }
-
+        assertNotCancelled();
         const localSec = (f / segFrames) * segDur;
+        const targetSourceSec = seg.startSec + localSec;
+        await seekVideoFrame(video, targetSourceSec);
         const timelineSec = segStartTimeline + localSec;
 
         let scaleMult = 1;
@@ -505,7 +569,8 @@ export async function renderSegmentsWithWebCodecs(params: {
           if (transition === 'zoomin') scaleMult = 1.18 - 0.18 * p;
           if (transition === 'slideleft') offsetX = (1 - p) * targetSpec.width * 0.28;
           if (transition === 'slideup') offsetY = (1 - p) * targetSpec.height * 0.22;
-          if (transition === 'fade' || transition === 'fadewhite' || transition === 'radial') fadeAlpha = p;
+          if (transition === 'fade' || transition === 'fadewhite' || transition === 'radial')
+            fadeAlpha = p;
         }
 
         ctx.fillStyle = transition === 'fadewhite' && fadeAlpha < 1 ? '#FFFFFF' : '#05090B';
@@ -520,19 +585,26 @@ export async function renderSegmentsWithWebCodecs(params: {
           cropFocus,
           scaleMult,
           offsetX,
-          offsetY
+          offsetY,
         );
         ctx.globalAlpha = 1;
 
         if (burnSubtitlesOk) {
-          drawChasingSubtitleOverlay(ctx, timelineSec, targetSpec.width, targetSpec.height, subtitles);
+          drawChasingSubtitleOverlay(
+            ctx,
+            timelineSec,
+            targetSpec.width,
+            targetSpec.height,
+            subtitles,
+          );
         }
 
+        while (videoEncoder.encodeQueueSize > 8 && !fatalEncoderError) {
+          assertNotCancelled();
+          await new Promise<void>((r) => setTimeout(r, 8));
+        }
         if (fatalEncoderError) {
           throw fatalEncoderError;
-        }
-        if (videoEncoder.encodeQueueSize > 8) {
-          await new Promise<void>((r) => setTimeout(r, 8));
         }
 
         const frame = new VideoFrame(canvas, {
@@ -547,11 +619,13 @@ export async function renderSegmentsWithWebCodecs(params: {
         encodedFrameIdx += 1;
 
         if (encodedFrameIdx % 12 === 0 || encodedFrameIdx === totalFrames) {
-          const pct = Math.min(88, Math.max(20, Math.round(20 + (encodedFrameIdx / totalFrames) * 68)));
+          const pct = Math.min(
+            88,
+            Math.max(20, Math.round(20 + (encodedFrameIdx / totalFrames) * 68)),
+          );
           onProgress?.(pct, `Encoding WebCodecs MP4 frame ${encodedFrameIdx}/${totalFrames}...`);
         }
       }
-      video.pause();
       segStartTimeline += segDur;
     }
 
@@ -563,13 +637,21 @@ export async function renderSegmentsWithWebCodecs(params: {
     }
 
     if (muxAudioConfig && resampledBuffer) {
+      assertNotCancelled();
       onProgress?.(94, 'Muxing AAC audio track...');
       await encodeDecodedStereoAudio(resampledBuffer, normalizedSegments, transDur, muxer, onLog);
     }
 
+    assertNotCancelled();
     muxer.finalize();
     const buffer = target.buffer;
+    if (!buffer || buffer.byteLength < 64) {
+      throw new Error('WebCodecs MP4 verification failed: produced empty output buffer.');
+    }
     const blob = new Blob([buffer], { type: 'video/mp4' });
+    if (blob.size <= 0) {
+      throw new Error('WebCodecs MP4 verification failed: 0-byte file generated.');
+    }
     const url = URL.createObjectURL(blob);
 
     onProgress?.(100, 'WebCodecs MP4 Ready!');
@@ -589,13 +671,15 @@ export async function renderSegmentsWithWebCodecs(params: {
   } finally {
     video.pause();
     revoke();
-    if (videoEncoder.state !== 'closed') {
+    if (videoEncoder && videoEncoder.state !== 'closed') {
       videoEncoder.close();
     }
   }
 }
 
-export async function renderShortWithWebCodecs(options: RenderShortOptions): Promise<RenderedShortResult> {
+export async function renderShortWithWebCodecs(
+  options: RenderShortOptions,
+): Promise<RenderedShortResult> {
   return renderSegmentsWithWebCodecs({
     file: options.file,
     segments: [{ startSec: options.startSec, endSec: options.endSec }],
@@ -603,14 +687,18 @@ export async function renderShortWithWebCodecs(options: RenderShortOptions): Pro
     cropFocus: options.cropFocus,
     transition: options.transition,
     transitionDurationSec: options.transitionDurationSec,
+    resolutionScale: options.resolutionScale,
     subtitles: options.subtitles,
     hasAudio: options.hasAudio,
+    signal: options.signal,
     onProgress: options.onProgress,
     onLog: options.onLog,
   });
 }
 
-export async function compileHighlightReelWithWebCodecs(options: CompileReelOptions): Promise<RenderedShortResult> {
+export async function compileHighlightReelWithWebCodecs(
+  options: CompileReelOptions,
+): Promise<RenderedShortResult> {
   const activeSegments = options.segments.slice(0, 5);
   return renderSegmentsWithWebCodecs({
     file: options.file,
@@ -619,8 +707,10 @@ export async function compileHighlightReelWithWebCodecs(options: CompileReelOpti
     cropFocus: options.cropFocus,
     transition: options.transition,
     transitionDurationSec: options.transitionDurationSec,
+    resolutionScale: options.resolutionScale,
     subtitles: options.subtitles,
     hasAudio: options.hasAudio,
+    signal: options.signal,
     onProgress: options.onProgress,
     onLog: options.onLog,
   });

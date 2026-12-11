@@ -4,7 +4,10 @@ import { env, isSupabaseConfigured } from '../config/env.js';
 import { getSupabaseAdmin } from '../integrations/supabase.js';
 import { connectorRegistry } from '../integrations/core/connectorRegistry.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
-import { calculateBackoffSeconds, SocialIntegrationError } from '../integrations/core/integrationErrors.js';
+import {
+  calculateBackoffSeconds,
+  SocialIntegrationError,
+} from '../integrations/core/integrationErrors.js';
 import { SocialPlatform } from '../integrations/core/providerInterface.js';
 import { PostDispatchResult } from './queueTypes.js';
 import { logger } from '../utils/logger.js';
@@ -13,7 +16,7 @@ import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/problem
 export interface SchedulerSupabaseClient {
   rpc: (
     fn: string,
-    params?: Record<string, unknown>
+    params?: Record<string, unknown>,
   ) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
   from: (table: string) => any;
 }
@@ -78,8 +81,13 @@ export class PublishingEngine {
   private getDurableClient(override?: SchedulerSupabaseClient): SchedulerSupabaseClient | null {
     if (override) return override;
     if (!isSupabaseConfigured()) return null;
-    if (!env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY === 'mock-service-role-key-development') {
-      throw new Error('Invalid scheduler configuration: SUPABASE_SERVICE_ROLE_KEY must be set when Supabase is configured.');
+    if (
+      !env.SUPABASE_SERVICE_ROLE_KEY ||
+      env.SUPABASE_SERVICE_ROLE_KEY === 'mock-service-role-key-development'
+    ) {
+      throw new Error(
+        'Invalid scheduler configuration: SUPABASE_SERVICE_ROLE_KEY must be set when Supabase is configured.',
+      );
     }
     return getSupabaseAdmin();
   }
@@ -93,7 +101,7 @@ export class PublishingEngine {
     workerId: string,
     batchSize = 5,
     leaseSeconds = 120,
-    options?: ClaimOptions
+    options?: ClaimOptions,
   ): Promise<PostRecord[]> {
     if (!workerId || !workerId.trim()) {
       throw new BadRequestError('Invalid scheduler configuration: workerId is required.');
@@ -110,7 +118,10 @@ export class PublishingEngine {
       });
 
       if (error) {
-        logger.error('Failed to claim scheduled posts via Supabase RPC', { workerId, error: error.message });
+        logger.error('Failed to claim scheduled posts via Supabase RPC', {
+          workerId,
+          error: error.message,
+        });
         throw new Error(`Scheduler database failure: ${error.message}`);
       }
 
@@ -163,7 +174,7 @@ export class PublishingEngine {
    */
   public async claimNextScheduledPost(
     workerId: string,
-    options?: ClaimOptions
+    options?: ClaimOptions,
   ): Promise<PostRecord | null> {
     const claimed = await this.claimScheduledPosts(workerId, 1, 600, options);
     return claimed[0] ?? null;
@@ -176,7 +187,7 @@ export class PublishingEngine {
   public async dispatchPost(
     postId: string,
     workerId: string,
-    options?: ClaimOptions & { claimedPost?: PostRecord }
+    options?: ClaimOptions & { claimedPost?: PostRecord },
   ): Promise<PostDispatchResult> {
     const supabase = this.getDurableClient(options?.supabaseClient);
 
@@ -185,7 +196,11 @@ export class PublishingEngine {
 
     if (supabase) {
       if (!post) {
-        const { data, error } = await supabase.from('posts').select('*').eq('id', postId).maybeSingle();
+        const { data, error } = await supabase
+          .from('posts')
+          .select('*')
+          .eq('id', postId)
+          .maybeSingle();
         if (error) {
           throw new Error(`Scheduler database failure loading post ${postId}: ${error.message}`);
         }
@@ -204,10 +219,16 @@ export class PublishingEngine {
       throw new NotFoundError(`Post not found for dispatch: ${postId}`);
     }
 
-    logger.info('Beginning post dispatch loop', { postId, workerId, targets: post.targetPlatforms });
+    logger.info('Beginning post dispatch loop', {
+      postId,
+      workerId,
+      targets: post.targetPlatforms,
+    });
 
     const uniquePlatforms = Array.from(
-      new Set(post.targetPlatforms.map((platformStr) => platformStr.toLowerCase() as SocialPlatform))
+      new Set(
+        post.targetPlatforms.map((platformStr) => platformStr.toLowerCase() as SocialPlatform),
+      ),
     );
 
     const targetResults: PostDispatchResult['targetResults'] = [];
@@ -250,7 +271,8 @@ export class PublishingEngine {
         }
       } else {
         const memAcc = db.socialAccounts.find(
-          (a) => a.workspaceId === post!.workspaceId && a.platform === platform && a.status === 'active'
+          (a) =>
+            a.workspaceId === post!.workspaceId && a.platform === platform && a.status === 'active',
         );
         if (memAcc) {
           account = {
@@ -270,7 +292,8 @@ export class PublishingEngine {
       }
 
       // 2. Check idempotency: skip if this target has already been published
-      let existingTarget: { id: string; status: string; platformPostId?: string; platformUrl?: string } | undefined;
+      let existingTarget:
+        { id: string; status: string; platformPostId?: string; platformUrl?: string } | undefined;
       if (supabase) {
         const { data: tRow, error: tErr } = await supabase
           .from('post_targets')
@@ -291,7 +314,7 @@ export class PublishingEngine {
         }
       } else {
         const memTarget = db.postTargets.find(
-          (t) => t.postId === post!.id && t.socialAccountId === account!.id
+          (t) => t.postId === post!.id && t.socialAccountId === account!.id,
         );
         if (memTarget) existingTarget = memTarget;
       }
@@ -321,7 +344,9 @@ export class PublishingEngine {
           status: 'PUBLISHING',
         });
         if (upsErr) {
-          throw new Error(`Scheduler database failure marking target PUBLISHING: ${upsErr.message}`);
+          throw new Error(
+            `Scheduler database failure marking target PUBLISHING: ${upsErr.message}`,
+          );
         }
       } else if (!existingTarget) {
         db.postTargets.push({
@@ -403,7 +428,7 @@ export class PublishingEngine {
             media: mediaItems,
             tags: post.tags,
             isShortsOrReels: post.tags?.includes('reel') || post.tags?.includes('shorts'),
-          }
+          },
         );
 
         if (supabase) {
@@ -418,7 +443,9 @@ export class PublishingEngine {
             })
             .eq('id', targetId);
           if (tUpdErr) {
-            throw new Error(`Scheduler database failure updating target PUBLISHED: ${tUpdErr.message}`);
+            throw new Error(
+              `Scheduler database failure updating target PUBLISHED: ${tUpdErr.message}`,
+            );
           }
         } else {
           const memTarget = db.postTargets.find((t) => t.id === targetId);
@@ -452,7 +479,11 @@ export class PublishingEngine {
             .update({ status: 'FAILED', error_details: errMsg })
             .eq('id', targetId);
           if (tErrUpd) {
-            logger.error('Failed to persist target error status', { postId, targetId, error: tErrUpd.message });
+            logger.error('Failed to persist target error status', {
+              postId,
+              targetId,
+              error: tErrUpd.message,
+            });
           }
         } else {
           const memTarget = db.postTargets.find((t) => t.id === targetId);
@@ -464,7 +495,12 @@ export class PublishingEngine {
 
         targetResults.push({ platform, success: false, error: errMsg, isRetryable });
         failureSummary += `[${platform}: ${errMsg}] `;
-        logger.error('Publication failure on target platform', { postId, platform, error: errMsg, isRetryable });
+        logger.error('Publication failure on target platform', {
+          postId,
+          platform,
+          error: errMsg,
+          isRetryable,
+        });
       }
     }
 
@@ -491,7 +527,9 @@ export class PublishingEngine {
         }
         const { error: finErr } = await updQ;
         if (finErr) {
-          throw new Error(`Scheduler database failure finalizing post PUBLISHED: ${finErr.message}`);
+          throw new Error(
+            `Scheduler database failure finalizing post PUBLISHED: ${finErr.message}`,
+          );
         }
       } else {
         post.status = 'PUBLISHED';
@@ -566,8 +604,11 @@ export class PublishingEngine {
     // Terminal failure: SQL `posts.status` CHECK constraint allows 'FAILED' (not 'PARTIALLY_PUBLISHED'),
     // so persist 'FAILED' to SQL while reporting overallStatus accurately for target tracking.
     const anySucceeded = targetResults.some((t) => t.success);
-    const terminalStatus: 'PARTIALLY_PUBLISHED' | 'FAILED' = anySucceeded ? 'PARTIALLY_PUBLISHED' : 'FAILED';
-    const finalError = failureSummary.trim() || 'Publication failed with no successful target deliveries.';
+    const terminalStatus: 'PARTIALLY_PUBLISHED' | 'FAILED' = anySucceeded
+      ? 'PARTIALLY_PUBLISHED'
+      : 'FAILED';
+    const finalError =
+      failureSummary.trim() || 'Publication failed with no successful target deliveries.';
 
     if (supabase) {
       let failQ = supabase
@@ -615,7 +656,7 @@ export class PublishingEngine {
     workspaceId: string,
     postId: string,
     userId: string,
-    actorRole: 'owner' | 'admin' | 'editor' | 'analyst' | 'viewer' = 'owner'
+    actorRole: 'owner' | 'admin' | 'editor' | 'analyst' | 'viewer' = 'owner',
   ): Promise<PostDispatchResult> {
     const workerId = `manual-${userId}`;
     const supabase = this.getDurableClient();
@@ -669,11 +710,15 @@ export class PublishingEngine {
           throw new BadRequestError('Post has already been published.');
         }
         if (requireApproval && actorRole === 'editor') {
-          throw new ForbiddenError('Workspace approval workflow requires Owner or Admin approval before publishing this post.');
+          throw new ForbiddenError(
+            'Workspace approval workflow requires Owner or Admin approval before publishing this post.',
+          );
         }
         throw new BadRequestError(`Cannot publish post from status '${existingRow.status}'.`);
       }
-      return this.dispatchPost(postId, workerId, { claimedPost: mapSqlPostRow(claimedRow as SqlPostRow) });
+      return this.dispatchPost(postId, workerId, {
+        claimedPost: mapSqlPostRow(claimedRow as SqlPostRow),
+      });
     }
 
     const post = db.posts.find((p) => p.id === postId && p.workspaceId === workspaceId);
@@ -682,8 +727,15 @@ export class PublishingEngine {
     }
     const memSettings = db.workspaceSettings.find((s) => s.workspaceId === workspaceId);
     const memRequireApproval = memSettings?.requireApproval ?? true;
-    if (memRequireApproval && actorRole === 'editor' && post.status !== 'APPROVED' && post.status !== 'SCHEDULED') {
-      throw new ForbiddenError('Workspace approval workflow requires Owner or Admin approval before publishing this post.');
+    if (
+      memRequireApproval &&
+      actorRole === 'editor' &&
+      post.status !== 'APPROVED' &&
+      post.status !== 'SCHEDULED'
+    ) {
+      throw new ForbiddenError(
+        'Workspace approval workflow requires Owner or Admin approval before publishing this post.',
+      );
     }
     if (post.status === 'PUBLISHING') {
       throw new BadRequestError('Post is currently being published by another worker.');

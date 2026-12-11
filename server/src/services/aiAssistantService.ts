@@ -1,4 +1,7 @@
-import { PLATFORM_CAPABILITY_MATRIX, SocialPlatform } from '../integrations/core/providerInterface.js';
+import {
+  PLATFORM_CAPABILITY_MATRIX,
+  SocialPlatform,
+} from '../integrations/core/providerInterface.js';
 import { getWorkspaceRepository } from '../database/persistentRepositories.js';
 import { db } from '../database/repository.js';
 import { env } from '../config/env.js';
@@ -32,6 +35,35 @@ export interface AiAssistResponse {
   provenance: 'sandbox_heuristic' | 'llm_live';
 }
 
+export type CreativeAssistTask =
+  | 'voiceover_script'
+  | 'transcript_polish'
+  | 'chapter_markers'
+  | 'podcast_summary'
+  | 'cleanup_suggestions'
+  | 'translate_transcript';
+
+export interface CreativeAssistRequest {
+  workspaceId: string;
+  task: CreativeAssistTask;
+  sourceText: string;
+  targetLanguage?: string;
+  durationSeconds?: number;
+  provider?: 'free' | 'beichen';
+  model?: string;
+  actorRole?: 'owner' | 'admin' | 'editor' | 'analyst' | 'viewer';
+}
+
+export interface CreativeAssistResponse {
+  task: CreativeAssistTask;
+  providerUsed: 'free_ofm' | 'beichen_explicit' | 'deterministic_local';
+  modelUsed: string;
+  outputText: string;
+  items: string[];
+  brandVoiceApplied: string;
+  capabilitiesNote: string;
+}
+
 function sanitizePlainTextOutput(raw: string, maxLen = 2000): string {
   // Remove ASCII control characters (except newlines/tabs) & bound output length cleanly
   // eslint-disable-next-line no-control-regex
@@ -45,7 +77,19 @@ function clampText(text: string, maxLen: number): string {
 }
 
 function extractKeywords(text: string): string[] {
-  const stopWords = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'your', 'into', 'our', 'are']);
+  const stopWords = new Set([
+    'the',
+    'and',
+    'for',
+    'with',
+    'that',
+    'this',
+    'from',
+    'your',
+    'into',
+    'our',
+    'are',
+  ]);
   const tokens = text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
@@ -101,8 +145,18 @@ export class AiAssistantService {
         const ofmEndpoint = `${env.OFM_BASE_URL.replace(/\/+$/, '')}/chat/completions`;
         const authHeader = { Authorization: `Bearer ${env.OFM_API_KEY.trim()}` };
         lanes.push(
-          { url: ofmEndpoint, model: 'kilo-auto/free', provenance: 'ofm_local_live', headers: authHeader },
-          { url: ofmEndpoint, model: 'nvidia/nemotron-3.5-lightning:free', provenance: 'ofm_local_live', headers: authHeader }
+          {
+            url: ofmEndpoint,
+            model: 'kilo-auto/free',
+            provenance: 'ofm_local_live',
+            headers: authHeader,
+          },
+          {
+            url: ofmEndpoint,
+            model: 'nvidia/nemotron-3.5-lightning:free',
+            provenance: 'ofm_local_live',
+            headers: authHeader,
+          },
         );
       }
 
@@ -176,18 +230,23 @@ export class AiAssistantService {
     };
   }
 
-  public async generateAssist(input: AiAssistRequest, accessToken?: string): Promise<AiAssistResponse> {
+  public async generateAssist(
+    input: AiAssistRequest,
+    accessToken?: string,
+  ): Promise<AiAssistResponse> {
     const wsRepo = getWorkspaceRepository();
     const settings = wsRepo
       ? await wsRepo.getSettings(input.workspaceId, accessToken).catch((err) => {
           if (err instanceof HttpError) throw err;
           return null;
         })
-      : db.workspaceSettings.find((s) => s.workspaceId === input.workspaceId) ?? null;
+      : (db.workspaceSettings.find((s) => s.workspaceId === input.workspaceId) ?? null);
     const brandVoice = settings?.brandVoice || 'Authoritative studio strategist';
     const rawDraft = input.topicOrDraft.trim();
     const keywords = extractKeywords(rawDraft);
-    const suggestedTags = (keywords.length > 0 ? keywords : ['rexora', 'contentops', 'launch']).map((k) => `#${k}`);
+    const suggestedTags = (keywords.length > 0 ? keywords : ['rexora', 'contentops', 'launch']).map(
+      (k) => `#${k}`,
+    );
 
     if (process.env.NODE_ENV !== 'test' && env.OFM_BASE_URL && env.OFM_API_KEY) {
       try {
@@ -227,7 +286,10 @@ export class AiAssistantService {
             choices?: Array<{ message?: { content?: string | null } }>;
           };
           const rawJson = payload.choices?.[0]?.message?.content?.trim() || '';
-          const cleanedJson = rawJson.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
+          const cleanedJson = rawJson
+            .replace(/^```json\s*/i, '')
+            .replace(/```$/, '')
+            .trim();
           const parsed = JSON.parse(cleanedJson) as {
             hooks?: string[];
             suggestedTags?: string[];
@@ -236,12 +298,17 @@ export class AiAssistantService {
           if (Array.isArray(parsed.adaptations) && parsed.adaptations.length > 0) {
             const tags =
               Array.isArray(parsed.suggestedTags) && parsed.suggestedTags.length > 0
-                ? parsed.suggestedTags.slice(0, 6).map((t) => (t.startsWith('#') ? t : `#${t.replace(/\s+/g, '')}`))
+                ? parsed.suggestedTags
+                    .slice(0, 6)
+                    .map((t) => (t.startsWith('#') ? t : `#${t.replace(/\s+/g, '')}`))
                 : suggestedTags;
             const adaptations: AiPlatformAdaptation[] = input.targetPlatforms.map((platform) => {
               const caps = PLATFORM_CAPABILITY_MATRIX[platform];
               const match = parsed.adaptations?.find((a) => a.platform === platform);
-              const clamped = clampText(sanitizePlainTextOutput(match?.content || rawDraft, caps.maxCaptionLength), caps.maxCaptionLength);
+              const clamped = clampText(
+                sanitizePlainTextOutput(match?.content || rawDraft, caps.maxCaptionLength),
+                caps.maxCaptionLength,
+              );
               return {
                 platform,
                 title: clampText(sanitizePlainTextOutput(match?.title || rawDraft, 88), 88),
@@ -253,7 +320,10 @@ export class AiAssistantService {
             });
             return {
               mode: input.mode,
-              hooks: (parsed.hooks || []).slice(0, 3).map((h) => sanitizePlainTextOutput(h, 140)).filter(Boolean),
+              hooks: (parsed.hooks || [])
+                .slice(0, 3)
+                .map((h) => sanitizePlainTextOutput(h, 140))
+                .filter(Boolean),
               adaptations,
               suggestedTags: tags,
               brandVoiceApplied: brandVoice,
@@ -312,6 +382,284 @@ export class AiAssistantService {
       suggestedTags,
       brandVoiceApplied: brandVoice,
       provenance: 'sandbox_heuristic',
+    };
+  }
+
+  public async generateCreativeAssist(
+    input: CreativeAssistRequest,
+    accessToken?: string,
+  ): Promise<CreativeAssistResponse> {
+    const wsRepo = getWorkspaceRepository();
+    const settings = wsRepo
+      ? await wsRepo.getSettings(input.workspaceId, accessToken).catch((err) => {
+          if (err instanceof HttpError) throw err;
+          return null;
+        })
+      : (db.workspaceSettings.find((s) => s.workspaceId === input.workspaceId) ?? null);
+    const brandVoice = settings?.brandVoice || 'Authoritative studio strategist';
+    const raw = clampText(sanitizePlainTextOutput(input.sourceText, 4000), 4000);
+    const providerChoice = input.provider === 'beichen' ? 'beichen' : 'free';
+
+    if (providerChoice === 'beichen') {
+      if (input.actorRole && input.actorRole !== 'owner' && input.actorRole !== 'admin') {
+        throw new HttpError({
+          status: 403,
+          title: 'Paid Provider Restricted',
+          code: 'BEICHEN_ROLE_RESTRICTED',
+          detail:
+            'Only Workspace Owners or Admins may invoke the explicit opt-in Beichen paid provider.',
+        });
+      }
+      if (!env.BEICHEN_API_KEY?.trim()) {
+        throw new HttpError({
+          status: 400,
+          title: 'Beichen API Key Unconfigured',
+          code: 'BEICHEN_UNCONFIGURED',
+          detail:
+            'Beichen explicit opt-in requested, but BEICHEN_API_KEY is not configured in the backend environment.',
+        });
+      }
+    }
+
+    const systemInstruction = `You are Rexora Creative Studio AI. Brand voice: ${brandVoice}. Return strict JSON {"outputText": string, "items": string[]}. Keep output concise, accurate, and grounded strictly in the provided source text.`;
+    const userPayload = JSON.stringify({
+      task: input.task,
+      targetLanguage: input.targetLanguage || 'English',
+      durationSeconds: input.durationSeconds || 30,
+      sourceText: raw,
+    });
+
+    if (process.env.NODE_ENV !== 'test') {
+      if (providerChoice === 'beichen' && env.BEICHEN_API_KEY?.trim()) {
+        const base = (env.BEICHEN_BASE_URL || 'https://api.beichenapi.com/v1').replace(/\/+$/, '');
+        const model = input.model === 'deepseek-v4-pro' ? 'deepseek-v4-pro' : 'deepseek-v4.1-flash';
+        const resp = await fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${env.BEICHEN_API_KEY.trim()}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: systemInstruction },
+              { role: 'user', content: userPayload },
+            ],
+            max_tokens: 900,
+            temperature: 0.4,
+            stream: false,
+          }),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!resp.ok) {
+          throw new HttpError({
+            status: resp.status >= 400 ? resp.status : 502,
+            title: 'Beichen Upstream Error',
+            code: 'BEICHEN_UPSTREAM_ERROR',
+            detail: `Beichen returned HTTP ${resp.status}`,
+          });
+        }
+        const payload = (await resp.json()) as {
+          choices?: Array<{
+            message?: { content?: string | null; reasoning_content?: string | null };
+          }>;
+        };
+        const rawJson = String(payload.choices?.[0]?.message?.content || '').trim();
+        if (!rawJson) {
+          throw new HttpError({
+            status: 502,
+            title: 'Beichen Empty Response',
+            code: 'BEICHEN_EMPTY_RESPONSE',
+            detail:
+              'Beichen model returned empty completion content; increase token limit or retry.',
+          });
+        }
+        const cleaned = rawJson
+          .replace(/^```json\s*/i, '')
+          .replace(/```$/, '')
+          .trim();
+        try {
+          const parsed = JSON.parse(cleaned) as { outputText?: string; items?: string[] };
+          return {
+            task: input.task,
+            providerUsed: 'beichen_explicit',
+            modelUsed: `beichen/${model}`,
+            outputText: sanitizePlainTextOutput(parsed.outputText || rawJson, 4000),
+            items: Array.isArray(parsed.items)
+              ? parsed.items.map((x) => sanitizePlainTextOutput(String(x), 240)).slice(0, 12)
+              : [],
+            brandVoiceApplied: brandVoice,
+            capabilitiesNote: 'Text-only reasoning response via explicit Beichen opt-in.',
+          };
+        } catch {
+          return {
+            task: input.task,
+            providerUsed: 'beichen_explicit',
+            modelUsed: `beichen/${model}`,
+            outputText: sanitizePlainTextOutput(rawJson, 4000),
+            items: [],
+            brandVoiceApplied: brandVoice,
+            capabilitiesNote: 'Text-only reasoning response via explicit Beichen opt-in.',
+          };
+        }
+      }
+
+      if (providerChoice === 'free' && env.OFM_BASE_URL && env.OFM_API_KEY) {
+        try {
+          const ofmEndpoint = `${env.OFM_BASE_URL.replace(/\/+$/, '')}/chat/completions`;
+          const resp = await fetch(ofmEndpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${env.OFM_API_KEY.trim()}`,
+            },
+            body: JSON.stringify({
+              model: 'nvidia/nemotron-3.5-lightning:free',
+              messages: [
+                { role: 'system', content: systemInstruction },
+                { role: 'user', content: userPayload },
+              ],
+              max_tokens: 900,
+              temperature: 0.4,
+            }),
+            signal: AbortSignal.timeout(8000),
+          });
+          if (resp.ok) {
+            const payload = (await resp.json()) as {
+              choices?: Array<{ message?: { content?: string | null } }>;
+            };
+            const rawJson = String(payload.choices?.[0]?.message?.content || '').trim();
+            if (rawJson) {
+              const cleaned = rawJson
+                .replace(/^```json\s*/i, '')
+                .replace(/```$/, '')
+                .trim();
+              let parsed: { outputText?: string; items?: string[] } | null = null;
+              try {
+                parsed = JSON.parse(cleaned) as { outputText?: string; items?: string[] };
+              } catch {
+                parsed = null;
+              }
+              return {
+                task: input.task,
+                providerUsed: 'free_ofm',
+                modelUsed: 'nvidia/nemotron-3.5-lightning:free',
+                outputText: sanitizePlainTextOutput(parsed?.outputText || rawJson, 4000),
+                items: Array.isArray(parsed?.items)
+                  ? parsed.items.map((x) => sanitizePlainTextOutput(String(x), 240)).slice(0, 12)
+                  : [],
+                brandVoiceApplied: brandVoice,
+                capabilitiesNote: 'Free OFM text inference; never billed to paid accounts.',
+              };
+            }
+          }
+        } catch {
+          // Deterministic free local fallback when OFM desktop gateway is offline (never falls back to paid Beichen)
+        }
+      }
+    }
+
+    // Deterministic honest local text processing fallback (never uses paid Beichen)
+    const sentences = raw.split(/(?<=[.!?])\s+/).filter(Boolean);
+    const cleanedWords = raw
+      .replace(/\b(um+|uh+|er+|ah+|like,?\s+|you know,?\s+|basically,?\s+)\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (input.task === 'chapter_markers') {
+      const dur = Math.max(10, input.durationSeconds || 30);
+      const count = Math.min(Math.max(2, sentences.length), 5);
+      const step = Math.floor(dur / count);
+      const items = Array.from({ length: count }, (_, idx) => {
+        const sec = idx * step;
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        const label = clampText(sentences[idx] || `Section ${idx + 1}`, 48);
+        return `${mm}:${ss} — ${label}`;
+      });
+      return {
+        task: input.task,
+        providerUsed: 'deterministic_local',
+        modelUsed: 'rexora-local-analyzer',
+        outputText: items.join('\n'),
+        items,
+        brandVoiceApplied: brandVoice,
+        capabilitiesNote: 'Local deterministic chapter breakdown (zero paid API usage).',
+      };
+    }
+
+    if (input.task === 'cleanup_suggestions') {
+      const matches = raw.match(/\b(um+|uh+|er+|ah+|like|you know|basically|actually)\b/gi) || [];
+      const items = [
+        matches.length > 0
+          ? `Detected ${matches.length} filler token(s): ${Array.from(new Set(matches.map((m) => m.toLowerCase()))).join(', ')}.`
+          : 'No common English filler tokens detected.',
+        'Apply Voice Studio 85 Hz High-Pass Filter + Silence Removal (-42 dB threshold) to tighten pauses.',
+        `Polished transcript preview: ${clampText(cleanedWords, 180)}`,
+      ];
+      return {
+        task: input.task,
+        providerUsed: 'deterministic_local',
+        modelUsed: 'rexora-local-analyzer',
+        outputText: cleanedWords,
+        items,
+        brandVoiceApplied: brandVoice,
+        capabilitiesNote: 'Local filler scan & Web Audio cleanup recommendation.',
+      };
+    }
+
+    if (input.task === 'podcast_summary') {
+      const lead = sentences.slice(0, 2).join(' ') || clampText(raw, 200);
+      const keywords = extractKeywords(raw).map((k) => `#${k}`);
+      return {
+        task: input.task,
+        providerUsed: 'deterministic_local',
+        modelUsed: 'rexora-local-analyzer',
+        outputText: `Episode Summary (${brandVoice}): ${lead}`,
+        items: keywords,
+        brandVoiceApplied: brandVoice,
+        capabilitiesNote:
+          'Local extractive summary (configure OFM or explicit Beichen for abstractive rewrite).',
+      };
+    }
+
+    if (input.task === 'translate_transcript') {
+      const target = input.targetLanguage || 'Spanish';
+      return {
+        task: input.task,
+        providerUsed: 'deterministic_local',
+        modelUsed: 'rexora-local-analyzer',
+        outputText: raw,
+        items: [
+          `Translation requires a live language model. Start Our Free Model (127.0.0.1:18900) or opt in to Beichen to translate into ${target}.`,
+        ],
+        brandVoiceApplied: brandVoice,
+        capabilitiesNote: `Unfabricated translation notice: offline heuristic does not invent fake ${target} translations.`,
+      };
+    }
+
+    if (input.task === 'transcript_polish') {
+      return {
+        task: input.task,
+        providerUsed: 'deterministic_local',
+        modelUsed: 'rexora-local-analyzer',
+        outputText: cleanedWords,
+        items: ['Removed filler words and normalized whitespace locally.'],
+        brandVoiceApplied: brandVoice,
+        capabilitiesNote: 'Local deterministic transcript cleanup.',
+      };
+    }
+
+    // voiceover_script
+    const hook = clampText(sentences[0] || raw, 90);
+    const script = `[00:00 HOOK]\n${hook}\n\n[00:05 CORE STORY]\n${cleanedWords}\n\n[OUTRO CTA]\nSave this workflow and publish cleanly from Rexora Studio.`;
+    return {
+      task: input.task,
+      providerUsed: 'deterministic_local',
+      modelUsed: 'rexora-local-analyzer',
+      outputText: script,
+      items: [`Target duration: ~${input.durationSeconds || 30}s`, `Voice profile: ${brandVoice}`],
+      brandVoiceApplied: brandVoice,
+      capabilitiesNote: 'Structured voiceover script grounded in your draft.',
     };
   }
 }

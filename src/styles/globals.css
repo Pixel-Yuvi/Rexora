@@ -53,27 +53,27 @@
 
 @layer base {
   :root {
-    --color-background: #F5F6F4;
-    --color-sidebar: #ECEEEB;
-    --color-surface: #FFFFFF;
-    --color-surface-elevated: #F9FAF8;
-    --color-surface-active: #E4E8E3;
-    --color-surface-drawer: #FFFFFF;
-    --color-border: #D6DBD5;
+    --color-background: #f5f6f4;
+    --color-sidebar: #eceeeb;
+    --color-surface: #ffffff;
+    --color-surface-elevated: #f9faf8;
+    --color-surface-active: #e4e8e3;
+    --color-surface-drawer: #ffffff;
+    --color-border: #d6dbd5;
     --color-border-specular: rgba(72, 117, 108, 0.22);
-    --color-border-focus: #48756C;
-    --color-border-danger: #B84A52;
+    --color-border-focus: #48756c;
+    --color-border-danger: #b84a52;
     --color-foreground: #111317;
-    --color-muted: #5B626E;
-    --color-disabled: #9097A3;
-    --color-primary: #48756C;
-    --color-primary-strong: #385E56;
-    --color-primary-foreground: #FFFFFF;
-    --color-secondary: #546A84;
-    --color-success: #3B825B;
-    --color-warning: #A67B38;
-    --color-danger: #B84A52;
-    --color-brand-crimson: #B84A52;
+    --color-muted: #5b626e;
+    --color-disabled: #9097a3;
+    --color-primary: #48756c;
+    --color-primary-strong: #385e56;
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #546a84;
+    --color-success: #3b825b;
+    --color-warning: #a67b38;
+    --color-danger: #b84a52;
+    --color-brand-crimson: #b84a52;
 
     /* Motion Design Tokens (Emil Kowalski Standards) - Universal across Themes */
     --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
@@ -87,27 +87,27 @@
 
   .dark {
     /* Obsidian Slate & Muted Sage Tonal Palette (WCAG AA >= 4.5:1 Contrast) */
-    --color-background: #090A0D;
-    --color-sidebar: #07080A;
+    --color-background: #090a0d;
+    --color-sidebar: #07080a;
     --color-surface: #101217;
     --color-surface-elevated: #161920;
-    --color-surface-active: #1D222B;
-    --color-surface-drawer: #0D0F13;
+    --color-surface-active: #1d222b;
+    --color-surface-drawer: #0d0f13;
     --color-border: #232834;
     --color-border-specular: rgba(125, 166, 157, 0.22);
-    --color-border-focus: #6FA397;
-    --color-border-danger: #D16870;
-    --color-foreground: #EFF1F5;
-    --color-muted: #9EA6B3;
-    --color-disabled: #5C6473;
-    --color-primary: #6FA397;
-    --color-primary-strong: #58877C;
-    --color-primary-foreground: #090A0D;
-    --color-secondary: #8396B0;
-    --color-success: #64AF86;
-    --color-warning: #CEA562;
-    --color-danger: #D16870;
-    --color-brand-crimson: #C2555D;
+    --color-border-focus: #6fa397;
+    --color-border-danger: #d16870;
+    --color-foreground: #eff1f5;
+    --color-muted: #9ea6b3;
+    --color-disabled: #5c6473;
+    --color-primary: #6fa397;
+    --color-primary-strong: #58877c;
+    --color-primary-foreground: #090a0d;
+    --color-secondary: #8396b0;
+    --color-success: #64af86;
+    --color-warning: #cea562;
+    --color-danger: #d16870;
+    --color-brand-crimson: #c2555d;
 
     /* Motion Design Tokens */
     --ease-out-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -124,35 +124,35 @@
     --color-background: #000000;
     --color-sidebar: #000000;
     --color-surface: #050608;
-    --color-surface-elevated: #0B0E14;
+    --color-surface-elevated: #0b0e14;
     --color-surface-active: #121721;
     --color-surface-drawer: #040507;
-    --color-border: #1A1F29;
-    --color-foreground: #F4F6FA;
-    --color-muted: #9BA4B2;
+    --color-border: #1a1f29;
+    --color-foreground: #f4f6fa;
+    --color-muted: #9ba4b2;
   }
 
   /* Customizable Dual-Tone Green & Red Gradient Theme Effects */
-  [data-gradient="emerald-crimson"] {
-    --color-primary: #22C55E;
-    --color-primary-strong: #16A34A;
-    --color-secondary: #EF4444;
-    --color-border-focus: #22C55E;
+  [data-gradient='emerald-crimson'] {
+    --color-primary: #22c55e;
+    --color-primary-strong: #16a34a;
+    --color-secondary: #ef4444;
+    --color-border-focus: #22c55e;
     --color-border-specular: rgba(34, 197, 94, 0.28);
   }
 
-  [data-gradient="emerald"] {
-    --color-primary: #22C55E;
-    --color-primary-strong: #15803D;
-    --color-secondary: #10B981;
-    --color-border-focus: #22C55E;
+  [data-gradient='emerald'] {
+    --color-primary: #22c55e;
+    --color-primary-strong: #15803d;
+    --color-secondary: #10b981;
+    --color-border-focus: #22c55e;
   }
 
-  [data-gradient="crimson"] {
-    --color-primary: #EF4444;
-    --color-primary-strong: #DC2626;
-    --color-secondary: #F97316;
-    --color-border-focus: #EF4444;
+  [data-gradient='crimson'] {
+    --color-primary: #ef4444;
+    --color-primary-strong: #dc2626;
+    --color-secondary: #f97316;
+    --color-border-focus: #ef4444;
   }
 
   * {
@@ -162,10 +162,12 @@
   body {
     @apply bg-background text-foreground;
     caret-color: var(--color-primary);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     text-wrap: balance;
   }
 
@@ -241,20 +243,25 @@
 }
 
 .animate-drawer-in {
-  animation: slideInRight var(--duration-drawer, 280ms) var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)) forwards;
+  animation: slideInRight var(--duration-drawer, 280ms)
+    var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)) forwards;
 }
 
 .animate-sheet-in {
-  animation: slideInUp var(--duration-drawer, 280ms) var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)) forwards;
+  animation: slideInUp var(--duration-drawer, 280ms)
+    var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)) forwards;
 }
 
 .animate-modal-in {
-  animation: fadeInScale var(--duration-moderate, 220ms) var(--ease-out-ui, cubic-bezier(0.23, 1, 0.32, 1)) forwards;
+  animation: fadeInScale var(--duration-moderate, 220ms)
+    var(--ease-out-ui, cubic-bezier(0.23, 1, 0.32, 1)) forwards;
 }
 
 /* Accessible Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  *,
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -279,49 +286,67 @@
 }
 
 /* Customizable Green & Red Gradient Theme Overlay */
-[data-gradient="emerald-crimson"] .spatial-canvas {
+[data-gradient='emerald-crimson'] .spatial-canvas {
   background-image:
     radial-gradient(680px circle at 12% 0%, rgba(34, 197, 94, 0.14), transparent 62%),
     radial-gradient(640px circle at 92% 4%, rgba(239, 68, 68, 0.13), transparent 60%);
 }
 
-[data-gradient="emerald-crimson"][data-gradient-intensity="vivid"] .spatial-canvas {
+[data-gradient='emerald-crimson'][data-gradient-intensity='vivid'] .spatial-canvas {
   background-image:
     radial-gradient(760px circle at 10% 0%, rgba(34, 197, 94, 0.24), transparent 60%),
     radial-gradient(720px circle at 94% 6%, rgba(239, 68, 68, 0.22), transparent 58%);
 }
 
-[data-gradient="emerald"] .spatial-canvas {
-  background-image: radial-gradient(720px circle at 18% 0%, rgba(34, 197, 94, 0.15), transparent 64%);
+[data-gradient='emerald'] .spatial-canvas {
+  background-image: radial-gradient(
+    720px circle at 18% 0%,
+    rgba(34, 197, 94, 0.15),
+    transparent 64%
+  );
 }
 
-[data-gradient="crimson"] .spatial-canvas {
-  background-image: radial-gradient(720px circle at 86% 0%, rgba(239, 68, 68, 0.15), transparent 64%);
+[data-gradient='crimson'] .spatial-canvas {
+  background-image: radial-gradient(
+    720px circle at 86% 0%,
+    rgba(239, 68, 68, 0.15),
+    transparent 64%
+  );
 }
 
 @keyframes rexoraGradientDrift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes rexoraDiscordOrbit {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
-[data-gradient-animated="1"] .discord-banner-animated {
+[data-gradient-animated='1'] .discord-banner-animated {
   background-size: 220% 220%;
   animation: rexoraGradientDrift 9s ease infinite;
 }
 
-[data-gradient-animated="1"] .discord-frame-spin {
+[data-gradient-animated='1'] .discord-frame-spin {
   animation: rexoraDiscordOrbit 7s linear infinite;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
+  font-feature-settings: 'tnum' 1;
 }
 
 .perspective-stage {
@@ -340,7 +365,8 @@
 }
 
 .card-3d-lift {
-  transition: border-color var(--duration-fast, 150ms) var(--ease-out-ui, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: border-color var(--duration-fast, 150ms)
+    var(--ease-out-ui, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 @media (hover: hover) and (pointer: fine) {

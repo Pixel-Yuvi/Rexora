@@ -102,7 +102,9 @@ describe('Security Hardening & API Completeness Suite (SEC-04..SEC-11)', () => {
       .set('X-Workspace-ID', workspaceA);
 
     expect(membersRes.status).toBe(200);
-    expect(membersRes.body.data.some((m: { email: string }) => m.email === 'elena@rexora.io')).toBe(true);
+    expect(membersRes.body.data.some((m: { email: string }) => m.email === 'elena@rexora.io')).toBe(
+      true,
+    );
 
     const roleRes = await request(app)
       .patch(`/api/v1/workspaces/${workspaceA}/members/m4`)
@@ -137,7 +139,8 @@ describe('Security Hardening & API Completeness Suite (SEC-04..SEC-11)', () => {
       .set('X-Workspace-ID', workspaceA)
       .send({
         mode: 'adapt_platforms',
-        topicOrDraft: 'Launching Rexora Creative Studio with automated social scheduling across teams.',
+        topicOrDraft:
+          'Launching Rexora Creative Studio with automated social scheduling across teams.',
         targetPlatforms: ['youtube', 'instagram'],
         tone: 'launch',
       });
@@ -183,18 +186,14 @@ describe('Security Hardening & API Completeness Suite (SEC-04..SEC-11)', () => {
   });
 
   it('FREE-AI-01: Serves keyless no-login free AI drafting with validation bounds', async () => {
-    const badRes = await request(app)
-      .post('/api/v1/ai/free-agent')
-      .send({ prompt: 'x' });
+    const badRes = await request(app).post('/api/v1/ai/free-agent').send({ prompt: 'x' });
     expect(badRes.status).toBe(400);
 
-    const okRes = await request(app)
-      .post('/api/v1/ai/free-agent')
-      .send({
-        prompt: 'Write a launch hook for FFmpeg auto clipping',
-        tone: 'launch',
-        contextCaption: 'Cut 60s reels cleanly in your browser.',
-      });
+    const okRes = await request(app).post('/api/v1/ai/free-agent').send({
+      prompt: 'Write a launch hook for FFmpeg auto clipping',
+      tone: 'launch',
+      contextCaption: 'Cut 60s reels cleanly in your browser.',
+    });
 
     expect(okRes.status).toBe(200);
     expect(typeof okRes.body.data.reply).toBe('string');

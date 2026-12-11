@@ -18,5 +18,6 @@ This workspace automatically registers cross-agent skills and plugins via `.agen
 - **Coolify** (`reference-downloads/coolify/`) — 10 Laravel/Tailwind/MCP/testing skills (`.agents/skills/`).
 
 To register these globally for Antigravity 2.0 and other AI agents on any new Windows, macOS, or Linux device, run:
+
 - Windows: `powershell -ExecutionPolicy Bypass -File scripts/setup-agents.ps1`
 - macOS / Linux: `bash scripts/setup-agents.sh`

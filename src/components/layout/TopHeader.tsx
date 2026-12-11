@@ -43,7 +43,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
   const { unreadCount } = useNotifications(currentWorkspace.id);
   const { getProfile } = useProfileCustomization();
   const profileKey = user?.id || 'usr_yuvraj';
-  const customProfile = getProfile(profileKey, user?.fullName || (authMode === 'demo_sandbox' ? 'Yuvraj' : 'Member'), user?.avatarUrl);
+  const customProfile = getProfile(
+    profileKey,
+    user?.fullName || (authMode === 'demo_sandbox' ? 'Yuvraj' : 'Member'),
+    user?.avatarUrl,
+  );
   const displayName = user?.fullName || customProfile.displayName || 'Member';
   const displayEmail = user?.email || (authMode === 'demo_sandbox' ? 'yuvraj@rexora.io' : '');
   const avatarSrc = customProfile.avatarUrl || user?.avatarUrl;
@@ -157,10 +161,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               aria-label="Open user profile menu"
               className="focus:outline-none rounded-full ring-offset-background focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
-              <div
-                className="rounded-full"
-                style={getAvatarFrameStyle(customProfile.avatarEffect)}
-              >
+              <div className="rounded-full" style={getAvatarFrameStyle(customProfile.avatarEffect)}>
                 <Avatar
                   src={avatarSrc}
                   alt={displayName}
@@ -181,7 +182,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               <DropdownMenuItem onClick={() => setProfileModalOpen(true)}>
                 Customize Avatar &amp; Banner
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push(`/app/${currentWorkspace.slug}/settings`)}>
+              <DropdownMenuItem
+                onClick={() => router.push(`/app/${currentWorkspace.slug}/settings`)}
+              >
                 Profile &amp; Workspace Settings
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push('/login')}>

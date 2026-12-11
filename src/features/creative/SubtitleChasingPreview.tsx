@@ -42,7 +42,7 @@ export const SubtitleChasingPreview: React.FC<SubtitleChasingPreviewProps> = ({
     if (exact) return exact;
     return cues.reduce<CaptionPhraseCue | null>(
       (acc, c) => (normalizedTime >= c.startSec ? c : acc),
-      cues[0] ?? null
+      cues[0] ?? null,
     );
   }, [cues, normalizedTime]);
 
@@ -71,12 +71,15 @@ export const SubtitleChasingPreview: React.FC<SubtitleChasingPreviewProps> = ({
           className="pointer-events-none absolute inset-0 z-10 border-2 rounded-xl transition-opacity"
           style={{
             borderColor: accentHex,
-            backgroundColor: transition === 'fadewhite' ? 'rgba(255,255,255,0.22)' : `${accentHex}18`,
+            backgroundColor:
+              transition === 'fadewhite' ? 'rgba(255,255,255,0.22)' : `${accentHex}18`,
           }}
         />
       )}
 
-      <div className={`pointer-events-none absolute inset-x-3 z-20 flex justify-center ${posClass}`}>
+      <div
+        className={`pointer-events-none absolute inset-x-3 z-20 flex justify-center ${posClass}`}
+      >
         <div
           className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center px-2.5 py-1.5 rounded-lg max-w-[92%]"
           style={{
@@ -89,8 +92,9 @@ export const SubtitleChasingPreview: React.FC<SubtitleChasingPreviewProps> = ({
         >
           {activeCue.words.map((wordCue, idx) => {
             const activeWordFallback =
-              activeCue.words.find((w) => normalizedTime >= w.startSec && normalizedTime <= w.endSec) ??
-              activeCue.words[0];
+              activeCue.words.find(
+                (w) => normalizedTime >= w.startSec && normalizedTime <= w.endSec,
+              ) ?? activeCue.words[0];
             const isActive =
               (normalizedTime >= wordCue.startSec && normalizedTime <= wordCue.endSec) ||
               (wordCue === activeWordFallback && chaseStyle === 'rapid');
@@ -201,7 +205,9 @@ const SafeZoneGuides: React.FC = () => (
     </div>
     {/* Right-side social engagement button safe zone */}
     <div className="absolute right-1.5 bottom-14 w-7 h-28 rounded border border-dashed border-amber-400/55 bg-amber-400/10 flex items-center justify-center">
-      <span className="text-[8px] font-mono text-amber-300 -rotate-90 whitespace-nowrap">UI ICONS</span>
+      <span className="text-[8px] font-mono text-amber-300 -rotate-90 whitespace-nowrap">
+        UI ICONS
+      </span>
     </div>
     {/* Bottom description safe zone */}
     <div className="absolute inset-x-2 bottom-1.5 h-8 rounded border border-dashed border-amber-400/55 bg-amber-400/10 flex items-center justify-center">
