@@ -71,7 +71,7 @@ When executing tasks, activate skills progressively as defined in [AGENT_SKILL_P
 - **Motion Tasks:** Verify spring curves and timings against `review-animations`.
 - **Database & RLS Tasks:** Enforce rules from `supabase-postgres-best-practices` and `postgresql-table-design`.
 - **API Endpoints:** Apply contracts from `api-and-interface-design` and security boundaries from `security-and-hardening`.
-- **Testing:** Automate browser verification using `playwright-cli`.
+- **Testing:** Automate browser verification using `agent-browser` (native Rust CLI; MCP mode `cmd /c agent-browser mcp`).
 
 ---
 
@@ -133,19 +133,55 @@ git log --oneline origin/main..HEAD   # nothing means you are in sync
 
 ## 8. Shared MCP Servers
 
-Every agent on this machine uses the same MCP servers, set once in each tool's own config file. Do not add a second browser server.
+Every agent on this machine uses the same servers, set once in each tool's own config file. Do not add a second browser server.
 
 | Server | What it does | Start command |
 | :-- | :-- | :-- |
-| `playwright` | Opens pages, clicks, reads the page, takes screenshots. The browser check for every UI task. | `cmd /c npx -y @playwright/mcp@latest` |
+| `agent-browser` | Native Rust browser CLI. Opens pages, reads the accessibility tree, clicks, types, takes screenshots. The browser check for every UI task. | `cmd /c agent-browser mcp` |
+| `rag` | Search this repository before you edit it. Keyword ranking over source, docs and planning files. | `node scripts/rag-mcp.mjs` |
 | `ai-council` | Local Our Free Model and OpenCode subagents. Project only. | `node ~/.our-free-model/mcp-council/server.mjs` |
 
-Config files that point at `playwright`:
+Config files that hold `agent-browser` and `rag`:
 
 - Project: [.mcp.json](./.mcp.json) and [.cursor/mcp.json](./.cursor/mcp.json)
 - Machine: `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`, `~/.agents/mcp.json`, `~/.freebuff/mcp.json`, `~/.gemini/config/mcp_config.json`
 
-When you change the server, change it in all of them, or the agents will use two versions. Old copies of the configs are in `~/.mcp-backups/`.
+When you change a server, change it in all of them, or the agents use two versions. Old copies live in `~/.mcp-backups/`.
 
-The `craft-anything` MCP server was removed on 2026-12-12. Its program was already gone, so every call failed.
+History: `craft-anything` was removed on 2026-12-12; its program was already gone. It was replaced by `agent-browser`, a Rust binary with a command line and an MCP mode.
 
+---
+
+## 9. RAG Before You Edit (every agent, every task)
+
+Every agent uses one local search index of this repository. It answers "where is this handled?" without opening files one by one. Use it before you read or change code you do not know.
+
+1. **Build or refresh the index** after you pull, and after a large edit:
+
+   ```bash
+   npm run rag:index
+   ```
+
+   It reads `src`, `server/src`, `supabase`, `docs`, `planning`, `e2e`, `scripts` and the root Markdown files. Output goes to `.rag/index.json`, which Git ignores.
+
+2. **Query it through MCP.** Call `search_codebase` with a short query and `k` up to 25. The reply gives `path:line-range`, a score and the text. Then open those lines.
+
+3. **Query it from the terminal** when a tool has no MCP:
+
+   ```bash
+   npm run rag:search -- "rbac guard" 5
+   ```
+
+4. **Limits.** The index ranks words, not meaning. It does not parse TypeScript, so a rename still needs a normal search. Rebuild after big edits or it cites old line numbers.
+
+5. **Do not commit** `.rag/`. It is a local cache.
+
+The browser CLI serves its own guide, so it never goes stale:
+
+```bash
+agent-browser skills list
+agent-browser skills get core
+agent-browser skills get dogfood
+```
+
+Skill files that point at it: `.agents/skills/agent-browser/SKILL.md`, `~/.agents/skills/agent-browser/SKILL.md`, `~/.claude/skills/agent-browser/SKILL.md`.

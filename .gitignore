@@ -50,6 +50,9 @@ Desktop.ini
 
 .netlify/
 
+# Local RAG index, rebuilt with `npm run rag:index`
+.rag/
+
 # Local agent + tooling state that must never be published
 .kiro/
 .agents/skills/

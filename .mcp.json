@@ -2,15 +2,28 @@
   "mcpServers": {
     "ai-council": {
       "command": "node",
-      "args": ["C:\\Users\\<user>\\.our-free-model\\mcp-council\\server.mjs"],
+      "args": [
+        "C:\\Users\\<user>\\.our-free-model\\mcp-council\\server.mjs"
+      ],
       "env": {
         "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
       }
     },
-    "playwright": {
-      "type": "stdio",
+    "agent-browser": {
       "command": "cmd",
-      "args": ["/c", "npx", "-y", "@playwright/mcp@latest"]
+      "args": [
+        "/c",
+        "agent-browser",
+        "mcp"
+      ],
+      "type": "stdio"
+    },
+    "rag": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+      ],
+      "type": "stdio"
     }
   }
 }

@@ -525,3 +525,21 @@
 - [x] **Backups:** `~/.mcp-backups/2026-12-12/` holds the old configs.
 - [ ] **Not verified:** that each desktop app loads the new server. The apps read config at start, so they need a restart. The `--version` call succeeded, and nothing more.
 - [ ] **Not verified:** the `ai.storyteller.artcraft-launcher` folder was left in place. It belongs to the ArtCraft launcher, a different app.
+
+---
+
+## 19. One Tree, agent-browser and In-Repo RAG (2026-12-12)
+
+- [x] **One tree:** stale worktrees removed (`tubeworm`, `zany-chocolate`); branch `Pixel-Yuvi/tubeworm` deleted. `git worktree list` now shows only `C:/Users/Yuvraj/Desktop/Project/Rexora 060c032 [main]`.
+- [x] **AGENTS.md restored:** another agent had overwritten it with a workspace-wide supervisor doc. The displaced text was saved to `~/AGENTS-workspace-supervisor.md`; the project file was restored with `git checkout -- AGENTS.md`. `COUNCIL_REVIEW.md` was moved to `~/COUNCIL_REVIEW-workspace.md`.
+- [x] **agent-browser installed:** `agent-browser 0.45.0` (global). Verified `open https://example.com` plus `snapshot` returned the accessibility tree; `agent-browser skills list` listed core, dogfood, electron, slack and others; `agent-browser mcp --help` printed usage; browser closed after the test. `agent-browser install` (Chrome for Testing download) timed out at 295 s; system Chrome is used instead.
+- [x] **Craft Anything removed:** entries deleted from `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`; data folders `AppData/Roaming/craft-anything` (1402 MB) and `AppData/Roaming/ai.storyteller.craft-anything` deleted. No uninstall entry existed. `ai.storyteller.artcraft-launcher` left in place (different app).
+- [x] **Eight configs rewired:** `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`, `~/.agents/mcp.json`, `~/.freebuff/mcp.json`, `~/.gemini/config/mcp_config.json`, project `.mcp.json`, `.cursor/mcp.json`. Each now holds `agent-browser` (`cmd /c agent-browser mcp`) and `rag` (`node <repo>/scripts/rag-mcp.mjs`). All parse as JSON; grep for `playwright` returns none. Backups in `~/.mcp-backups/2026-12-12/`.
+- [x] **RAG built:** `node scripts/rag-index.mjs` → `index: 543 files, 2751 chunks, 16150 terms` in 0.39 s; `.rag/index.json` about 7 MB. Index covers `src`, `server/src`, `supabase`, `docs`, `planning`, `e2e`, `scripts` and root Markdown.
+- [x] **RAG queried:** `npm run rag:search -- "luxury theme tokens" 3` returned `docs/user/APPEARANCE_AND_THEMES.md` first. MCP handshake printed `initialize: rexora-rag`, tools `search_codebase, repo_overview`; a `search_codebase` call for `rbac guard permission check` returned `server/src/__tests__/rbac.test.ts:1-40`. The server also answered when started from `/tmp`.
+- [x] **Scripts checked:** `node --check` passes on `scripts/rag-core.mjs`, `scripts/rag-index.mjs`, `scripts/rag-mcp.mjs`, `scripts/rag-search.mjs`.
+- [x] **Skill files:** `.agents/skills/agent-browser/SKILL.md`, `~/.agents/skills/agent-browser/SKILL.md`, `~/.claude/skills/agent-browser/SKILL.md`.
+- [x] **AGENTS.md updated:** section 3 testing line changed from `playwright-cli` to `agent-browser`; section 8 (shared MCP servers) and new section 9 (RAG before you edit) written.
+- [x] **package.json:** added `rag:index`, `rag:mcp`, `rag:search` scripts.
+- [x] **.gitignore:** added `.rag/`.
+- [ ] **Not verified:** that each desktop app loads the new servers (apps read config at start, so they need a restart). `agent-browser` Chrome-for-Testing download did not finish (system Chrome used). RAG is keyword (BM25) only, no embeddings.

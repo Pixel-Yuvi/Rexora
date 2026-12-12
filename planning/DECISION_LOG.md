@@ -394,3 +394,25 @@
 - **Consequences:** the browser entry sits in six machine configs and two project files. If the command changes, all eight need the edit; `AGENTS.md` section 8 lists them. Old configs are saved in `~/.mcp-backups/2026-12-12/`.
 - **Known limits:** the desktop apps read their config at start, so an app that was open during this change must be restarted. Playwright's Chromium must be installed once for the user profile.
 - **Verification:** `npx @playwright/mcp@latest --version` printed `Version 0.0.87`. A scan of the home config files for `craft-anything` found none after the edit.
+
+---
+
+## Decision Record 035: one tree, one Rust browser, one in-repo RAG
+
+- **Date:** 2026-12-12
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Context:** Several agents worked in the same folder at once. Two stale worktrees sat at an old commit, `git worktree list` showed three copies, and the browser MCP server was still the heavy Playwright pick from Decision 034 that the user found too heavy. There was also no way for an agent to search the repo before editing, so edits were made blind.
+- **Decision:**
+  1. One tree. `main` is the only working copy. Stale worktrees and their branches were removed. Every task uses its own worktree and branch `task/<slug>` per Decision 033, and the worktree is deleted after merge.
+  2. Browser: replace the Playwright MCP server with `agent-browser` (Vercel Labs, native Rust CLI, Apache-2.0). It drives Chrome, prints compact text, and ships an MCP mode (`cmd /c agent-browser mcp`) plus version-matched skills. It uses the system Chrome, so no 100+ MB download is needed.
+  3. RAG: build a dependency-free keyword index inside the repo instead of downloading a package. `scripts/rag-index.mjs` builds `.rag/index.json` (BM25 postings, 40-line chunks with 8 lines of overlap). `scripts/rag-mcp.mjs` is a stdio MCP server exposing `search_codebase` and `repo_overview`. `scripts/rag-search.mjs` is the CLI form. No API key, no network, no install beyond Node.
+- **Rationale:**
+  - One tree removes file-level collisions without a lock server, and deleting finished worktrees stops old copies from drifting back.
+  - The user asked for a light Rust CLI browser, not the Playwright MCP. `agent-browser` is a single binary, prints text instead of JSON, and keeps the browser open between commands.
+  - `mcp-local-rag` was tried first but hung on `--help` (exit 124). An in-repo BM25 index has no dependency and no download, and it resolves its root from its own file path, so it works from any working directory.
+  - Searching the repo before editing stops agents from re-reading files they already have and from guessing at paths.
+- **Alternatives rejected:** keeping Playwright MCP (the user found it too heavy); `mcp-local-rag` (hung, unknown package); a remote search service (needs a key and network); keeping the stale worktrees as scratch space (they drift, per Decision 033).
+- **Consequences:** the browser entry in all eight configs changed from Playwright to `agent-browser`. Eight config files now hold both `agent-browser` and `rag`. `AGENTS.md` sections 8 and 9 list them and the RAG rules. `.gitignore` ignores `.rag/` and `.agents/skills/` (with exceptions for shipped skills, now including `agent-browser`). Three skill files point at the tool: `.agents/skills/agent-browser/SKILL.md`, `~/.agents/skills/agent-browser/SKILL.md`, `~/.claude/skills/agent-browser/SKILL.md`. The `playwright-cli` reference in `AGENTS.md` section 3 was updated to `agent-browser`.
+- **Known limits:** desktop apps read config at start, so an app open during this change must be restarted. `agent-browser install` (the Chrome-for-Testing download) timed out at 295 s; the tool uses system Chrome fine. `.mcp.json` and `.cursor/mcp.json` carry a machine-specific absolute path to `scripts/rag-mcp.mjs`; the file still resolves its own root, but the path must be edited on another machine. The RAG index is keyword (BM25) only; it does not embed or understand code.
+- **Supersedes:** the browser-server choice in Decision 034 (Playwright MCP). The Craft Anything removal and backup steps in Decision 034 still stand.
+- **Verification:** `agent-browser 0.45.0` opened `https://example.com` and returned the accessibility tree; `agent-browser skills list` printed core, dogfood, electron, slack and others; `agent-browser mcp --help` printed usage; the browser was closed after the test. `node scripts/rag-index.mjs` printed `index: 543 files, 2751 chunks, 16150 terms` in 0.39 s and wrote `.rag/index.json` (about 7 MB). `npm run rag:search -- "luxury theme tokens" 3` returned `docs/user/APPEARANCE_AND_THEMES.md` first. The MCP handshake printed `initialize: rexora-rag`, tools `search_codebase, repo_overview`, and a `search_codebase` call for `rbac guard permission check` returned `server/src/__tests__/rbac.test.ts:1-40`. The server also answered when started from `/tmp`. All four rag scripts pass `node --check`. `git worktree list` shows only `C:/Users/Yuvraj/Desktop/Project/Rexora 060c032 [main]`.
