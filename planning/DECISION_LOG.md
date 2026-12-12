@@ -298,3 +298,23 @@
 - **Verification:** root `tsc --noEmit` exit 0; server `tsc --noEmit` exit 0; server Jest 14 suites / 94 tests pass; client ESLint `--max-warnings 0` exit 0.
 - **Note:** the `rbacGuard.ts` refactor (helper `rejectWorkspaceHeaderMismatch()`) is a pure code move with no behaviour change. It landed in commit `2ff2ff2`, whose message covers only the zod UUID fix, because it was left uncommitted in the tree. History was not rewritten; this note is the record.
 
+---
+
+## Decision Record 029: TOTP Two-Factor Authentication & Account Deletion Flow
+- **Date:** 2026-12-12
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** Implement RFC 6238 TOTP-based two-factor authentication (2FA) with QR code enrollment, backup codes, and verification, plus a scheduled account-deletion endpoint with grace period and cancellation.
+- **Rationale:**
+  - Security hardening: 2FA is a baseline control for a multi-tenant SaaS (OWASP ASVS v5.0.0 Level 2, V2.2).
+  - Account deletion is required by GDPR/CCPA and is described in `LEGAL.md`; the flow uses a 30-day grace period with a cancel step to prevent accidental loss.
+  - The in-memory database (`InMemoryDatabase`) gains `twoFactorRecords` and `accountDeletionRequests` arrays. Both use the new types in `server/src/types/auth.ts`. No Postgres table or Supabase repository exists for either record yet.
+  - Client: `PasswordStrengthMeter` (dependency-free scorer in `src/lib/password-strength.ts`), the 2FA code step and remember-me checkbox in `LoginPage`, and three 2FA calls in `src/services/auth.ts` + `AuthProvider`. `TwoFactorSetup.tsx` exists but no screen mounts it yet.
+  - Error pages share one client component, `src/components/ui/ErrorPage.tsx`, with an anime.js entrance that skips motion when `prefers-reduced-motion` is set.
+- **Architectural Impact:**
+  - New server routes: `POST /api/v1/auth/2fa/setup`, `/2fa/verify`, `/2fa/disable`, `/2fa/challenge`; `POST /api/v1/auth/account/delete` and `/account/delete/cancel`.
+  - New client types: `TwoFactorSetupResult`, `AccountDeletionRequest` in `src/services/auth.ts`; `AuthSession.twoFactorRequired`.
+  - New server types: `TwoFactorRecord`, `TwoFactorStatus`, `AccountDeletionRequest` in `server/src/types/auth.ts`, plus Zod schemas in `server/src/routes/authRoutes.ts`.
+  - Tests: `auth.two-factor.test.ts`, `auth.account-deletion.test.ts`, `totp.util.test.ts`.
+- **Known limits:** the deletion record is only written and cancelled. No scheduler job completes the deletion at `scheduledAt`. 2FA records live in memory, so they are lost on restart and are not shared between instances.
+- **Verification:** root `tsc --noEmit` exit 0; server `tsc --noEmit` exit 0; server Jest 17 suites / 112 tests pass; client ESLint `--max-warnings 0` exit 0; Next.js build exit 0.
+
