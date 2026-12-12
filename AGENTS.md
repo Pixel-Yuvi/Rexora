@@ -129,3 +129,23 @@ git branch -vv
 git log --oneline origin/main..HEAD   # nothing means you are in sync
 ```
 
+---
+
+## 8. Shared MCP Servers
+
+Every agent on this machine uses the same MCP servers, set once in each tool's own config file. Do not add a second browser server.
+
+| Server | What it does | Start command |
+| :-- | :-- | :-- |
+| `playwright` | Opens pages, clicks, reads the page, takes screenshots. The browser check for every UI task. | `cmd /c npx -y @playwright/mcp@latest` |
+| `ai-council` | Local Our Free Model and OpenCode subagents. Project only. | `node ~/.our-free-model/mcp-council/server.mjs` |
+
+Config files that point at `playwright`:
+
+- Project: [.mcp.json](./.mcp.json) and [.cursor/mcp.json](./.cursor/mcp.json)
+- Machine: `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`, `~/.agents/mcp.json`, `~/.freebuff/mcp.json`, `~/.gemini/config/mcp_config.json`
+
+When you change the server, change it in all of them, or the agents will use two versions. Old copies of the configs are in `~/.mcp-backups/`.
+
+The `craft-anything` MCP server was removed on 2026-12-12. Its program was already gone, so every call failed.
+

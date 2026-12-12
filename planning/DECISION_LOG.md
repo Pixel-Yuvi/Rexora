@@ -380,3 +380,17 @@
 - **Alternatives rejected:** a single shared tree with file locks (agents still overwrite each other's uncommitted work); long-lived per-agent branches (they diverge and need constant rebases); one agent at a time (slow for no benefit).
 - **Consequences:** every agent pays a worktree setup and a rebase. In exchange, `main` stays the only version and every change arrives verified. A stale worktree is now a defect, not storage.
 - **Verification:** `AGENTS.md` section 7 was added. The working tree was checked with `git worktree list`, `git branch -vv` and `git log --oneline origin/main..HEAD`.
+
+---
+
+## Decision Record 034: one shared browser MCP server for every agent
+
+- **Date:** 2026-12-12
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Context:** The machine had a `craft-anything` MCP server in three tool configs: `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json` and `~/.config/opencode/opencode.json`. It pointed at `C:\Program Files\Craft Anything\craft-anything-cli.exe`, and that file did not exist. Every call failed, and no agent could check a page in a browser. Two leftover data folders held about 1.4 GB of engine downloads.
+- **Decision:** Remove `craft-anything` everywhere. Use one server for browser work: the Playwright MCP server (`@playwright/mcp`, MIT, from Microsoft). It runs through `npx`, so there is no installer and no account. Register the same entry in every config the agents on this machine read, including the project `.mcp.json`.
+- **Rationale:** the project already builds and tests with Playwright, so the server adds no new browser engine. Every MCP client speaks the same protocol, so one server serves them all. A server started with `npx` is one command, not one install per tool.
+- **Alternatives rejected:** keeping Craft Anything and reinstalling it (early alpha, large engine downloads, and it duplicates what a coding agent plus Playwright already do); a screenshot service with an API key (a paid account for a local job); one copy per tool (that is how the machine got three configs in the first place).
+- **Consequences:** the browser entry sits in six machine configs and two project files. If the command changes, all eight need the edit; `AGENTS.md` section 8 lists them. Old configs are saved in `~/.mcp-backups/2026-12-12/`.
+- **Known limits:** the desktop apps read their config at start, so an app that was open during this change must be restarted. Playwright's Chromium must be installed once for the user profile.
+- **Verification:** `npx @playwright/mcp@latest --version` printed `Version 0.0.87`. A scan of the home config files for `craft-anything` found none after the edit.
