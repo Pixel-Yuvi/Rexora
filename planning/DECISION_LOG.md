@@ -318,3 +318,18 @@
 - **Known limits:** the deletion record is only written and cancelled. No scheduler job completes the deletion at `scheduledAt`. 2FA records live in memory, so they are lost on restart and are not shared between instances.
 - **Verification:** root `tsc --noEmit` exit 0; server `tsc --noEmit` exit 0; server Jest 17 suites / 112 tests pass; client ESLint `--max-warnings 0` exit 0; Next.js build exit 0.
 
+---
+
+## Decision Record 030: Deploy Workflows Use a Credential Guard and the Netlify CLI
+- **Date:** 2026-12-12
+- **Status:** **APPROVED & IMPLEMENTED** (deploy path unverified)
+- **Decision:** Both deploy workflows start with one `check-credentials` job. It sets the output `enabled` from the presence of `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`. The deploy job runs only when that output is `true`. Deploys go through `npx netlify-cli@27 deploy --build`, with `--alias pr-<n>` for a pull request and `--prod` for a tag.
+- **Rationale:**
+  - The pinned `nwtgck/actions-netlify` commit did not exist, so every run failed before it could do work.
+  - That action uploads a directory. This app is Next.js: `netlify.toml` publishes `.next` and needs `@netlify/plugin-nextjs`. There is no `./dist`.
+  - A missing secret is a configuration gap, not a code failure. A red check on every pull request hides real regressions.
+  - `netlify-cli` is already the tool the Netlify build uses, so there is one build path to trust.
+- **Consequences:** when the secrets are absent the workflow is green, with a notice and a job summary that name the two secrets and say no deploy happened. Nobody can mistake a skip for a successful release.
+- **Known limits:** the deploy commands have not run against a real site. `PROD_SUPABASE_URL` and `PROD_SUPABASE_ANON_KEY` are not required by the guard, so a release could build in demo mode; the guard prints a warning for that case.
+- **Verification:** the preview workflow was observed on PR #3 (guard passed, deploy job skipped, CI and CodeQL green). `deploy-production.yml` was parsed as valid YAML; it has not been run, because no release tag was pushed.
+
