@@ -333,3 +333,17 @@
 - **Known limits:** the deploy commands have not run against a real site. `PROD_SUPABASE_URL` and `PROD_SUPABASE_ANON_KEY` are not required by the guard, so a release could build in demo mode; the guard prints a warning for that case.
 - **Verification:** the preview workflow was observed on PR #3 (guard passed, deploy job skipped, CI and CodeQL green). `deploy-production.yml` was parsed as valid YAML; it has not been run, because no release tag was pushed.
 
+---
+
+## Decision Record 031: The README quotes numbers from a script, not from memory
+- **Date:** 2026-12-12
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Decision:** `scripts/repo-stats.mjs` prints every count the README quotes: screens, pages, endpoints, controllers, tables, migrations, test suites, test cases, browser specs, documentation pages, TypeScript lines and commits. The README table names the file each count comes from. A local skill, `.agents/skills/readme-craft/SKILL.md`, holds the writing rules, including a banned-words list.
+- **Rationale:**
+  - The previous README said "19 screens" and nothing else could be checked. A number without a command is a claim without a witness.
+  - Hand-edited counts drift on the first refactor. One script that reads the tree keeps them honest, and it costs an afternoon.
+  - The repository has 400+ skills and none for READMEs. Writing a local one is cheaper than importing a general writing skill that would not know this project's honesty rules.
+- **Alternatives rejected:** a shields.io static badge for every count (no source, stale on the first change); copying a third-party README skill (licence work for no gain here).
+- **Consequences:** the README can be refreshed with one command. The skill file is readable and editable by anyone who disagrees with a rule in it.
+- **Verification:** `node scripts/repo-stats.mjs` run in this session printed 18 workspace screens, 23 pages, 82 endpoints, 13 controllers, 24 tables, 10 migrations, 17 suites, 112 test cases, 9 browser specs, 182 documentation pages, 50,795 TypeScript lines and 51 commits. Those values are in the README.
+

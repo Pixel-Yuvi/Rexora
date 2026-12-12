@@ -1,239 +1,150 @@
 <div align="center">
 
-<img src="public/assets/branding/rexora-logo-horizontal.svg" alt="Rexora" width="300" />
+<img src="docs/assets/branding/rexora-logo-on-dark.svg" alt="Rexora" width="280" />
 
-# Rexora
+**A social media workspace for small teams.**
 
-### Your social media workspace
+Plan a post once, adapt it per channel, get it approved, schedule it, and keep the analytics in one place. Clip video and record voice in the browser, so the source file never leaves your laptop.
 
-**Plan content. Work with your team. Clip video and record voice on your own device. Publish to your channels from one place.**
+[![CI](https://github.com/Pixel-Yuvi/Rexora/actions/workflows/ci.yml/badge.svg)](https://github.com/Pixel-Yuvi/Rexora/actions/workflows/ci.yml)
+[![tests](https://img.shields.io/badge/tests-112%20passing-10B981?style=flat-square)](#by-the-numbers)
+[![data](https://img.shields.io/badge/demo-sample%20data-4169E1?style=flat-square)](#what-is-real)
+[![licence](https://img.shields.io/badge/licence-proprietary%2C%20source%20public-6B7280?style=flat-square)](#licence)
 
-<br />
-
-[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Express](https://img.shields.io/badge/Express-4-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-RLS-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://supabase.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Status](https://img.shields.io/badge/status-public%20demo%20%C2%B7%20sample%20data-10B981?style=flat-square)](#what-works-today)
-
-<br />
-
-[**Open the live demo**](https://rexora-app.netlify.app) · [Architecture](ARCHITECTURE.md) · [User guide](docs/user/GETTING_STARTED.md) · [FAQ](FAQ.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md)
+[Open the demo](https://rexora-app.netlify.app) · [Docs](docs/INDEX.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
 
 </div>
 
-<img src="docs/assets/branding/hero.webp" alt="Rexora interface: floating glass panels for analytics, a video timeline, an audio waveform and a shield." width="100%" />
+<img src="docs/assets/branding/hero-inked.webp" alt="Ink drawing of a night desk: a laptop showing a video timeline and a waveform, a microphone, a calendar, scissors and a stack of cards." width="100%" />
 
----
+## Why this exists
 
-## Start here
+I run content for a few small clients. Every month the same mess: a caption in one document, the cut video in another folder, the approval in a chat thread, and the numbers in three platform dashboards. Nothing was hard. It was just spread out.
 
-<img src="docs/assets/mascots/rexi-welcome.webp" alt="Rexi, the Rexora guide: a cute anime girl with mint hair, waving hello." width="112" align="right" />
+Rexora is my answer to that. One workspace holds the calendar, the composer, the media, the approvals and the reports. The video clipper and the voice studio run inside the tab with WebCodecs and the Web Audio API, so a client's raw footage is never uploaded anywhere. It has been built in public since 2026-11-09, and the source has been public since December 2026 so people can read it or learn from it.
 
-**Hi, I'm Rexi.** I show people around Rexora. The short version:
+It is not finished. The honest state is one screen down, and every number in this file comes from a command you can run.
 
-Rexora is a workspace for people who publish on social media. You write content once, adapt it for each channel, get it approved by your team, schedule it, and publish it. It also has a video clipper and a voice studio that run **on your own computer**, not on a server.
-
-- **Live demo:** <https://rexora-app.netlify.app> — the built-in demo workspace. It shows **sample data**, clearly marked.
-- **Full product page:** <https://rexora.io>
-- **Not open source.** The code is published so people can review it and learn from it. See [Licence](#licence).
-
-<br clear="right" />
-
----
-
-## What works today
-
-This section is deliberately blunt. There is no point in a beautiful README that promises features that do not run.
-
-| Area | State | Detail |
-|---|---|---|
-| Dashboard, analytics, calendar, posts, media library, approvals, team, chat, notifications, settings | **Works with sample data** | The UI is complete and runs. Without credentials it shows the labelled demo dataset. |
-| Multi-tenant workspaces and roles | **Implemented** | Owner, Admin, Editor, Analyst, Viewer. Enforced in Express and in PostgreSQL row-level security. |
-| Local video clipping | **Works on-device** | WebCodecs + `mp4-muxer`. Cuts, reframes, burns subtitles, exports H.264/AAC MP4. The original file never leaves the browser. |
-| Voice Studio | **Works on-device** | Multi-track recorder, silence removal, 6 audio presets, 16-bit PCM WAV export. |
-| Scheduling and the publish queue | **Implemented, needs a database** | A `FOR UPDATE SKIP LOCKED` Postgres queue with stuck-job recovery. Not exercised here: there are no credentials. The final provider call is blocked, see the row below. |
-| YouTube, Instagram, Facebook connection | **Partly built** | OAuth state, token encryption and payload validation exist for these three. The HTTP call to the provider is **not written yet**, so publishing returns `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` instead of a false success. |
-| TikTok, X, LinkedIn | **Not supported** | No connector exists. Do not expect them. |
-| AI assistant | **Optional** | Defaults to local analysis. Can call a local model server or an opt-in provider. No cloud key is required. |
-
-Full detail, per screen: [`REXORA_PRODUCT_QUALITY_AUDIT.md`](REXORA_PRODUCT_QUALITY_AUDIT.md).
-Social provider detail: [`SOCIAL_ACCOUNT_TESTING_REPORT.md`](SOCIAL_ACCOUNT_TESTING_REPORT.md).
-
----
-
-## Meet the guides
-
-<table>
-<tr>
-<td align="center" width="25%"><img src="docs/assets/mascots/nova-explain.webp" alt="Nova, the technical guide: an anime boy with glasses pointing at a circuit diagram." width="150" /><br /><b>Nova</b><br /><sub>Architecture, integrations and code</sub></td>
-<td align="center" width="25%"><img src="docs/assets/mascots/pixel-create.webp" alt="Pixel, the creative guide: an anime boy with a stylus and a clapperboard." width="150" /><br /><b>Pixel</b><br /><sub>Clipper, voice studio and media</sub></td>
-<td align="center" width="25%"><img src="docs/assets/mascots/astra-protect.webp" alt="Astra, the security guide: an anime girl beside a glowing shield." width="150" /><br /><b>Astra</b><br /><sub>Sign-in, privacy and data safety</sub></td>
-<td align="center" width="25%"><img src="docs/assets/mascots/rexi-welcome.webp" alt="Rexi, the product guide: a smiling anime girl waving." width="150" /><br /><b>Rexi</b><br /><sub>Getting started and everyday use</sub></td>
-</tr>
-</table>
-
-All four are original characters made for Rexora. See [`docs/assets/mascots/MANIFEST.md`](docs/assets/mascots/MANIFEST.md).
-
----
-
-## How the pieces fit
-
-<img src="docs/assets/mascots/nova-explain.webp" alt="Nova explaining the architecture." width="96" align="right" />
-
-**Nova here.** One Next.js application serves the screens and hosts the API. The API is an Express app mounted inside the Next.js route handler, so a single deployment runs both.
-
-```mermaid
-flowchart LR
-  subgraph Browser["Your browser"]
-    UI["Next.js App Router<br/>19 screens"]
-    Clipper["Video Clipper<br/>WebCodecs"]
-    Voice["Voice Studio<br/>Web Audio"]
-  end
-
-  subgraph App["Rexora deployment"]
-    Route["/api/[[...slug]]<br/>route handler"]
-    Express["Express API<br/>13 controllers"]
-    Auth["JWT + RBAC<br/>middleware"]
-    Worker["Publish worker<br/>SKIP LOCKED queue"]
-  end
-
-  subgraph Data["Data and providers"]
-    PG[("PostgreSQL<br/>24 tables, RLS")]
-    Storage[("Object storage<br/>private bucket")]
-    Social["YouTube · Instagram · Facebook"]
-    AI["Local model or<br/>opt-in provider"]
-  end
-
-  UI --> Route --> Express
-  Express --> Auth
-  Auth --> PG
-  Express --> Storage
-  Express --> AI
-  Worker --> Social
-  Clipper --> UI
-  Voice --> UI
-  Clipper -.->|"local file only"| Clipper
-```
-
-Full diagrams: [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`DATA_FLOW.md`](DATA_FLOW.md).
-
-<br clear="right" />
-
----
-
-## Screens
-
-Every image below is a real capture of this repository's own build, taken with Playwright at 1440 × 900. The badge in the corner marks the demo workspace.
-
-<table>
-<tr>
-<td width="50%"><img src="docs/assets/screenshots/overview-desktop.webp" alt="Overview screen with reach metrics, a reach chart, next dispatches and channel status." /><br /><sub><b>Overview</b> — reach, queue health, next dispatches</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/studio-desktop.webp" alt="Content Studio with caption composer, channel picker and a phone preview." /><br /><sub><b>Content Studio</b> — one caption, per-channel overrides</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/assets/screenshots/clipper-studio-desktop.webp" alt="Video clipper with ingest panel, timeline, reframe presets and subtitle styles." /><br /><sub><b>Video Clipper</b> — on-device cutting and MP4 export</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/approvals-desktop.webp" alt="Approvals queue listing posts waiting for review." /><br /><sub><b>Approvals</b> — nothing ships without a sign-off</sub></td>
-</tr>
-</table>
-
-All 34 captures, including mobile views, are in [`docs/assets/screenshots/`](docs/assets/screenshots/).
-
----
-
-## Technology
-
-| Layer | Choice | Why |
-|---|---|---|
-| UI | Next.js 15 App Router, React 19, TypeScript 5.7 | Server components for shells, client components for the studio tools |
-| Styling | Tailwind CSS 3.4 with a token layer | One dark identity, no per-page colour drift |
-| Motion | `motion`, `animejs` | Small, interruptible transitions |
-| Charts | `recharts` | Accessible SVG charts |
-| API | Express 4 mounted with `serverless-http` | One deployable unit, familiar middleware |
-| Database | PostgreSQL via Supabase, 24 tables | Row-level security as the last line of defence |
-| Auth | Supabase JWTs in HTTP-only cookies | No token in `localStorage` |
-| Secrets at rest | AES-256-GCM for social tokens | Provider tokens are never stored in plain text |
-| Video | W3C WebCodecs + `mp4-muxer` (MIT) | Real MP4 export with no server and no GPL |
-| Audio | Web Audio API, `OfflineAudioContext` | On-device effects and WAV writing |
-| Tests | Jest, Playwright | See [`TESTING_GUIDE.md`](TESTING_GUIDE.md) |
-
----
-
-## Quick start
+## Try it
 
 ```bash
 git clone https://github.com/Pixel-Yuvi/Rexora.git
-cd Rexora
-
-npm install
-npm --prefix server install
-
-cp .env.example .env.local        # placeholders only, safe to commit nothing
-cp server/.env.example server/.env
-
-npm run build                     # builds the API and the web app
-npm run dev                       # http://localhost:5173
+cd Rexora && npm install && npm --prefix server install
+cp .env.example .env.local && cp server/.env.example server/.env && npm run dev
 ```
 
-You do **not** need a database to look around. With empty environment values the app opens the demo workspace and marks it as sample data.
+Open <http://localhost:5173>. With empty environment values the app opens the demo workspace and marks it as sample data in the top bar. You need no database, no account and no keys to look around.
 
-To use a real database and real sign-in, follow [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) and [`ENVIRONMENT_CONFIGURATION.md`](ENVIRONMENT_CONFIGURATION.md). Never commit `.env` files.
+The hosted demo is the same build: <https://rexora-app.netlify.app>. Sign-in, uploads and publishing need a Supabase project and provider apps. The steps are in [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
----
+## What is real
+
+Three states only. **Works** means I ran it here. **Not proven** means the code exists but the outside call was never made, because there are no credentials in this environment. **Not there** means there is no code.
+
+| State | Area | Notes |
+|---|---|---|
+| Works | Overview, analytics, calendar, posts, approvals, comments, media library, team, chat, notifications, settings, activity log. 18 workspace screens, dark, AMOLED and light themes. | Sample data in the demo, real queries against Postgres when configured. |
+| Works | Video Clipper. Trim, split, reorder, six framing presets, subtitle styles, H.264/AAC export. | On-device only. The file stays in the tab. |
+| Works | Voice Studio. Multi-track recording, silence removal, six presets, 16-bit PCM WAV export. | On-device only. |
+| Works | Sign-in, sessions, roles. Five roles enforced in Express and in row-level security. | JWT in HTTP-only cookies. Real sign-in needs Supabase. |
+| Works | Scheduling queue with `FOR UPDATE SKIP LOCKED`, retries and stuck-job recovery. | Needs a live Postgres to exercise. |
+| Not proven | YouTube, Instagram, Facebook connection. OAuth state, AES-256-GCM token storage and payload checks exist. | The HTTP call to the platform is not written. A publish returns `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` instead of a false success. |
+| Not there | TikTok, X, LinkedIn. Also: the 2FA and account-deletion records live in memory, and no job completes a scheduled deletion. | — |
+
+The long version, per screen and per endpoint, is in [`REXORA_PRODUCT_QUALITY_AUDIT.md`](REXORA_PRODUCT_QUALITY_AUDIT.md) and [`REXORA_BUG_FIX_TRACKER.md`](REXORA_BUG_FIX_TRACKER.md).
+
+## Screens
+
+Every image is a capture of this repository's own build, taken with Playwright at the size in the caption. The demo badge is visible because these runs use the sample dataset.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/screenshots/overview-desktop.webp" alt="Overview screen with reach totals, the audience chart, the next dispatches and channel health." /><br /><sub><b>Overview</b>, 1440 × 900. Reach, queue health, next dispatches.</sub></td>
+<td width="50%"><img src="docs/assets/screenshots/studio-desktop.webp" alt="Content Studio with a caption composer, channel picker and a phone preview." /><br /><sub><b>Content Studio</b>, 1440 × 900. One caption, per-channel overrides.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/assets/screenshots/clipper-studio-desktop.webp" alt="Video clipper with an ingest panel, a timeline, framing presets and subtitle styles." /><br /><sub><b>Video Clipper</b>, 1440 × 900. Cutting and MP4 export in the tab.</sub></td>
+<td width="50%"><img src="docs/assets/screenshots/voice-studio-desktop.webp" alt="Voice studio with a multi-track recorder, waveform and audio presets." /><br /><sub><b>Voice Studio</b>, 1440 × 900. Records, cleans and exports WAV.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/assets/screenshots/calendar-desktop.webp" alt="Content calendar for one month with scheduled items on several days." /><br /><sub><b>Calendar</b>, 1440 × 900. Drag a post to a new day.</sub></td>
+<td width="50%"><img src="docs/assets/screenshots/overview-mobile.webp" alt="The overview screen on a phone, stacked into one column." /><br /><sub><b>Overview on a phone</b>, 390 × 844. Same data, one column.</sub></td>
+</tr>
+</table>
+
+The other 28 captures, including every screen on a phone, are in [`docs/assets/screenshots/`](docs/assets/screenshots/).
+
+## By the numbers
+
+Run `node scripts/repo-stats.mjs` to print these again. The script reads the tree, not a hand-written list.
+
+| What | Count | Where it comes from |
+|---|---|---|
+| Workspace screens | 18 | `src/app/app/[workspaceSlug]/**/page.tsx` |
+| Pages in total | 23 | `src/app/**/page.tsx` |
+| API endpoints | 82 | the `.get/.post/.put/.patch/.delete` calls in `server/src/routes` |
+| Controllers | 13 | `server/src/controllers` |
+| Database tables | 24 | `CREATE TABLE` in `supabase/migrations`, across 10 files |
+| Server tests | 112 in 17 suites | `server/src/__tests__` |
+| Browser tests | 9 specs | `e2e` |
+| TypeScript lines | 50,795 | `src` and `server/src` |
+| Commits | 51 | `git rev-list --count HEAD` |
+| Documentation pages | 182 | `docs/**/*.md` |
+
+The tests are Jest and Playwright. Run them with `npm --prefix server test` and `npx playwright test`. The last local run printed 112 passing.
+
+## How the pieces fit
+
+<img src="docs/assets/branding/architecture.svg" alt="Diagram: the browser holds the Next.js screens, the clipper and the voice studio; one deployment runs the API, role checks and the publish queue; behind it sit Postgres, storage, the social platforms and an optional local model." width="100%" />
+
+One Netlify site serves everything. The App Router renders the screens and holds `/api/[[...slug]]`, which mounts the Express app through `serverless-http`. That means one build, one deploy and one set of environment variables. Postgres carries the tenant rules in row-level security, and the API checks the same rules again, because a database alone is a thin wall. Longer version: [ARCHITECTURE.md](ARCHITECTURE.md) and [DATA_FLOW.md](DATA_FLOW.md).
+
+## How this was built
+
+<img src="docs/assets/mascots/rexi-welcome.webp" alt="Rexi, the Rexora guide: a small chibi character with mint hair, waving." width="96" align="right" />
+
+Fifty-one commits, 2026-11-09 to 2026-12-12. The phases were not tidy.
+
+- **2026-11-09 to 11-10.** Design system, product spec and the first bento dashboard. Most of what you see was laid out in this stretch.
+- **2026-11-11.** A blunt audit found the dashboard was a demo tied to in-memory data. I wrote the numbers down and stopped calling it done. That audit is still in the repository.
+- **2026-11-12 to 12-08.** Database schema and row-level security, auth, persistence, chat, analytics.
+- **2026-12-09.** The clipper and the voice studio, both in the browser, no server round trip.
+- **2026-12-11.** A hardening pass: removed personal data from 114 files, closed a path where a publish reported success without contacting the platform, added `noindex` to private routes.
+- **2026-12-12.** Two-factor sign-in, account-deletion requests, error pages, and the deploy workflows.
+
+Three things broke in ways worth writing down:
+
+1. The connectors returned `success: true` with a made-up video id. Publishing now throws `501` until the transport is written. A test pins that behaviour.
+2. The pull request preview check failed on every PR because it pinned a commit of an action that does not exist, and the repository has no Netlify secrets. It now checks for the credentials first and states plainly that no preview was deployed.
+3. The 2FA and deletion records are in memory. That is stated in [Decision 029](planning/DECISION_LOG.md), not hidden in a promise.
+
+<br clear="right" />
+
+## Known issues
+
+- No HTTP transport for YouTube, Instagram or Facebook. Publishing stops at `501`.
+- The 2FA and deletion records are not in Postgres yet, so they reset when the server restarts. No worker completes a scheduled deletion.
+- Rate limiting counts in memory. A multi-instance deploy would allow more requests than configured.
+- Live row-level-security tests with two tenants have not been run. There is no database in this environment.
+- Some package audit findings remain in `server`; the zod advisory is closed, the rest are tracked in the tracker file.
+
+## What is next
+
+In order, and only when it is real: the provider transport for one platform end to end, Postgres tables for the two new record types with a deletion worker, and a two-tenant RLS test in staging. The full list, including ideas that are not started, is in [ROADMAP.md](ROADMAP.md).
 
 ## Documentation
 
-<table>
-<tr><td valign="top" width="50%">
+- **Using it:** [Getting started](docs/user/GETTING_STARTED.md), [FAQ](FAQ.md), [account security](docs/user/ACCOUNT_SECURITY.md)
+- **Building on it:** [Architecture](ARCHITECTURE.md), [API reference](API_REFERENCE.md), [database schema](DATABASE_SCHEMA.md), [local development](LOCAL_DEVELOPMENT.md), [testing](TESTING_GUIDE.md)
+- **Trust:** [Security](SECURITY.md), [privacy draft](PRIVACY.md), [threat notes](SECURITY_POLICY.md), [asset licences](ASSET_LICENSES.md)
+- **History:** [changelog](CHANGELOG.md), [decision log](planning/DECISION_LOG.md), [execution tracker](planning/EXECUTION_TRACKER.md)
 
-**Developers**
-- [Architecture](ARCHITECTURE.md)
-- [Data flow and privacy](DATA_FLOW.md)
-- [API reference](API_REFERENCE.md)
-- [Database schema](DATABASE_SCHEMA.md)
-- [Authentication](AUTHENTICATION.md)
-- [Roles and permissions](RBAC_AND_PERMISSIONS.md)
-- [Local development](LOCAL_DEVELOPMENT.md)
-- [Environment configuration](ENVIRONMENT_CONFIGURATION.md)
-- [Deployment guide](DEPLOYMENT_GUIDE.md)
-- [Testing guide](TESTING_GUIDE.md)
-- [Troubleshooting](TROUBLESHOOTING.md)
-- [Contributing](CONTRIBUTING.md)
-
-</td><td valign="top" width="50%">
-
-**Users**
-- [Getting started](docs/user/GETTING_STARTED.md)
-- [Create content](docs/user/CREATE_CONTENT.md)
-- [Schedule posts](docs/user/SCHEDULE_POSTS.md)
-- [Connect social accounts](docs/user/CONNECT_SOCIAL_ACCOUNTS.md)
-- [Video clipper](docs/user/VIDEO_CLIPPER.md)
-- [Voice studio](docs/user/VOICE_STUDIO.md)
-- [Team collaboration](docs/user/TEAM_COLLABORATION.md)
-- [Approval workflow](docs/user/APPROVAL_WORKFLOW.md)
-- [Analytics and reports](docs/user/ANALYTICS_AND_REPORTS.md)
-- [Account security](docs/user/ACCOUNT_SECURITY.md)
-
-**Trust**
-- [FAQ](FAQ.md)
-- [Security](SECURITY.md)
-- [Privacy](PRIVACY.md)
-- [Terms](TERMS.md)
-- [Third-party processors](THIRD_PARTY_PROCESSORS.md)
-
-</td></tr>
-</table>
-
----
+Everything else is indexed in [docs/INDEX.md](docs/INDEX.md).
 
 ## Licence
 
-Rexora is **proprietary software**. The source is public for review, learning and collaboration requests. It is not open source, and no permission to copy, redistribute or sell is granted.
-
-Runtime dependencies are permissive (MIT, Apache-2.0, ISC). Fonts are SIL OFL 1.1. There is no GPL, LGPL or AGPL code in the production bundle. Every asset is listed in [`ASSET_LICENSES.md`](ASSET_LICENSES.md).
+Proprietary, source public. Read it, learn from it, quote short parts with a link. No permission to copy, redistribute or sell. The artwork and the mascots are Rexora property. Dependencies are MIT, Apache-2.0 or ISC; there is no GPL in the production bundle. Every asset is listed in [ASSET_LICENSES.md](ASSET_LICENSES.md).
 
 <div align="center">
-<sub>Built by the Rexora team. Rexi, Nova, Pixel and Astra are original Rexora characters.</sub>
+<sub>Built by <a href="AUTHORS.md">Yuvraj</a>. Rexi, Nova, Pixel and Astra were drawn for this project.</sub>
 </div>

@@ -4,7 +4,35 @@ History is reconstructed from the real commit log. Dates are the commit dates. N
 
 Format follows *Keep a Changelog*. Versions follow the tags in the repository; where no tag exists, the entry is filed under the phase name that was used at the time.
 
-## Unreleased — public repository hardening (2026-12-11)
+## Unreleased, December work (2026-12-12)
+
+### Added
+
+- TOTP two-factor sign-in: setup, verify, disable and a challenge step on the login screen. RFC 6238 on Node `crypto`, with ten recovery codes.
+- Account deletion request with a 30-day grace period and a cancel endpoint.
+- Password strength meter on the sign-up form, and an optional magnetic button animation.
+- One shared error page for 402 and 404, with motion that stays still when the user prefers reduced motion.
+- `scripts/repo-stats.mjs`, which prints the counts quoted in the README.
+- Issue forms, a pull request template, `CODEOWNERS`, `AUTHORS.md`, `.mailmap`, and a local README skill at `.agents/skills/readme-craft`.
+- A hand-drawn SVG architecture diagram and a 1280 × 630 social preview card.
+
+### Changed
+
+- README rewritten around verified counts and real captures. The mascot table moved to `docs/assets/mascots/MANIFEST.md`.
+- Hero image redrawn in a printed-ink style.
+- The unused `/error/402` and `/error/404` routes removed; `/402` and `not-found.tsx` already cover those cases.
+
+### Fixed
+
+- Both deploy workflows pinned an action commit that does not exist and published `./dist` for a Next.js app. They now check for the Netlify credentials first, report honestly, and deploy with `netlify-cli --build`.
+- Removed two dead interfaces in the server database file that shadowed the new record types.
+
+### Known limits in this work
+
+- 2FA and deletion records live in memory. No database table and no deletion worker exist yet.
+- The deploy commands have not run against a real site, because the repository has no Netlify secrets.
+
+## Unreleased, public repository hardening (2026-12-11)
 
 ### Security
 
