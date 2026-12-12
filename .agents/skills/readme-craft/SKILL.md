@@ -60,7 +60,7 @@ Nothing above the "Run it" section may need a second screen to explain.
   package version in the lockfile, a count a script prints.
 - No badge for a claim nobody verifies: "100% secure", "production ready",
   "loved by developers".
-- If a badge would need a secret or a paid service, skip it.
+- A badge never carries a count. "112 passing" is wrong on the next commit. Badges name a tool or a workflow; counts live in a table with the command that prints them.
 - Keep the row to one line on a laptop. Five to eight is enough.
 
 ## Screenshots

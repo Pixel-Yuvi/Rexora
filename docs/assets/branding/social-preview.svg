@@ -16,8 +16,8 @@
 
   <rect x="88" y="424" width="120" height="4" fill="#F2B84B" />
 
-  <text x="88" y="486" fill="#7FE7C4" font-size="20" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">18 screens · 82 API endpoints · 24 tables · 112 tests</text>
+  <text x="88" y="486" fill="#7FE7C4" font-size="20" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">Next.js · Express · PostgreSQL · WebCodecs</text>
   <text x="88" y="544" fill="#8FA3AE" font-size="20" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">github.com/Pixel-Yuvi/Rexora</text>
 
-  <text x="88" y="580" fill="#5F7480" font-size="15" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">Sample data demo, marked on screen. Counts from scripts/repo-stats.mjs.</text>
+  <text x="88" y="580" fill="#5F7480" font-size="15" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">Public source for review. Demo runs on sample data, marked on screen.</text>
 </svg>
