@@ -3,6 +3,8 @@
 **Source of Truth:** [`src/styles/globals.css`](./src/styles/globals.css) and [`tailwind.config.ts`](./tailwind.config.ts)  
 **Canonical Brand Marks:** `assets/branding/rexora-icon.svg`, `assets/branding/rexora-logo-horizontal.svg`
 
+> **Theme note (2026-12-12):** Rexora now defaults to Luxury Noir (`.luxury`, champagne gold on charcoal). The complete theme list, storage keys, measured contrast and the steps for adding a palette are in [APPEARANCE_AND_THEMES](../user/APPEARANCE_AND_THEMES.md). Where this page and `src/styles/globals.css` disagree, the CSS file wins.
+
 ---
 
 ## 1. Color & Semantic Tokens (Dark + Light Parity)

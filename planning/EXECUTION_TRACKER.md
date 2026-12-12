@@ -405,3 +405,36 @@
 - [x] **Stale claims corrected while rewriting:** two-factor and the account-deletion request now exist (`AUTHENTICATION.md`); the zod advisory is closed (`SECURITY.md`); the suite count is 17 / 112, not 14 / 94 (`TESTING_GUIDE.md`); B-15 is fixed (`RBAC_AND_PERMISSIONS.md`); the sign-in path is `/auth/sign-in`; the missing `health.test.ts` row is back in the suite table.
 - [x] **Checks:** link check over the ten files found 32 local links and 0 missing. A scan for the banned words found none, and the ten files hold no em dash.
 - [ ] **Not done:** about 170 pages under `docs/` still carry the old report voice. The sweep stays open until each page is read against the code.
+
+---
+
+## 17. Luxury Noir Theme Ship (2026-12-12)
+
+- [x] **Feature completed:** the existing Luxury Noir WIP is now reachable and saved. `Theme` / `ResolvedTheme` include `luxury`; `ThemeProvider` defaults to it; Settings lists Luxury Noir, AMOLED, Obsidian Dark, Studio Light and System Sync, with Champagne Gold first among six gradient presets. The appearance tab is now labelled Theme & Appearance and the old AMOLED/green-red title is gone.
+- [x] **No-flash bootstrap:** `src/app/layout.tsx` renders `luxury` as the server default and runs one inline script in `<head>` that reads the four storage keys, whitelists every value, and applies the class and gradient attributes before first paint. A corrupted key falls back to Luxury Noir.
+- [x] **Motion defects fixed:** `AnimatedTabs` no longer starts as a full-control overlay. It measures the active tab in `useLayoutEffect` before paint, sets explicit left/top/width/height, follows container resizes, subscribes to the reduced-motion media query, and snaps rather than glides when motion is reduced. The button active scale is a static `active:scale-[0.98]` because Tailwind cannot extract an interpolated class.
+- [x] **Tokens aligned:** `design-system/tokens/colors.json` carries the luxury palette; `design-system/tokens/motion.json` documents every motion value used by `src/lib/motion-tokens.ts`; `color-scheme` is declared for light, dark, luxury and AMOLED.
+- [x] **Build defect fixed:** the installed `@next/swc-win32-x64-msvc@15.5.29` package was corrupt (`ERR_DLOPEN_FAILED ... is not a valid Win32 application`). It was moved aside and re-fetched; the native binary now loads and `npm run build` no longer falls back to WASM.
+- [x] **Docs:** `docs/user/APPEARANCE_AND_THEMES.md` (themes, gradients, storage keys, measured contrast, add-a-theme steps), plus README, ROADMAP, CHANGELOG, `docs/INDEX.md`, `docs/architecture/DESIGN_SYSTEM.md` and Decision Record 032.
+- [x] **Tests:** `e2e/theme-system.spec.ts` covers the luxury default, persistence across reload, light-mode class removal, the champagne token, and the reduced-motion tab indicator on desktop and mobile.
+- [x] **Verification (this session):**
+  - `npm run typecheck` exit 0.
+  - `npm run lint` (`--max-warnings 0`) exit 0.
+  - `npm run build` exit 0, native SWC, no WASM fallback warning.
+  - `npx playwright test e2e/theme-system.spec.ts` 8/8 passed (Desktop Chrome + Mobile Viewport).
+  - `npm --prefix server test` 17 suites / 112 tests passed.
+- [ ] **Not verified:** visual sign-off of the luxury palette against a design reference (none exists for Luxury Noir), and the full nine-spec browser suite outside the theme spec. CodeRabbit remains unavailable per the workspace council file.
+- [ ] **Not committed by this pass:** `AGENTS.md` and `planning/COMPETITIVE_ANALYSIS.md` were already modified or untracked and are not part of the theme. `.kiro/` is now gitignored instead of committed.
+
+---
+
+## 17. One Version Rule and Repository Cleanup (2026-12-12)
+
+- [x] **Copies found:** `git worktree list` showed three copies of this repository: the main folder, `orca/workspaces/Rexora/tubeworm`, and a Kilo worktree pool copy. The last two were clean and 15 commits behind `main`. They held no unique work.
+- [x] **Rule written:** `AGENTS.md` section 7. One task, one worktree, one branch (`task/<slug>`), checks in the worktree, merge or pull request into `main`, then remove the worktree.
+- [x] **Bug fixed:** `ThemeToggle` offered the wrong next theme. The cycle is dark to luxury to amoled to light. The tooltip still said "AMOLED Black" after dark, because it was written before Luxury Noir existed. The labels now come from one map that mirrors `ThemeProvider.toggleTheme`.
+- [x] **Duplicate tokens removed:** `src/lib/motion-tokens.ts` exported colour, typography, spacing, shadow, breakpoint and z-index sets that no file imported. Colours and spacing already live in `design-system/tokens/colors.json` and the `.luxury` CSS variables. Only `LUXURY_MOTION` stays.
+- [x] **Index cleaned:** `Images se download kro/` held 19 personal phone screenshots (13 MB) in the public repository. The folder is now ignored and removed from the index. The files stay on disk.
+- [x] **Checks after the edits:** client `tsc` exit 0, server `tsc` exit 0, ESLint `--max-warnings 0` exit 0, server Jest 17 suites / 112 tests exit 0, `npm run build` exit 0.
+- [ ] **Not verified:** Decision 032 says `npx playwright test e2e/theme-system.spec.ts` passed. The Playwright browser binaries are not installed on this machine, so that run cannot be repeated here. Treat it as unconfirmed until someone runs it.
+- [ ] **Not verified:** the theme screens were not opened in a browser during this pass.

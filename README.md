@@ -43,7 +43,8 @@ Three states only. **Works** means I ran it here. **Not proven** means the code 
 
 | State | Area | Notes |
 |---|---|---|
-| Works | Overview, analytics, calendar, posts, approvals, comments, media library, team, chat, notifications, settings, activity log. 18 workspace screens, dark, AMOLED and light themes. | Sample data in the demo, real queries against Postgres when configured. |
+| Works | Overview, analytics, calendar, posts, approvals, comments, media library, team, chat, notifications, settings, activity log. 18 workspace screens. | Sample data in the demo, real queries against Postgres when configured. |
+| Works | Luxury Noir with champagne gold, plus dark, AMOLED and light themes from one token layer. | Switch in Settings under Theme & Appearance. Saved before first paint. |
 | Works | Video Clipper. Trim, split, reorder, six framing presets, subtitle styles, H.264/AAC export. | On-device only. The file stays in the tab. |
 | Works | Voice Studio. Multi-track recording, silence removal, six presets, 16-bit PCM WAV export. | On-device only. |
 | Works | Sign-in, sessions, roles. Five roles enforced in Express and in row-level security. | JWT in HTTP-only cookies. Real sign-in needs Supabase. |
@@ -133,7 +134,7 @@ In order, and only when it is real: the provider transport for one platform end 
 
 ## Documentation
 
-- **Using it:** [Getting started](docs/user/GETTING_STARTED.md), [FAQ](FAQ.md), [account security](docs/user/ACCOUNT_SECURITY.md)
+- **Using it:** [Getting started](docs/user/GETTING_STARTED.md), [appearance and themes](docs/user/APPEARANCE_AND_THEMES.md), [FAQ](FAQ.md), [account security](docs/user/ACCOUNT_SECURITY.md)
 - **Building on it:** [Architecture](ARCHITECTURE.md), [API reference](API_REFERENCE.md), [database schema](DATABASE_SCHEMA.md), [local development](LOCAL_DEVELOPMENT.md), [testing](TESTING_GUIDE.md)
 - **Trust:** [Security](SECURITY.md), [privacy draft](PRIVACY.md), [threat notes](SECURITY_POLICY.md), [asset licences](ASSET_LICENSES.md)
 - **History:** [changelog](CHANGELOG.md), [decision log](planning/DECISION_LOG.md), [execution tracker](planning/EXECUTION_TRACKER.md)

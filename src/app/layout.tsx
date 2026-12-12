@@ -27,6 +27,36 @@ const jetbrainsMono = JetBrains_Mono({
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://rexora-app.netlify.app';
 
+// Runs before first paint so a saved theme never flashes the wrong palette.
+// Kept inline and dependency-free; the values mirror ThemeProvider's keys.
+const themeBootstrapScript = `
+(function () {
+  try {
+    var root = document.documentElement;
+    var theme = localStorage.getItem('rexora-theme-preference') || 'luxury';
+    if (theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    if (['dark', 'luxury', 'amoled', 'light'].indexOf(theme) === -1) theme = 'luxury';
+    root.classList.remove('dark', 'amoled', 'luxury');
+    if (theme === 'amoled') root.classList.add('dark', 'amoled');
+    else if (theme === 'dark' || theme === 'luxury') root.classList.add(theme);
+
+    var gradient = localStorage.getItem('rexora-gradient-preset') || 'champagne';
+    if (['sage', 'champagne', 'emerald-crimson', 'emerald', 'crimson', 'none'].indexOf(gradient) === -1) {
+      gradient = 'champagne';
+    }
+    root.setAttribute('data-gradient', gradient);
+    root.setAttribute('data-gradient-intensity',
+      localStorage.getItem('rexora-gradient-intensity') === 'vivid' ? 'vivid' : 'subtle');
+    root.setAttribute('data-gradient-animated',
+      localStorage.getItem('rexora-gradient-animated') === '0' ? '0' : '1');
+  } catch (error) {
+    document.documentElement.classList.add('luxury');
+  }
+})();
+`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
@@ -83,9 +113,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark ${bricolageDisplay.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={`luxury ${bricolageDisplay.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          id="theme-bootstrap"
+          dangerouslySetInnerHTML={{ __html: themeBootstrapScript }}
+        />
+      </head>
       <body className="bg-background text-foreground antialiased selection:bg-primary/25 selection:text-foreground min-h-screen overflow-x-hidden font-sans">
         <ClientProviders>{children}</ClientProviders>
       </body>

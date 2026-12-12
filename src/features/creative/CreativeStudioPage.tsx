@@ -1159,7 +1159,6 @@ export const CreativeStudioPage: React.FC = () => {
             <span>Save Project</span>
           </Button>
           <AnimatedTabs
-            layoutId="creative-studio-tab"
             size="sm"
             value={activeTab}
             onChange={setActiveTab}

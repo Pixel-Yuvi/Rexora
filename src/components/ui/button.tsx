@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { animate } from 'animejs';
 import { prefersReducedMotion } from '@/lib/motion';
+import { LUXURY_MOTION } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 
@@ -16,15 +17,15 @@ export function useMagnetic(enabled = true) {
     (scale: number, duration: number) => {
       if (!enabled || prefersReducedMotion() || !ref.current) return;
       anim.current?.pause();
-      anim.current = animate(ref.current, { scale, duration, ease: 'outCubic' });
+      anim.current = animate(ref.current, { scale, duration, ease: LUXURY_MOTION.magneticHover.ease });
     },
     [enabled],
   );
 
-  const enter = React.useCallback(() => scaleTo(1.03, 130), [scaleTo]);
-  const leave = React.useCallback(() => scaleTo(1, 130), [scaleTo]);
-  const down = React.useCallback(() => scaleTo(0.97, 80), [scaleTo]);
-  const up = React.useCallback(() => scaleTo(1.03, 80), [scaleTo]);
+  const enter = React.useCallback(() => scaleTo(LUXURY_MOTION.magneticHover.scale, LUXURY_MOTION.magneticHover.duration), [scaleTo]);
+  const leave = React.useCallback(() => scaleTo(1, LUXURY_MOTION.magneticHover.duration), [scaleTo]);
+  const down = React.useCallback(() => scaleTo(LUXURY_MOTION.buttonActive.scale, LUXURY_MOTION.buttonActive.duration), [scaleTo]);
+  const up = React.useCallback(() => scaleTo(LUXURY_MOTION.magneticHover.scale, LUXURY_MOTION.buttonActive.duration), [scaleTo]);
 
   React.useEffect(() => {
     if (enabled) return;
@@ -116,6 +117,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={cn(
           baseStyles,
+          // Tailwind extracts class names statically, so this mirrors
+          // LUXURY_MOTION.buttonActive.scale instead of interpolating it.
           !magnetic && 'active:scale-[0.98]',
           variants[variant],
           sizes[size],

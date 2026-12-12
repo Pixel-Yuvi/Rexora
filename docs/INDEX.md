@@ -2,6 +2,10 @@
 
 Start with [README](../README.md) if you only want to run Rexora. This page is the map for everything else.
 
+## Using Rexora
+
+- [GETTING_STARTED.md](./user/GETTING_STARTED.md), [APPEARANCE_AND_THEMES.md](./user/APPEARANCE_AND_THEMES.md), [FAQ](../FAQ.md)
+
 ## Architecture and design
 
 - [ARCHITECTURE.md](./architecture/ARCHITECTURE.md) and [BACKEND_ARCHITECTURE.md](./architecture/BACKEND_ARCHITECTURE.md), [FRONTEND_ARCHITECTURE.md](./architecture/FRONTEND_ARCHITECTURE.md)
