@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in Rexora does not work as described.
+title: "[bug]: "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste tokens, keys or personal data.
+
+        Security problems do not belong here. Read [SECURITY.md](https://github.com/Pixel-Yuvi/Rexora/blob/main/SECURITY.md) and report them privately.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Overview or analytics
+        - Content Studio, posts or calendar
+        - Approvals or comments
+        - Media Library
+        - Video Clipper
+        - Voice Studio
+        - Team, chat or notifications
+        - Sign-in, accounts or roles
+        - Settings
+        - Local setup or build
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps. Include the screen and the viewport width if it is a layout problem.
+      placeholder: |
+        1. Open /app/summit-agency/overview
+        2. Press "Clip Short"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Paste the message or the HTTP status. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or branch
+      description: "`git rev-parse --short HEAD`, or `main` if you did not build locally."
+    validations:
+      required: false
+  - type: dropdown
+    id: data
+    attributes:
+      label: Which data was on screen?
+      options:
+        - Demo workspace with sample data
+        - A real workspace with my own account
+        - Both
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I removed tokens, keys and personal data from this report.
+          required: true

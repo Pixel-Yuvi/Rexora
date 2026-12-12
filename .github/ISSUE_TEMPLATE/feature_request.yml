@@ -1,0 +1,57 @@
+name: Feature request
+description: Suggest a change. Please read the roadmap first.
+title: "[feature]: "
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rexora is proprietary software published for review. A request here is a suggestion, not a promise.
+
+        Check [ROADMAP.md](https://github.com/Pixel-Yuvi/Rexora/blob/main/ROADMAP.md) first. The item may already be listed as "Built, needs credentials" or "Next".
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the task, not the button. "I cannot tell which post failed and why" is better than "add a red dot".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you do?
+      description: Optional. A sketch or a rough flow is welcome.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of Rexora?
+      options:
+        - Overview or analytics
+        - Content Studio, posts or calendar
+        - Approvals or comments
+        - Media Library
+        - Video Clipper
+        - Voice Studio
+        - Team, chat or notifications
+        - Sign-in, accounts or roles
+        - Publishing or providers
+        - Documentation
+        - Something new
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: What do you do today instead?
+      description: The workaround matters. It tells us how much the gap costs.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I checked the roadmap and the open issues.
+          required: true
