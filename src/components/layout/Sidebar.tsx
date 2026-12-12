@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -29,6 +29,7 @@ import {
   Clapperboard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { prefersReducedMotion, useAnimeStagger } from '@/lib/motion';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 
@@ -42,6 +43,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
   const { currentWorkspace } = useWorkspace();
   const { posts, notifications, accessRequests } = useDemoStore();
   const pathname = usePathname() || '';
+  const navRef = useRef<HTMLDivElement>(null);
+  const reducedMotionRef = useRef<HTMLDivElement>(null);
+
+  useAnimeStagger(prefersReducedMotion() ? reducedMotionRef : navRef, '[data-anime-stagger]', []);
 
   const isAuthenticated = authMode === 'authenticated';
   const [liveApprovalsCount, setLiveApprovalsCount] = useState(0);
@@ -282,7 +287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
       </div>
 
       {/* Nav Items List */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 no-scrollbar">
+      <div ref={navRef} className="flex-1 overflow-y-auto px-3 py-4 space-y-6 no-scrollbar">
         {navSections.map((section, idx) => (
           <div key={idx} className="space-y-1">
             {!isCollapsed && (
@@ -328,15 +333,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
                   </Link>
                 );
 
-                if (isCollapsed) {
-                  return (
-                    <Tooltip key={item.href} content={item.label} side="right">
-                      {linkContent}
-                    </Tooltip>
-                  );
-                }
-
-                return <div key={item.href}>{linkContent}</div>;
+                return (
+                  <div key={item.href} data-anime-stagger>
+                    {isCollapsed ? (
+                      <Tooltip content={item.label} side="right">
+                        {linkContent}
+                      </Tooltip>
+                    ) : (
+                      linkContent
+                    )}
+                  </div>
+                );
               })}
             </div>
           </div>
