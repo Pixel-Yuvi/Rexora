@@ -206,20 +206,6 @@ export function getFramingFilter(
   }
 }
 
-export function getSingleClipEdgeTransitionFilter(
-  transition: TransitionStyle,
-  durationSec: number,
-  transDur: number,
-): string | null {
-  if (transition === 'cut' || durationSec <= 1.5) return null;
-  const d = Math.min(0.45, Math.max(0.15, transDur * 0.6));
-  const outStart = Math.max(0.5, Number((durationSec - d).toFixed(2)));
-  if (transition === 'fadewhite') {
-    return `fade=t=in:st=0:d=${d}:color=white,fade=t=out:st=${outStart}:d=${d}:color=white`;
-  }
-  return `fade=t=in:st=0:d=${d},fade=t=out:st=${outStart}:d=${d}`;
-}
-
 export function buildWebCodecsRecipePreview(params: {
   startSec: number;
   endSec: number;

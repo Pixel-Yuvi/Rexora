@@ -4,9 +4,6 @@ import React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from './button';
-
-export const ModalTrigger = DialogPrimitive.Trigger;
 
 export const ModalContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
@@ -132,56 +129,6 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} {...props}>
       {children}
-    </DialogPrimitive.Root>
-  );
-};
-
-export interface ConfirmationDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  variant?: 'primary' | 'destructive';
-  onConfirm: () => void;
-  isLoading?: boolean;
-}
-
-export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
-  open,
-  onOpenChange,
-  title,
-  description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
-  variant = 'primary',
-  onConfirm,
-  isLoading,
-}) => {
-  return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <ModalContent>
-        <ModalHeader>
-          <ModalTitle>{title}</ModalTitle>
-          <ModalDescription>{description}</ModalDescription>
-        </ModalHeader>
-        <ModalFooter className="gap-2 sm:gap-0 mt-4">
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-            {cancelLabel}
-          </Button>
-          <Button
-            variant={variant === 'destructive' ? 'destructive' : 'primary'}
-            onClick={() => {
-              onConfirm();
-              onOpenChange(false);
-            }}
-            isLoading={isLoading}
-          >
-            {confirmLabel}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
     </DialogPrimitive.Root>
   );
 };
