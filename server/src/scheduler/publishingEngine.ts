@@ -395,13 +395,20 @@ export class PublishingEngine {
             if (mErr) {
               throw new Error(`Scheduler database failure loading media: ${mErr.message}`);
             }
-            mediaItems = (mediaRows || [])
-              .filter((m: any) => m.media_type === 'image' || m.media_type === 'video')
-              .map((m: any) => ({
+            type MediaRow = {
+              id: string;
+              public_url: string;
+              mime_type: string;
+              media_type: string;
+              file_size_bytes: number | string | null;
+            };
+            mediaItems = ((mediaRows || []) as MediaRow[])
+              .filter((m) => m.media_type === 'image' || m.media_type === 'video')
+              .map((m) => ({
                 id: m.id,
                 url: m.public_url,
                 mimeType: m.mime_type,
-                mediaType: m.media_type,
+                mediaType: m.media_type as 'image' | 'video',
                 fileSizeBytes: Number(m.file_size_bytes || 0),
               }));
           } else {
