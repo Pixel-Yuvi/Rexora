@@ -329,3 +329,43 @@
   - Fixed B-11: Analytics `growthHistory` uses a varied sample series instead of a near-flat monotone block.
   - Shortened `server/src/middlewares/rbacGuard.ts`: extracted repeated header-mismatch checks into `rejectWorkspaceHeaderMismatch()` helper.
   - Verification: root `tsc --noEmit` exit 0, server `tsc --noEmit` exit 0, server Jest 14 suites / 94 tests pass, client ESLint `--max-warnings 0` exit 0.
+
+---
+
+## 13. Security Enhancement Pass (2026-12-12)
+
+- [x] **TOTP Two-Factor Authentication:**
+  - `server/src/utils/totp.ts`: RFC 6238 TOTP on Node `crypto` only. SHA1, 6 digits, 30 s step, one step of clock drift, base32 secret, 10 recovery codes, `otpauth://` URI.
+  - `authService.setupTwoFactor`, `verifyTwoFactor`, `disableTwoFactor` and `challengeTwoFactor`. A disable call needs a TOTP or recovery code unless the server runs without Supabase.
+  - Routes: `POST /api/v1/auth/2fa/setup`, `/2fa/verify`, `/2fa/disable`, `/2fa/challenge`, all with Zod validation and a rate limiter.
+  - Storage: in-memory `db.twoFactorRecords`, typed by `TwoFactorRecord` in `server/src/types/auth.ts`.
+  - Client: `signIn` returns `twoFactorRequired`; `LoginPage` adds a code step and a remember-me checkbox; `src/services/auth.ts` and `AuthProvider` expose `setupTwoFactor`, `verifyTwoFactor`, `disableTwoFactor`.
+  - `src/features/auth/TwoFactorSetup.tsx` is written but no screen mounts it yet.
+
+- [x] **Password Strength Meter:**
+  - `src/lib/password-strength.ts` scores 0–4 with no dependency; `src/features/auth/PasswordStrengthMeter.tsx` shows the score on the sign-up form.
+
+- [x] **Account Deletion Request:**
+  - `POST /api/v1/auth/account/delete` writes a `pending` request with `scheduledAt = now + ACCOUNT_DELETION_GRACE_PERIOD_DAYS` (default 30). `POST /api/v1/auth/account/delete/cancel` sets it to `cancelled`.
+  - Storage: in-memory `db.accountDeletionRequests`.
+  - Limit: no job completes a pending deletion at `scheduledAt` yet.
+
+- [x] **Tenant Scoping:**
+  - `rbacGuard.ts`: one `OWNED_ENTITY_RULES` table for six owned entity types (post, social account, invitation, chat channel, media, creative project) and one `rejectWorkspaceHeaderMismatch()` helper.
+
+- [x] **Error Pages:**
+  - One client component, `src/components/ui/ErrorPage.tsx`, with an anime.js entrance that is skipped when `prefers-reduced-motion` is set.
+  - Used by `/402`, `/app/[workspaceSlug]/402`, `/error/402`, `/error/404`, `src/app/error.tsx` and `src/app/not-found.tsx`.
+
+- [x] **Documentation & Tracking:**
+  - `REXORA_BUG_FIX_TRACKER.md`: B-13, B-15 and B-16 closed with evidence; B-14 stays open because the default rate-limit store is still in memory.
+  - `planning/DECISION_LOG.md`: Decision 029 records the design and its limits.
+
+- [x] **Verification:**
+  - Root `tsc --noEmit` exit 0.
+  - Server `tsc --noEmit` exit 0.
+  - Server Jest 17 suites / 112 tests pass (3 new suites for 2FA, account deletion and TOTP).
+  - Client ESLint `--max-warnings 0` exit 0.
+  - Next.js build exit 0.
+
+- [ ] **Not done:** live Supabase tables and repositories for the two new record types; a deletion job; a screen for `TwoFactorSetup`; runtime tests of the flows against a live database.

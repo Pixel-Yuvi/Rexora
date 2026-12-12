@@ -22,20 +22,17 @@ Every entry was reproduced or found by direct code reading. Status values: `FIXE
 | B-22 | CodeQL alert `js/regex-injection`: `workspaceId` from the request body was put into a `RegExp` unescaped | High | `mediaService.ts` | Added `escapeRegExp()` before the pattern is built | Alert 5 closed by the new analysis |
 | B-23 | CodeQL alert `js/server-side-unvalidated-url-redirection`: the OAuth callback redirected to an origin taken from the state token, with no allowlist check | Medium | `authController.ts` | Added `resolveTrustedOrigin()`; the redirect origin must be on `allowedOrigins` | Alert 6 closed |
 | B-24 | CodeQL alert `js/insecure-helmet-configuration`: CSP was switched off outside production | High | `createApp.ts` | The API now always sends `default-src 'none'` with `frame-ancestors 'none'`, which is safe because it returns JSON only | Alert 11 closed |
+| B-13 | `zod < 4.6.6` advisory | High | `npm --prefix server audit` | Upgraded to zod 4 and replaced `.guid()` with the shared `uuidString()` pattern | 94 tests pass on the merged bump (`200b0e4`); server audit findings 20 → 19 |
+| B-15 | `rbacGuard` can fall back to the `X-Workspace-ID` header on some routes | Medium | `server/src/middlewares/rbacGuard.ts` | One `OWNED_ENTITY_RULES` table resolves the owning workspace from the stored record; a mismatching header is rejected | `npm --prefix server test` exit 0, 17 suites / 112 tests; file re-read after the edit |
+| B-16 | No account-deletion endpoint | Medium | Policy documents describe deletion, code did not implement the flow | `POST /api/v1/auth/account/delete` writes a request with a 30-day grace period; `/account/delete/cancel` cancels it | `src/__tests__/auth.account-deletion.test.ts` passes; no job completes the deletion yet |
 | B-20 | **Publishing reported success without contacting the platform.** `publishPost()` returned `success: true` with a generated id such as `yt_vid_...` and no HTTP call | **Critical** | `youtubeConnector.ts`, `instagramConnector.ts`, `facebookConnector.ts` | Added `assertProviderTransport()`; publish now throws `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` unless `REXORA_ALLOW_SIMULATED_PROVIDER=true` | New guard test passes; suite is 14 suites / 94 tests, exit 0 |
 
 ## Open
 
 | ID | Bug | Severity | Detail | Suggested fix |
 |---|---|---|---|---|
-| B-09 | Accounts cards read "Connected" inside a simulation | Low | The page is labelled DEMO, but the card text is not | FIXED — see Fixed in this pass (StatusIndicator shows "Simulated" in demo) |
-| B-10 | Version label `v1.3` does not match `package.json` `1.0.0` | Low | Shown on the login screen | FIXED — see Fixed in this pass (v1.0.0 matches package.json) |
-| B-11 | Analytics reach chart draws a flat block | Low | FIXED — see Fixed in this pass (varied sample series) | Use a varied sample series |
 | B-12 | No empty-state coverage in tests | Medium | Demo data is never empty | Add a spec that clears the dataset and asserts the empty state |
-| B-13 | `zod < 4.6.6` advisory | High | `npm --prefix server audit` | Upgrade to zod 4 with a full test run |
-| B-14 | Rate limiting is in-process | Medium | A multi-instance deployment would allow more requests than configured | Move the counter to a shared store |
-| B-15 | `rbacGuard` can fall back to the `X-Workspace-ID` header on some routes | Medium | `server/src/middlewares/rbacGuard.ts` | Derive the workspace from the object, never from a header |
-| B-16 | No account-deletion endpoint | Medium | Policy documents describe deletion, code does not implement the full flow | Add delete-account with cancellation of scheduled posts |
+| B-14 | Rate limiting is in-process by default | Medium | `server/src/middlewares/rateLimiter.ts` has a `setRateLimitStoreFactory()` plug point, but the active factory is `MemoryFallbackStoreFactory`, so counters are per instance | Give a shared store to `setRateLimitStoreFactory()` in multi-instance deployments |
 
 ## Blocked
 

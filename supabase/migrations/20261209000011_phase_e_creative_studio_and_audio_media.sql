@@ -6,6 +6,22 @@
 --   2. Expands private 'rexora-media' storage bucket allowed_mime_types for
 --      video/webm and browser/studio audio formats (audio/wav, audio/webm, etc.).
 --   3. Creates public.creative_projects table with tenant-scoped RLS.
+-- SEC-E-001 verification (2026-12-11): public.media_assets RLS is enabled in
+--   20261110000003_row_level_security.sql (ALTER TABLE public.media_assets
+--   ENABLE ROW LEVEL SECURITY + media_assets_select_member /
+--   media_assets_insert_editor / media_assets_delete_admin policies,
+--   workspace-scoped via is_workspace_member()/has_workspace_role()). This
+--   migration intentionally does not redefine them. Known gap: no UPDATE
+--   policy exists (authenticated UPDATEs are default-denied); add one in a
+--   follow-up migration only if client-side media updates are ever required.
+-- SEC-E-002 mitigation: SupabaseStorageService uses the service-role admin
+--   client server-side only (bypasses RLS by design), and only after
+--   authMiddleware + role/capability guards authorize the workspace. Clients
+--   receive short-lived signed URLs scoped to workspaces/<workspaceId>/...
+--   paths. The admin client / service-role key must never reach the browser.
+-- SEC-E-005 (deferred): creative tables scope tenancy via workspace_id, not
+--   organization_id. Adding organization_id requires a separate migration +
+--   backfill + policy rewrite and is intentionally not done here.
 -- ==============================================================================
 
 -- 1. Allow 'audio' asset records in media_assets
