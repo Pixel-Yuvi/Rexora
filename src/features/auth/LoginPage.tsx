@@ -1,14 +1,21 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { animate, createTimeline, stagger } from 'animejs';
+import { animate, createTimeline, stagger, utils } from 'animejs';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { AuthProvidersStatus, authService } from '@/services/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AnimatedTabs } from '@/components/ui/MotionPrimitives';
-import { prefersReducedMotion } from '@/lib/motion';
+import {
+  OrbitalPulseBadge,
+  SparklineSvg,
+  RadialProgressRing,
+  useAnimeStagger,
+  prefersReducedMotion,
+} from '@/lib/motion';
+import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 import {
   ArrowRight,
   Calendar,
@@ -20,7 +27,10 @@ import {
   Play,
   Scissors,
   ShieldCheck,
+  Smartphone,
 } from 'lucide-react';
+
+type AnimeAnim = ReturnType<typeof animate>;
 
 const GoogleIcon: React.FC = () => (
   <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden="true">
@@ -68,19 +78,195 @@ function sanitizeOAuthError(raw: string | null): string | null {
   return cleaned ? cleaned.slice(0, 260) : null;
 }
 
+/**
+ * Ambient particle field for the left panel. GPU-only transform/opacity,
+ * slow loop (~5-9s), fully disabled under prefers-reduced-motion.
+ */
+const ParticleField: React.FC = () => {
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const el = wrapRef.current;
+    if (!el) return;
+    const dots = el.querySelectorAll<HTMLElement>('[data-field-dot]');
+    if (!dots.length) return;
+    const anim = animate(dots, {
+      translateX: () => utils.random(-14, 14),
+      translateY: () => utils.random(-14, 14),
+      opacity: [0.35, 0.55, 0.35],
+      duration: () => utils.random(5000, 9000),
+      ease: 'inOutSine',
+      delay: stagger(320),
+      loop: true,
+      direction: 'alternate',
+    });
+    return () => {
+      anim.pause();
+    };
+  }, []);
+
+  const dots = [
+    { left: '6%', top: '28%', w: 56, h: 56 },
+    { left: '52%', top: '6%', w: 64, h: 64 },
+    { left: '82%', top: '58%', w: 72, h: 72 },
+    { left: '14%', top: '72%', w: 60, h: 60 },
+    { left: '76%', top: '80%', w: 52, h: 52 },
+    { left: '42%', top: '52%', w: 68, h: 68 },
+  ];
+
+  return (
+    <div
+      ref={wrapRef}
+      className="absolute inset-0 -z-10 overflow-hidden pointer-events-none"
+      aria-hidden="true"
+    >
+      <div
+        className="absolute inset-0 opacity-50"
+        style={{
+          backgroundImage:
+            'radial-gradient(900px circle at 18% -8%, rgba(111, 163, 151, 0.07), transparent 58%), radial-gradient(640px circle at 112% 28%, rgba(131, 150, 176, 0.05), transparent 52%)',
+        }}
+      />
+      {dots.map((d, idx) => (
+        <span
+          key={idx}
+          data-field-dot
+          className="absolute rounded-full blur-[14px]"
+          style={{
+            left: d.left,
+            top: d.top,
+            width: `${d.w}px`,
+            height: `${d.h}px`,
+            backgroundColor:
+              idx % 2 === 0 ? 'rgba(111, 163, 151, 0.10)' : 'rgba(131, 150, 176, 0.08)',
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+/**
+ * Input with an Anime.js floating label (under 200ms). Label lifts and
+ * tints to primary on focus or when a value is present.
+ */
+const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(
+  ({ id, label, type, value, onChange, placeholder, required, minLength, ...rest }, ref) => {
+    const labelRef = useRef<HTMLLabelElement>(null);
+    const [focused, setFocused] = useState(false);
+    const floated = focused || value.length > 0;
+
+    useEffect(() => {
+      if (prefersReducedMotion() || !labelRef.current) return;
+      const anim = animate(labelRef.current, {
+        translateY: floated ? -10 : 0,
+        scale: floated ? 0.86 : 1,
+        color: floated ? '#6fa397' : '#9ea6b3',
+        duration: 160,
+        ease: 'outCubic',
+      });
+      return () => {
+        anim.pause();
+      };
+    }, [floated]);
+
+    return (
+      <div className="space-y-1.5">
+        <label
+          htmlFor={id}
+          ref={labelRef}
+          className="text-xs font-medium text-muted block origin-[left] select-none"
+        >
+          {label}
+        </label>
+        <Input
+          ref={ref}
+          id={id}
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          required={required}
+          minLength={minLength}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          {...rest}
+        />
+      </div>
+    );
+  },
+);
+
+AuthField.displayName = 'AuthField';
+
+interface AuthFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
+  minLength?: number;
+  className?: string;
+  onChange: (value: string) => void;
+}
+
+/**
+ * Magnetic hover scale (under 150ms) applied to an inner span so it never
+ * fights the Button's own transition utilities.
+ */
+function useMagnetic() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const anim = useRef<AnimeAnim | null>(null);
+  const enter = useCallback(() => {
+    if (prefersReducedMotion() || !ref.current) return;
+    anim.current?.pause();
+    anim.current = animate(ref.current, { scale: 1.03, duration: 130, ease: 'outCubic' });
+  }, []);
+  const leave = useCallback(() => {
+    if (prefersReducedMotion() || !ref.current) return;
+    anim.current?.pause();
+    anim.current = animate(ref.current, { scale: 1, duration: 130, ease: 'outCubic' });
+  }, []);
+  return { ref, anim, enter, leave };
+}
 export const LoginPage: React.FC = () => {
-  const { signIn, signUp, sendMagicLink, requestPasswordReset, enterDemoSandbox, isLoading } =
-    useAuth();
+  const {
+    signIn,
+    signUp,
+    sendMagicLink,
+    requestPasswordReset,
+    enterDemoSandbox,
+    challengeTwoFactor,
+    isLoading,
+  } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const stageRef = useRef<HTMLDivElement>(null);
   const formFlowRef = useRef<HTMLFormElement>(null);
+  const capContainerRef = useRef<HTMLDivElement>(null);
+  const capRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const iconRefs = useRef<Record<string, SVGSVGElement | null>>({});
+  const errorRef = useRef<HTMLDivElement>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
+  const {
+    ref: submitInnerRef,
+    anim: submitAnimRef,
+    enter: submitEnter,
+    leave: submitLeave,
+  } = useMagnetic();
+  const { ref: sandboxInnerRef, enter: sandboxEnter, leave: sandboxLeave } = useMagnetic();
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'magic' | 'reset'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
+  const [twoFactorToken, setTwoFactorToken] = useState('');
+  const [twoFactorPending, setTwoFactorPending] = useState(false);
   const [error, setError] = useState<string | null>(() =>
     sanitizeOAuthError(searchParams?.get('oauth_error') ?? null),
   );
@@ -98,16 +284,68 @@ export const LoginPage: React.FC = () => {
     const items = root.querySelectorAll<HTMLElement>('[data-gate-stagger]');
     if (!items.length) return;
 
-    const tl = createTimeline({ defaults: { duration: 200, ease: 'outCubic' } });
+    const tl = createTimeline({ defaults: { duration: 160, ease: 'outCubic' } });
     tl.add(items, {
       opacity: [0.94, 1],
       translateY: [6, 0],
-      delay: stagger(20, { start: 0 }),
+      delay: stagger(14, { start: 0 }),
     });
     return () => {
       tl.pause();
     };
   }, []);
+
+  // Staggered entrance for capability cards (under 300ms total)
+  useAnimeStagger(capContainerRef, '[data-anime-stagger]');
+
+  // Active capability selector pulse
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const el = iconRefs.current[activeCapability];
+    if (!el) return;
+    const anim = animate(el, { scale: [1, 1.1, 1], duration: 180, ease: 'outCubic' });
+    return () => {
+      anim.pause();
+    };
+  }, [activeCapability]);
+
+  // Submit button loading scale + magnetic hover
+  useEffect(() => {
+    if (prefersReducedMotion() || !submitInnerRef.current) return;
+    submitAnimRef.current?.pause();
+    submitAnimRef.current = animate(submitInnerRef.current, {
+      scale: isLoading ? 0.96 : 1,
+      duration: 140,
+      ease: 'outCubic',
+    });
+  }, [isLoading, submitAnimRef, submitInnerRef]);
+
+  // Toast entrances
+  useEffect(() => {
+    if (prefersReducedMotion() || !errorRef.current) return;
+    const anim = animate(errorRef.current, {
+      opacity: [0, 1],
+      translateY: [10, 0],
+      duration: 170,
+      ease: 'outCubic',
+    });
+    return () => {
+      anim.pause();
+    };
+  }, [error]);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !noticeRef.current) return;
+    const anim = animate(noticeRef.current, {
+      opacity: [0, 1],
+      translateY: [10, 0],
+      duration: 170,
+      ease: 'outCubic',
+    });
+    return () => {
+      anim.pause();
+    };
+  }, [notice]);
 
   // Purposeful mode-transition glide on Sign In / Sign Up / Magic Link
   useEffect(() => {
@@ -160,8 +398,16 @@ export const LoginPage: React.FC = () => {
 
       const session =
         mode === 'signin'
-          ? await signIn(email, password)
+          ? await signIn(email, password, rememberMe)
           : await signUp(email, password, fullName || email.split('@')[0] || 'Member');
+
+      if (session.twoFactorRequired) {
+        setTwoFactorPending(true);
+        setNotice(
+          session.message || 'Enter the 6-digit code from your authenticator app to continue.',
+        );
+        return;
+      }
 
       if (session.requiresEmailConfirmation) {
         setNotice(
@@ -180,6 +426,22 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+  const handleTwoFactorChallenge = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    try {
+      const session = await challengeTwoFactor(email, twoFactorToken, rememberMe);
+      setTwoFactorPending(false);
+      if (session.accessStatus && session.accessStatus !== 'approved') {
+        router.push('/pending-approval');
+      } else {
+        router.push(`/app/${session.membership?.workspaceSlug || 'summit-agency'}/overview`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Two-factor verification failed');
+    }
+  };
   const handleOAuthRedirect = (
     provider: 'google' | 'github',
     intent: 'login' | 'authorize' = 'login',
@@ -211,8 +473,13 @@ export const LoginPage: React.FC = () => {
       ref={stageRef}
       className="min-h-screen bg-background text-foreground grid grid-cols-1 lg:grid-cols-12"
     >
-      {/* LEFT on Desktop / BELOW on Mobile: Quiet Obsidian Studio Showcase (Zero nested cards / zero section numbers) */}
-      <aside className="order-2 lg:order-1 lg:col-span-6 bg-[#0C0E13] border-t lg:border-t-0 lg:border-r border-border flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-12">
+      {/* LEFT on Desktop / BELOW on Mobile: Quiet Obsidian Studio Showcase */}
+      <aside
+        ref={stageRef}
+        className="order-2 lg:order-1 lg:col-span-6 relative overflow-hidden bg-[#0C0E13] border-t lg:border-t-0 lg:border-r border-border flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-12"
+      >
+        <ParticleField />
+
         {/* Top Wordmark */}
         <div data-gate-stagger className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -231,10 +498,13 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <span className="text-xs font-mono text-muted">v1.0.0</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono text-muted">v1.0.0</span>
+            <OrbitalPulseBadge className="h-6 w-6 shrink-0" />
+          </div>
         </div>
 
-        {/* Center Typography + Clean Hairline List (Impeccable anti-card-in-card grammar) */}
+        {/* Center Typography + Clean Hairline List */}
         <div className="my-10 lg:my-0 max-w-md space-y-8">
           <div data-gate-stagger className="space-y-3">
             <h1 className="font-heading text-3xl sm:text-[2.5rem] font-bold tracking-tight leading-[1.08] text-foreground">
@@ -246,7 +516,27 @@ export const LoginPage: React.FC = () => {
             </p>
           </div>
 
-          <div data-gate-stagger className="border-y border-border/80 divide-y divide-border/80">
+          <div data-gate-stagger className="flex items-end justify-between gap-3 pt-2">
+            <div className="flex-1 space-y-1">
+              <p className="text-[11px] font-mono text-muted uppercase tracking-wider">
+                Cut throughput
+              </p>
+              <SparklineSvg data={[11, 17, 14, 21, 26, 23, 30]} className="w-full" />
+            </div>
+            <div className="flex items-end gap-2">
+              <RadialProgressRing percent={94} size={34} />
+              <p className="text-[11px] font-mono text-muted uppercase tracking-wider">
+                Local processing
+              </p>
+              <p className="text-sm font-semibold tabular-nums text-foreground">94%</p>
+            </div>
+          </div>
+
+          <div
+            ref={capContainerRef}
+            data-gate-stagger
+            className="border-y border-border/80 divide-y divide-border/80"
+          >
             {WORKFLOW_CAPABILITIES.map((item) => {
               const Icon = item.icon;
               const isSelected = activeCapability === item.id;
@@ -254,12 +544,18 @@ export const LoginPage: React.FC = () => {
                 <button
                   key={item.id}
                   type="button"
+                  ref={(el) => {
+                    capRefs.current[item.id] = el ?? null;
+                  }}
                   onClick={() => setActiveCapability(item.id)}
                   className={`w-full text-left py-4 px-2 flex items-start gap-3.5 transition-colors ${
                     isSelected ? 'bg-[#12161E]' : 'hover:bg-[#101319]'
                   }`}
                 >
                   <Icon
+                    ref={(el) => {
+                      iconRefs.current[item.id] = el ?? null;
+                    }}
                     className={`w-4 h-4 shrink-0 mt-1 transition-colors ${
                       isSelected ? 'text-primary' : 'text-muted'
                     }`}
@@ -291,7 +587,6 @@ export const LoginPage: React.FC = () => {
           </button>
         </div>
       </aside>
-
       {/* RIGHT on Desktop / FIRST on Mobile: Focused Access Gate */}
       <main className="order-1 lg:order-2 lg:col-span-6 flex items-center justify-center px-6 py-8 sm:px-10 bg-background">
         <div data-gate-stagger className="w-full max-w-[400px]">
@@ -436,36 +731,25 @@ export const LoginPage: React.FC = () => {
             {/* Email / Password Form with Anime.js step flow */}
             <form ref={formFlowRef} onSubmit={handleSubmit} className="space-y-3.5">
               {mode === 'signup' && (
-                <div>
-                  <label
-                    htmlFor="auth-fullname"
-                    className="text-xs font-medium text-muted block mb-1.5"
-                  >
-                    Full name
-                  </label>
-                  <Input
-                    id="auth-fullname"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Utkarsh"
-                    required
-                  />
-                </div>
-              )}
-
-              <div>
-                <label htmlFor="auth-email" className="text-xs font-medium text-muted block mb-1.5">
-                  Email address
-                </label>
-                <Input
-                  id="auth-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
+                <AuthField
+                  id="auth-fullname"
+                  label="Full name"
+                  value={fullName}
+                  onChange={setFullName}
+                  placeholder="Utkarsh"
                   required
                 />
-              </div>
+              )}
+
+              <AuthField
+                id="auth-email"
+                label="Email address"
+                type="email"
+                value={email}
+                onChange={setEmail}
+                placeholder="you@company.com"
+                required
+              />
 
               {mode !== 'magic' && mode !== 'reset' && (
                 <div>
@@ -487,48 +771,109 @@ export const LoginPage: React.FC = () => {
                       </button>
                     )}
                   </div>
-                  <Input
+                  <AuthField
                     id="auth-password"
+                    label="Password"
                     type="password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
+                    onChange={setPassword}
+                    placeholder="��������"
                     minLength={mode === 'signup' ? 8 : 6}
                     required
                   />
+                  {mode === 'signup' && <PasswordStrengthMeter value={password} />}
+                </div>
+              )}
+
+              {mode === 'signin' && (
+                <label className="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-border bg-surface-elevated accent-primary"
+                  />
+                  Keep me signed in for 30 days
+                </label>
+              )}
+
+              {twoFactorPending && (
+                <div className="space-y-2.5 rounded-xl border border-primary/40 bg-primary/10 p-3">
+                  <div className="flex items-center gap-2 text-primary">
+                    <Smartphone className="w-4 h-4" />
+                    <span className="text-xs font-semibold text-foreground">
+                      Two-factor authentication
+                    </span>
+                  </div>
+                  <Input
+                    inputMode="numeric"
+                    value={twoFactorToken}
+                    onChange={(e) =>
+                      setTwoFactorToken(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))
+                    }
+                    placeholder="6-digit code"
+                    required
+                    autoFocus
+                  />
+                  <Button
+                    type="button"
+                    onClick={handleTwoFactorChallenge}
+                    disabled={isLoading || twoFactorToken.length !== 6}
+                    className="w-full h-10 text-xs"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>{isLoading ? 'Verifying�' : 'Verify & Continue'}</span>
+                  </Button>
                 </div>
               )}
 
               {error && (
-                <div className="p-2.5 rounded-lg border border-danger/40 bg-danger/10 text-danger text-xs font-mono leading-relaxed break-words [overflow-wrap:anywhere]">
+                <div
+                  ref={errorRef}
+                  role="alert"
+                  className="p-2.5 rounded-lg border border-danger/40 bg-danger/10 text-danger text-xs font-mono leading-relaxed break-words [overflow-wrap:anywhere] transition-opacity duration-150"
+                >
                   {error}
                 </div>
               )}
 
               {notice && (
-                <div className="p-2.5 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-mono flex items-start gap-2 leading-relaxed">
+                <div
+                  ref={noticeRef}
+                  aria-live="polite"
+                  className="p-2.5 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-mono flex items-start gap-2 leading-relaxed transition-opacity duration-150"
+                >
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{notice}</span>
                 </div>
               )}
 
-              <Button type="submit" disabled={isLoading} className="w-full gap-2 h-10">
-                {mode === 'magic' ? (
-                  <>
-                    <Mail className="w-3.5 h-3.5" />
-                    <span>Send Sign-In Link</span>
-                  </>
-                ) : mode === 'reset' ? (
-                  <>
-                    <KeyRound className="w-3.5 h-3.5" />
-                    <span>Send Password Reset Link</span>
-                  </>
-                ) : (
-                  <>
-                    <span>{mode === 'signin' ? 'Sign In' : 'Create Account'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </>
-                )}
+              <Button
+                ref={submitBtnRef}
+                type="submit"
+                disabled={isLoading}
+                className="w-full gap-2 h-10"
+                onMouseEnter={submitEnter}
+                onMouseLeave={submitLeave}
+              >
+                <span ref={submitInnerRef} className="inline-flex items-center gap-2">
+                  {mode === 'magic' ? (
+                    <>
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Send Sign-In Link</span>
+                    </>
+                  ) : mode === 'reset' ? (
+                    <>
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>Send Password Reset Link</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{mode === 'signin' ? 'Sign In' : 'Create Account'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </span>
               </Button>
             </form>
 
@@ -539,9 +884,13 @@ export const LoginPage: React.FC = () => {
                 variant="outline"
                 onClick={handleEnterSandbox}
                 className="w-full gap-2 bg-surface-elevated border-border hover:bg-surface-active text-foreground h-10 text-xs"
+                onMouseEnter={sandboxEnter}
+                onMouseLeave={sandboxLeave}
               >
-                <Play className="w-3.5 h-3.5 text-primary" />
-                <span>Enter Interactive Demo Sandbox (No Sign-Up)</span>
+                <span ref={sandboxInnerRef} className="inline-flex items-center gap-2">
+                  <Play className="w-3.5 h-3.5 text-primary" />
+                  <span>Enter Interactive Demo Sandbox (No Sign-Up)</span>
+                </span>
               </Button>
             </div>
           </div>

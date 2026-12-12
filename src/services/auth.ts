@@ -39,6 +39,26 @@ export interface AuthSession {
   requiresEmailConfirmation?: boolean;
   message?: string;
   provider?: 'email' | 'google' | 'github';
+  /** Set when the account has 2FA enabled; a TOTP challenge must be completed. */
+  twoFactorRequired?: boolean;
+}
+
+export interface TwoFactorSetupResult {
+  secret: string;
+  otpauthUri: string;
+  recoveryCodes: string[];
+}
+
+export interface AccountDeletionRequest {
+  id: string;
+  userId: string;
+  email: string;
+  reason?: string;
+  status: 'pending' | 'completed' | 'cancelled';
+  scheduledAt: string;
+  createdAt: string;
+  completedAt?: string;
+  cancelledAt?: string;
 }
 
 export interface AuthProvidersStatus {
@@ -137,12 +157,12 @@ class AuthService {
     return res.json();
   }
 
-  async signIn(email: string, password: string): Promise<AuthSession> {
+  async signIn(email: string, password: string, rememberMe = false): Promise<AuthSession> {
     const res = await fetch(`${API_BASE}/auth/sign-in`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, rememberMe }),
     });
 
     if (!res.ok) {
@@ -151,7 +171,9 @@ class AuthService {
     }
 
     const data: AuthSession = await res.json();
-    this.persistSession(data);
+    if (!data.twoFactorRequired) {
+      this.persistSession(data);
+    }
     return data;
   }
 
@@ -400,6 +422,126 @@ class AuthService {
       );
     }
     return data;
+  }
+
+  async challengeTwoFactor(
+    email: string,
+    token: string,
+    rememberMe = false,
+  ): Promise<AuthSession> {
+    const res = await fetch(`${API_BASE}/auth/2fa/challenge`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, token, rememberMe }),
+    });
+
+    if (!res.ok) {
+      const problem = await res.json().catch(() => ({}));
+      throw new Error(problem.detail || 'Two-factor verification failed');
+    }
+
+    const data: AuthSession = await res.json();
+    this.persistSession(data);
+    return data;
+  }
+
+  async setupTwoFactor(): Promise<TwoFactorSetupResult> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) {
+      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    }
+    const res = await fetch(`${API_BASE}/auth/2fa/setup`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    });
+
+    if (!res.ok) {
+      const problem = await res.json().catch(() => ({}));
+      throw new Error(problem.detail || 'Failed to start two-factor setup');
+    }
+
+    return res.json();
+  }
+
+  async verifyTwoFactor(token: string): Promise<{ message: string }> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) {
+      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    }
+    const res = await fetch(`${API_BASE}/auth/2fa/verify`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+      body: JSON.stringify({ token }),
+    });
+
+    if (!res.ok) {
+      const problem = await res.json().catch(() => ({}));
+      throw new Error(problem.detail || 'Two-factor verification failed');
+    }
+
+    return res.json();
+  }
+
+  async disableTwoFactor(token?: string): Promise<{ message: string }> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) {
+      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    }
+    const res = await fetch(`${API_BASE}/auth/2fa/disable`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+      body: JSON.stringify({ token }),
+    });
+
+    if (!res.ok) {
+      const problem = await res.json().catch(() => ({}));
+      throw new Error(problem.detail || 'Failed to disable two-factor authentication');
+    }
+
+    return res.json();
+  }
+
+  async requestAccountDeletion(reason?: string): Promise<AccountDeletionRequest> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) {
+      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    }
+    const res = await fetch(`${API_BASE}/auth/account/delete`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+      body: JSON.stringify({ reason }),
+    });
+
+    if (!res.ok) {
+      const problem = await res.json().catch(() => ({}));
+      throw new Error(problem.detail || 'Failed to request account deletion');
+    }
+
+    return res.json();
+  }
+
+  async cancelAccountDeletion(): Promise<{ message: string }> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) {
+      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    }
+    const res = await fetch(`${API_BASE}/auth/account/delete/cancel`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    });
+
+    if (!res.ok) {
+      const problem = await res.json().catch(() => ({}));
+      throw new Error(problem.detail || 'Failed to cancel account deletion');
+    }
+
+    return res.json();
   }
 
   clearClientState(): void {

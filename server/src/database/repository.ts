@@ -1,4 +1,10 @@
-import { WorkspaceRole, MemberAccessStatus, MemberPermissions } from '../types/auth.js';
+import {
+  WorkspaceRole,
+  MemberAccessStatus,
+  MemberPermissions,
+  TwoFactorRecord as StoredTwoFactorRecord,
+  AccountDeletionRequest as StoredAccountDeletionRequest,
+} from '../types/auth.js';
 import {
   SocialPlatform,
   PlatformAccountType,
@@ -505,6 +511,12 @@ class InMemoryDatabase {
       updatedAt: new Date().toISOString(),
     },
   ];
+  // ── Two‑factor records (in‑memory; persisted to Postgres when configured) ──
+  public twoFactorRecords: StoredTwoFactorRecord[] = [];
+
+  // ── Account‑deletion requests (in‑memory; persisted to Postgres when configured) ──
+  public accountDeletionRequests: StoredAccountDeletionRequest[] = [];
+
 }
 
 export const db = new InMemoryDatabase();

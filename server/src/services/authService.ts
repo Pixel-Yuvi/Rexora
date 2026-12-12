@@ -14,6 +14,14 @@ import { getSupabaseAdmin, getSupabaseAnon } from '../integrations/supabase.js';
 import { oauthManager } from '../integrations/core/oauthManager.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { logger } from '../utils/logger.js';
+import { db } from '../database/repository.js';
+import { TwoFactorRecord, AccountDeletionRequest } from '../types/auth.js';
+import {
+  buildOtpauthUri,
+  generateBase32Secret,
+  generateRecoveryCodes,
+  verifyTotp,
+} from '../utils/totp.js';
 
 export type OAuthIdentityProvider = 'google' | 'github';
 
@@ -24,6 +32,8 @@ export interface AuthTokens {
   user: AuthUser;
   requiresEmailConfirmation?: boolean;
   message?: string;
+  /** Set to true when the account has 2FA enabled and a TOTP challenge is required. */
+  twoFactorRequired?: boolean;
 }
 
 export interface AuthProvidersStatus {
@@ -289,8 +299,41 @@ export class AuthService {
     };
   }
 
-  async signIn(email: string, password: string): Promise<AuthTokens> {
+  private hasEnabledTwoFactor(userId: string): boolean {
+    return db.twoFactorRecords.some((r) => r.userId === userId && r.status === 'enabled');
+  }
+
+  async challengeTwoFactor(userId: string, token: string, rememberMe = false): Promise<AuthTokens> {
+    const record = db.twoFactorRecords.find(
+      (r) => r.userId === userId && r.status === 'enabled',
+    );
+    if (!record) {
+      throw new BadRequestError('Two-factor authentication is not enabled for this account.');
+    }
+    const user = await this.getUserById(userId);
+    if (!user) {
+      throw new UnauthorizedError('User account no longer exists.');
+    }
+    if (!verifyTotp(record.secret, token)) {
+      if (record.recoveryCodes.includes(token.trim())) {
+        record.recoveryCodes = record.recoveryCodes.filter((c) => c !== token.trim());
+      } else {
+        throw new UnauthorizedError('The two-factor code is invalid or expired. Try again.');
+      }
+    }
+    const accessTtlSeconds = rememberMe ? 30 * 86400 : 86400;
+    return {
+      accessToken: this.generateAccessToken(user, accessTtlSeconds),
+      refreshToken: this.generateRefreshToken(user.id),
+      expiresIn: accessTtlSeconds,
+      user,
+    };
+  }
+
+  async signIn(email: string, password: string, rememberMe = false): Promise<AuthTokens> {
     const normalizedEmail = email.trim().toLowerCase();
+    // "Remember me" extends the access-token lifetime to 30 days (otherwise 24h).
+    const accessTtlSeconds = rememberMe ? 30 * 86400 : 86400;
 
     if (isSupabaseConfigured()) {
       const supabase = getSupabaseAnon();
@@ -325,6 +368,17 @@ export class AuthService {
         });
       }
 
+      if (this.hasEnabledTwoFactor(authUser.id)) {
+        return {
+          accessToken: '',
+          refreshToken: '',
+          expiresIn: 0,
+          user: authUser,
+          twoFactorRequired: true,
+          message: 'Two-factor authentication code required to continue.',
+        };
+      }
+
       return {
         accessToken: data.session.access_token,
         refreshToken: data.session.refresh_token,
@@ -355,10 +409,21 @@ export class AuthService {
       provider: user.provider || 'email',
     };
 
+    if (this.hasEnabledTwoFactor(authUser.id)) {
+      return {
+        accessToken: '',
+        refreshToken: '',
+        expiresIn: 0,
+        user: authUser,
+        twoFactorRequired: true,
+        message: 'Two-factor authentication code required to continue.',
+      };
+    }
+
     return {
-      accessToken: this.generateAccessToken(authUser),
+      accessToken: this.generateAccessToken(authUser, accessTtlSeconds),
       refreshToken: this.generateRefreshToken(authUser.id),
-      expiresIn: 86400,
+      expiresIn: accessTtlSeconds,
       user: authUser,
     };
   }
@@ -1045,6 +1110,163 @@ export class AuthService {
       avatarUrl: updates.avatarUrl,
       timezone: updates.timezone || 'Asia/Kolkata',
       preferredTheme: updates.preferredTheme || 'dark',
+    };
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Two-Factor Authentication (TOTP) + Account Deletion
+  // ──────────────────────────────────────────────────────────────
+
+  async setupTwoFactor(userId: string): Promise<{
+    secret: string;
+    otpauthUri: string;
+    recoveryCodes: string[];
+  }> {
+    const user = await this.getUserById(userId);
+    if (!user) {
+      throw new UnauthorizedError('User account no longer exists.');
+    }
+    const existing = db.twoFactorRecords.find(
+      (r) => r.userId === userId && r.status !== 'disabled',
+    );
+    if (existing?.status === 'enabled') {
+      throw new ConflictError('Two-factor authentication is already enabled for this account.');
+    }
+    if (existing?.status === 'pending_setup') {
+      return {
+        secret: existing.secret,
+        otpauthUri: buildOtpauthUri(existing.secret, user.email),
+        recoveryCodes: existing.recoveryCodes,
+      };
+    }
+
+    const secret = generateBase32Secret();
+    const recoveryCodes = generateRecoveryCodes();
+    const record: TwoFactorRecord = {
+      id: crypto.randomUUID(),
+      userId,
+      secret,
+      recoveryCodes,
+      status: 'pending_setup',
+      createdAt: new Date().toISOString(),
+    };
+    db.twoFactorRecords.push(record);
+    return {
+      secret,
+      otpauthUri: buildOtpauthUri(secret, user.email),
+      recoveryCodes,
+    };
+  }
+
+  async verifyTwoFactor(userId: string, token: string): Promise<{ message: string }> {
+    const record = db.twoFactorRecords.find(
+      (r) => r.userId === userId && r.status !== 'disabled',
+    );
+    if (!record || record.status !== 'pending_setup') {
+      throw new BadRequestError('Two-factor setup was not started for this account.');
+    }
+    if (!verifyTotp(record.secret, token)) {
+      throw new UnauthorizedError('The TOTP code is invalid or expired. Try again.');
+    }
+    record.status = 'enabled';
+    record.enabledAt = new Date().toISOString();
+    return { message: 'Two-factor authentication enabled successfully.' };
+  }
+
+  async disableTwoFactor(userId: string, token?: string): Promise<{ message: string }> {
+    const record = db.twoFactorRecords.find(
+      (r) => r.userId === userId && r.status === 'enabled',
+    );
+    if (!record) {
+      throw new BadRequestError('Two-factor authentication is not enabled for this account.');
+    }
+    // Require a valid TOTP code to disable (or a recovery code) to prevent account takeovers.
+    if (token) {
+      if (verifyTotp(record.secret, token)) {
+        record.status = 'disabled';
+        record.disabledAt = new Date().toISOString();
+        return { message: 'Two-factor authentication disabled successfully.' };
+      }
+      if (record.recoveryCodes.includes(token.trim())) {
+        record.status = 'disabled';
+        record.disabledAt = new Date().toISOString();
+        record.recoveryCodes = record.recoveryCodes.filter((c) => c !== token.trim());
+        return { message: 'Two-factor authentication disabled successfully.' };
+      }
+      throw new UnauthorizedError('The TOTP code or recovery code is invalid.');
+    }
+    // No code supplied: allow disabling only in non-persistent (sandbox) mode where
+    // there is no live recovery path; production flows should always pass a code.
+    if (!isSupabaseConfigured() && !isPersistentStoreRequired()) {
+      record.status = 'disabled';
+      record.disabledAt = new Date().toISOString();
+      return { message: 'Two-factor authentication disabled successfully.' };
+    }
+    throw new BadRequestError('A valid TOTP or recovery code is required to disable 2FA.');
+  }
+
+  async requestAccountDeletion(
+    userId: string,
+    reason?: string,
+  ): Promise<AccountDeletionRequest> {
+    const user = await this.getUserById(userId);
+    if (!user) {
+      throw new UnauthorizedError('User account no longer exists.');
+    }
+    const pending = db.accountDeletionRequests.find(
+      (r) => r.userId === userId && r.status === 'pending',
+    );
+    if (pending) {
+      return pending;
+    }
+    const graceDays = Number(process.env.ACCOUNT_DELETION_GRACE_PERIOD_DAYS || 30);
+    const record: AccountDeletionRequest = {
+      id: crypto.randomUUID(),
+      userId,
+      email: user.email,
+      reason: reason?.trim().slice(0, 500) || undefined,
+      status: 'pending',
+      scheduledAt: new Date(Date.now() + graceDays * 86400000).toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+    db.accountDeletionRequests.push(record);
+    return record;
+  }
+
+  async cancelAccountDeletion(userId: string): Promise<{ message: string }> {
+    const record = db.accountDeletionRequests.find(
+      (r) => r.userId === userId && r.status === 'pending',
+    );
+    if (!record) {
+      throw new BadRequestError('No pending account deletion request found for this account.');
+    }
+    record.status = 'cancelled';
+    record.cancelledAt = new Date().toISOString();
+    return { message: 'Account deletion request cancelled. Your account is safe.' };
+  }
+
+  async getUserByEmail(email: string): Promise<AuthUser | null> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const profileRepo = getProfileRepository();
+    if (profileRepo) {
+      const profile = await profileRepo.getByEmail(normalizedEmail);
+      if (profile) {
+        return {
+          id: profile.id,
+          email: profile.email,
+          fullName: profile.fullName,
+          avatarUrl: profile.avatarUrl,
+        };
+      }
+    }
+    const u = this.users.find((user) => user.email.toLowerCase() === normalizedEmail);
+    if (!u) return null;
+    return {
+      id: u.id,
+      email: u.email,
+      fullName: u.fullName,
+      avatarUrl: u.avatarUrl,
+      provider: u.provider,
     };
   }
 
