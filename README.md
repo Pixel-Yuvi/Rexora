@@ -7,7 +7,7 @@
 Plan a post once, adapt it per channel, get it approved, schedule it, and keep the analytics in one place. Clip video and record voice in the browser, so the source file never leaves your laptop.
 
 [![CI](https://github.com/Pixel-Yuvi/Rexora/actions/workflows/ci.yml/badge.svg)](https://github.com/Pixel-Yuvi/Rexora/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-112%20passing-10B981?style=flat-square)](#by-the-numbers)
+[![tests](https://img.shields.io/badge/tests-Jest%20%2B%20Playwright-10B981?style=flat-square)](#by-the-numbers)
 [![data](https://img.shields.io/badge/demo-sample%20data-4169E1?style=flat-square)](#what-is-real)
 [![licence](https://img.shields.io/badge/licence-proprietary%2C%20source%20public-6B7280?style=flat-square)](#licence)
 
