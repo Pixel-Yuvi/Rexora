@@ -1,14 +1,19 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  cancelAccountDeletion,
+  challengeTwoFactor,
+  disableTwoFactor,
   exchangeOAuthCode,
   getAuthProviders,
   getAuthSession,
   getMe,
   oauthCallback,
   refreshAuthSession,
+  requestAccountDeletion,
   requestPasswordReset,
   sendMagicLink,
+  setupTwoFactor,
   signIn,
   signOut,
   signUp,
@@ -16,16 +21,21 @@ import {
   updateMyProfile,
   updatePassword,
   verifySupabaseSession,
+  verifyTwoFactor,
 } from '../controllers/authController.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
-import { authRateLimiter } from '../middlewares/rateLimiter.js';
+import {
+  authRateLimiter,
+  standardRateLimiter,
+} from '../middlewares/rateLimiter.js';
 
 export const authRoutes = Router();
 
 const signInSchema = z.object({
   email: z.string().email('Valid email address is required'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
+  rememberMe: z.boolean().optional(),
 });
 
 const signUpSchema = z.object({
@@ -67,9 +77,33 @@ const supabaseSessionSchema = z.object({
   refreshToken: z.string().optional(),
 });
 
+const twoFactorChallengeSchema = z.object({
+  email: z.string().email('Valid email address is required'),
+  token: z.string().trim().min(6, 'TOTP code must be at least 6 characters'),
+  rememberMe: z.boolean().optional(),
+});
+
+const twoFactorVerifySchema = z.object({
+  token: z.string().trim().min(6, 'TOTP code must be at least 6 characters'),
+});
+
+const twoFactorDisableSchema = z.object({
+  token: z.string().trim().min(6).optional(),
+});
+
+const accountDeletionSchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+});
+
 authRoutes.get('/providers', getAuthProviders);
 authRoutes.get('/session', getAuthSession);
 authRoutes.post('/sign-in', authRateLimiter, validateRequest({ body: signInSchema }), signIn);
+authRoutes.post(
+  '/2fa/challenge',
+  authRateLimiter,
+  validateRequest({ body: twoFactorChallengeSchema }),
+  challengeTwoFactor,
+);
 authRoutes.post('/sign-up', authRateLimiter, validateRequest({ body: signUpSchema }), signUp);
 authRoutes.post(
   '/refresh',
@@ -117,4 +151,37 @@ authRoutes.patch(
   authMiddleware,
   validateRequest({ body: updateProfileSchema }),
   updateMyProfile,
+);
+authRoutes.post(
+  '/2fa/setup',
+  authMiddleware,
+  standardRateLimiter,
+  setupTwoFactor,
+);
+authRoutes.post(
+  '/2fa/verify',
+  authMiddleware,
+  standardRateLimiter,
+  validateRequest({ body: twoFactorVerifySchema }),
+  verifyTwoFactor,
+);
+authRoutes.post(
+  '/2fa/disable',
+  authMiddleware,
+  standardRateLimiter,
+  validateRequest({ body: twoFactorDisableSchema }),
+  disableTwoFactor,
+);
+authRoutes.post(
+  '/account/delete',
+  authMiddleware,
+  standardRateLimiter,
+  validateRequest({ body: accountDeletionSchema }),
+  requestAccountDeletion,
+);
+authRoutes.post(
+  '/account/delete/cancel',
+  authMiddleware,
+  standardRateLimiter,
+  cancelAccountDeletion,
 );

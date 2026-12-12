@@ -100,6 +100,31 @@ export interface WorkspaceContext {
   permissions?: MemberPermissions;
 }
 
+export type TwoFactorStatus = 'pending_setup' | 'enabled' | 'disabled';
+
+export interface TwoFactorRecord {
+  id: string;
+  userId: string;
+  secret: string;
+  recoveryCodes: string[];
+  status: TwoFactorStatus;
+  enabledAt?: string;
+  disabledAt?: string;
+  createdAt: string;
+}
+
+export interface AccountDeletionRequest {
+  id: string;
+  userId: string;
+  email: string;
+  reason?: string;
+  status: 'pending' | 'completed' | 'cancelled';
+  scheduledAt: string;
+  createdAt: string;
+  completedAt?: string;
+  cancelledAt?: string;
+}
+
 declare global {
   namespace Express {
     interface Request {

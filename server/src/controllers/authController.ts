@@ -119,8 +119,37 @@ export async function getAuthProviders(
 
 export async function signIn(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { email, password } = req.body;
-    const result = await authService.signIn(email, password);
+    const { email, password, rememberMe } = req.body;
+    const result = await authService.signIn(email, password, rememberMe);
+    if (result.twoFactorRequired) {
+      res.status(200).json(
+        stripRefreshTokenForCookieResponse({
+          ...result,
+          accessStatus: 'approved',
+          membership: null,
+        }),
+      );
+      return;
+    }
+    const access = await workspaceService.resolveUserAccess(result.user, result.accessToken);
+    setAuthCookies(res, result.accessToken, result.refreshToken, result.expiresIn);
+    res.status(200).json(stripRefreshTokenForCookieResponse({ ...result, ...access }));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function challengeTwoFactor(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { email, token, rememberMe } = req.body;
+    // Re-resolve the user by credentials to keep the challenge stateless (no partial session).
+    const user = await authService.getUserByEmail(email);
+    if (!user) throw new UnauthorizedError('Invalid email or password credentials provided');
+    const result = await authService.challengeTwoFactor(user.id, token, rememberMe);
     const access = await workspaceService.resolveUserAccess(result.user, result.accessToken);
     setAuthCookies(res, result.accessToken, result.refreshToken, result.expiresIn);
     res.status(200).json(stripRefreshTokenForCookieResponse({ ...result, ...access }));
@@ -462,6 +491,79 @@ export async function updateMyProfile(
     if (!req.user) throw new UnauthorizedError();
     const updated = await authService.updateProfile(req.user.id, req.body, req.accessToken);
     res.status(200).json({ user: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function setupTwoFactor(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!req.user) throw new UnauthorizedError();
+    const result = await authService.setupTwoFactor(req.user.id);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function verifyTwoFactor(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!req.user) throw new UnauthorizedError();
+    const { token } = req.body;
+    const result = await authService.verifyTwoFactor(req.user.id, token);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function disableTwoFactor(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!req.user) throw new UnauthorizedError();
+    const { token } = req.body;
+    const result = await authService.disableTwoFactor(req.user.id, token);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function requestAccountDeletion(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!req.user) throw new UnauthorizedError();
+    const { reason } = req.body;
+    const result = await authService.requestAccountDeletion(req.user.id, reason);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function cancelAccountDeletion(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!req.user) throw new UnauthorizedError();
+    const result = await authService.cancelAccountDeletion(req.user.id);
+    res.status(200).json(result);
   } catch (err) {
     next(err);
   }

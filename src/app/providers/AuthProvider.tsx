@@ -3,10 +3,12 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   AccessStatus,
+  AccountDeletionRequest,
   AuthSession,
   AuthUser,
   AutomationCapability,
   MembershipSummary,
+  TwoFactorSetupResult,
   authService,
 } from '@/services/auth';
 import { DEFAULT_CAPABILITIES_BY_ROLE } from '@/mocks/team';
@@ -22,7 +24,7 @@ interface AuthContextType {
   isOwnerOrAdmin: boolean;
   isLoading: boolean;
   hasCapability: (capability: AutomationCapability) => boolean;
-  signIn: (email: string, password: string) => Promise<AuthSession>;
+  signIn: (email: string, password: string, rememberMe?: boolean) => Promise<AuthSession>;
   signUp: (email: string, password: string, fullName: string) => Promise<AuthSession>;
   sendMagicLink: (email: string) => Promise<{ message: string }>;
   requestPasswordReset: (email: string) => Promise<{ message: string }>;
@@ -38,6 +40,16 @@ interface AuthContextType {
   refreshMembership: () => Promise<void>;
   enterDemoSandbox: () => void;
   signOut: () => Promise<void>;
+  challengeTwoFactor: (
+    email: string,
+    token: string,
+    rememberMe?: boolean,
+  ) => Promise<AuthSession>;
+  setupTwoFactor: () => Promise<TwoFactorSetupResult>;
+  verifyTwoFactor: (token: string) => Promise<{ message: string }>;
+  disableTwoFactor: (token?: string) => Promise<{ message: string }>;
+  requestAccountDeletion: (reason?: string) => Promise<AccountDeletionRequest>;
+  cancelAccountDeletion: () => Promise<{ message: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -152,11 +164,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  const signIn = async (email: string, password: string): Promise<AuthSession> => {
+  const signIn = async (
+    email: string,
+    password: string,
+    rememberMe = false,
+  ): Promise<AuthSession> => {
     setIsLoading(true);
     try {
-      const session = await authService.signIn(email, password);
-      applySession(session);
+      const session = await authService.signIn(email, password, rememberMe);
+      if (!session.twoFactorRequired) {
+        applySession(session);
+      }
       return session;
     } finally {
       setIsLoading(false);
@@ -260,6 +278,66 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setMembership(SANDBOX_MEMBERSHIP);
   };
 
+  const challengeTwoFactor = async (
+    email: string,
+    token: string,
+    rememberMe = false,
+  ): Promise<AuthSession> => {
+    setIsLoading(true);
+    try {
+      const session = await authService.challengeTwoFactor(email, token, rememberMe);
+      applySession(session);
+      return session;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const setupTwoFactor = async () => {
+    setIsLoading(true);
+    try {
+      return await authService.setupTwoFactor();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const verifyTwoFactor = async (token: string) => {
+    setIsLoading(true);
+    try {
+      return await authService.verifyTwoFactor(token);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const disableTwoFactor = async (token?: string) => {
+    setIsLoading(true);
+    try {
+      return await authService.disableTwoFactor(token);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const requestAccountDeletion = async (reason?: string) => {
+    setIsLoading(true);
+    try {
+      return await authService.requestAccountDeletion(reason);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const cancelAccountDeletion = async () => {
+    setIsLoading(true);
+    try {
+      return await authService.cancelAccountDeletion();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const signOut = async () => {
     try {
       sessionStorage.removeItem(SANDBOX_STORAGE_KEY);
@@ -311,6 +389,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         refreshMembership,
         enterDemoSandbox,
         signOut,
+        challengeTwoFactor,
+        setupTwoFactor,
+        verifyTwoFactor,
+        disableTwoFactor,
+        requestAccountDeletion,
+        cancelAccountDeletion,
       }}
     >
       {children}
