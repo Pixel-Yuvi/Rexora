@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Symptom first, cause second, fix third. If your problem is not here, open an issue with the details listed at the bottom.
+I list the symptom first, the cause second, the fix third. If your problem is not here, open an issue with the details at the bottom.
 
 ## Setup
 
@@ -18,6 +18,7 @@ Symptom first, cause second, fix third. If your problem is not here, open an iss
 |---|---|---|
 | `/api/ready` returns `503` | Persistence not configured, or demo mode | Set the `SUPABASE_*` values and restart |
 | Sign-in returns `401` | Wrong `SUPABASE_JWT_SECRET` | Copy it again from Supabase **Settings → API** |
+| Sign-in asks for a code you did not set up | Two-factor is on for that account | Enter the six-digit code, or a recovery code. The codes were shown once during setup. |
 | Sign-in works, every list is empty | Missing membership row, or RLS blocks the query | Check `workspace_members` for the user |
 | `403` on an action that used to work | Role changed, or the workspace id is wrong | Check the role in **Team** |
 | `429` responses | Rate limit hit | Wait a minute, or raise `RATE_LIMIT_MAX_REQUESTS` |
@@ -28,9 +29,10 @@ Symptom first, cause second, fix third. If your problem is not here, open an iss
 | Symptom | Cause | Fix |
 |---|---|---|
 | Connect button does nothing | Provider credentials not configured | Set `GOOGLE_CLIENT_*` or `META_APP_*`; the button explains this in demo mode |
-| `redirect_uri_mismatch` | Callback URL not registered at the provider | Register `<origin>/api/v1/auth/social/<platform>/callback<platform>` exactly |
+| `redirect_uri_mismatch` | Callback URL not registered at the provider | Register `<origin>/api/v1/auth/social/<platform>/callback` exactly |
 | Instagram connect fails immediately | Personal account | Use a Business or Creator account linked to a Page |
 | Publish fails with "permission" | App not reviewed, or scope missing | Complete app review, or use a listed test user |
+| Publish returns `501` | The provider transport is not written yet | Expected. See [ROADMAP.md](ROADMAP.md). |
 | Token shows "Expiring soon" | Normal before refresh | Press sync; a failed refresh sends the account to reconnection |
 | Account disappears after refresh | Token decryption failed | The encryption key changed. Reconnect the account. |
 
@@ -57,17 +59,17 @@ Symptom first, cause second, fix third. If your problem is not here, open an iss
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Images do not render on GitHub | Path is wrong or the file is untracked | Check the relative path from the Markdown file; run the link check |
+| Images do not render on GitHub | Path is wrong or the file is untracked | Check the relative path from the Markdown file, and that the file is in `git ls-files` |
 | Mermaid diagram does not render | Syntax error in a node label | Avoid unescaped quotes; keep labels short |
 | Screenshots show an old UI | Captures not regenerated | `CAPTURE_DOCS=1 npx playwright test e2e/docs-screenshots.spec.ts --project="Desktop Chrome"` |
 
 ## Still stuck?
 
-Include:
+Send me:
 
 1. The exact command or click path.
 2. The error text, with any secret replaced by `REDACTED`.
-3. Node version, browser version and operating system.
+3. Your Node version, browser version and operating system.
 4. Whether demo mode or a real database was active.
 
-Never include a token, key, database URL or another person's data. See [SUPPORT.md](SUPPORT.md).
+Never include a token, a key, a database URL or another person's data. See [SUPPORT.md](SUPPORT.md).

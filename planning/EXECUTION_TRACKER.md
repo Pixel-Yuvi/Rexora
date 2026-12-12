@@ -396,3 +396,12 @@
 - [x] **Docs in plain voice:** `PROJECT.md`, `docs/INDEX.md`, `ROADMAP.md` (emoji legend removed), the top of `CHANGELOG.md`, `CONTRIBUTING.md`, and the two stale FAQ answers about two-factor and account deletion.
 - [ ] **Not done, needs a human step:** the social preview card must be uploaded in GitHub Settings. A file cannot set it.
 - [ ] **Not done:** the 23 commits authored as `Rexora Agent` stay in history. Rewriting them needs a force push, which was not approved.
+
+---
+
+## 16. Second Documentation Pass (2026-12-12)
+
+- [x] **Ten most-opened pages rewritten in first person:** `ARCHITECTURE.md`, `API_REFERENCE.md`, `DATABASE_SCHEMA.md`, `AUTHENTICATION.md`, `RBAC_AND_PERMISSIONS.md`, `SECURITY.md`, `LOCAL_DEVELOPMENT.md`, `TESTING_GUIDE.md`, `TROUBLESHOOTING.md`, `docs/user/GETTING_STARTED.md`. Every table, diagram, image and link stayed. The audit register went.
+- [x] **Stale claims corrected while rewriting:** two-factor and the account-deletion request now exist (`AUTHENTICATION.md`); the zod advisory is closed (`SECURITY.md`); the suite count is 17 / 112, not 14 / 94 (`TESTING_GUIDE.md`); B-15 is fixed (`RBAC_AND_PERMISSIONS.md`); the sign-in path is `/auth/sign-in`; the missing `health.test.ts` row is back in the suite table.
+- [x] **Checks:** link check over the ten files found 32 local links and 0 missing. A scan for the banned words found none, and the ten files hold no em dash.
+- [ ] **Not done:** about 170 pages under `docs/` still carry the old report voice. The sweep stays open until each page is read against the code.

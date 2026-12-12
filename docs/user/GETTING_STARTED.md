@@ -1,8 +1,8 @@
-# Getting Started
+# Getting started
 
 <img src="../assets/mascots/rexi-welcome.webp" alt="Rexi waving hello." width="88" align="right" />
 
-Welcome. This guide takes about five minutes and needs no account: the demo is open to everyone.
+This tour takes about five minutes and needs no account. The demo is open to everyone.
 
 <br clear="right" />
 
@@ -12,7 +12,7 @@ Go to <https://rexora-app.netlify.app>.
 
 ![Rexora sign-in screen](../assets/screenshots/login-desktop.webp)
 
-You see three ways in:
+You get three ways in:
 
 | Option | Use it when |
 |---|---|
@@ -21,6 +21,8 @@ You see three ways in:
 | **Enter Interactive Demo Sandbox** | You just want to look around |
 
 Press **Enter Interactive Demo Sandbox** for this tour.
+
+If the account has two-factor turned on, **Sign In** asks for a six-digit code after the password. That is expected, and the code comes from an authenticator app.
 
 ## 2. Understand what you are looking at
 
@@ -46,7 +48,7 @@ The left sidebar is your map:
 4. Change the caption for one channel and watch the phone preview update.
 5. Press **Save**.
 
-In the demo nothing is sent anywhere. With a real database the post is saved as a draft.
+In the demo nothing is sent anywhere. With a real database, the post is saved as a draft.
 
 ## 4. Look at the calendar
 
@@ -70,7 +72,7 @@ The file never leaves your computer. That is the point of the clipper.
 
 ## 7. Where to go next
 
-| I want to… | Read |
+| I want to | Read |
 |---|---|
 | Understand the screens in detail | [Create content](CREATE_CONTENT.md) |
 | Plan a week of posts | [Schedule posts](SCHEDULE_POSTS.md) |

@@ -1,26 +1,26 @@
-# API Reference
+# API reference
 
-All application endpoints live under **`/api/v1`** and are served by the Express app mounted in `src/app/api/[[...slug]]/route.ts`.
+Every application endpoint sits under **`/api/v1`**. The Express app inside `src/app/api/[[...slug]]/route.ts` serves them.
 
-The detailed, field-by-field reference is [`docs/architecture/API_REFERENCE.md`](docs/architecture/API_REFERENCE.md). This page is the map.
+I keep the field-by-field reference in [`docs/architecture/API_REFERENCE.md`](docs/architecture/API_REFERENCE.md). This page is the map, and it lists 82 endpoints across 14 route files.
 
-## Conventions
+## How the API behaves
 
 | Item | Rule |
 |---|---|
 | Base path | `/api/v1` |
-| Auth | `Authorization: Bearer <jwt>` or the `rexora_sb_access_token` cookie |
+| Auth | `Authorization: Bearer <jwt>`, or the `rexora_sb_access_token` cookie |
 | Content type | `application/json` |
 | Errors | RFC 7807 problem details (`type`, `title`, `status`, `detail`, `instance`) |
-| Validation | Zod on body, query and params; a bad request returns `400` |
-| Rate limit | 100 requests per minute; 15 for authentication |
-| Correlation | Every response carries a request id in the log; send `X-Request-Id` to set your own |
+| Validation | Zod on body, query and params. A bad request returns `400` |
+| Rate limit | 100 requests per minute, and 15 for authentication |
+| Correlation | Every response is logged with a request id. Send `X-Request-Id` to choose your own |
 
-## Route map
+## Where each router lives
 
 | Mount | Router file | Covers |
 |---|---|---|
-| `/api/v1/auth` | `authRoutes.ts` | Sign-in, sign-up, session, refresh, sign-out, password reset, OAuth exchange |
+| `/api/v1/auth` | `authRoutes.ts` | Sign-in, sign-up, session, refresh, sign-out, password reset, OAuth exchange, two-factor setup and challenge |
 | `/api/v1/workspaces` | `workspaceRoutes.ts` | Workspace list, detail, settings, members, roles |
 | `/api/v1/posts` | `postRoutes.ts` | Drafts, schedule, publish, versions, approvals |
 | `/api/v1/analytics` | `analyticsRoutes.ts` | Snapshots, metrics, summaries |
@@ -34,14 +34,14 @@ The detailed, field-by-field reference is [`docs/architecture/API_REFERENCE.md`]
 | `/api/v1/notifications` | `notificationRoutes.ts` | Feed, mark read |
 | `/api/v1/chat/*` | `chatRoutes.ts` | Channels and messages |
 
-Health and readiness are outside the version prefix:
+Two probes sit outside the version prefix:
 
 | Path | Purpose |
 |---|---|
 | `GET /api/health` | Liveness. No database call. |
-| `GET /api/ready` | Readiness. Fails closed with `503` when persistence is not configured. |
+| `GET /api/ready` | Readiness. Returns `503` when persistence is not configured. |
 
-## Example: create a draft
+## Make a draft
 
 ```bash
 curl -X POST https://rexora-app.netlify.app/api/v1/posts \
@@ -56,9 +56,9 @@ curl -X POST https://rexora-app.netlify.app/api/v1/posts \
   }'
 ```
 
-`201` returns the post with its id. A role below `editor` returns `403`.
+`201` returns the post with its id. A role below `editor` gets `403`.
 
-## Error shape
+## What an error looks like
 
 ```json
 {
@@ -70,9 +70,9 @@ curl -X POST https://rexora-app.netlify.app/api/v1/posts \
 }
 ```
 
-No stack trace and no internal path is ever returned in production.
+Production responses carry no stack trace and no internal path.
 
-## Status codes used
+## Status codes
 
 | Code | Meaning |
 |---|---|
@@ -80,13 +80,14 @@ No stack trace and no internal path is ever returned in production.
 | `201` | Created |
 | `400` | Validation failed |
 | `401` | Missing or invalid session |
-| `403` | Role does not allow this |
+| `403` | The role does not allow this |
 | `404` | Not found, or not in your workspace |
 | `409` | Conflict, for example a duplicate email |
 | `429` | Rate limit |
 | `500` | Unexpected error, logged with a correlation id |
+| `501` | The action needs a provider transport that is not written yet. Publishing returns this. |
 | `503` | A dependency is not configured |
 
-## Not implemented
+## What the API does not have
 
-There is no public API key system, no webhook delivery and no GraphQL endpoint. Anything claiming otherwise is wrong.
+No public API keys, no webhook delivery and no GraphQL endpoint. If a page or a person tells you otherwise, that page is wrong.

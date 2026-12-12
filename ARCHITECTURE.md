@@ -1,18 +1,16 @@
-# Architecture
+# How Rexora is built
 
 <img src="docs/assets/mascots/nova-explain.webp" alt="Nova, the technical guide, pointing at a diagram." width="96" align="right" />
 
-**Nova here.** This page describes how Rexora is built **today**. Diagrams are drawn from the source, not from a plan. Where something is not finished, it says so.
+I drew this page from the source, not from a plan. Every diagram below matches code that is in the repository today. Where something is missing, I say so.
 
-Deep dives live in [`docs/architecture/`](docs/architecture/). Flows and privacy are in [`DATA_FLOW.md`](DATA_FLOW.md).
+The deeper notes are in [`docs/architecture/`](docs/architecture/). Flows and privacy are in [`DATA_FLOW.md`](DATA_FLOW.md).
 
 <br clear="right" />
 
----
-
 ## 1. One deployment, two runtimes
 
-Rexora is a single Next.js application. The Express API is mounted inside the Next.js route handler through `serverless-http`, so one build serves both the screens and the REST API.
+Rexora is a single Next.js application. I mount the Express API inside the Next.js route handler with `serverless-http`, so one build serves the screens and the REST API.
 
 ```mermaid
 flowchart TB
@@ -48,11 +46,11 @@ flowchart TB
   C --> A
 ```
 
-Key files: `src/app/api/[[...slug]]/route.ts`, `server/src/app/createApp.ts`, `server/src/routes/v1Router.ts`.
+The files to open first: `src/app/api/[[...slug]]/route.ts`, `server/src/app/createApp.ts`, `server/src/routes/v1Router.ts`.
 
-## 2. Frontend to backend
+## 2. Browser to backend
 
-The browser never talks to PostgreSQL directly for application data. It calls `/api/v1/*` and the Express layer decides what is allowed.
+The browser never talks to PostgreSQL for application data. It calls `/api/v1/*`, and the Express layer decides what is allowed.
 
 ```mermaid
 sequenceDiagram
@@ -75,11 +73,11 @@ sequenceDiagram
   N-->>U: response
 ```
 
-Two enforcement points matter: `rbacGuard` in Express and row-level security in PostgreSQL. If one is bypassed, the other still holds.
+Two checks matter here: `rbacGuard` in Express and row-level security in PostgreSQL. If one is bypassed, the other still holds.
 
 ## 3. Workspaces and roles
 
-A workspace is the tenant boundary. A user can hold a different role in each workspace.
+A workspace is the tenant boundary. One person can hold a different role in each workspace.
 
 ```mermaid
 flowchart LR
@@ -106,11 +104,11 @@ flowchart LR
 | View analytics | yes | yes | yes | yes | yes |
 | Comment | yes | yes | yes | yes | yes |
 
-Details: [`RBAC_AND_PERMISSIONS.md`](RBAC_AND_PERMISSIONS.md).
+The longer version, with how each rule is enforced: [`RBAC_AND_PERMISSIONS.md`](RBAC_AND_PERMISSIONS.md).
 
 ## 4. Database shape
 
-24 tables. The full column-level reference is [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md).
+Twenty-four tables. Column-level detail is in [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md).
 
 ```mermaid
 erDiagram
@@ -139,9 +137,9 @@ erDiagram
   workspaces ||--o{ creative_projects : "projects"
 ```
 
-## 5. Media upload and storage
+## 5. Media upload
 
-Uploads go straight from the browser to storage with a short-lived signed URL. The API never proxies file bytes.
+Files go from the browser straight to storage with a short-lived signed URL. The API never carries the file bytes.
 
 ```mermaid
 sequenceDiagram
@@ -161,11 +159,11 @@ sequenceDiagram
   A-->>U: asset record
 ```
 
-Signed URLs are short-lived. The bucket is private; the browser never receives permanent object URLs.
+The bucket is private and the signed URLs are short-lived. The browser never holds a permanent object URL.
 
-## 6. Local video clipping
+## 6. Video clipping
 
-The clipper never uploads the source video. Decoding, analysis, rendering and muxing happen in the browser.
+The clipper never uploads the source video. Decoding, analysis, rendering and muxing all happen in the tab.
 
 ```mermaid
 flowchart LR
@@ -180,7 +178,7 @@ flowchart LR
   M --> D["Download<br/>or Media Library"]
 ```
 
-Constraints that are real: H.264/AAC encoding depends on browser codec support, and long files consume memory. There is a 500 MB per-file ingest limit.
+Two limits are real: H.264 and AAC encoding depend on browser codec support, and long files use a lot of memory. Ingest stops at 500 MB per file.
 
 ## 7. Voice Studio
 
@@ -195,9 +193,9 @@ flowchart LR
   MIX --> WEBM["MediaRecorder WebM"]
 ```
 
-Recording starts only after an explicit click. There is no background listening and no automatic permission prompt.
+Recording starts only after a click. There is no background listening and no automatic permission prompt.
 
-## 8. AI provider routing
+## 8. AI routing
 
 ```mermaid
 flowchart TD
@@ -209,7 +207,7 @@ flowchart TD
   B -->|"not configured"| X["400 BEICHEN_UNCONFIGURED"]
 ```
 
-The default path is fully local. A cloud provider is used only when an operator configures it, and the call fails loudly instead of silently falling back to a paid service.
+The default path is local to the machine. A cloud provider is used only when an operator configures one, and a misconfigured provider fails loudly instead of quietly falling back to a paid service.
 
 ## 9. Agent and MCP surface
 
@@ -229,7 +227,7 @@ flowchart LR
   A2 --> L["Local model gateway"]
 ```
 
-The MCP handler is part of the server. The council script is a local developer tool. Neither is required to run the product.
+The MCP handler ships with the server. The council script is a local developer tool. Neither is needed to run the product.
 
 ## 10. Deployment
 
@@ -247,6 +245,8 @@ flowchart TB
 ```
 
 There is no Cloudflare in the path today. See [`docs/audits/CLOUDFLARE_SECURITY_AUDIT.md`](docs/audits/CLOUDFLARE_SECURITY_AUDIT.md).
+
+Both deploy workflows start with a credential check. Without the Netlify secrets they stop and say that nothing was deployed, instead of showing a red cross on every change.
 
 ## 11. Security boundaries
 
@@ -276,13 +276,15 @@ flowchart TB
   API -.->|"never to browser"| Secret
 ```
 
-Browsers never receive the service-role key, the encryption key or a social token.
+The browser never receives the service-role key, the encryption key or a social token.
 
-## 12. What this architecture does not do
+## 12. What I chose not to do
 
 - No microservices. One deployable unit.
 - No server-side video encoding. Encoding is on-device only.
 - No message broker. The queue is a PostgreSQL table.
-- No Redis. Rate limits are in-process, so a multi-instance deployment needs a shared store.
+- No Redis. Rate limits are counted in memory, so a multi-instance deployment needs a different store.
 - No Cloudflare or WAF layer yet.
 - No second database. Reads and writes go to one PostgreSQL cluster.
+
+Two features do not follow the database pattern yet. The two-factor records and the account-deletion requests live in memory, in `server/src/database/repository.ts`, so they reset when the server restarts. Moving them into Postgres is on the [roadmap](ROADMAP.md).

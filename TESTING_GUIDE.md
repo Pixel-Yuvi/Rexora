@@ -1,39 +1,39 @@
-# Testing Guide
+# Testing
 
-## 1. What runs, and what was observed
+## What I ran, and what it printed
 
-Measured on 2026-12-11 in this repository, after the documentation changes:
+These are the outputs from this repository on 2026-12-12. If you change the code, run the commands again. Do not copy these figures forward.
 
 | Check | Command | Result |
 |---|---|---|
-| Backend unit and integration | `npm --prefix server test -- --runInBand` | **14 suites, 94 tests, 0 failed**, exit 0 |
+| Backend unit and integration | `npm --prefix server test -- --runInBand` | 17 suites, 112 tests, 0 failed, exit 0 |
 | TypeScript, client | `npm run typecheck` | exit 0 |
+| TypeScript, server | `npm --prefix server run typecheck` | exit 0 |
 | ESLint, client | `npm run lint` | exit 0, zero warnings at `--max-warnings 0` |
 | Production build | `npm run build` | exit 0, API plus 23 routes, `/robots.txt` and `/sitemap.xml` static |
-| Browser suite | `npx playwright test` | see section 6; requires a browser and a build |
-| Documentation capture | `CAPTURE_DOCS=1 npx playwright test e2e/docs-screenshots.spec.ts` | 2 tests passed, 34 screenshots written |
+| Browser suite | `npx playwright test` | Not re-run in this pass. It needs a browser install and a fresh build. |
 
-Numbers above are the exact output of this session. If you change the code, run the commands again — do not copy these figures forward.
-
-## 2. Layers
+## The layers
 
 | Layer | Tool | Location | Covers |
 |---|---|---|---|
-| Unit and integration | Jest | `server/src/__tests__` | Auth, RBAC, posts, scheduler, media, analytics, chat, connectors, MCP, RLS persistence |
+| Unit and integration | Jest | `server/src/__tests__` | Auth, RBAC, posts, scheduler, media, analytics, chat, connectors, MCP, RLS persistence, two-factor, account deletion |
 | Browser | Playwright | `e2e/` | Flows, responsive layout, security headers, visual quality |
 | Accessibility | Playwright | `e2e/accessibility.spec.ts` | Landmarks, labels, focus |
 | Documentation | Playwright | `e2e/docs-screenshots.spec.ts` | Real screenshots for the guides |
 
-## 3. Backend tests
+## Backend tests
 
 ```bash
 npm --prefix server test
-npm --prefix server test -- --runInBand      # serial, used in CI
+npm --prefix server test -- --runInBand      # serial, as CI runs it
 ```
 
 | Suite | Focus |
 |---|---|
 | `auth.test.ts` | Sign-in, session, refresh, OAuth exchange |
+| `auth.two-factor.test.ts` | Setup, verify, disable, challenge, recovery codes |
+| `auth.account-deletion.test.ts` | Deletion request, duplicate request, cancel |
 | `rbac.test.ts` | Role hierarchy and denial paths |
 | `posts.test.ts` | Drafts, scheduling, versioning |
 | `scheduler.test.ts` | Queue claim, retry, stuck-job recovery |
@@ -43,11 +43,13 @@ npm --prefix server test -- --runInBand      # serial, used in CI
 | `connectors.test.ts` | Provider adapters against a mock |
 | `mcp.test.ts` | Agent tool calls |
 | `security.hardening.test.ts` | Headers, validation, rate limits |
-| `phaseB/phaseC/phaseE` | Persistence and studio behaviour |
+| `health.test.ts` | Liveness and readiness responses |
+| `totp.util.test.ts` | The TOTP helper on its own |
+| `phaseB` / `phaseC` / `phaseE` | Persistence and studio behaviour |
 
 The connector suite uses `mockSocialConnector`. It proves the adapter logic, not the provider.
 
-## 4. Browser tests
+## Browser tests
 
 ```bash
 npm run build
@@ -65,9 +67,9 @@ npx playwright test
 | `visual-quality.spec.ts` | Screens render without layout breakage |
 | `upgrades.spec.ts` | Theme and preference behaviour |
 
-Two tests are skipped on the mobile project: a physical keyboard shortcut and a WebCodecs path that needs a desktop codec.
+Two tests are skipped on the mobile project: a physical keyboard shortcut, and a WebCodecs path that needs a desktop codec.
 
-## 5. What is not covered
+## What these tests do not cover
 
 | Gap | Consequence |
 |---|---|
@@ -78,9 +80,9 @@ Two tests are skipped on the mobile project: a physical keyboard shortcut and a 
 | No performance budget | Bundle size is not enforced |
 | No visual diff baseline | Screenshots are captured, not compared |
 
-These are stated so nobody mistakes a green run for complete coverage.
+I keep this list so a green run is not mistaken for full coverage.
 
-## 6. Running the browser suite locally
+## Running the browser suite locally
 
 ```bash
 npm run build
@@ -88,21 +90,21 @@ npx playwright install chrome     # once
 npx playwright test --project="Desktop Chrome"
 ```
 
-The suite starts `next start` on port 4173 by itself. If a run fails, the report opens from `playwright-report/`.
+The suite starts `next start` on port 4173 by itself. After a failure, open the report in `playwright-report/`.
 
-## 7. Writing a test
+## Writing a test
 
 1. Put backend tests in `server/src/__tests__`, named `*.test.ts`.
-2. Use the existing mock adapters; never call a real provider.
+2. Use the existing mock adapters. Never call a real provider.
 3. Assert the denial path as well as the success path.
-4. For a UI test, drive the interface as a user would, then assert something a user can see.
+4. For a UI test, drive the interface the way a person would, then assert something a person can see.
 5. Keep the runtime short. The whole backend suite should stay under a minute.
 
-## 8. Reading a failure
+## Reading a failure
 
 | Failure | First thing to check |
 |---|---|
-| `401` in a backend test | Token fixture, or the JWT secret in the test env |
+| `401` in a backend test | The token fixture, or the JWT secret in the test environment |
 | `403` where you expected `200` | The role used by the test fixture |
-| Timeout in a browser test | The dev server is not on 4173, or the build is stale |
-| Flaky chart assertion | Animation not settled; wait for the element, not a fixed sleep |
+| Timeout in a browser test | The server is not on 4173, or the build is stale |
+| Flaky chart assertion | The animation has not settled. Wait for the element, not for a fixed sleep. |

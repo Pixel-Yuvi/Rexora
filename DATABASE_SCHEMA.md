@@ -1,11 +1,10 @@
-# Database Schema
+# Database schema
 
-PostgreSQL, hosted on Supabase. **24 tables**, **10 migrations**, row-level security on every table.
+PostgreSQL, hosted on Supabase. Twenty-four tables across ten migrations, with row-level security on every table.
 
-Column-level detail: [`docs/architecture/DATABASE_SCHEMA.md`](docs/architecture/DATABASE_SCHEMA.md).
-Migration files: [`supabase/migrations/`](supabase/migrations/).
+Column-level detail is in [`docs/architecture/DATABASE_SCHEMA.md`](docs/architecture/DATABASE_SCHEMA.md). The SQL itself is in [`supabase/migrations/`](supabase/migrations/).
 
-## Table groups
+## The tables, by job
 
 | Group | Tables |
 |---|---|
@@ -17,7 +16,7 @@ Migration files: [`supabase/migrations/`](supabase/migrations/).
 | Insight and audit | `analytics_snapshots`, `analytics_metrics`, `notifications`, `activity_logs` |
 | Studio | `creative_projects` |
 
-## Relationships
+## How they connect
 
 ```mermaid
 erDiagram
@@ -34,17 +33,17 @@ erDiagram
   workspaces ||--o{ creative_projects : "authoring"
 ```
 
-## Security rules baked into the schema
+## Seven rules I put into the schema
 
-1. **RLS on every table.** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` in each migration.
-2. **Tenant predicate.** Policies check membership through `is_workspace_member(workspace_id)`.
-3. **Role predicate.** Write policies use `has_workspace_role(workspace_id, ARRAY['owner','admin','editor'])`.
-4. **Safe functions.** Both helpers are `SECURITY DEFINER` with `SET search_path = ''`.
-5. **Token isolation.** `encrypted_social_tokens` revokes access from `anon` and `authenticated`.
-6. **Plan caching.** Policies wrap the user id in `(SELECT auth.uid())`.
-7. **Cascade discipline.** Deleting a workspace removes its child rows; `profiles` references `auth.users` with `ON DELETE CASCADE`.
+1. **RLS on every table.** Each migration runs `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`.
+2. **Tenant check.** Policies ask `is_workspace_member(workspace_id)`.
+3. **Role check.** Write policies ask `has_workspace_role(workspace_id, ARRAY['owner','admin','editor'])`.
+4. **Safe helper functions.** Both helpers are `SECURITY DEFINER` with `SET search_path = ''`.
+5. **Token isolation.** `encrypted_social_tokens` revokes access from `anon` and `authenticated`. Only the service role reads it.
+6. **Plan caching.** Policies wrap the user id in `(SELECT auth.uid())`, so Postgres can reuse the plan.
+7. **Cascade discipline.** Deleting a workspace removes its child rows. `profiles` points at `auth.users` with `ON DELETE CASCADE`.
 
-## Migration order
+## Migrations, in order
 
 | File | Adds |
 |---|---|
@@ -59,12 +58,14 @@ erDiagram
 | `20261208000010_phase_d_chat_and_analytics_hardening` | chat and analytics policy fixes |
 | `20261209000011_phase_e_creative_studio_and_audio_media` | `creative_projects` |
 
-## Applying migrations
+## Before you apply a migration
 
-Migrations `008` to `011` are **on disk only** and are not confirmed applied to the deployed project. Read [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) before applying anything, and take a backup first.
+Migrations `008` to `011` exist on disk and are **not confirmed applied** to the deployed project. Read [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) first, and take a backup.
 
-## Known gaps
+## What I have not proven
 
-- Live policy state has not been compared against the migration files.
-- No two-tenant isolation test has been run.
-- There is no automated schema drift check in CI.
+- I have not compared the live policies with the migration files.
+- I have not run a two-tenant isolation test.
+- CI has no schema drift check.
+
+The two-factor records and the account-deletion requests are not in this schema yet. They live in memory, which means they reset on restart.
