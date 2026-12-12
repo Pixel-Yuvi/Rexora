@@ -88,7 +88,6 @@ Run `node scripts/repo-stats.mjs` to print these again. The script reads the tre
 | Server tests | 112 in 17 suites | `server/src/__tests__` |
 | Browser tests | 9 specs | `e2e` |
 | TypeScript lines | 50,795 | `src` and `server/src` |
-| Commits | 51 | `git rev-list --count HEAD` |
 | Documentation pages | 182 | `docs/**/*.md` |
 
 The tests are Jest and Playwright. Run them with `npm --prefix server test` and `npx playwright test`. The last local run printed 112 passing.
@@ -103,7 +102,7 @@ One Netlify site serves everything. The App Router renders the screens and holds
 
 <img src="docs/assets/mascots/rexi-welcome.webp" alt="Rexi, the Rexora guide: a small chibi character with mint hair, waving." width="96" align="right" />
 
-Fifty-one commits, 2026-11-09 to 2026-12-12. The phases were not tidy.
+The history starts on 2026-11-09 and runs to 2026-12-12. `git rev-list --count HEAD` prints the current number, which this file does not repeat, because every commit would make it wrong. The phases were not tidy.
 
 - **2026-11-09 to 11-10.** Design system, product spec and the first bento dashboard. Most of what you see was laid out in this stretch.
 - **2026-11-11.** A blunt audit found the dashboard was a demo tied to in-memory data. I wrote the numbers down and stopped calling it done. That audit is still in the repository.
