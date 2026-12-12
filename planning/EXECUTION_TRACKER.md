@@ -383,3 +383,16 @@
   - Same `check-credentials` guard; the deploy job is skipped when the secrets are absent.
   - Deploy now runs `npx netlify-cli@27 deploy --build --prod` and passes `PROD_SUPABASE_URL` / `PROD_SUPABASE_ANON_KEY` as `NEXT_PUBLIC_*`. The guard writes a warning when those two are missing, because the build would then start in demo mode.
 - [ ] **Not verified:** no real deploy has run, because the repository has no Netlify secrets. No `rexora-v*` tag was pushed since the change.
+
+---
+
+## 15. Repository Presentation Pass (2026-12-12)
+
+- [x] **README skill:** `.agents/skills/readme-craft/SKILL.md`. Rules for the ten-second read, section order, badges, captures, the three-state status table and a banned-words list. It cites Standard Readme, the GitHub README docs and awesome-readme as sources, and copies no text from them.
+- [x] **Repeatable counts:** `scripts/repo-stats.mjs`. Reads the tree and the last build; prints the numbers the README quotes.
+- [x] **README:** rewritten in first person around verified counts, six real captures, one mascot, a status table with three states, and a section on what broke during the build.
+- [x] **Hand-made assets:** `docs/assets/branding/architecture.svg` (hand-written, exact labels), `social-preview.svg` and `social-preview.png` (1280 × 630, rendered from the SVG with Playwright), and a redrawn `hero-inked.webp` in printed-ink style.
+- [x] **Community files:** issue forms for bug and feature, a pull request template with the four checks, `CODEOWNERS`, `AUTHORS.md`, `.mailmap`.
+- [x] **Docs in plain voice:** `PROJECT.md`, `docs/INDEX.md`, `ROADMAP.md` (emoji legend removed), the top of `CHANGELOG.md`, `CONTRIBUTING.md`, and the two stale FAQ answers about two-factor and account deletion.
+- [ ] **Not done, needs a human step:** the social preview card must be uploaded in GitHub Settings. A file cannot set it.
+- [ ] **Not done:** the 23 commits authored as `Rexora Agent` stay in history. Rewriting them needs a force push, which was not approved.

@@ -1,77 +1,72 @@
 # Roadmap
 
-This roadmap separates what exists from what is planned. An item moves up only when it is in `main` and has been run.
-
-**Legend:** ✅ shipped · 🧪 built, needs credentials to prove · 🔜 next · 💭 idea · 🚫 not planned
+Two lists: what exists, and what does not. An item moves up only when it is in `main` and has been run.
 
 ## Shipped
 
 | Area | Item |
 |---|---|
-| ✅ | Multi-tenant workspaces with five roles, enforced in Express and in PostgreSQL row-level security |
-| ✅ | 24-table schema across 10 migrations |
-| ✅ | Supabase JWT sign-in in HTTP-only cookies, legacy demo token purged |
-| ✅ | AES-256-GCM encryption for social tokens, service-role-only access |
-| ✅ | Content studio with per-channel overrides and a phone preview |
-| ✅ | Calendar, posts table, approvals, comments, tasks |
-| ✅ | Media library with signed uploads and a private bucket |
-| ✅ | Local video clipper: WebCodecs, `mp4-muxer`, six framing presets, kinetic subtitles, H.264/AAC export |
-| ✅ | Voice Studio: multi-track, silence removal, six DSP presets, 16-bit PCM WAV export |
-| ✅ | Team chat with private channels and membership checks |
-| ✅ | Notifications feed and keyboard command palette |
-| ✅ | Dark, AMOLED and light themes from a single token layer |
-| ✅ | Playwright regression suite with desktop and mobile projects |
-| ✅ | Public documentation, FAQ, legal drafts, mascots and diagrams |
+| Workspaces | Multi-tenant workspaces with five roles, enforced in Express and in row-level security |
+| Database | 24 tables across 10 migrations |
+| Sign-in | Supabase JWT in HTTP-only cookies, with TOTP two-factor setup, verify, disable and challenge |
+| Account | Deletion request with a 30-day grace period, and a cancel step |
+| Tokens | AES-256-GCM encryption for social tokens, service-role-only access |
+| Content | Studio with per-channel overrides and a phone preview; calendar, posts table, approvals, comments, tasks |
+| Media | Library with signed uploads and a private bucket |
+| Video | Local clipper: WebCodecs, `mp4-muxer`, six framing presets, kinetic subtitles, H.264/AAC export |
+| Audio | Voice Studio: multi-track, silence removal, six DSP presets, 16-bit PCM WAV export |
+| Team | Chat with private channels and membership checks; notifications; keyboard command palette |
+| Themes | Dark, AMOLED and light from one token layer |
+| Errors | One shared page for 402 and 404, with motion that respects `prefers-reduced-motion` |
+| Tests | 112 Jest tests in 17 suites; 9 Playwright specs with desktop and mobile projects |
+| Repository | Issue forms, pull request template, CODEOWNERS, CI, CodeQL, guarded deploy workflows, and a stats script that prints the counts in the README |
 
 ## Built, needs credentials
 
-These exist in code but were never executed against real services in this environment. The roadmap counts them as unproven.
+Code exists. It has never run against the real service in this environment, so it does not count as done.
 
-| Area | Item | Blocker |
-|---|---|---|
-| 🔜 | **Provider HTTP transport** for YouTube, Instagram and Facebook | The connectors validate, encrypt and queue, but never call the platform. Publishing returns `501` until this is written. |
-| 🧪 | YouTube upload with a resumable protocol | Needs the transport above, plus a Google Cloud project |
-| 🧪 | Instagram 3-step container publish | Needs the transport above, plus a Meta app and review |
-| 🧪 | Facebook Page feed posting | Needs the transport above, plus a Meta app |
-| 🧪 | Scheduled publishing with recovery | Live Postgres |
-| 🧪 | Analytics sync from providers | Live Postgres and provider tokens |
-| 🧪 | Live row-level-security proof with two tenants | Live Postgres |
+| Item | Blocker |
+|---|---|
+| Provider HTTP transport for YouTube, Instagram and Facebook | The connectors validate, encrypt and queue, but never call the platform. Publishing returns `501` until this is written. |
+| YouTube upload with a resumable protocol | Needs the transport above, plus a Google Cloud project |
+| Instagram container publish | Needs the transport above, plus a Meta app and review |
+| Facebook Page feed posting | Needs the transport above, plus a Meta app |
+| Scheduled publishing with recovery | A live Postgres |
+| Analytics sync from providers | A live Postgres and provider tokens |
+| Two-tenant row-level-security proof | A live Postgres |
 
 ## Next
 
 | Priority | Item | Why |
 |---|---|---|
-| 🔜 | Enable secret scanning, push protection, Dependabot and CodeQL on this repository | Free, and the highest-value remaining control |
-| 🔜 | Upgrade `zod` to 4.x | Closes GHSA-mrhx-c7xc-m3w5 |
-| 🔜 | Two-tenant RLS test suite in staging | The main unproven security claim |
-| 🔜 | TikTok connector | Asked for, nothing exists |
-| 🔜 | LinkedIn connector | Asked for, nothing exists |
-| 🔜 | X connector | Asked for, nothing exists |
-| 🔜 | Account deletion and data export endpoints | Needed for the privacy policy to be complete |
-| 🔜 | Accessibility audit against WCAG 2.2 AA with a screen reader | Only automated checks exist today |
+| 1 | Provider transport for one platform, end to end | Without it, nothing can actually publish |
+| 2 | Postgres tables for 2FA and deletion records, plus a worker that completes a deletion at `scheduledAt` | Today both reset on restart and no deletion ever completes |
+| 3 | Two-tenant row-level-security test in staging | The main unproven security claim |
+| 4 | Shared rate-limit store | The current counter is per instance |
+| 5 | Data export endpoint | The privacy draft promises it |
+| 6 | Accessibility audit with a screen reader | Only automated checks exist today |
+| 7 | TikTok connector | Asked for, nothing exists |
+| 8 | LinkedIn connector | Asked for, nothing exists |
+| 9 | X connector | Asked for, nothing exists |
 
 ## Ideas, not scheduled
 
-| | Item |
-|---|---|
-| 💭 | Approval rules by channel or by content type |
-| 💭 | Multi-language captions in the clipper |
-| 💭 | Team-level content templates |
-| 💭 | On-device transcription for the clipper |
+- Approval rules by channel or content type.
+- Multi-language captions in the clipper.
+- Team-level content templates.
+- On-device transcription for the clipper.
 
 ## Not planned
 
-| | Item |
-|---|---|
-| 🚫 | Mass-follow or engagement automation. It breaks platform rules. |
-| 🚫 | Storing social passwords. Rexora uses OAuth only. |
-| 🚫 | Selling or sharing user content with third parties. |
-| 🚫 | Open-sourcing the codebase. Rexora stays proprietary. |
+- Mass-follow or engagement automation. It breaks platform rules.
+- Storing social passwords. Rexora uses OAuth only.
+- Selling or sharing user content with third parties.
+- Open-sourcing the codebase. Rexora stays proprietary.
 
 ## How priorities are chosen
 
 1. Security and privacy gaps first.
-2. Proof for features already built.
+2. Proof for features that are already built.
 3. Requests from real users.
 4. Everything else.
 

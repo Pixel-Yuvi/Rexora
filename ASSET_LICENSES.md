@@ -14,7 +14,11 @@ Every visual asset in this repository is listed here with its source and licence
 | Mascot Nova | `docs/assets/mascots/nova-explain.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
 | Mascot Pixel | `docs/assets/mascots/pixel-create.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
 | Mascot Astra | `docs/assets/mascots/astra-protect.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
-| Hero banner | `docs/assets/branding/hero.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
+| Hero banner (README) | `docs/assets/branding/hero-inked.webp` | Generated for Rexora, 2026-12-12, printed-ink style | © Rexora, all rights reserved | None |
+| Hero banner (earlier, used by the marketing kit) | `docs/assets/branding/hero.webp` | Generated for Rexora, 2026-12-11 | © Rexora, all rights reserved | None |
+| Architecture diagram | `docs/assets/branding/architecture.svg` | Written by hand for Rexora, 2026-12-12 | © Rexora, all rights reserved | None |
+| Social preview card | `docs/assets/branding/social-preview.svg`, `social-preview.png` | Written by hand and rendered from the SVG, 2026-12-12 | © Rexora, all rights reserved | None |
+| Logo plate for light pages | `docs/assets/branding/rexora-logo-on-dark.svg` | The repository lockup on a dark plate, 2026-12-12 | © Rexora, all rights reserved | None |
 | Open Graph card | `docs/assets/branding/og-image.jpg` | Generated art plus Rexora typography | © Rexora, all rights reserved | None |
 | Rexora wordmark, mark, icon | `public/assets/branding/*.svg`, `assets/branding/*.svg` | Rexora | © Rexora, all rights reserved | None |
 

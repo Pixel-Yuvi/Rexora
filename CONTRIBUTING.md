@@ -4,6 +4,8 @@ Thanks for looking. Rexora is **proprietary software** published for review, so 
 
 ## Before you start
 
+Bug reports and feature requests have a form under [Issues](https://github.com/Pixel-Yuvi/Rexora/issues/new/choose). The form asks for the screen, the steps and whether the data on screen was sample data, which saves a round trip.
+
 | Question | Answer |
 |---|---|
 | Can I open an issue? | Yes. Bug reports and clear feature requests are welcome. |
@@ -43,6 +45,8 @@ npm run lint                   # ESLint, zero warnings
 npm --prefix server test       # Jest
 npm run build                  # API + web build
 ```
+
+If you change a count the README quotes, run `node scripts/repo-stats.mjs` and update the number from its output. Do not type a number from memory.
 
 If your change touches a screen, also run:
 

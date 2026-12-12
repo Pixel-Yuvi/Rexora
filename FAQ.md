@@ -39,7 +39,7 @@ Open <https://rexora-app.netlify.app> and press **Enter Interactive Demo Sandbox
 With a configured Supabase project, use the sign-up form on `/login`. In the public demo no account is created; you enter a sandbox. `Needs configuration`
 
 **9. How do I sign in?**
-Email and password, or Google/GitHub if those providers are configured. Sessions use HTTP-only cookies. `Needs configuration`
+Email and password, or Google/GitHub if those providers are configured. Sessions use HTTP-only cookies. You can turn on a six-digit authenticator code (TOTP), and the sign-in form then asks for it. `Needs configuration` (accounts) / `Available now` (two-factor)
 
 **10. How do I connect my social accounts?**
 Open **Connected Accounts**, press connect, approve the scopes at the provider. It needs a Meta or Google app owned by whoever runs the deployment. Note: the connect flow and token storage exist, but the final publish call to the provider is not written yet, so a publish returns `501` instead of a false success. `Needs provider approval` + `Planned` (transport)
@@ -57,7 +57,7 @@ Encrypted with AES-256-GCM in `encrypted_social_tokens`. The key lives only on t
 Within a workspace, members see shared content. Across workspaces, no: role checks and PostgreSQL row-level security both apply. Proving that with two live tenants is still an open task. `Available now` (design) / unproven at runtime
 
 **15. How do I delete my account?**
-A full self-service deletion flow is not built yet. Today a workspace can be removed by its owner, and account removal needs an operator. `Planned`
+You can file the request from the account screen, and cancel it while it is pending. The request sets a deletion date 30 days ahead. Two limits: the record is kept in memory today, so a server restart clears it, and no worker performs the deletion yet. Removing a workspace is separate and needs its owner. `Available now` (request and cancel) / `Planned` (completion)
 
 ## Content management
 

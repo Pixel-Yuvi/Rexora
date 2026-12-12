@@ -1,6 +1,6 @@
 # Rexora Mascots — Asset Manifest
 
-Four original guide characters, created for Rexora on 2026-12-11 with an image-generation model. They are not based on, or derived from, any existing anime, game or commercial character. Rexora owns them.
+Four original guide characters, created for Rexora on 2026-12-11 with an image-generation model. The repository README shows only Rexi, at a small size. The other three stay here and in the product documentation, because four characters on one page reads as decoration rather than help. They are not based on, or derived from, any existing anime, game or commercial character. Rexora owns them.
 
 Visual rules used for every character: chibi proportions, soft cel shading, crisp line art, dark obsidian background (`#0B0F14`), emerald and teal accents, no text in the artwork.
 
