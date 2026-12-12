@@ -369,3 +369,17 @@
   - Next.js build exit 0.
 
 - [ ] **Not done:** live Supabase tables and repositories for the two new record types; a deletion job; a screen for `TwoFactorSetup`; runtime tests of the flows against a live database.
+
+---
+
+## 14. CI Deploy Workflows (2026-12-12)
+
+- [x] **Deploy preview** (`.github/workflows/deploy-preview.yml`, merged as `520014b`):
+  - Cause of the red check: the action pin `nwtgck/actions-netlify@68d904...` does not exist, and the repository has no Netlify secrets.
+  - New `check-credentials` job reports the missing secrets in a notice and a job summary; the deploy job is skipped when they are absent.
+  - Deploy now runs `npx netlify-cli@27 deploy --build --alias pr-<n>`, because `netlify.toml` publishes `.next` with `@netlify/plugin-nextjs`.
+- [x] **Production release** (`.github/workflows/deploy-production.yml`):
+  - Same dead action pin and the same wrong `./dist` publish path. Also `VITE_*` secrets, which are Vite leftovers.
+  - Same `check-credentials` guard; the deploy job is skipped when the secrets are absent.
+  - Deploy now runs `npx netlify-cli@27 deploy --build --prod` and passes `PROD_SUPABASE_URL` / `PROD_SUPABASE_ANON_KEY` as `NEXT_PUBLIC_*`. The guard writes a warning when those two are missing, because the build would then start in demo mode.
+- [ ] **Not verified:** no real deploy has run, because the repository has no Netlify secrets. No `rexora-v*` tag was pushed since the change.

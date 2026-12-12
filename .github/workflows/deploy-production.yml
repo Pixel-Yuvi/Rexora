@@ -1,5 +1,20 @@
 name: Rexora Production Release
 
+# Production release deploy, started by a `rexora-v*` tag.
+#
+# This workflow used to break in two ways:
+#   1. It pinned a commit of `nwtgck/actions-netlify` that does not exist, so the
+#      job failed before it did anything.
+#   2. It published `./dist`. This app is Next.js: `netlify.toml` builds with
+#      `npm run build`, publishes `.next` and uses `@netlify/plugin-nextjs`.
+#      No `./dist` folder is ever produced.
+#
+# The workflow now asks for the Netlify credentials first. When they are missing
+# it says so and stops. When they exist it runs `netlify deploy --build --prod`,
+# which builds through `netlify.toml` and uploads that result.
+#
+# Code correctness is covered by `.github/workflows/ci.yml`.
+
 on:
   push:
     tags:
@@ -14,8 +29,53 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-credentials:
+    name: Check Netlify credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Check for Netlify secrets
+        id: check
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          PROD_SUPABASE_URL: ${{ secrets.PROD_SUPABASE_URL }}
+          PROD_SUPABASE_ANON_KEY: ${{ secrets.PROD_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$PROD_SUPABASE_URL" ] && [ -n "$PROD_SUPABASE_ANON_KEY" ]; then
+            echo "The release build will read the production Supabase settings." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "**Warning:** \`PROD_SUPABASE_URL\` or \`PROD_SUPABASE_ANON_KEY\` is missing. The release build would start in demo mode with sample data." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if [ -n "$NETLIFY_AUTH_TOKEN" ] && [ -n "$NETLIFY_SITE_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Netlify credentials found. The release deploy job will run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Production release skipped"
+              echo ""
+              echo "**No release was deployed.** This repository has no \`NETLIFY_AUTH_TOKEN\` or no \`NETLIFY_SITE_ID\` secret, so the deploy step cannot run."
+              echo ""
+              echo "This is not a code failure. The tag is still recorded, and **Rexora CI Pipeline** still checks the pushed commit."
+              echo ""
+              echo "To turn releases on, add both secrets in **Settings > Secrets and variables > Actions**:"
+              echo ""
+              echo "| Secret | Where to copy it from |"
+              echo "|---|---|"
+              echo "| \`NETLIFY_AUTH_TOKEN\` | Netlify > User settings > Applications > Personal access tokens |"
+              echo "| \`NETLIFY_SITE_ID\` | Netlify > Project configuration > Project information > Project ID |"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Production release skipped::No Netlify credentials in this repository. No release was deployed."
+          fi
+
   deploy-production:
     name: Production Release Deployment
+    needs: check-credentials
+    if: needs.check-credentials.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -46,21 +106,16 @@ jobs:
           npm run build
           npm test
 
-      - name: Build Production Client Bundle
-        run: npm run build
-        env:
-          NODE_ENV: production
-          VITE_SUPABASE_URL: ${{ secrets.PROD_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.PROD_SUPABASE_ANON_KEY }}
-
+      # `netlify deploy --build --prod` runs the build from netlify.toml and
+      # uploads `.next` with the Next.js plugin. Do not replace it with a plain
+      # directory upload: a Next.js app has no `./dist` output.
       - name: Deploy Production Release to Netlify
-        uses: nwtgck/actions-netlify@68d904797fb1c2b5ebfcf9f140dc1e285a88cff9 # v3.0.0
-        with:
-          publish-dir: './dist'
-          functions-dir: './netlify/functions'
-          production-deploy: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: 'Production Release: ${{ github.ref_name }}'
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.PROD_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PROD_SUPABASE_ANON_KEY }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          npx --yes netlify-cli@27 deploy --build --prod \
+            --message "Production release ${RELEASE_TAG} $(git rev-parse --short HEAD)"
