@@ -1,10 +1,10 @@
-# Roles and Permissions
+# Roles and permissions
 
-Rexora uses five roles inside a workspace. A role belongs to a **membership**, so the same person can be an owner in one workspace and a viewer in another.
+Rexora has five roles inside a workspace. A role belongs to a **membership**, so the same person can be an owner in one workspace and a viewer in another.
 
-## 1. The roles
+## The five roles
 
-| Role | Intended for | In one line |
+| Role | I made it for | In one line |
 |---|---|---|
 | **Owner** | The person who created the workspace | Full control, including deletion |
 | **Admin** | A team lead or account manager | Runs the workspace; cannot delete it |
@@ -12,28 +12,26 @@ Rexora uses five roles inside a workspace. A role belongs to a **membership**, s
 | **Analyst** | A reporting or strategy role | Reads performance, does not change content |
 | **Viewer** | A client or stakeholder | Reads only |
 
-## 2. Capability matrix
+## What each role can do
 
 | Capability | Owner | Admin | Editor | Analyst | Viewer |
 |---|:--:|:--:|:--:|:--:|:--:|
-| View dashboard and analytics | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Read posts and calendar | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Create and edit drafts | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Upload media | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Submit for approval | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Approve or reject content | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Schedule and publish | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Comment and mention | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Send chat messages | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Invite members | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Change a member's role | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Connect or disconnect social accounts | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Manage workspace settings | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Delete the workspace | ✅ | ❌ | ❌ | ❌ | ❌ |
+| View dashboard and analytics | Yes | Yes | Yes | Yes | Yes |
+| Read posts and calendar | Yes | Yes | Yes | Yes | Yes |
+| Create and edit drafts | Yes | Yes | Yes | No | No |
+| Upload media | Yes | Yes | Yes | No | No |
+| Submit for approval | Yes | Yes | Yes | No | No |
+| Approve or reject content | Yes | Yes | No | No | No |
+| Schedule and publish | Yes | Yes | Yes | No | No |
+| Comment and mention | Yes | Yes | Yes | Yes | Yes |
+| Send chat messages | Yes | Yes | Yes | Yes | Yes |
+| Invite members | Yes | Yes | No | No | No |
+| Change a member's role | Yes | Yes | No | No | No |
+| Connect or disconnect social accounts | Yes | Yes | No | No | No |
+| Manage workspace settings | Yes | Yes | No | No | No |
+| Delete the workspace | Yes | No | No | No | No |
 
-## 3. How it is enforced
-
-Two independent checks. Both must pass.
+## Two checks, not one
 
 ```mermaid
 flowchart LR
@@ -46,12 +44,12 @@ flowchart LR
   E -->|"denied"| X
 ```
 
-1. **Express** — `server/src/middlewares/rbacGuard.ts` loads the membership and compares the role against the route's requirement.
-2. **PostgreSQL** — row-level security policies check `is_workspace_member` or `has_workspace_role` for the authenticated user id.
+1. **Express.** `server/src/middlewares/rbacGuard.ts` loads the membership and compares the role with what the route needs. On a route that carries an object id, it reads the workspace from that object's stored record. A client header that disagrees with the record is rejected with `403`.
+2. **PostgreSQL.** Policies check `is_workspace_member` or `has_workspace_role` for the authenticated user id.
 
-The database check is the important one. A leaked client, a forged header, or a forgotten middleware call still cannot read another tenant's rows, because the policy is attached to the table.
+The database check is the one that matters. A leaked client, a forged header, or a forgotten middleware call still cannot read another tenant's rows, because the policy sits on the table.
 
-## 4. Membership status
+## Membership status
 
 | Status | Effect |
 |---|---|
@@ -59,19 +57,19 @@ The database check is the important one. A leaked client, a forged header, or a 
 | `pending` | Signed in but waiting for approval; only the pending screen is visible |
 | `suspended` | No access to workspace data |
 
-## 5. Invitations
+## Invitations
 
-- Created by an owner or admin.
+- An owner or admin creates them.
 - The raw token is shown once and stored only as a SHA-256 hash.
-- Expires after seven days.
-- Bound to the invited email address: a different signed-in user cannot accept it.
+- It expires after seven days.
+- It is bound to the invited email address. A different signed-in user cannot accept it.
 
-## 6. Changing roles
+## Changing roles
 
 - Only an owner or admin can change a role.
-- A workspace must always keep at least one owner.
-- An owner cannot demote themselves if they are the last owner.
+- A workspace always keeps at least one owner.
+- An owner cannot demote themselves while they are the last owner.
 
-## 7. Known gap
+## One thing I know is not perfect
 
-`rbacGuard` can fall back to the `X-Workspace-ID` header on routes whose path parameter is not a workspace id. The service layer then filters by workspace, which prevents cross-tenant reads, but the check is less direct than it should be. This is tracked as B-15 in [`REXORA_BUG_FIX_TRACKER.md`](REXORA_BUG_FIX_TRACKER.md).
+A few routes carry the workspace id only in the body or a header, not in the path. On those routes the service layer filters by workspace, so a wrong id returns nothing rather than another tenant's data. The check is correct but indirect. The earlier, weaker version of this check is recorded as B-15 in [`REXORA_BUG_FIX_TRACKER.md`](REXORA_BUG_FIX_TRACKER.md), which now reads FIXED.
