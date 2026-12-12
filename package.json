@@ -18,7 +18,10 @@
     "test:all": "npm run test:server && npm run test:e2e",
     "start:backend": "node server/dist/server.js",
     "start:frontend": "next start -p 5173",
-    "council": "node scripts/ai-council.mjs"
+    "council": "node scripts/ai-council.mjs",
+    "rag:index": "node scripts/rag-index.mjs",
+    "rag:mcp": "node scripts/rag-mcp.mjs",
+    "rag:search": "node scripts/rag-search.mjs"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.16.10",
