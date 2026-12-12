@@ -355,7 +355,7 @@
 
 - [x] **Error Pages:**
   - One client component, `src/components/ui/ErrorPage.tsx`, with an anime.js entrance that is skipped when `prefers-reduced-motion` is set.
-  - Used by `/402`, `/app/[workspaceSlug]/402`, `/error/402`, `/error/404`, `src/app/error.tsx` and `src/app/not-found.tsx`.
+  - Used by `/402`, `/app/[workspaceSlug]/402`, `src/app/error.tsx` and `src/app/not-found.tsx`. The extra `/error/402` and `/error/404` routes were removed on 2026-12-12 because no link pointed to them and `/402` plus `not-found.tsx` already cover those cases.
 
 - [x] **Documentation & Tracking:**
   - `REXORA_BUG_FIX_TRACKER.md`: B-13, B-15 and B-16 closed with evidence; B-14 stays open because the default rate-limit store is still in memory.
