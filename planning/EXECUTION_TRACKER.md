@@ -438,3 +438,90 @@
 - [x] **Checks after the edits:** client `tsc` exit 0, server `tsc` exit 0, ESLint `--max-warnings 0` exit 0, server Jest 17 suites / 112 tests exit 0, `npm run build` exit 0.
 - [ ] **Not verified:** Decision 032 says `npx playwright test e2e/theme-system.spec.ts` passed. The Playwright browser binaries are not installed on this machine, so that run cannot be repeated here. Treat it as unconfirmed until someone runs it.
 - [ ] **Not verified:** the theme screens were not opened in a browser during this pass.
+
+---
+## 18. Competitive Feature Integration Milestone (New — 2026-12-12)
+
+**Objective:** Integrate high-impact competitive features identified in `planning/COMPETITIVE_ANALYSIS.md` (10 competitors analyzed: Postiz, BrightBean, Postmill, Buffer, Hootsuite, Later, Metricool, Sprout Social, SocialBee, Publer) into Rexora's luxury motion + AMOLED dark foundation.
+
+### 18.1 Slice 1: Scheduler Core (P0 — Table Stakes)
+- [ ] Visual calendar (month/week/list) with drag-drop reschedule
+- [ ] Multi-platform composer with per-channel preview panel + overrides
+- [ ] Queue/auto-slot scheduling + best-time recommendations (AI)
+- [ ] Luxury motion: stagger entrances (140ms), 260ms drawer transitions, magnetic buttons
+- [ ] First-comment scheduling (LI/FB/IG)
+- [ ] Bulk CSV scheduling (100+ posts)
+
+### 18.2 Slice 2: AI Content Engine (P0-P1 — Differentiator)
+- [ ] BYOK AI provider abstraction (OpenAI, Anthropic, Google, OpenRouter, Replicate)
+- [ ] Caption generation + hashtag suggestions + best-time prediction
+- [ ] Brand Voices (Publer-style: name, prompts, guidelines, analytics-linked)
+- [ ] Content repurposing (one draft → multi-platform variants)
+- [ ] MCP server exposing: `schedule_post`, `get_analytics`, `generate_content`, `upload_media`
+- [ ] AI Agent / conversational sidebar (Trellis/MetriLAB pattern)
+
+### 18.3 Slice 3: Engagement Hub (P0-P1)
+- [ ] Unified inbox (comments, DMs, mentions) with sentiment badges
+- [ ] Assign/route, saved replies, spam detection
+- [ ] AI-drafted replies (configurable: draft-only vs auto-send)
+- [ ] Real-time notifications via Supabase Realtime
+
+### 18.4 Slice 4: Analytics & Intelligence (P0-P1)
+- [ ] Cross-channel KPI dashboard (reach, engagement, followers, clicks)
+- [ ] Period-over-period trends (7/30/90-day) with best-time heatmap
+- [ ] Hashtag analytics + competitor benchmarking (basic)
+- [ ] SmartLinks/Link-in-bio with click tracking, custom UTM, affiliate links
+- [ ] Custom reports (PDF/PPT) with branded templates, scheduled email delivery
+
+### 18.5 Slice 5: Workflow & Collaboration (P1)
+- [ ] BrightBean-style approval workflows (4 modes: none/optional/required_internal/required_internal_and_client)
+- [ ] Client portal (passwordless 30-day magic links)
+- [ ] Team RBAC: Owner/Manager/Editor/Client + custom roles
+- [ ] Content categories with evergreen queues (SocialBee pattern)
+- [ ] Collaborative notes, threaded feedback, activity audit log
+
+### 18.6 Slice 6: Creative Studio (P2)
+- [ ] Konva canvas image editor (layers, text, shapes, brand kit)
+- [ ] 5-track video timeline (trim, transitions, keyframes, captions)
+- [ ] AI Designer (chat-driven canvas edits)
+- [ ] Provider studios inline (Replicate, Runway, ElevenLabs, etc.)
+- [ ] Multi-format variants per design (square, portrait, story, reel)
+
+### 18.7 Slice 7: Intelligence Layer (P2-P3)
+- [ ] Social listening (brand mentions, sentiment, trends)
+- [ ] AI agent natural-language queries → insights
+- [ ] Competitor tracking dashboard
+- [ ] Influencer/creator discovery (if partnership)
+- [ ] Employee advocacy module
+
+### Architecture Decisions Needed (Track in DECISION_LOG.md)
+- [ ] AI Provider Abstraction: Vercel AI SDK vs custom
+- [ ] Calendar/Scheduler: Custom (Anime.js drag-drop) vs FullCalendar
+- [ ] Inbox/Real-time: Supabase Realtime + Webhooks
+- [ ] MCP Server: TypeScript MCP SDK
+- [ ] Video Editor: Remotion vs Konva custom
+- [ ] Reports: React-PDF vs PDFKit vs Puppeteer
+- [ ] Link-in-Bio: Integrated page vs micro-frontend
+- [ ] Multi-tenancy: Row-level security in Supabase
+
+### Verification Gates
+- [ ] `npm run typecheck` — 0 errors
+- [ ] `npm run lint` — 0 warnings
+- [ ] `npm run build` — success
+- [ ] Playwright visual regression vs luxury motion spec (900ms entrance, 140ms stagger)
+- [ ] Playwright E2E: calendar drag-drop, composer preview, inbox flow, AI generation
+- [ ] MCP server functional test: schedule_post, get_analytics, generate_content
+
+(End of file)
+
+---
+
+## 18. MCP Cleanup and One Browser Server (2026-12-12)
+
+- [x] **Dead server found:** `craft-anything` was set in `.copilot/mcp-config.json`, `.config/kilo/kilo.json` and `.config/opencode/opencode.json`. The program it started, `C:\Program Files\Craft Anything\craft-anything-cli.exe`, was not on disk.
+- [x] **Removed from every config on the machine.** A scan for `craft-anything` in the home config files now finds nothing.
+- [x] **Data removed:** `AppData/Roaming/craft-anything` (1.4 GB of Ghidra, Godot and JDK engine downloads plus logs) and `AppData/Roaming/ai.storyteller.craft-anything`. No uninstall entry existed.
+- [x] **One replacement:** `@playwright/mcp` version 0.0.87, started with `cmd /c npx -y @playwright/mcp@latest`. Registered in the six machine configs and in the project `.mcp.json` and `.cursor/mcp.json`.
+- [x] **Backups:** `~/.mcp-backups/2026-12-12/` holds the old configs.
+- [ ] **Not verified:** that each desktop app loads the new server. The apps read config at start, so they need a restart. The `--version` call succeeded, and nothing more.
+- [ ] **Not verified:** the `ai.storyteller.artcraft-launcher` folder was left in place. It belongs to the ArtCraft launcher, a different app.
