@@ -6,11 +6,11 @@
 
 ## Commit identities
 
-| Identity | Commits | What it is |
-|---|---|---|
-| `Yuvraj <yuvraj@rexora.local>` | 26 | The maintainer, working locally. |
-| `Rexora Agent <agent@rexora.local>` | 23 | The local automation identity. It made commits during the hardening pass in December 2026. Every one of those commits is a reviewed change, not an unreviewed bulk write. |
-| `dependabot[bot]` | 1 | The dependency bump from GitHub. |
+| Identity | What it is |
+|---|---|
+| `Yuvraj <yuvraj@rexora.local>` | The maintainer, working locally. Most commits. |
+| `Rexora Agent <agent@rexora.local>` | The local automation identity, used during the hardening pass in December 2026. Each of those commits is a reviewed change, not an unreviewed bulk write. `git log --author="Rexora Agent" --oneline` lists them. |
+| `dependabot[bot]` | The dependency bump from GitHub. |
 
 `.mailmap` folds the older personal address into `Yuvraj <yuvraj@rexora.local>`, so `git shortlog` shows one person.
 
