@@ -71,9 +71,3 @@ export function passwordStrength(password: string): PasswordStrengthResult {
   return { score, feedback };
 }
 
-/**
- * Convenience: return only the score (used by UI bars that just need a number).
- */
-export function passwordScore(password: string): number {
-  return passwordStrength(password).score;
-}

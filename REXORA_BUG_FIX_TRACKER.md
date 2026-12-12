@@ -33,7 +33,7 @@ Every entry was reproduced or found by direct code reading. Status values: `FIXE
 | ID | Bug | Severity | Detail | Suggested fix |
 |---|---|---|---|---|
 | B-12 | No empty-state coverage in tests | Medium | Demo data is never empty | Add a spec that clears the dataset and asserts the empty state |
-| B-14 | Rate limiting is in-process by default | Medium | `server/src/middlewares/rateLimiter.ts` has a `setRateLimitStoreFactory()` plug point, but the active factory is `MemoryFallbackStoreFactory`, so counters are per instance | Give a shared store to `setRateLimitStoreFactory()` in multi-instance deployments |
+| B-14 | Rate limiting is in-process by default | Medium | `server/src/middlewares/rateLimiter.ts` uses the per-instance `MemoryStore`; the unused `setRateLimitStoreFactory()` plug point was removed 2026-12-12 | Pass a shared Redis/Upstash `store:` to each limiter in multi-instance deployments |
 
 ## Blocked
 
