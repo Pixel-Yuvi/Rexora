@@ -66,7 +66,9 @@ server/dist/
 server/coverage/
 
 # Personal + third-party material kept on disk but never published
-"Images se download kro/"
+# No quotes: gitignore treats quote characters literally, so a quoted
+# pattern never matches the folder.
+Images se download kro/
 design/references/
 design/screenshots/
 research/
@@ -82,7 +84,6 @@ bang_motion/
 Gravitas/
 evidence/
 _api_trees/
-"Images se download kro/"
 .agents/skills/
 !.agents/skills/gravitas/
 !.agents/skills/bang-motion/
