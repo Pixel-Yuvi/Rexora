@@ -436,8 +436,8 @@
 - [x] **Duplicate tokens removed:** `src/lib/motion-tokens.ts` exported colour, typography, spacing, shadow, breakpoint and z-index sets that no file imported. Colours and spacing already live in `design-system/tokens/colors.json` and the `.luxury` CSS variables. Only `LUXURY_MOTION` stays.
 - [x] **Index cleaned:** `Images se download kro/` held 19 personal phone screenshots (13 MB) in the public repository. The folder is now ignored and removed from the index. The files stay on disk.
 - [x] **Checks after the edits:** client `tsc` exit 0, server `tsc` exit 0, ESLint `--max-warnings 0` exit 0, server Jest 17 suites / 112 tests exit 0, `npm run build` exit 0.
-- [ ] **Not verified:** Decision 032 says `npx playwright test e2e/theme-system.spec.ts` passed. The Playwright browser binaries are not installed on this machine, so that run cannot be repeated here. Treat it as unconfirmed until someone runs it.
-- [ ] **Not verified:** the theme screens were not opened in a browser during this pass.
+- [x] **Browser check repeated:** `npx playwright test e2e/theme-system.spec.ts --reporter=list` printed `8 passed (13.6s)` on Desktop Chrome and Mobile Viewport, after Chromium was installed for the Playwright MCP server. The earlier claim in Decision 032 now has evidence.
+- [ ] **Not verified:** the theme screens were looked at by a human. The test reads classes and tokens, not how the page looks.
 
 ---
 ## 18. Competitive Feature Integration Milestone (New — 2026-12-12)
