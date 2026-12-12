@@ -35,7 +35,7 @@ import {
 } from '@/services/localAutoClipper';
 import { SubtitleChasingPreview } from './SubtitleChasingPreview';
 import { AnimatedTabs } from '@/components/ui/MotionPrimitives';
-import { AudioWaveBadge, AnimeSignalGraphics } from '@/lib/motion';
+import { AudioWaveBadge, AnimeSignalGraphics, prefersReducedMotion, useAnimeStagger } from '@/lib/motion';
 import {
   Film,
   Download,
@@ -86,6 +86,14 @@ export const CreativeStudioPage: React.FC = () => {
   const searchParams = useSearchParams();
 
   const [activeTab, setActiveTab] = useState<StudioTab>('clipper');
+
+  const pageRef = useRef<HTMLDivElement>(null);
+  const reducedMotionRef = useRef<HTMLDivElement>(null);
+  useAnimeStagger(
+    prefersReducedMotion() ? reducedMotionRef : pageRef,
+    '[data-anime-stagger]',
+    [activeTab],
+  );
 
   useEffect(() => {
     const t = searchParams?.get('tab') as StudioTab | null;
@@ -1104,9 +1112,12 @@ export const CreativeStudioPage: React.FC = () => {
 
   // =========================================================================
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6">
       {/* Studio Header + Mode Switcher */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div
+        data-anime-stagger
+        className="flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+      >
         <div className="flex items-center gap-3">
           <AudioWaveBadge className="w-10 h-10 shrink-0 hidden sm:block" />
           <div>
@@ -1213,19 +1224,21 @@ export const CreativeStudioPage: React.FC = () => {
       </div>
 
       {activeTab === 'overview' && (
-        <CreativeOverviewPanel
-          onNavigate={setActiveTab}
-          exportCount={exportHistory.length}
-          savedProjects={savedProjects}
-          isAuthenticated={isAuthenticated}
-        />
+        <div data-anime-stagger>
+          <CreativeOverviewPanel
+            onNavigate={setActiveTab}
+            exportCount={exportHistory.length}
+            savedProjects={savedProjects}
+            isAuthenticated={isAuthenticated}
+          />
+        </div>
       )}
 
       {/* =================================================================== */}
       {/* TAB 1: LOCAL AI AUTO-CLIPPER V2 + TIMELINE + WEBCODECS MIT         */}
       {/* =================================================================== */}
       {activeTab === 'clipper' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div data-anime-stagger className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <ClipperIngestPanel
             fileInputRef={fileInputRef}
             sourceFile={sourceFile}
@@ -1672,73 +1685,81 @@ export const CreativeStudioPage: React.FC = () => {
         </div>
       )}
       {activeTab === 'voice' && (
-        <VoiceStudioPanel
-          scriptPromptText={voiceTeleprompterText || hookCaption}
-          onSaveAudioToVault={handleSaveAudioToVault}
-          onRecordExportHistory={recordExportHistory}
-          addToast={addToast}
-        />
+        <div data-anime-stagger>
+          <VoiceStudioPanel
+            scriptPromptText={voiceTeleprompterText || hookCaption}
+            onSaveAudioToVault={handleSaveAudioToVault}
+            onRecordExportHistory={recordExportHistory}
+            addToast={addToast}
+          />
+        </div>
       )}
       {activeTab === 'motion' && (
-        <MotionGeneratorPanel
-          uploadMedia={async (payload) => {
-            if (isAuthenticated) {
-              const res = await fetch(payload.url);
-              const blob = await res.blob();
-              const file = new File([blob], payload.filename, {
-                type: payload.mimeType || 'image/png',
-              });
-              const created = await uploadFile(file);
-              return { id: created.id, title: created.title || payload.title };
+        <div data-anime-stagger>
+          <MotionGeneratorPanel
+            uploadMedia={async (payload) => {
+              if (isAuthenticated) {
+                const res = await fetch(payload.url);
+                const blob = await res.blob();
+                const file = new File([blob], payload.filename, {
+                  type: payload.mimeType || 'image/png',
+                });
+                const created = await uploadFile(file);
+                return { id: created.id, title: created.title || payload.title };
+              }
+              const created = uploadDemoMedia(payload);
+              return { id: created.id, title: created.title };
+            }}
+            addToast={addToast}
+            onOpenStudioWithMedia={(mediaId) =>
+              router.push(`/app/${currentWorkspace.slug}/studio?mediaId=${mediaId}`)
             }
-            const created = uploadDemoMedia(payload);
-            return { id: created.id, title: created.title };
-          }}
-          addToast={addToast}
-          onOpenStudioWithMedia={(mediaId) =>
-            router.push(`/app/${currentWorkspace.slug}/studio?mediaId=${mediaId}`)
-          }
-          onRecordExportHistory={recordExportHistory}
-        />
+            onRecordExportHistory={recordExportHistory}
+          />
+        </div>
       )}
       {activeTab === 'ai' && (
-        <AiCreationPanel
-          workspaceId={currentWorkspace.id}
-          isAuthenticated={isAuthenticated}
-          initialText={transcriptText || hookCaption}
-          onApplyToClipperCaptions={(text) => {
-            setTranscriptText(text);
-            setHookCaption(text.split(/\r?\n/)[0]?.slice(0, 120) || text.slice(0, 120));
-            setActiveTab('clipper');
-            addToast({
-              type: 'success',
-              title: 'Sent to Clipper',
-              message: 'Script applied to subtitle chasing.',
-            });
-          }}
-          onSendToVoiceTeleprompter={(text) => {
-            setVoiceTeleprompterText(text);
-            setActiveTab('voice');
-            addToast({
-              type: 'success',
-              title: 'Sent to Voice Studio',
-              message: 'Script loaded into Voice Studio teleprompter.',
-            });
-          }}
-          addToast={addToast}
-        />
+        <div data-anime-stagger>
+          <AiCreationPanel
+            workspaceId={currentWorkspace.id}
+            isAuthenticated={isAuthenticated}
+            initialText={transcriptText || hookCaption}
+            onApplyToClipperCaptions={(text) => {
+              setTranscriptText(text);
+              setHookCaption(text.split(/\r?\n/)[0]?.slice(0, 120) || text.slice(0, 120));
+              setActiveTab('clipper');
+              addToast({
+                type: 'success',
+                title: 'Sent to Clipper',
+                message: 'Script applied to subtitle chasing.',
+              });
+            }}
+            onSendToVoiceTeleprompter={(text) => {
+              setVoiceTeleprompterText(text);
+              setActiveTab('voice');
+              addToast({
+                type: 'success',
+                title: 'Sent to Voice Studio',
+                message: 'Script loaded into Voice Studio teleprompter.',
+              });
+            }}
+            addToast={addToast}
+          />
+        </div>
       )}
       {activeTab === 'history' && (
-        <ExportHistoryPanel
-          exportsList={exportHistory}
-          savedProjects={savedProjects}
-          isAuthenticated={isAuthenticated}
-          hasUnsavedLocalChanges={hasUnsavedChanges}
-          onSaveProjectSnapshot={saveProjectSnapshot}
-          onLoadProject={handleLoadSavedProject}
-          onDeleteProject={handleDeleteSavedProject}
-          onSaveExportToVault={handleSaveHistoryItemToVault}
-        />
+        <div data-anime-stagger>
+          <ExportHistoryPanel
+            exportsList={exportHistory}
+            savedProjects={savedProjects}
+            isAuthenticated={isAuthenticated}
+            hasUnsavedLocalChanges={hasUnsavedChanges}
+            onSaveProjectSnapshot={saveProjectSnapshot}
+            onLoadProject={handleLoadSavedProject}
+            onDeleteProject={handleDeleteSavedProject}
+            onSaveExportToVault={handleSaveHistoryItemToVault}
+          />
+        </div>
       )}
     </div>
   );

@@ -1,13 +1,52 @@
 'use client';
 
 import * as React from 'react';
+import { animate } from 'animejs';
+import { prefersReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
+
+type AnimeAnim = ReturnType<typeof animate>;
+
+export function useMagnetic(enabled = true) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const anim = React.useRef<AnimeAnim | null>(null);
+
+  const scaleTo = React.useCallback(
+    (scale: number, duration: number) => {
+      if (!enabled || prefersReducedMotion() || !ref.current) return;
+      anim.current?.pause();
+      anim.current = animate(ref.current, { scale, duration, ease: 'outCubic' });
+    },
+    [enabled],
+  );
+
+  const enter = React.useCallback(() => scaleTo(1.03, 130), [scaleTo]);
+  const leave = React.useCallback(() => scaleTo(1, 130), [scaleTo]);
+  const down = React.useCallback(() => scaleTo(0.97, 80), [scaleTo]);
+  const up = React.useCallback(() => scaleTo(1.03, 80), [scaleTo]);
+
+  React.useEffect(() => {
+    if (enabled) return;
+    anim.current?.pause();
+    if (ref.current) ref.current.style.transform = '';
+  }, [enabled]);
+
+  React.useEffect(
+    () => () => {
+      anim.current?.pause();
+    },
+    [],
+  );
+
+  return { ref, anim, enter, leave, down, up };
+}
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'destructive' | 'ghost' | 'icon';
   size?: 'sm' | 'md' | 'lg' | 'icon';
   isLoading?: boolean;
+  magnetic?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -17,14 +56,42 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       variant = 'primary',
       size = 'md',
       isLoading = false,
+      magnetic = false,
       children,
       disabled,
+      onMouseEnter,
+      onMouseLeave,
+      onMouseDown,
+      onMouseUp,
       ...props
     },
     ref,
   ) => {
+    const isDisabled = Boolean(disabled || isLoading);
+    const { ref: magneticRef, enter, leave, down, up } = useMagnetic(magnetic && !isDisabled);
+
+    const handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>) => {
+      onMouseEnter?.(event);
+      enter();
+    };
+
+    const handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>) => {
+      onMouseLeave?.(event);
+      leave();
+    };
+
+    const handleMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
+      onMouseDown?.(event);
+      down();
+    };
+
+    const handleMouseUp = (event: React.MouseEvent<HTMLButtonElement>) => {
+      onMouseUp?.(event);
+      up();
+    };
+
     const baseStyles =
-      'inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none active:scale-[0.98]';
+      'inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none';
 
     const variants = {
       primary:
@@ -47,12 +114,24 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
-        className={cn(baseStyles, variants[variant], sizes[size], className)}
-        disabled={disabled || isLoading}
+        className={cn(
+          baseStyles,
+          !magnetic && 'active:scale-[0.98]',
+          variants[variant],
+          sizes[size],
+          className,
+        )}
+        disabled={isDisabled}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
         {...props}
       >
-        {isLoading && <Loader2 className="h-4 w-4 animate-spin text-current" />}
-        {children}
+        <span ref={magneticRef} className="inline-flex items-center" style={{ gap: 'inherit' }}>
+          {isLoading && <Loader2 className="h-4 w-4 animate-spin text-current" />}
+          {children}
+        </span>
       </button>
     );
   },
