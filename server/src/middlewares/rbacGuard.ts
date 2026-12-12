@@ -6,6 +6,15 @@ import { db } from '../database/repository.js';
 import { resolveOwnedEntityWorkspaceId } from '../database/persistentRepositories.js';
 import { isSupabaseConfigured } from '../config/env.js';
 
+/** Entity types that own a workspace_id used for tenant scoping. */
+type OwnedEntityType =
+  | 'post'
+  | 'socialAccount'
+  | 'invitation'
+  | 'chatChannel'
+  | 'media'
+  | 'creativeProject';
+
 /**
  * Reject a client-supplied X-Workspace-ID header that disagrees with the
  * workspace resolved from the owned object. Workspace context must be derived
@@ -21,6 +30,90 @@ function rejectWorkspaceHeaderMismatch(
       `Header X-Workspace-ID does not match the ${entity}'s owning workspace`,
     );
   }
+}
+
+interface OwnedEntityRule {
+  entity: OwnedEntityType;
+  label: string;
+  idParam: 'id' | 'postId' | 'channelId';
+  matches: (req: Request) => boolean;
+}
+
+/** Route rules that resolve an owned entity's workspace from its stored record. */
+const OWNED_ENTITY_RULES: OwnedEntityRule[] = [
+  {
+    entity: 'post',
+    label: 'post',
+    idParam: 'id',
+    matches: (req) =>
+      (req.baseUrl.endsWith('/posts') ||
+        req.baseUrl.includes('/posts/') ||
+        req.path.includes('/posts/')) &&
+      Boolean(req.params.id || req.params.postId),
+  },
+  {
+    entity: 'socialAccount',
+    label: 'social account',
+    idParam: 'id',
+    matches: (req) => req.path.includes('/social/accounts/') && Boolean(req.params.id),
+  },
+  {
+    entity: 'invitation',
+    label: 'invitation',
+    idParam: 'id',
+    matches: (req) =>
+      (req.baseUrl.endsWith('/invitations') || req.baseUrl.includes('/invitations/')) &&
+      Boolean(req.params.id),
+  },
+  {
+    entity: 'chatChannel',
+    label: 'channel',
+    idParam: 'channelId',
+    matches: (req) => req.path.includes('/chat/channels/') && Boolean(req.params.channelId),
+  },
+  {
+    entity: 'media',
+    label: 'media asset',
+    idParam: 'id',
+    matches: (req) =>
+      (req.baseUrl.endsWith('/media') ||
+        req.baseUrl.includes('/media/') ||
+        req.path.includes('/media/')) &&
+      Boolean(req.params.id),
+  },
+  {
+    entity: 'creativeProject',
+    label: 'creative project',
+    idParam: 'id',
+    matches: (req) =>
+      (req.baseUrl.endsWith('/creative') ||
+        req.baseUrl.includes('/creative/') ||
+        req.path.includes('/creative/projects/')) &&
+      Boolean(req.params.id),
+  },
+];
+
+/** Resolve the owning workspace for the first matching owned-entity route rule. */
+async function resolveOwnedEntityWorkspace(
+  req: Request,
+  headerWs: string | undefined,
+): Promise<string | undefined> {
+  for (const rule of OWNED_ENTITY_RULES) {
+    if (!rule.matches(req)) continue;
+    const entityId = req.params[rule.idParam] as string | undefined;
+    if (!entityId) continue;
+    const ownerWsId = await resolveOwnedEntityWorkspaceId(
+      rule.entity,
+      entityId,
+      req.accessToken,
+    );
+    if (!ownerWsId) {
+      throw new NotFoundError(`${rule.label} with ID '${entityId}' was not found.`);
+    }
+    rejectWorkspaceHeaderMismatch(headerWs, ownerWsId, rule.label);
+    return ownerWsId;
+  }
+  return undefined;
 }
 
 export function requireRole(allowedRoles: WorkspaceRole[]) {
@@ -41,105 +134,17 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
       ) {
         workspaceId = req.params.id;
       }
-      // 2. If accessing a post route or nested post route (:id or :postId), resolve post's owning workspace from Postgres/repository
-      else if (
-        (req.baseUrl.endsWith('/posts') ||
-          req.baseUrl.includes('/posts/') ||
-          req.path.includes('/posts/')) &&
-        (req.params.id || req.params.postId)
-      ) {
-        const targetPostId = req.params.id || req.params.postId;
-        const postWsId = await resolveOwnedEntityWorkspaceId('post', targetPostId, req.accessToken);
-        if (!postWsId) {
-          throw new NotFoundError(`Post with ID '${targetPostId}' was not found.`);
-        }
-        workspaceId = postWsId;
-        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'post');
+      // 2. Owned-entity routes (posts, social accounts, invitations, chat channels,
+      //    media assets, creative projects): scope by the entity's owning workspace
+      else {
+        workspaceId = await resolveOwnedEntityWorkspace(req, headerWs);
       }
-      // 3. SEC-04: Scope social account mutations by the social account's owning workspace
-      else if (req.path.includes('/social/accounts/') && req.params.id) {
-        const accountWsId = await resolveOwnedEntityWorkspaceId(
-          'socialAccount',
-          req.params.id,
-          req.accessToken,
-        );
-        if (!accountWsId) {
-          throw new NotFoundError(`Social account with ID '${req.params.id}' was not found.`);
-        }
-        workspaceId = accountWsId;
-        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'social account');
-      }
-      // 4. SEC-07: Scope invitation revocation by the invitation's owning workspace
-      else if (
-        (req.baseUrl.endsWith('/invitations') || req.baseUrl.includes('/invitations/')) &&
-        req.params.id
-      ) {
-        const inviteWsId = await resolveOwnedEntityWorkspaceId(
-          'invitation',
-          req.params.id,
-          req.accessToken,
-        );
-        if (!inviteWsId) {
-          throw new NotFoundError(`Invitation with ID '${req.params.id}' was not found.`);
-        }
-        workspaceId = inviteWsId;
-        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'invitation');
-      }
-      // 5. Scope chat channel routes by the channel's owning workspace
-      else if (req.path.includes('/chat/channels/') && req.params.channelId) {
-        const channelWsId = await resolveOwnedEntityWorkspaceId(
-          'chatChannel',
-          req.params.channelId,
-          req.accessToken,
-        );
-        if (!channelWsId) {
-          throw new NotFoundError(`Channel '${req.params.channelId}' was not found.`);
-        }
-        workspaceId = channelWsId;
-        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'channel');
-      }
-      // 5b. Scope media asset item routes by the asset's owning workspace
-      else if (
-        (req.baseUrl.endsWith('/media') ||
-          req.baseUrl.includes('/media/') ||
-          req.path.includes('/media/')) &&
-        req.params.id
-      ) {
-        const mediaWsId = await resolveOwnedEntityWorkspaceId(
-          'media',
-          req.params.id,
-          req.accessToken,
-        );
-        if (!mediaWsId) {
-          throw new NotFoundError(`Media asset with ID '${req.params.id}' was not found.`);
-        }
-        workspaceId = mediaWsId;
-        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'media asset');
-      }
-      // 5c. Scope creative project item routes by the project's owning workspace
-      else if (
-        (req.baseUrl.endsWith('/creative') ||
-          req.baseUrl.includes('/creative/') ||
-          req.path.includes('/creative/projects/')) &&
-        req.params.id
-      ) {
-        const projectWsId = await resolveOwnedEntityWorkspaceId(
-          'creativeProject',
-          req.params.id,
-          req.accessToken,
-        );
-        if (!projectWsId) {
-          throw new NotFoundError(`Creative project with ID '${req.params.id}' was not found.`);
-        }
-        workspaceId = projectWsId;
-        rejectWorkspaceHeaderMismatch(headerWs, workspaceId, 'creative project');
-      }
-      // 6. Explicit route param workspaceId
-      else if (req.params.workspaceId) {
+      // 3. Explicit route param workspaceId
+      if (!workspaceId && req.params.workspaceId) {
         workspaceId = req.params.workspaceId;
       }
-      // 7. Payload body workspaceId
-      else if (req.body && typeof req.body.workspaceId === 'string') {
+      // 4. Payload body workspaceId
+      else if (!workspaceId && req.body && typeof req.body.workspaceId === 'string') {
         workspaceId = req.body.workspaceId;
         if (headerWs && headerWs !== workspaceId) {
           throw new ForbiddenError(
@@ -150,9 +155,9 @@ export function requireRole(allowedRoles: WorkspaceRole[]) {
       // Header or query parameter (multi-workspace selection; membership is
       // verified below via getMemberRole, so a header can never grant access to
       // a workspace the user is not a member of).
-      else if (headerWs) {
+      else if (!workspaceId && headerWs) {
         workspaceId = headerWs;
-      } else if (req.query.workspaceId) {
+      } else if (!workspaceId && req.query.workspaceId) {
         workspaceId = req.query.workspaceId as string;
       }
 
