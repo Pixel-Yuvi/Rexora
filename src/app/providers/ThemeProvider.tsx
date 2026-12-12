@@ -17,21 +17,22 @@ const INTENSITY_STORAGE_KEY = 'rexora-gradient-intensity';
 const ANIMATED_STORAGE_KEY = 'rexora-gradient-animated';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>('dark');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('dark');
-  const [gradientTheme, setGradientThemeState] = useState<GradientTheme>('sage');
+  const [theme, setThemeState] = useState<Theme>('luxury');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('luxury');
+  const [gradientTheme, setGradientThemeState] = useState<GradientTheme>('champagne');
   const [gradientIntensity, setGradientIntensityState] = useState<GradientIntensity>('subtle');
   const [gradientAnimated, setGradientAnimatedState] = useState<boolean>(true);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
-      if (saved === 'light' || saved === 'dark' || saved === 'amoled' || saved === 'system') {
+      if (saved === 'light' || saved === 'dark' || saved === 'luxury' || saved === 'amoled' || saved === 'system') {
         setThemeState(saved);
       }
       const savedGrad = localStorage.getItem(GRADIENT_STORAGE_KEY) as GradientTheme | null;
       if (
         savedGrad === 'sage' ||
+        savedGrad === 'champagne' ||
         savedGrad === 'emerald-crimson' ||
         savedGrad === 'emerald' ||
         savedGrad === 'crimson' ||
@@ -58,7 +59,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const root = document.documentElement;
 
     const updateResolvedTheme = () => {
-      let target: ResolvedTheme = 'dark';
+      let target: ResolvedTheme = 'luxury';
       if (theme === 'system') {
         target = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       } else {
@@ -68,11 +69,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setResolvedTheme(target);
       if (target === 'amoled') {
         root.classList.add('dark', 'amoled');
+        root.classList.remove('luxury');
+      } else if (target === 'luxury') {
+        root.classList.add('luxury');
+        root.classList.remove('dark', 'amoled');
       } else if (target === 'dark') {
         root.classList.add('dark');
-        root.classList.remove('amoled');
+        root.classList.remove('amoled', 'luxury');
       } else {
-        root.classList.remove('dark', 'amoled');
+        root.classList.remove('dark', 'amoled', 'luxury');
       }
     };
 
@@ -104,7 +109,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const toggleTheme = () => {
     const next: Theme =
-      resolvedTheme === 'dark' ? 'amoled' : resolvedTheme === 'amoled' ? 'light' : 'dark';
+      resolvedTheme === 'dark' ? 'luxury' : resolvedTheme === 'luxury' ? 'amoled' : resolvedTheme === 'amoled' ? 'light' : 'dark';
     setTheme(next);
   };
 

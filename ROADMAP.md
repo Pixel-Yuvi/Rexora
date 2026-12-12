@@ -16,7 +16,7 @@ Two lists: what exists, and what does not. An item moves up only when it is in `
 | Video | Local clipper: WebCodecs, `mp4-muxer`, six framing presets, kinetic subtitles, H.264/AAC export |
 | Audio | Voice Studio: multi-track, silence removal, six DSP presets, 16-bit PCM WAV export |
 | Team | Chat with private channels and membership checks; notifications; keyboard command palette |
-| Themes | Dark, AMOLED and light from one token layer |
+| Themes | Luxury Noir with champagne, dark, AMOLED and light from one token layer |
 | Errors | One shared page for 402 and 404, with motion that respects `prefers-reduced-motion` |
 | Tests | 112 Jest tests in 17 suites; 9 Playwright specs with desktop and mobile projects |
 | Repository | Issue forms, pull request template, CODEOWNERS, CI, CodeQL, guarded deploy workflows, and a stats script that prints the counts in the README |

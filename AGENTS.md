@@ -103,3 +103,29 @@ Rexora includes workspace-level MCP wiring ([.mcp.json](./.mcp.json) and [.curso
   - `npm run council -- "Review Phase C media persistence architecture"`
   - `node scripts/ai-council.mjs --opencode "Inspect server/src/routes/mediaRoutes.ts"`
 - **Local Dev Backend Opt-in (`server/src/services/aiAssistantService.ts`):** When `OFM_BASE_URL` and `OFM_API_KEY` are explicitly configured in local `server/.env`, `/api/v1/ai/free-agent` tries local OFM (`ofm_local_live`) before falling back to Kilo's anonymous gateway (`kilo_free_live`) and offline heuristics (`free_agent_fallback`). Unconfigured production builds never call `127.0.0.1`.
+
+---
+
+## 7. Parallel Agent Work Rule (many agents, one version)
+
+Rexora has one production version: `main`. Many agents may work at the same time, but each agent must own its own copy of the files. Two agents must never edit the same working tree.
+
+1. **One task, one worktree, one branch.** Create the worktree from `main`:
+   ```bash
+   git fetch origin
+   git worktree add ../rexora-<slug> -b task/<slug> origin/main
+   ```
+2. **Work only inside your worktree.** Do not start a task in the main folder if another agent uses it.
+3. **Verify before you merge.** Inside the worktree run `npm run typecheck`, `npm run lint`, `npm --prefix server test`, and `npm run build`. All four must pass.
+4. **Merge to `main` as one atomic commit or one pull request.** Rebase on `origin/main` first. Resolve conflicts in your own worktree, never in `main`.
+5. **Remove the worktree when done:** `git worktree remove ../rexora-<slug>` after the merge. Stale worktrees are copies of an old version. They cause the "many versions" drift.
+6. **Never commit another agent's uncommitted files.** Check `git status` and `git diff` of the files you edited only (rule 11).
+7. **Report what you did not verify.** A green build is not proof of a working screen.
+
+Check the current copies at any time:
+```bash
+git worktree list
+git branch -vv
+git log --oneline origin/main..HEAD   # nothing means you are in sync
+```
+

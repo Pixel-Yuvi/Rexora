@@ -8,6 +8,9 @@ Format follows *Keep a Changelog*. Versions follow the tags in the repository; w
 
 ### Added
 
+- Luxury Noir, the new default surface: champagne gold on charcoal, a champagne gradient preset, and a picker in Settings under Theme & Appearance.
+- A pre-paint theme bootstrap in the root layout. It reads the saved theme and gradient keys and applies the right class and data attributes before the first paint, so a reload no longer flashes another palette.
+- `docs/user/APPEARANCE_AND_THEMES.md`, with the theme table, storage keys, measured contrast ratios and the steps for adding a theme.
 - TOTP two-factor sign-in: setup, verify, disable and a challenge step on the login screen. RFC 6238 on Node `crypto`, with ten recovery codes.
 - Account deletion request with a 30-day grace period and a cancel endpoint.
 - Password strength meter on the sign-up form, and an optional magnetic button animation.
@@ -24,6 +27,8 @@ Format follows *Keep a Changelog*. Versions follow the tags in the repository; w
 
 ### Fixed
 
+- The `AnimatedTabs` indicator started as a full-width overlay and stayed there under `prefers-reduced-motion`. It now measures the active tab before paint and snaps or glides according to the motion preference.
+- The button active scale used an interpolated Tailwind class, which Tailwind cannot extract at build time. It is a static `active:scale-[0.98]` again.
 - Both deploy workflows pinned an action commit that does not exist and published `./dist` for a Next.js app. They now check for the Netlify credentials first, report honestly, and deploy with `netlify-cli --build`.
 - Removed two dead interfaces in the server database file that shadowed the new record types.
 

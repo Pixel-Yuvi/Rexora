@@ -29,7 +29,9 @@ import {
   Clapperboard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { prefersReducedMotion, useAnimeStagger } from '@/lib/motion';
+import { createTimeline, stagger } from 'animejs';
+import { prefersReducedMotion } from '@/lib/motion';
+import { LUXURY_MOTION } from '@/lib/motion-tokens';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 
@@ -44,9 +46,31 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
   const { posts, notifications, accessRequests } = useDemoStore();
   const pathname = usePathname() || '';
   const navRef = useRef<HTMLDivElement>(null);
-  const reducedMotionRef = useRef<HTMLDivElement>(null);
 
-  useAnimeStagger(prefersReducedMotion() ? reducedMotionRef : navRef, '[data-anime-stagger]', []);
+  // Luxury stagger entrance for nav items
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const root = navRef.current;
+    if (!root) return;
+    const targets = root.querySelectorAll<HTMLElement>('[data-anime-stagger]');
+    if (!targets.length) return;
+
+    const tl = createTimeline({
+      defaults: {
+        duration: LUXURY_MOTION.entrance.duration,
+        ease: LUXURY_MOTION.entrance.ease,
+      },
+    });
+    tl.add(targets, {
+      opacity: [0, 1],
+      translateY: [12, 0],
+      delay: stagger(LUXURY_MOTION.stagger.delay, { start: 0 }),
+    });
+
+    return () => {
+      tl.pause();
+    };
+  }, []);
 
   const isAuthenticated = authMode === 'authenticated';
   const [liveApprovalsCount, setLiveApprovalsCount] = useState(0);
@@ -251,7 +275,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
     <aside
       aria-label="Main Navigation"
       className={cn(
-        'relative hidden md:flex flex-col border-r border-border bg-sidebar transition-all duration-200 ease-out select-none',
+        'relative hidden md:flex flex-col border-r border-border bg-sidebar transition-all duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] select-none',
         isCollapsed ? 'w-[68px]' : 'w-[240px]',
       )}
     >

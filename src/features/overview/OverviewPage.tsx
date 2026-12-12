@@ -270,7 +270,6 @@ export const OverviewPage: React.FC = () => {
               </p>
             </div>
             <AnimatedTabs
-              layoutId="overview-time-range"
               value={timeRange}
               onChange={setTimeRange}
               options={[

@@ -12,9 +12,9 @@ import {
   OrbitalPulseBadge,
   SparklineSvg,
   RadialProgressRing,
-  useAnimeStagger,
   prefersReducedMotion,
 } from '@/lib/motion';
+import { LUXURY_MOTION } from '@/lib/motion-tokens';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 import {
   ArrowRight,
@@ -81,6 +81,7 @@ function sanitizeOAuthError(raw: string | null): string | null {
 /**
  * Ambient particle field for the left panel. GPU-only transform/opacity,
  * slow loop (~5-9s), fully disabled under prefers-reduced-motion.
+ * Luxury spec: 5-9s duration, inOutSine ease, 320ms stagger
  */
 const ParticleField: React.FC = () => {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -95,8 +96,8 @@ const ParticleField: React.FC = () => {
       translateX: () => utils.random(-14, 14),
       translateY: () => utils.random(-14, 14),
       opacity: [0.35, 0.55, 0.35],
-      duration: () => utils.random(5000, 9000),
-      ease: 'inOutSine',
+      duration: () => utils.random(LUXURY_MOTION.particleField.duration[0], LUXURY_MOTION.particleField.duration[1]),
+      ease: LUXURY_MOTION.particleField.ease,
       delay: stagger(320),
       loop: true,
       direction: 'alternate',
@@ -125,7 +126,7 @@ const ParticleField: React.FC = () => {
         className="absolute inset-0 opacity-50"
         style={{
           backgroundImage:
-            'radial-gradient(900px circle at 18% -8%, rgba(111, 163, 151, 0.07), transparent 58%), radial-gradient(640px circle at 112% 28%, rgba(131, 150, 176, 0.05), transparent 52%)',
+            'radial-gradient(900px circle at 18% -8%, rgba(176, 141, 87, 0.07), transparent 58%), radial-gradient(640px circle at 112% 28%, rgba(122, 122, 122, 0.05), transparent 52%)',
         }}
       />
       {dots.map((d, idx) => (
@@ -139,7 +140,7 @@ const ParticleField: React.FC = () => {
             width: `${d.w}px`,
             height: `${d.h}px`,
             backgroundColor:
-              idx % 2 === 0 ? 'rgba(111, 163, 151, 0.10)' : 'rgba(131, 150, 176, 0.08)',
+              idx % 2 === 0 ? 'rgba(176, 141, 87, 0.10)' : 'rgba(122, 122, 122, 0.08)',
           }}
         />
       ))}
@@ -148,8 +149,8 @@ const ParticleField: React.FC = () => {
 };
 
 /**
- * Input with an Anime.js floating label (under 200ms). Label lifts and
- * tints to primary on focus or when a value is present.
+ * Input with an Anime.js floating label (luxury spec: 160ms outCubic).
+ * Label lifts and tints to primary on focus or when a value is present.
  */
 const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(
   ({ id, label, type, value, onChange, placeholder, required, minLength, ...rest }, ref) => {
@@ -162,9 +163,9 @@ const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(
       const anim = animate(labelRef.current, {
         translateY: floated ? -10 : 0,
         scale: floated ? 0.86 : 1,
-        color: floated ? '#6fa397' : '#9ea6b3',
-        duration: 160,
-        ease: 'outCubic',
+        color: floated ? 'var(--color-primary)' : 'var(--color-muted)',
+        duration: LUXURY_MOTION.micro.duration,
+        ease: LUXURY_MOTION.micro.ease,
       });
       return () => {
         anim.pause();
@@ -213,7 +214,7 @@ interface AuthFieldProps {
 }
 
 /**
- * Magnetic hover scale (under 150ms) applied to an inner span so it never
+ * Magnetic hover scale (luxury spec: 130ms outCubic, scale 1.03) applied to an inner span so it never
  * fights the Button's own transition utilities.
  */
 function useMagnetic() {
@@ -222,12 +223,20 @@ function useMagnetic() {
   const enter = useCallback(() => {
     if (prefersReducedMotion() || !ref.current) return;
     anim.current?.pause();
-    anim.current = animate(ref.current, { scale: 1.03, duration: 130, ease: 'outCubic' });
+    anim.current = animate(ref.current, {
+      scale: LUXURY_MOTION.magneticHover.scale,
+      duration: LUXURY_MOTION.magneticHover.duration,
+      ease: LUXURY_MOTION.magneticHover.ease,
+    });
   }, []);
   const leave = useCallback(() => {
     if (prefersReducedMotion() || !ref.current) return;
     anim.current?.pause();
-    anim.current = animate(ref.current, { scale: 1, duration: 130, ease: 'outCubic' });
+    anim.current = animate(ref.current, {
+      scale: 1,
+      duration: LUXURY_MOTION.magneticHover.duration,
+      ease: LUXURY_MOTION.magneticHover.ease,
+    });
   }, []);
   return { ref, anim, enter, leave };
 }
@@ -276,58 +285,87 @@ export const LoginPage: React.FC = () => {
   const [activeCapability, setActiveCapability] = useState('clip');
   const [showOAuthDetails, setShowOAuthDetails] = useState(false);
 
-  // Subtle Anime.js v4 settle from full legibility (exponential ease-out, zero blank flash)
+  // Luxury Anime.js v4 entrance - 900ms cubic-bezier(0.16, 1, 0.3, 1) with 140ms stagger (max 5 items)
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const root = stageRef.current;
     if (!root) return;
-    const items = root.querySelectorAll<HTMLElement>('[data-gate-stagger]');
+    const items = root.querySelectorAll<HTMLElement>('[data-luxury-stagger]');
     if (!items.length) return;
 
-    const tl = createTimeline({ defaults: { duration: 160, ease: 'outCubic' } });
+    const tl = createTimeline({
+      defaults: {
+        duration: LUXURY_MOTION.entrance.duration,
+        ease: LUXURY_MOTION.entrance.ease,
+      },
+    });
     tl.add(items, {
-      opacity: [0.94, 1],
-      translateY: [6, 0],
-      delay: stagger(14, { start: 0 }),
+      opacity: [0, 1],
+      translateY: [24, 0],
+      delay: stagger(LUXURY_MOTION.stagger.delay, { start: 0 }),
     });
     return () => {
       tl.pause();
     };
   }, []);
 
-  // Staggered entrance for capability cards (under 300ms total)
-  useAnimeStagger(capContainerRef, '[data-anime-stagger]');
+  // Staggered entrance for capability cards (luxury spec)
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const el = capContainerRef.current;
+    if (!el) return;
+    const items = el.querySelectorAll<HTMLElement>('[data-anime-stagger]');
+    if (!items.length) return;
+    const tl = createTimeline({
+      defaults: {
+        duration: LUXURY_MOTION.entrance.duration,
+        ease: LUXURY_MOTION.entrance.ease,
+      },
+    });
+    tl.add(items, {
+      opacity: [0, 1],
+      translateY: [16, 0],
+      delay: stagger(LUXURY_MOTION.stagger.delay, { start: 0 }),
+    });
+    return () => {
+      tl.pause();
+    };
+  }, []);
 
-  // Active capability selector pulse
+  // Active capability selector pulse (luxury spec)
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const el = iconRefs.current[activeCapability];
     if (!el) return;
-    const anim = animate(el, { scale: [1, 1.1, 1], duration: 180, ease: 'outCubic' });
+    const anim = animate(el, {
+      scale: [1, 1.1, 1] as const,
+      duration: LUXURY_MOTION.capabilitySelector.duration,
+      ease: LUXURY_MOTION.capabilitySelector.ease,
+    });
     return () => {
       anim.pause();
     };
   }, [activeCapability]);
 
-  // Submit button loading scale + magnetic hover
+  // Submit button loading scale + magnetic hover (luxury spec)
   useEffect(() => {
     if (prefersReducedMotion() || !submitInnerRef.current) return;
     submitAnimRef.current?.pause();
     submitAnimRef.current = animate(submitInnerRef.current, {
-      scale: isLoading ? 0.96 : 1,
-      duration: 140,
-      ease: 'outCubic',
+      scale: isLoading ? LUXURY_MOTION.submitButton.loadingScale : 1,
+      duration: LUXURY_MOTION.submitButton.duration,
+      ease: LUXURY_MOTION.submitButton.ease,
     });
   }, [isLoading, submitAnimRef, submitInnerRef]);
 
-  // Toast entrances
+  // Toast entrances (luxury spec)
   useEffect(() => {
     if (prefersReducedMotion() || !errorRef.current) return;
     const anim = animate(errorRef.current, {
       opacity: [0, 1],
-      translateY: [10, 0],
-      duration: 170,
-      ease: 'outCubic',
+      translateY: [16, 0],
+      duration: LUXURY_MOTION.toastEntrance.duration,
+      ease: LUXURY_MOTION.toastEntrance.ease,
     });
     return () => {
       anim.pause();
@@ -338,25 +376,25 @@ export const LoginPage: React.FC = () => {
     if (prefersReducedMotion() || !noticeRef.current) return;
     const anim = animate(noticeRef.current, {
       opacity: [0, 1],
-      translateY: [10, 0],
-      duration: 170,
-      ease: 'outCubic',
+      translateY: [16, 0],
+      duration: LUXURY_MOTION.toastEntrance.duration,
+      ease: LUXURY_MOTION.toastEntrance.ease,
     });
     return () => {
       anim.pause();
     };
   }, [notice]);
 
-  // Purposeful mode-transition glide on Sign In / Sign Up / Magic Link
+  // Purposeful mode-transition glide on Sign In / Sign Up / Magic Link (luxury spec)
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const el = formFlowRef.current;
     if (!el) return;
     const anim = animate(el, {
       opacity: [0.45, 1],
-      translateY: [5, 0],
-      duration: 180,
-      ease: 'outCubic',
+      translateY: [8, 0],
+      duration: LUXURY_MOTION.formTransition.duration,
+      ease: LUXURY_MOTION.formTransition.ease,
     });
     return () => {
       anim.pause();
@@ -481,7 +519,7 @@ export const LoginPage: React.FC = () => {
         <ParticleField />
 
         {/* Top Wordmark */}
-        <div data-gate-stagger className="flex items-center justify-between">
+        <div data-luxury-stagger className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-surface-elevated border border-border flex items-center justify-center p-1.5">
               <img
@@ -506,7 +544,7 @@ export const LoginPage: React.FC = () => {
 
         {/* Center Typography + Clean Hairline List */}
         <div className="my-10 lg:my-0 max-w-md space-y-8">
-          <div data-gate-stagger className="space-y-3">
+          <div data-luxury-stagger className="space-y-3">
             <h1 className="font-heading text-3xl sm:text-[2.5rem] font-bold tracking-tight leading-[1.08] text-foreground">
               Cut locally. Schedule everywhere.
             </h1>
@@ -516,7 +554,7 @@ export const LoginPage: React.FC = () => {
             </p>
           </div>
 
-          <div data-gate-stagger className="flex items-end justify-between gap-3 pt-2">
+          <div data-luxury-stagger className="flex items-end justify-between gap-3 pt-2">
             <div className="flex-1 space-y-1">
               <p className="text-[11px] font-mono text-muted uppercase tracking-wider">
                 Cut throughput
@@ -534,7 +572,7 @@ export const LoginPage: React.FC = () => {
 
           <div
             ref={capContainerRef}
-            data-gate-stagger
+            data-luxury-stagger
             className="border-y border-border/80 divide-y divide-border/80"
           >
             {WORKFLOW_CAPABILITIES.map((item) => {
@@ -574,7 +612,7 @@ export const LoginPage: React.FC = () => {
 
         {/* Minimal Footer */}
         <div
-          data-gate-stagger
+          data-luxury-stagger
           className="flex items-center justify-between text-xs text-muted pt-4"
         >
           <span>Local WebCodecs MP4 &middot; Scoped Access Control</span>
@@ -589,7 +627,7 @@ export const LoginPage: React.FC = () => {
       </aside>
       {/* RIGHT on Desktop / FIRST on Mobile: Focused Access Gate */}
       <main className="order-1 lg:order-2 lg:col-span-6 flex items-center justify-center px-6 py-8 sm:px-10 bg-background">
-        <div data-gate-stagger className="w-full max-w-[400px]">
+        <div data-luxury-stagger className="w-full max-w-[400px]">
           <div className="rounded-2xl border border-border bg-surface p-6 sm:p-7 space-y-6">
             {/* Heading + Segmented Mode Switcher */}
             <div className="space-y-3">
@@ -598,7 +636,6 @@ export const LoginPage: React.FC = () => {
                   Command Deck Access
                 </h2>
                 <AnimatedTabs
-                  layoutId="login-auth-mode"
                   value={mode}
                   onChange={(nextMode) => {
                     setMode(nextMode);

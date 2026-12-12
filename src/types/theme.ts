@@ -1,6 +1,6 @@
-export type Theme = 'dark' | 'amoled' | 'light' | 'system';
-export type ResolvedTheme = 'dark' | 'amoled' | 'light';
-export type GradientTheme = 'sage' | 'emerald-crimson' | 'emerald' | 'crimson' | 'none';
+export type Theme = 'dark' | 'luxury' | 'amoled' | 'light' | 'system';
+export type ResolvedTheme = 'dark' | 'luxury' | 'amoled' | 'light';
+export type GradientTheme = 'sage' | 'champagne' | 'emerald-crimson' | 'emerald' | 'crimson' | 'none';
 export type GradientIntensity = 'subtle' | 'vivid';
 
 export interface ThemeContextType {

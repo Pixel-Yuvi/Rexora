@@ -338,7 +338,7 @@ export const SettingsPage: React.FC = () => {
       <div className="flex items-center gap-1.5 border-b border-border pb-2 overflow-x-auto no-scrollbar">
         {[
           { id: 'general' as const, label: 'General' },
-          { id: 'appearance' as const, label: 'AMOLED, Gradient & Profile' },
+          { id: 'appearance' as const, label: 'Theme & Appearance' },
           { id: 'branding' as const, label: 'Brand Identity' },
           { id: 'publishing' as const, label: 'Publishing Policies' },
           { id: 'metering' as const, label: 'Usage & Metering' },
@@ -425,28 +425,33 @@ export const SettingsPage: React.FC = () => {
         </div>
       )}
 
-      {/* 1b. AMOLED Theme, Green/Red Gradient & Discord Profile Tab */}
+      {/* 1b. Luxury, AMOLED, Gradient & Profile Tab */}
       {activeTab === 'appearance' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <Card className="lg:col-span-7 border-border bg-surface">
             <CardHeader className="pb-3 border-b border-border/60">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Palette className="w-4 h-4 text-primary" />
-                <span>AMOLED Surface &amp; Green / Red Gradient Theme Engine</span>
+                <span>Luxury, AMOLED &amp; Gradient Theme Engine</span>
               </CardTitle>
               <CardDescription>
-                Customize true-black AMOLED contrast, green-to-red aura effects, and motion
-                intensity
+                Choose the champagne luxury palette, true-black AMOLED contrast, or studio light,
+                then tune the gradient aura and motion intensity
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-4 space-y-5 text-xs">
               <div>
-                <label className="text-muted font-medium block mb-2">Surface Polarity Mode</label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label className="text-muted font-medium block mb-2">Surface Theme</label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {[
+                    {
+                      id: 'luxury' as const,
+                      label: 'Luxury Noir',
+                      sub: 'Champagne on charcoal',
+                    },
                     { id: 'amoled' as const, label: 'AMOLED Black', sub: '#000000 True OLED' },
-                    { id: 'dark' as const, label: 'Obsidian Dark', sub: 'Default Slate' },
-                    { id: 'light' as const, label: 'Studio Light', sub: 'Daylight Canvas' },
+                    { id: 'dark' as const, label: 'Obsidian Dark', sub: 'Muted sage slate' },
+                    { id: 'light' as const, label: 'Studio Light', sub: 'Daylight canvas' },
                     { id: 'system' as const, label: 'System Sync', sub: 'Follows OS' },
                   ].map((m) => (
                     <button
@@ -472,6 +477,12 @@ export const SettingsPage: React.FC = () => {
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {[
+                    {
+                      id: 'champagne' as const,
+                      label: 'Champagne Gold',
+                      sub: 'Luxury default (#B08D57)',
+                      swatch: 'linear-gradient(90deg, #B08D57, #C8A87A)',
+                    },
                     {
                       id: 'emerald-crimson' as const,
                       label: 'Green × Red Gradient',

@@ -347,3 +347,36 @@
 - **Consequences:** the README can be refreshed with one command. The skill file is readable and editable by anyone who disagrees with a rule in it.
 - **Verification:** `node scripts/repo-stats.mjs` run in this session printed 18 workspace screens, 23 pages, 82 endpoints, 13 controllers, 24 tables, 10 migrations, 17 suites, 112 test cases, 9 browser specs, 182 documentation pages, 50,795 TypeScript lines and 51 commits. Those values are in the README.
 
+---
+
+## Decision Record 032: Luxury Noir becomes the default theme, applied before first paint
+
+- **Date:** 2026-12-12
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Context:** The theme layer had dark, AMOLED and light palettes and four gradient presets. The working tree also held an unfinished Luxury Noir palette (champagne gold on charcoal) with new motion tokens and reworked login and sidebar motion. It was not selectable in Settings, the page still described an "AMOLED and green/red" engine, and the server rendered `class="dark"` before any saved preference could apply.
+- **Decision:** Luxury Noir is the default surface. The theme ids are `luxury`, `amoled`, `dark`, `light` and `system`. The root layout renders `luxury` as the server default and runs one inline script in `<head>` that reads the saved keys and applies the class and gradient attributes before first paint. The script whitelists every value and falls back to Luxury Noir. Settings lists all five surfaces and six gradient presets, with Champagne Gold first.
+- **Rationale:**
+  - The design work already existed in the tree and only needed to be connected, not redesigned.
+  - A default that is applied after hydration produces a flash. A blocking inline script is the smallest fix that runs before the browser paints and it needs no server round trip.
+  - Keeping the palette in semantic CSS variables means no component knows which theme is active.
+  - The whitelist keeps a corrupted or hand-edited localStorage value from adding an arbitrary class or attribute.
+- **Alternatives rejected:** storing the theme in a cookie and rendering the class on the server (adds a request-time dependency and still needs client sync); a separate theme package (the palette is small and the token layer already exists); keeping dark as the default (the product direction is Luxury Noir).
+- **Consequences:** users who never chose a theme now see Luxury Noir. Their saved keys are unchanged and still win. The inline script is allowed by the existing CSP because `script-src` already permits `'unsafe-inline'`; if that policy tightens, the script needs a nonce.
+- **Known limits:** the bootstrap script duplicates the theme and gradient value lists that live in `ThemeProvider` and the TypeScript unions. They are kept in sync by hand and covered by the browser test.
+- **Verification:** `npm run typecheck` exit 0; `npm run lint --max-warnings 0` exit 0; `npm run build` exit 0; `npx playwright test e2e/theme-system.spec.ts` passed on desktop and mobile; the theme and champagne gradient survived a reload in the same test.
+
+---
+
+## Decision Record 033: Parallel agents work in worktrees, never in one tree
+
+- **Date:** 2026-12-12
+- **Status:** **APPROVED & IMPLEMENTED**
+- **Context:** Several agents worked on this repository at the same time. Two of them edited the same files in the main folder in one session: `src/components/ui/button.tsx` changed while it was being read, and the theme work arrived in pieces. `git worktree list` also showed two stale copies of the repository at an old commit. The result was several near-versions of the same code and no single source of truth.
+- **Decision:** `main` is the only production version. Each task gets its own git worktree and its own branch `task/<slug>`, created from `origin/main`. The agent runs the four checks inside the worktree, rebases on `origin/main`, merges as one commit or one pull request, then removes the worktree. No agent edits the main folder while another agent uses it.
+- **Rationale:**
+  - Separate worktrees remove file-level collisions without a lock server.
+  - One commit or one pull request per task keeps history readable and revertable.
+  - Removing finished worktrees stops old copies from drifting back into the review.
+- **Alternatives rejected:** a single shared tree with file locks (agents still overwrite each other's uncommitted work); long-lived per-agent branches (they diverge and need constant rebases); one agent at a time (slow for no benefit).
+- **Consequences:** every agent pays a worktree setup and a rebase. In exchange, `main` stays the only version and every change arrives verified. A stale worktree is now a defect, not storage.
+- **Verification:** `AGENTS.md` section 7 was added. The working tree was checked with `git worktree list`, `git branch -vv` and `git log --oneline origin/main..HEAD`.

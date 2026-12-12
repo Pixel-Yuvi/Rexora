@@ -51,6 +51,7 @@ Desktop.ini
 .netlify/
 
 # Local agent + tooling state that must never be published
+.kiro/
 .agents/skills/
 .agents/state/
 .gsd/

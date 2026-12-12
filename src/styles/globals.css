@@ -53,6 +53,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --color-background: #f5f6f4;
     --color-sidebar: #eceeeb;
     --color-surface: #ffffff;
@@ -75,17 +76,22 @@
     --color-danger: #b84a52;
     --color-brand-crimson: #b84a52;
 
-    /* Motion Design Tokens (Emil Kowalski Standards) - Universal across Themes */
-    --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --duration-instant: 100ms;
-    --duration-fast: 150ms;
-    --duration-moderate: 210ms;
-    --duration-drawer: 260ms;
+    /* Luxury Motion Tokens (Thanor.ai Spec) */
+    --ease-luxury-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-luxury-micro: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-luxury-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-luxury-focus: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-luxury-entrance: 900ms;
+    --duration-luxury-stagger: 140ms;
+    --duration-luxury-micro: 150ms;
+    --duration-luxury-drawer: 260ms;
+    --duration-luxury-modal: 220ms;
+    --duration-luxury-focus: 120ms;
+    --duration-luxury-page: 210ms;
   }
 
   .dark {
+    color-scheme: dark;
     /* Obsidian Slate & Muted Sage Tonal Palette (WCAG AA >= 4.5:1 Contrast) */
     --color-background: #090a0d;
     --color-sidebar: #07080a;
@@ -119,8 +125,44 @@
     --duration-drawer: 260ms;
   }
 
+  /* Luxury Dark Theme (Thanor.ai Spec) - Champagne Gold Accent */
+  .luxury {
+    color-scheme: dark;
+    --color-background: #0B0B0F;
+    --color-sidebar: #0B0B0F;
+    --color-surface: #141419;
+    --color-surface-elevated: #1A1A22;
+    --color-surface-active: #1E1E28;
+    --color-surface-drawer: #141419;
+    --color-border: #2A2A35;
+    --color-border-specular: rgba(176, 141, 87, 0.22);
+    --color-border-focus: #B08D57;
+    --color-border-danger: #C45A5A;
+    --color-foreground: #EFEBE3;
+    --color-muted: #9A9A9A;
+    --color-disabled: #5A5A5A;
+    --color-primary: #B08D57;
+    --color-primary-strong: #9B7A4A;
+    --color-primary-foreground: #0B0B0F;
+    --color-secondary: #7A7A7A;
+    --color-success: #4A9B6A;
+    --color-warning: #C4A34A;
+    --color-danger: #C45A5A;
+    --color-brand-champagne: #B08D57;
+
+    /* Luxury Motion Tokens */
+    --ease-out-ui: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --duration-instant: 100ms;
+    --duration-fast: 150ms;
+    --duration-moderate: 220ms;
+    --duration-drawer: 260ms;
+  }
+
   /* True AMOLED Black Theme Polarity */
   .amoled {
+    color-scheme: dark;
     --color-background: #000000;
     --color-sidebar: #000000;
     --color-surface: #050608;
@@ -153,6 +195,18 @@
     --color-primary-strong: #dc2626;
     --color-secondary: #f97316;
     --color-border-focus: #ef4444;
+  }
+
+  [data-gradient='champagne'] {
+    --color-primary: #B08D57;
+    --color-primary-strong: #9B7A4A;
+    --color-secondary: #7A7A7A;
+    --color-border-focus: #B08D57;
+    --color-border-specular: rgba(176, 141, 87, 0.28);
+  }
+
+  [data-gradient='champagne'][data-gradient-intensity='vivid'] {
+    --color-border-specular: rgba(176, 141, 87, 0.4);
   }
 
   * {
