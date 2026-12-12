@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 630" width="1280" height="630" role="img" aria-labelledby="ogTitle ogDesc">
+  <title id="ogTitle">Rexora</title>
+  <desc id="ogDesc">Rexora: plan, review and publish social content. Clip video and record voice on your device.</desc>
+
+  <rect width="1280" height="630" fill="#0B0F14" />
+  <rect x="22" y="22" width="1236" height="586" rx="18" fill="none" stroke="#24333D" stroke-width="2" />
+
+  <!-- Mark -->
+  <rect x="88" y="96" width="72" height="72" rx="16" fill="#111820" stroke="#2C3E47" />
+  <path d="M112 118 L142 132 L112 146" fill="none" stroke="#7FE7C4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+  <text x="88" y="266" fill="#E7EFEA" font-size="88" font-weight="700" font-family="system-ui, 'Segoe UI', sans-serif" letter-spacing="-1">Rexora</text>
+
+  <text x="90" y="336" fill="#EDE7D9" font-size="28" font-family="system-ui, 'Segoe UI', sans-serif">Plan, review and publish social content.</text>
+  <text x="90" y="376" fill="#8FA3AE" font-size="28" font-family="system-ui, 'Segoe UI', sans-serif">Clip video and record voice on your device.</text>
+
+  <rect x="88" y="424" width="120" height="4" fill="#F2B84B" />
+
+  <text x="88" y="486" fill="#7FE7C4" font-size="20" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">18 screens · 82 API endpoints · 24 tables · 112 tests</text>
+  <text x="88" y="544" fill="#8FA3AE" font-size="20" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">github.com/Pixel-Yuvi/Rexora</text>
+
+  <text x="88" y="580" fill="#5F7480" font-size="15" font-family="ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace">Sample data demo, marked on screen. Counts from scripts/repo-stats.mjs.</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" fill="none" role="img" aria-label="Rexora">
+  <!-- Same lockup as public/assets/branding/rexora-logo-horizontal.svg, placed
+       on a dark plate so the near-white wordmark stays readable on a light page
+       such as the GitHub README. -->
+  <rect x="0" y="0" width="600" height="120" rx="18" fill="#0B0F14" />
+  <rect x="10" y="10" width="100" height="100" rx="24" fill="#DC2626" />
+  <g transform="translate(24, 24) scale(0.09)" fill="#FFFFFF">
+    <path d="M110 200 C75 80 150 20 150 20 C150 20 180 95 270 125 L700 125 L560 265 L330 265 C230 265 170 225 110 200 Z" />
+    <path d="M525 20 C525 20 565 85 615 115 L545 115 C505 85 485 20 525 20 Z" />
+    <path d="M365 285 L145 535 L25 535 L255 285 Z" />
+    <path d="M405 285 L765 285 L465 585 L705 825 L505 825 L305 625 L425 505 L385 465 L295 555 L175 435 L405 285 Z" />
+    <path d="M325 585 L495 755 L695 755 L515 575 Z" />
+  </g>
+  <text x="135" y="74" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" letter-spacing="4" fill="#F8FAFC">REXORA</text>
+  <circle cx="370" cy="48" r="5" fill="#14B8A6" />
+</svg>

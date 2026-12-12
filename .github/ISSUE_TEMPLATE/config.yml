@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Pixel-Yuvi/Rexora/blob/main/SECURITY.md
+    about: Report privately. Do not open a public issue for a vulnerability.
+  - name: Question about the product
+    url: https://github.com/Pixel-Yuvi/Rexora/blob/main/FAQ.md
+    about: The FAQ answers state, accounts, publishing and data questions.
+  - name: Live demo
+    url: https://rexora-app.netlify.app
+    about: Open the demo workspace before filing a bug. It is the fastest way to see whether the problem is in the build or in your setup.
