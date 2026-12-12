@@ -8,7 +8,6 @@
     "build": "npm run build:server && next build",
     "start": "next start",
     "build:server": "npm --prefix server run build",
-    "build:all": "npm run build && npm run build:server",
     "preview": "next start -p 4173",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "typecheck": "tsc --noEmit",
