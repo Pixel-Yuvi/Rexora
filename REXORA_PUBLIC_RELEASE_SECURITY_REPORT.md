@@ -44,7 +44,7 @@ The scan scripts are temporary files outside the repository. They read every tex
 
 | File | Change |
 |---|---|
-| `planning/DECISION_LOG.md` line 418 | local path `C:/Users/Yuvraj/...` replaced with `<repo-root>` |
+| `planning/DECISION_LOG.md` line 418 | local path `C:/Users/<name>/...` replaced with `<repo-root>` |
 | `planning/EXECUTION_TRACKER.md` line 533 | same |
 | `AUTHORS.md` | removed the claim about a `Rexora Agent` identity that the rewritten history no longer contains, and pointed at the AI disclosure file |
 
