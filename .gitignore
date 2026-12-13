@@ -72,6 +72,7 @@ server/coverage/
 # No quotes: gitignore treats quote characters literally, so a quoted
 # pattern never matches the folder.
 Images se download kro/
+.factory/
 design/references/
 design/screenshots/
 research/

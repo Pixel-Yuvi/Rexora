@@ -35,6 +35,7 @@ Start with [README](../README.md) if you only want to run Rexora. This page is t
 
 - [T3_CODE_AGENT_SETUP.md](./toolchain/T3_CODE_AGENT_SETUP.md), [OUR_FREE_MODEL_SETUP_AND_TESTS.md](./toolchain/OUR_FREE_MODEL_SETUP_AND_TESTS.md), [BEICHEN_PROVIDER_SETUP.md](./toolchain/BEICHEN_PROVIDER_SETUP.md)
 - [REXORA_TOP_20_SKILLS.md](./toolchain/REXORA_TOP_20_SKILLS.md), [REXORA_MCP_TOOL_COLLECTION.md](./toolchain/REXORA_MCP_TOOL_COLLECTION.md), [REXORA_BLENDER_AGENT_SETUP.md](./toolchain/REXORA_BLENDER_AGENT_SETUP.md)
+- [AGENT_FACTORY.md](./toolchain/AGENT_FACTORY.md) — the shared verify loop: agents submit work and check each other.
 
 ## Notes on this map
 

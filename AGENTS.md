@@ -156,10 +156,10 @@ History: `craft-anything` was removed on 2026-12-12; its program was already gon
 
 Every agent uses one local search index of this repository. It answers "where is this handled?" without opening files one by one. Use it before you read or change code you do not know.
 
-1. **Build or refresh the index** after you pull, and after a large edit:
+1. **The index keeps itself fresh.** `search_codebase` checks the source files on every call. If one changed, it rebuilds first, so a search never cites an old line. To force a rebuild by hand:
 
    ```bash
-   npm run rag:index
+   npm run rag:refresh
    ```
 
    It reads `src`, `server/src`, `supabase`, `docs`, `planning`, `e2e`, `scripts` and the root Markdown files. Output goes to `.rag/index.json`, which Git ignores.
@@ -172,7 +172,7 @@ Every agent uses one local search index of this repository. It answers "where is
    npm run rag:search -- "rbac guard" 5
    ```
 
-4. **Limits.** The index ranks words, not meaning. It does not parse TypeScript, so a rename still needs a normal search. Rebuild after big edits or it cites old line numbers.
+4. **Limits.** The index ranks words, not meaning. It does not parse TypeScript, so a rename still needs a normal search.
 
 5. **Do not commit** `.rag/`. It is a local cache.
 
@@ -185,3 +185,36 @@ agent-browser skills get dogfood
 ```
 
 Skill files that point at it: `.agents/skills/agent-browser/SKILL.md`, `~/.agents/skills/agent-browser/SKILL.md`, `~/.claude/skills/agent-browser/SKILL.md`.
+
+---
+
+## 10. Factory Verification (agents check each other)
+
+Every agent runs the same gate: one agent does the work, a different agent re-runs the checks, and the gate approves the work only when two distinct agents agree. This is the "factory" loop. It is a program, not a promise: `scripts/factory-core.mjs` runs the checks and writes the verdict.
+
+1. **Do the work.** Write the small change first, then submit it.
+
+   ```bash
+   npm run factory:submit -- --agent <your-name> --task "short task" --summary "what you changed and what you did not check"
+   ```
+
+   The claim stores every changed path with a SHA-256 hash, the base commit, and the checks to run (`typecheck`, `lint`, `tests`; add `build` with `--full`, or pick with `--checks`). MCP form: `factory_submit`.
+
+2. **Get a second agent to verify.**
+
+   ```bash
+   npm run factory:verify -- <claim-id> --by <other-agent>
+   ```
+
+   The verifier refreshes the RAG index, re-runs the checks on the current tree, compares the file hashes, and records a verdict. MCP form: `factory_verify`.
+
+3. **The gate decides by itself.**
+   - Two different agents approve, with no failure: `approved`.
+   - Any check fails, a file changed after the claim, or a file is gone: `rejected`.
+   - One approval only: `verified`, and the claim waits for a second agent.
+
+4. **Rules.** An agent cannot verify its own claim. A claim is bound to file hashes, so an edit after the claim breaks it even if the checks pass. Do not hand-edit `.factory/`.
+
+5. **Read the history.** `npm run factory:status` lists open claims. `planning/FACTORY_LEDGER.md` holds every submit, verdict and gate line. `.factory/` is a local cache and Git ignores it.
+
+The full guide is [docs/toolchain/AGENT_FACTORY.md](./docs/toolchain/AGENT_FACTORY.md).

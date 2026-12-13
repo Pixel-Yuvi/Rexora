@@ -543,3 +543,18 @@
 - [x] **package.json:** added `rag:index`, `rag:mcp`, `rag:search` scripts.
 - [x] **.gitignore:** added `.rag/`.
 - [ ] **Not verified:** that each desktop app loads the new servers (apps read config at start, so they need a restart). `agent-browser` Chrome-for-Testing download did not finish (system Chrome used). RAG is keyword (BM25) only, no embeddings.
+
+---
+
+## 20. Continuous RAG and the Factory Verify Gate (2026-12-13)
+
+- [x] **Index keeps itself fresh:** `scripts/rag-core.mjs` now builds and searches. `search()` compares `.rag/state.json` (file count, newest mtime, total size) with the tree and rebuilds when they differ. `rag-index.mjs` is a thin wrapper. `npm run rag:refresh` forces a rebuild.
+- [x] **Freshness measured:** after `touch scripts/rag-search.mjs`, a search rebuilt to 548 files (from 547) and returned `scripts/factory-core.mjs:289-328` for `factory gate quorum`.
+- [x] **Factory gate added:** `scripts/factory-core.mjs` + `scripts/factory.mjs`. A worker submits claim (`--agent`, `--task`, files with SHA-256, base commit, check list). A different agent runs `factory:verify` (index refresh, checks, hash compare, verdict). The gate approves at 2 distinct approvers, rejects on a failed check, a missing file or drift, and marks `verified` at 1.
+- [x] **Approval run:** claim `f-20261213042258-4710` from `kilo`, checks `scripts,rag`; `claude` and `codex` both approved; the gate set `approved`. Ledger rows are in `planning/FACTORY_LEDGER.md`.
+- [x] **Rejection runs:** a probe claim on `typecheck` was rejected with `typecheck=fail` and the real `TS1005` error from another agent's file. A drift probe was rejected with `file drift` after one append to the claimed file.
+- [x] **Self-verify refused:** `factory:verify --by kilo` on kilo's own claim exits with "An agent cannot verify its own claim".
+- [x] **MCP tools live:** handshake printed `rexora-rag` with `search_codebase, repo_overview, rag_refresh, factory_submit, factory_verify, factory_status`. `factory_status` returned the approved claim; `rag_refresh` returned `index: 548 files, 2781 chunks, 16190 terms in 430 ms`. No config file changed, so all eight configs get the gate.
+- [x] **Docs and skill:** `docs/toolchain/AGENT_FACTORY.md`, `docs/INDEX.md` link, `AGENTS.md` section 9 rewrite plus new section 10, `.agents/skills/agent-factory/SKILL.md` copied to `~/.agents/skills/agent-factory/` and `~/.claude/skills/agent-factory/`.
+- [x] **Scripts checked:** `node --check` passes on `rag-core`, `rag-index`, `rag-mcp`, `rag-search`, `factory-core`, `factory.mjs`.
+- [ ] **Not verified:** that every desktop app shows the new MCP tools before a restart. `npm run typecheck` is still red on `src/services/localAutoClipperSubtitles.ts` (another agent's file), so a full `typecheck` claim cannot pass yet. The gate runs checks only; it does not review the diff.
