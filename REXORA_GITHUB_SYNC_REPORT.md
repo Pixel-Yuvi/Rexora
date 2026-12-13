@@ -10,8 +10,11 @@
 | Commit | Message | Content |
 |---|---|---|
 | `1d1201b` | `chore(tracking): pin the WakaTime project name to Rexora` | `.wakatime-project`, one line |
-| (this pass) | `fix(docs): remove the last local Windows path from the planning files` | two planning lines |
-| (this pass) | `docs(phantom): add the submission readiness reports` | the eight reports, `AUTHORS.md`, one decision entry, one tracker entry |
+| `31b3068` | `fix(docs): remove the last local Windows path from the planning files` | two planning lines |
+| `e33e791` | `docs(phantom): add the submission readiness reports and state the AI use` | the eight reports, `AUTHORS.md`, Decision 038, tracker section 21 |
+| `cf31364` | `fix(docs): keep the home folder name out of the security report` | one word, after the report quoted the path it had removed |
+
+Four commits in this pass. All four have the single author identity, and none carries an AI trailer.
 
 Push used `git push origin main` after `git fetch`. Each time the push reported `main -> main` and `git rev-list --left-right --count origin/main...HEAD` returned `0 0`.
 
