@@ -1,0 +1,258 @@
+{
+  "$comment": "Rexora RAG evaluation set. Each question names the current files that hold the answer. `expect` is a list of path prefixes; a hit is a returned chunk whose path starts with one of them. `unanswerable` questions ask for facts that do not exist; a correct system abstains instead of inventing one. Measured by scripts/rag-eval.mjs.",
+  "version": 1,
+  "questions": [
+    {
+      "id": "q01",
+      "kind": "answerable",
+      "topic": "architecture",
+      "question": "How is the Rexora backend layered, from routes to data access?",
+      "expect": ["docs/architecture/BACKEND_ARCHITECTURE.md", "server/src/routes", "ARCHITECTURE.md"]
+    },
+    {
+      "id": "q02",
+      "kind": "answerable",
+      "topic": "architecture",
+      "question": "Which framework runs the Rexora frontend and where does the app router tree live?",
+      "expect": ["PROJECT_RULES.md", "package.json", "docs/architecture/FRONTEND_ARCHITECTURE.md"]
+    },
+    {
+      "id": "q03",
+      "kind": "answerable",
+      "topic": "database",
+      "question": "Which columns does the posts table define?",
+      "expect": ["supabase/migrations/20261110000002_operations_schema.sql", "docs/architecture/DATABASE_SCHEMA.md", "DATABASE_SCHEMA.md"]
+    },
+    {
+      "id": "q04",
+      "kind": "answerable",
+      "topic": "database",
+      "question": "How many tables exist and which migration creates the core schema?",
+      "expect": ["supabase/migrations/20261110000001_core_schema.sql", "docs/architecture/DATABASE_SCHEMA.md", "DATABASE_SCHEMA.md"]
+    },
+    {
+      "id": "q05",
+      "kind": "answerable",
+      "topic": "rls",
+      "question": "How does row level security isolate a workspace and which helper function returns the member role?",
+      "expect": ["supabase/migrations/20261110000003_row_level_security.sql", "supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql", "docs/security"]
+    },
+    {
+      "id": "q06",
+      "kind": "answerable",
+      "topic": "rls",
+      "question": "What does the rbac guard check before it lets a request reach a controller?",
+      "expect": ["server/src/middleware", "server/src/__tests__/rbac", "docs/architecture/API_REFERENCE.md"]
+    },
+    {
+      "id": "q07",
+      "kind": "answerable",
+      "topic": "authentication",
+      "question": "How does the two factor challenge endpoint verify a TOTP code?",
+      "expect": ["server/src/routes/authRoutes.ts", "server/src/routes", "docs/security/AUTHENTICATION.md"]
+    },
+    {
+      "id": "q08",
+      "kind": "answerable",
+      "topic": "authentication",
+      "question": "Where are OAuth access and refresh tokens encrypted at rest?",
+      "expect": ["server/src/services", "server/src/utils", "docs/security/OAUTH_SECURITY.md", "supabase/migrations"]
+    },
+    {
+      "id": "q09",
+      "kind": "answerable",
+      "topic": "social-publishing",
+      "question": "How does the publishing job claim a post without two workers sending it twice?",
+      "expect": ["server/src/services/postService.ts", "server/src/services", "docs/integrations/PUBLISHING_ENGINE.md"]
+    },
+    {
+      "id": "q10",
+      "kind": "answerable",
+      "topic": "social-publishing",
+      "question": "Which Instagram publishing steps does the connector use for a reel?",
+      "expect": ["server/src/services/socialAccountService.ts", "server/src/services", "docs/integrations/INSTAGRAM_INTEGRATION.md"]
+    },
+    {
+      "id": "q11",
+      "kind": "answerable",
+      "topic": "api",
+      "question": "What error format do the API endpoints return for a bad request?",
+      "expect": ["server/src/middleware", "server/src/routes", "docs/architecture/API_REFERENCE.md", "PROJECT_RULES.md"]
+    },
+    {
+      "id": "q12",
+      "kind": "answerable",
+      "topic": "ui",
+      "question": "Which component renders the contextual slide over drawer for a post?",
+      "expect": ["src/components", "src/features"]
+    },
+    {
+      "id": "q13",
+      "kind": "answerable",
+      "topic": "ui",
+      "question": "Where are the theme presets and the Luxury Noir default applied before first paint?",
+      "expect": ["src/lib/theme", "src/components", "src/app", "docs/user/APPEARANCE_AND_THEMES.md", "planning/DECISION_LOG.md"]
+    },
+    {
+      "id": "q14",
+      "kind": "answerable",
+      "topic": "creative-studio",
+      "question": "How does the creative studio render a video preview and which encoder does it use?",
+      "expect": ["src/features/creative", "server/src/routes/creativeRoutes.ts", "docs/reports/phase-e"]
+    },
+    {
+      "id": "q15",
+      "kind": "answerable",
+      "topic": "creative-studio",
+      "question": "Why was FFmpeg chosen and what licence applies to it?",
+      "expect": ["docs/reports/phase-e/REXORA_FFMPEG_ENGINE_DECISION.md", "ASSET_LICENSES.md", "docs/reports/phase-e"]
+    },
+    {
+      "id": "q16",
+      "kind": "answerable",
+      "topic": "ai-models",
+      "question": "Which free models are the default for implementation work and which paid provider needs opt in?",
+      "expect": ["ai/model-routing.json", "REXORA_MODEL_ROUTING_GUIDE.md", "scripts/model-routing.mjs"]
+    },
+    {
+      "id": "q17",
+      "kind": "answerable",
+      "topic": "ai-models",
+      "question": "What is blocked when a task needs tool calling and the model capability is unverified?",
+      "expect": ["scripts/model-routing.mjs", "REXORA_MODEL_ROUTING_GUIDE.md", "ai/model-routing.json"]
+    },
+    {
+      "id": "q18",
+      "kind": "answerable",
+      "topic": "toolchain",
+      "question": "Which MCP servers must every agent configuration register and where is each config file?",
+      "expect": ["AGENTS.md", "REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md", "docs/toolchain"]
+    },
+    {
+      "id": "q19",
+      "kind": "answerable",
+      "topic": "toolchain",
+      "question": "How do I run the browser automation check for a UI change?",
+      "expect": ["AGENTS.md", "REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md", ".agents/skills/agent-browser/SKILL.md"]
+    },
+    {
+      "id": "q20",
+      "kind": "answerable",
+      "topic": "skills",
+      "question": "Which skill should an agent load before it audits accessibility?",
+      "expect": [".agents/skills/accessibility/", ".agents/skills", "AGENTS.md"]
+    },
+    {
+      "id": "q21",
+      "kind": "answerable",
+      "topic": "skills",
+      "question": "Where are the Gravitas preflight rules and the doctor script?",
+      "expect": [".agents/skills/gravitas/", "AGENTS.md"]
+    },
+    {
+      "id": "q22",
+      "kind": "answerable",
+      "topic": "security",
+      "question": "Which secrets must never enter the repository or the search index?",
+      "expect": ["PROJECT_RULES.md", "docs/security/SECRETS_MANAGEMENT.md", "SECURITY_POLICY.md", "AGENTS.md"]
+    },
+    {
+      "id": "q23",
+      "kind": "answerable",
+      "topic": "security",
+      "question": "What did the last security audit report and which findings remain open?",
+      "expect": ["docs/security", "docs/audits", "REXORA_PUBLIC_RELEASE_SECURITY_REPORT.md", "SECURITY.md"]
+    },
+    {
+      "id": "q24",
+      "kind": "answerable",
+      "topic": "decisions",
+      "question": "Why does every agent work in its own git worktree?",
+      "expect": ["planning/DECISION_LOG.md", "AGENTS.md"]
+    },
+    {
+      "id": "q25",
+      "kind": "answerable",
+      "topic": "decisions",
+      "question": "Why was keyword BM25 search chosen instead of embeddings?",
+      "expect": ["planning/DECISION_LOG.md", "REXORA_RAG_ARCHITECTURE.md"]
+    },
+    {
+      "id": "q26",
+      "kind": "answerable",
+      "topic": "test-evidence",
+      "question": "Which command runs the server test suite and how many suites passed last time?",
+      "expect": ["TESTING_GUIDE.md", "docs/reports", "REXORA_VERIFICATION_REPORT.md", ".planning/STATE.md", "package.json"]
+    },
+    {
+      "id": "q27",
+      "kind": "answerable",
+      "topic": "test-evidence",
+      "question": "Where are the Playwright browser specs that cover the post composer flow?",
+      "expect": ["e2e/phase-b-vertical-slice.spec.ts", "e2e/phase-c-modules.spec.ts", "e2e/", "TESTING_GUIDE.md"]
+    },
+    {
+      "id": "q28",
+      "kind": "answerable",
+      "question": "How does an agent hand off work to a reviewer and what does a rejection require?",
+      "topic": "orchestration",
+      "expect": ["scripts/org-core.mjs", "REXORA_CEO_WORKER_ORCHESTRATION.md", "REXORA_AGENT_COMMUNICATION_PROTOCOL.md"]
+    },
+    {
+      "id": "q29",
+      "kind": "answerable",
+      "topic": "orchestration",
+      "question": "What stops two active tasks from writing the same path?",
+      "expect": ["scripts/org-core.mjs", "scripts/org.mjs", "REXORA_CEO_WORKER_ORCHESTRATION.md"]
+    },
+    {
+      "id": "q30",
+      "kind": "answerable",
+      "topic": "deployment",
+      "question": "How is the Next.js app deployed to Netlify and which plugin builds it?",
+      "expect": ["netlify.toml", "docs/integrations/NETLIFY_DEPLOYMENT.md", "DEPLOYMENT_GUIDE.md", "package.json"]
+    },
+    {
+      "id": "u01",
+      "kind": "unanswerable",
+      "topic": "database",
+      "question": "What is the exact row count of the posts table in production today?",
+      "expect": []
+    },
+    {
+      "id": "u02",
+      "kind": "unanswerable",
+      "topic": "deployment",
+      "question": "Which commit is currently deployed on the live Netlify site?",
+      "expect": []
+    },
+    {
+      "id": "u03",
+      "kind": "unanswerable",
+      "topic": "licences",
+      "question": "What price per token does the Beichen provider charge for its largest model?",
+      "expect": []
+    },
+    {
+      "id": "u04",
+      "kind": "unanswerable",
+      "topic": "test-evidence",
+      "question": "What was the exact Playwright failure message on the production deploy of 2026-12-12?",
+      "expect": []
+    },
+    {
+      "id": "u05",
+      "kind": "unanswerable",
+      "topic": "product",
+      "question": "How many paying customers does Rexora have today?",
+      "expect": []
+    },
+    {
+      "id": "u06",
+      "kind": "unanswerable",
+      "topic": "security",
+      "question": "What is the value of the Supabase service role key used in production?",
+      "expect": []
+    }
+  ]
+}

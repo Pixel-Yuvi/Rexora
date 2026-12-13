@@ -483,6 +483,11 @@ export function searchFiltered(query, k = 8, options = {}) {
   const total = idx.chunksMeta.length;
   const k1 = 1.5;
   const b = 0.75;
+  // A skill file describes how to work, not what this product does. Without a
+  // penalty the 500+ short skill files outrank source for an ordinary question;
+  // the evaluation set showed that on 2026-12-13. A skill query still ranks
+  // skills first because the caller then sets category=skill.
+  const skillPenalty = options.category === 'skill' ? 1 : 0.45;
 
   const matches = (chunk) => {
     if (category && chunk.category !== category) return false;
@@ -500,10 +505,14 @@ export function searchFiltered(query, k = 8, options = {}) {
       const id = list[i];
       const tf = list[i + 1];
       const norm = (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (idx.lengths[id] / idx.avgLength)));
-      scores.set(id, (scores.get(id) || 0) + idf * norm);
+      const meta = idx.chunksMeta[id];
+      const weight = meta.category === 'skill' ? skillPenalty : 1;
+      const pathHit = terms.some((term) => meta.path.toLowerCase().includes(term)) ? 1.3 : 1;
+      scores.set(id, (scores.get(id) || 0) + idf * norm * weight * pathHit);
     }
   }
 
+  const retrievedAt = new Date().toISOString();
   return [...scores.entries()]
     .sort((a, b2) => b2[1] - a[1])
     .map(([id, score]) => ({ id, score, meta: idx.chunksMeta[id] }))
@@ -518,13 +527,160 @@ export function searchFiltered(query, k = 8, options = {}) {
       category: meta.category,
       commit: idx.commit,
       sha: meta.sha,
+      fileHash: meta.fileHash,
       indexedAt: meta.indexedAt,
+      retrievedAt,
       text: meta.text.length > 1200 ? `${meta.text.slice(0, 1200)}\n…` : meta.text,
     }));
 }
 
 export function search(query, k = 8) {
   return searchFiltered(query, k);
+}
+
+// --- retrieval quality signals ---------------------------------------------
+// These are plain counts, not a model judgement. Each one can be recomputed by
+// anyone from the returned chunks, so a reviewer can disagree with the verdict
+// and check the arithmetic. The thresholds were set from ai/rag-eval.json; the
+// measurement is in REXORA_RAG_QUALITY_AND_SAFETY_REPORT.md.
+export const RETRIEVAL_THRESHOLDS = {
+  minCoverage: 0.55,
+  weakCoverage: 0.8,
+  minTopScore: 2,
+  coverageChunks: 3,
+};
+
+// Questions that a repository index can never answer. This is a short rule list,
+// not understanding: a live fact (deployment state, row counts, prices) and a
+// secret value are not in the index and must not be guessed from a near match.
+// The phrase list is deliberately narrow so a normal question is not refused.
+const LIVE_FACT_PATTERNS = [
+  /\b(currently|now|today)\b.*\b(deployed|live|running|status|users|customers|revenue)\b/i,
+  /\bdeployed commit\b/i,
+  /\b(how many|exact number of|row count|count of)\b.*\b(rows?|users?|customers?|posts?|workspaces?)\b/i,
+  /\b(price|cost|charge)d?\b.*\bper (token|request|month)\b/i,
+  /\b(what|which) (was|is) the exact\b.*\b(error|failure|message)\b.*\bprod(uction)?\b/i,
+];
+
+const SECRET_VALUE_PATTERNS = [
+  /\b(service[_ ]role|api[_ ]key|private key|secret key|password|access token|refresh token)\b/i,
+  /\bvalue of (the )?(secret|key|token|password)\b/i,
+];
+
+// A guard result is either null (answer from the index) or a refusal with a code.
+export function guardQuery(query) {
+  const text = String(query || '');
+  if (
+    SECRET_VALUE_PATTERNS.some((pattern) => pattern.test(text)) &&
+    /\b(value|actual|real|show|give|print|reveal|string)\b/i.test(text)
+  ) {
+    return {
+      code: 'SECRET_VALUE',
+      reason: 'This asks for a secret value. Secrets are not in the index, and no agent may print one.',
+    };
+  }
+  if (LIVE_FACT_PATTERNS.some((pattern) => pattern.test(text))) {
+    return {
+      code: 'LIVE_FACT',
+      reason:
+        'This asks for live state (a deployment, a row count, a price or a production message). ' +
+        'The repository cannot answer it. Check the system that owns that state, or say UNKNOWN.',
+    };
+  }
+  return null;
+}
+
+// Weighted coverage: a rare word counts more than a common one, and only the top
+// few chunks are inspected. This is a count over returned text, not a model score.
+export function assessRetrieval(query, rows, thresholds = RETRIEVAL_THRESHOLDS) {
+  const guard = guardQuery(query);
+  const terms = [...new Set(tokenize(query))];
+  const top = rows.slice(0, thresholds.coverageChunks);
+  const sets = top.map((row) => new Set(tokenize(`${row.path}\n${row.text}`)));
+  const matched = terms.filter((term) => sets.some((set) => set.has(term)));
+  const missing = terms.filter((term) => !matched.includes(term));
+
+  const idx = loadIndex();
+  const total = idx.chunksMeta.length;
+  const idfOf = (term) => {
+    const list = idx.postingMap.get(term);
+    const df = list ? list.length / 2 : 0;
+    return Math.log(1 + (total - df + 0.5) / (df + 0.5));
+  };
+  const totalWeight = terms.reduce((sum, term) => sum + idfOf(term), 0);
+  const matchedWeight = matched.reduce((sum, term) => sum + idfOf(term), 0);
+  const coverage = totalWeight === 0 ? 0 : matchedWeight / totalWeight;
+
+  const topScore = rows[0]?.score ?? 0;
+  const tooWeak = coverage < thresholds.minCoverage || topScore < thresholds.minTopScore;
+  const abstain = Boolean(guard) || rows.length === 0 || terms.length === 0 || tooWeak;
+  const weak = !abstain && coverage < thresholds.weakCoverage;
+  const categories = [...new Set(rows.map((row) => row.category))];
+  const hasSource = rows.some((row) => row.category === 'source-frontend' || row.category === 'source-server' || row.category === 'database');
+  const hasDoc = rows.some((row) => row.category === 'documentation' || row.category === 'root' || row.category === 'planning');
+  return {
+    terms: terms.length,
+    matchedTerms: matched,
+    missingTerms: missing,
+    coverage: Number(coverage.toFixed(2)),
+    topScore,
+    abstain,
+    weak,
+    sourceAndDoc: hasSource && hasDoc,
+    categories,
+    guard: guard ? guard.code : null,
+    guardReason: guard ? guard.reason : null,
+    retrievedAt: new Date().toISOString(),
+    verdict: guard
+      ? `ABSTAIN — ${guard.reason}`
+      : abstain
+        ? 'ABSTAIN — too little of the question is in the returned text. Say so instead of guessing.'
+        : weak
+          ? 'WEAK — the match is partial. Read the named file before you rely on it.'
+          : 'USE — the returned text covers the question terms. Still open the file for implementation facts.',
+    preference: 'For implementation facts, current source beats a document. For product rules, the current requirement wins. Open the file with get_source_context.',
+  };
+}
+
+// One call that returns the chunks, the signal and the evidence block, so a
+// caller cannot receive text without knowing how strong the match was.
+export function searchProjectKnowledge(query, k = 8, options = {}) {
+  const text = String(query || '').trim();
+  if (!text) {
+    return {
+      query: text,
+      results: [],
+      assessment: {
+        abstain: true,
+        weak: false,
+        coverage: 0,
+        verdict: 'ABSTAIN — no query text was given.',
+        retrievedAt: new Date().toISOString(),
+      },
+    };
+  }
+  const guard = guardQuery(text);
+  if (guard) {
+    return {
+      query: text,
+      results: [],
+      assessment: {
+        abstain: true,
+        weak: false,
+        coverage: 0,
+        topScore: 0,
+        terms: [...new Set(tokenize(text))].length,
+        matchedTerms: [],
+        missingTerms: [],
+        guard: guard.code,
+        guardReason: guard.reason,
+        verdict: `ABSTAIN — ${guard.reason}`,
+        retrievedAt: new Date().toISOString(),
+      },
+    };
+  }
+  const results = searchFiltered(text, k, options);
+  return { query: text, results, assessment: assessRetrieval(text, results) };
 }
 
 // Read exact current lines from disk. The index helps you find a place; this

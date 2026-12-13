@@ -1,5 +1,6 @@
 # GEMINI.md — Google Antigravity 2.0 & Gemini CLI Entrypoint
 
+@./SOUL.md
 @./AGENTS.md
 @./reference-downloads/superpowers/GEMINI.md
 

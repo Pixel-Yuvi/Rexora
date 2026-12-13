@@ -24,6 +24,8 @@ import {
   dashboard,
   formatTask,
   listLine,
+  exportTasks,
+  mainWorktreeRoot,
   ROLES,
   STATUSES,
   OrgError,
@@ -178,6 +180,14 @@ try {
     case 'integrate':
       printTask(integrate(id, { by: text(flags.by, 'ceo'), note: text(flags.note) }));
       break;
+    case 'export': {
+      const result = exportTasks();
+      console.log(`wrote ${result.tasks} task row(s) to ${result.file}`);
+      break;
+    }
+    case 'root':
+      console.log(mainWorktreeRoot());
+      break;
     case 'roles':
       console.log(ROLES.join('\n'));
       break;
@@ -204,6 +214,8 @@ try {
           '  request-help <id> --from <agent> --to <agent> --request "..." [--scope a,b]',
           '  review <id> --by <agent> --verdict approved|rejected --notes "..." [--evidence "..."]',
           '  integrate <id> [--by ceo] [--note "..."]',
+          '  export                       write planning/ORCHESTRATION_TASKS.md from .org/tasks',
+          '  root                         print the main worktree that holds .org and the ledger',
           '',
           `roles: ${ROLES.join(', ')}`,
         ].join('\n'),

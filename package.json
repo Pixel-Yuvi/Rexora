@@ -25,6 +25,8 @@
     "rag:search": "node scripts/rag-search.mjs",
     "rag:watch": "node scripts/rag-watch.mjs",
     "rag:verify": "node scripts/rag-verify.mjs",
+    "rag:eval": "node scripts/rag-eval.mjs",
+    "repo:inventory": "node scripts/repo-inventory.mjs",
     "org": "node scripts/org.mjs",
     "org:dashboard": "node scripts/org.mjs dashboard",
     "models": "node scripts/model-routing.mjs",

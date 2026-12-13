@@ -24,6 +24,8 @@ import { createInterface } from 'node:readline';
 import {
   search,
   searchFiltered,
+  searchProjectKnowledge,
+  assessRetrieval,
   getContext,
   indexOverview,
   indexStats,
@@ -372,7 +374,8 @@ function render(rows, empty = 'No match. Try other words, or call rag_refresh.')
   return rows
     .map(
       (row) =>
-        `${row.path}:${row.lines}  score ${row.score}  category ${row.category}  commit ${row.commit}  sha ${row.sha}\n` +
+        `${row.path}:${row.lines}  score ${row.score}  category ${row.category}  commit ${row.commit}  ` +
+        `sha ${row.sha}  file ${row.fileHash || '-'}  retrieved ${row.retrievedAt || '-'}\n` +
         '```\n' +
         row.text +
         '\n```',
@@ -380,11 +383,41 @@ function render(rows, empty = 'No match. Try other words, or call rag_refresh.')
     .join('\n\n');
 }
 
+// One retrieval reply = the verdict line, then the evidence. The verdict is a
+// count of query terms found in the returned text, not a model opinion.
+function evidenceHeader(assessment) {
+  if (!assessment) return '';
+  const missing = (assessment.missingTerms || []).slice(0, 8).join(', ');
+  return (
+    `retrieval: ${assessment.verdict}\n` +
+    `terms ${assessment.matchedTerms?.length ?? 0}/${assessment.terms ?? 0} present` +
+    `${missing ? ` (missing: ${missing})` : ''}  coverage ${assessment.coverage}  top score ${assessment.topScore}  ` +
+    `measured ${assessment.retrievedAt}${assessment.sourceAndDoc ? '  [document and source both matched: open the source for implementation facts]' : ''}\n` +
+    `${assessment.preference}\n`
+  );
+}
+
 function knowledge(args, options) {
   const k = Math.min(Math.max(Number(args?.k) || options.defaultK || 8, 1), 25);
   const query = str(args?.query).trim();
   if (!query && !options.allowEmpty) return 'Give a query.';
-  return render(searchFiltered(query, k, options.filters || {}));
+  const { results, assessment } = searchProjectKnowledge(query, k, options.filters || {});
+  if (results.length === 0) {
+    return (
+      `retrieval: ABSTAIN — no chunk matched the query terms.\n` +
+      'Do not invent a source. Try other words, widen the category, or read the file path you already know with get_source_context.'
+    );
+  }
+  return `${evidenceHeader(assessment)}\n${render(results)}`;
+}
+
+// Keep the information even when a caller asks for one category only.
+function filteredKnowledge(args, filters) {
+  const k = Math.min(Math.max(Number(args?.k) || 6, 1), 25);
+  const query = str(args?.query).trim();
+  if (!query) return 'Give a query.';
+  const rows = searchFiltered(query, k, filters);
+  return rows.length === 0 ? 'retrieval: ABSTAIN — no chunk in this filter matched.' : render(rows);
 }
 
 function architecture(args) {
@@ -393,8 +426,8 @@ function architecture(args) {
   const rows = searchFiltered(query, k, {
     prefix: ['docs/architecture/', 'ARCHITECTURE.md', 'DATA_FLOW.md', 'DATABASE_SCHEMA.md', 'PROJECT.md', 'docs/INDEX.md'],
   });
-  if (rows.length > 0) return render(rows);
-  return render(searchFiltered(query, k, { category: 'documentation' }), 'No architecture document matched.');
+  if (rows.length > 0) return `retrieval: USE\n${render(rows)}`;
+  return filteredKnowledge({ query, k }, { category: 'documentation' });
 }
 
 function decisions(args) {

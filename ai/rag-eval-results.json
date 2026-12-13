@@ -1,0 +1,877 @@
+{
+  "commit": "15db432",
+  "measuredAt": "2026-12-13T10:40:08.945Z",
+  "thresholds": {
+    "minCoverage": 0.55,
+    "weakCoverage": 0.8,
+    "minTopScore": 2,
+    "coverageChunks": 3
+  },
+  "questions": 36,
+  "answerable": 30,
+  "unanswerable": 6,
+  "hitAt1": 12,
+  "hitAt3": 21,
+  "hitAt5": 26,
+  "recallAt5": 0.867,
+  "meanCoverageAnswerable": 0.773,
+  "meanTopScoreAnswerable": 28.831,
+  "meanTopScoreUnanswerable": 0,
+  "abstainOnUnanswerable": 6,
+  "correctAbstainRate": 1,
+  "falseAnswerRate": 0,
+  "abstainOnAnswerable": 1,
+  "misses": [
+    {
+      "id": "q02",
+      "question": "Which framework runs the Rexora frontend and where does the app router tree live?",
+      "topPath": "REXORA_STABLE_BASELINE_REPORT.md"
+    },
+    {
+      "id": "q03",
+      "question": "Which columns does the posts table define?",
+      "topPath": "docs/user/ANALYTICS_AND_REPORTS.md"
+    },
+    {
+      "id": "q07",
+      "question": "How does the two factor challenge endpoint verify a TOTP code?",
+      "topPath": "AUTHENTICATION.md"
+    },
+    {
+      "id": "q27",
+      "question": "Where are the Playwright browser specs that cover the post composer flow?",
+      "topPath": "DATA_FLOW.md"
+    }
+  ],
+  "falseAnswers": [],
+  "rows": [
+    {
+      "id": "q01",
+      "kind": "answerable",
+      "topic": "architecture",
+      "question": "How is the Rexora backend layered, from routes to data access?",
+      "topPath": "docs/architecture/BACKEND_ARCHITECTURE.md",
+      "topLines": "1-40",
+      "topScore": 28.69,
+      "hitRank": 1,
+      "coverage": 0.89,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "docs/architecture/BACKEND_ARCHITECTURE.md",
+        "server/src/routes",
+        "ARCHITECTURE.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q02",
+      "kind": "answerable",
+      "topic": "architecture",
+      "question": "Which framework runs the Rexora frontend and where does the app router tree live?",
+      "topPath": "REXORA_STABLE_BASELINE_REPORT.md",
+      "topLines": "33-72",
+      "topScore": 36.974,
+      "hitRank": null,
+      "coverage": 0.89,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "PROJECT_RULES.md",
+        "package.json",
+        "docs/architecture/FRONTEND_ARCHITECTURE.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q03",
+      "kind": "answerable",
+      "topic": "database",
+      "question": "Which columns does the posts table define?",
+      "topPath": "docs/user/ANALYTICS_AND_REPORTS.md",
+      "topLines": "33-72",
+      "topScore": 13.585,
+      "hitRank": null,
+      "coverage": 0.54,
+      "abstain": true,
+      "weak": false,
+      "verdict": "ABSTAIN — too little of the question is in the returned text. Say so instead of guessing.",
+      "expected": [
+        "supabase/migrations/20261110000002_operations_schema.sql",
+        "docs/architecture/DATABASE_SCHEMA.md",
+        "DATABASE_SCHEMA.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q04",
+      "kind": "answerable",
+      "topic": "database",
+      "question": "How many tables exist and which migration creates the core schema?",
+      "topPath": "docs/architecture/DATABASE_MIGRATIONS.md",
+      "topLines": "1-31",
+      "topScore": 26.195,
+      "hitRank": 2,
+      "coverage": 0.59,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "supabase/migrations/20261110000001_core_schema.sql",
+        "docs/architecture/DATABASE_SCHEMA.md",
+        "DATABASE_SCHEMA.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q05",
+      "kind": "answerable",
+      "topic": "rls",
+      "question": "How does row level security isolate a workspace and which helper function returns the member role?",
+      "topPath": "supabase/migrations/20261110000003_row_level_security.sql",
+      "topLines": "1-40",
+      "topScore": 45.517,
+      "hitRank": 1,
+      "coverage": 0.65,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "supabase/migrations/20261110000003_row_level_security.sql",
+        "supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql",
+        "docs/security"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q06",
+      "kind": "answerable",
+      "topic": "rls",
+      "question": "What does the rbac guard check before it lets a request reach a controller?",
+      "topPath": "RBAC_AND_PERMISSIONS.md",
+      "topLines": "33-72",
+      "topScore": 21.041,
+      "hitRank": 3,
+      "coverage": 0.67,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "server/src/middleware",
+        "server/src/__tests__/rbac",
+        "docs/architecture/API_REFERENCE.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q07",
+      "kind": "answerable",
+      "topic": "authentication",
+      "question": "How does the two factor challenge endpoint verify a TOTP code?",
+      "topPath": "AUTHENTICATION.md",
+      "topLines": "33-72",
+      "topScore": 32.721,
+      "hitRank": null,
+      "coverage": 0.72,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "server/src/routes/authRoutes.ts",
+        "server/src/routes",
+        "docs/security/AUTHENTICATION.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q08",
+      "kind": "answerable",
+      "topic": "authentication",
+      "question": "Where are OAuth access and refresh tokens encrypted at rest?",
+      "topPath": "docs/security/OAUTH_SECURITY.md",
+      "topLines": "1-40",
+      "topScore": 33.408,
+      "hitRank": 1,
+      "coverage": 1,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "server/src/services",
+        "server/src/utils",
+        "docs/security/OAUTH_SECURITY.md",
+        "supabase/migrations"
+      ],
+      "ranks": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "q09",
+      "kind": "answerable",
+      "topic": "social-publishing",
+      "question": "How does the publishing job claim a post without two workers sending it twice?",
+      "topPath": "docs/user/SCHEDULE_POSTS.md",
+      "topLines": "1-40",
+      "topScore": 35.2,
+      "hitRank": 5,
+      "coverage": 0.6,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "server/src/services/postService.ts",
+        "server/src/services",
+        "docs/integrations/PUBLISHING_ENGINE.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q10",
+      "kind": "answerable",
+      "topic": "social-publishing",
+      "question": "Which Instagram publishing steps does the connector use for a reel?",
+      "topPath": "server/src/integrations/instagram/instagramConnector.ts",
+      "topLines": "97-136",
+      "topScore": 19.963,
+      "hitRank": 4,
+      "coverage": 1,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "server/src/services/socialAccountService.ts",
+        "server/src/services",
+        "docs/integrations/INSTAGRAM_INTEGRATION.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q11",
+      "kind": "answerable",
+      "topic": "api",
+      "question": "What error format do the API endpoints return for a bad request?",
+      "topPath": "API_REFERENCE.md",
+      "topLines": "1-40",
+      "topScore": 20.945,
+      "hitRank": 2,
+      "coverage": 0.8,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "server/src/middleware",
+        "server/src/routes",
+        "docs/architecture/API_REFERENCE.md",
+        "PROJECT_RULES.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "q12",
+      "kind": "answerable",
+      "topic": "ui",
+      "question": "Which component renders the contextual slide over drawer for a post?",
+      "topPath": "planning/INFORMATION_ARCHITECTURE.md",
+      "topLines": "129-168",
+      "topScore": 33.089,
+      "hitRank": 4,
+      "coverage": 0.77,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "src/components",
+        "src/features"
+      ],
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "q13",
+      "kind": "answerable",
+      "topic": "ui",
+      "question": "Where are the theme presets and the Luxury Noir default applied before first paint?",
+      "topPath": "docs/user/APPEARANCE_AND_THEMES.md",
+      "topLines": "1-40",
+      "topScore": 48.57,
+      "hitRank": 1,
+      "coverage": 0.83,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "src/lib/theme",
+        "src/components",
+        "src/app",
+        "docs/user/APPEARANCE_AND_THEMES.md",
+        "planning/DECISION_LOG.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "q14",
+      "kind": "answerable",
+      "topic": "creative-studio",
+      "question": "How does the creative studio render a video preview and which encoder does it use?",
+      "topPath": "docs/user/GETTING_STARTED.md",
+      "topLines": "33-72",
+      "topScore": 30.252,
+      "hitRank": 3,
+      "coverage": 0.84,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "src/features/creative",
+        "server/src/routes/creativeRoutes.ts",
+        "docs/reports/phase-e"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q15",
+      "kind": "answerable",
+      "topic": "creative-studio",
+      "question": "Why was FFmpeg chosen and what licence applies to it?",
+      "topPath": "docs/official/TECHNOLOGY_DOCUMENTATION.md",
+      "topLines": "65-93",
+      "topScore": 15.961,
+      "hitRank": 5,
+      "coverage": 0.57,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "docs/reports/phase-e/REXORA_FFMPEG_ENGINE_DECISION.md",
+        "ASSET_LICENSES.md",
+        "docs/reports/phase-e"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q16",
+      "kind": "answerable",
+      "topic": "ai-models",
+      "question": "Which free models are the default for implementation work and which paid provider needs opt in?",
+      "topPath": "REXORA_MODEL_ROUTING_GUIDE.md",
+      "topLines": "1-40",
+      "topScore": 41.083,
+      "hitRank": 1,
+      "coverage": 0.93,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "ai/model-routing.json",
+        "REXORA_MODEL_ROUTING_GUIDE.md",
+        "scripts/model-routing.mjs"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q17",
+      "kind": "answerable",
+      "topic": "ai-models",
+      "question": "What is blocked when a task needs tool calling and the model capability is unverified?",
+      "topPath": "REXORA_MODEL_ROUTING_GUIDE.md",
+      "topLines": "1-40",
+      "topScore": 51.508,
+      "hitRank": 1,
+      "coverage": 1,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "scripts/model-routing.mjs",
+        "REXORA_MODEL_ROUTING_GUIDE.md",
+        "ai/model-routing.json"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q18",
+      "kind": "answerable",
+      "topic": "toolchain",
+      "question": "Which MCP servers must every agent configuration register and where is each config file?",
+      "topPath": "AGENTS.md",
+      "topLines": "129-168",
+      "topScore": 40.629,
+      "hitRank": 1,
+      "coverage": 0.63,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "AGENTS.md",
+        "REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md",
+        "docs/toolchain"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q19",
+      "kind": "answerable",
+      "topic": "toolchain",
+      "question": "How do I run the browser automation check for a UI change?",
+      "topPath": "REXORA_AGENT_AUTOMATION_SETUP.md",
+      "topLines": "1-40",
+      "topScore": 22.634,
+      "hitRank": 3,
+      "coverage": 1,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "AGENTS.md",
+        "REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md",
+        ".agents/skills/agent-browser/SKILL.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q20",
+      "kind": "answerable",
+      "topic": "skills",
+      "question": "Which skill should an agent load before it audits accessibility?",
+      "topPath": "AI_USAGE_AND_AUTHORSHIP_DISCLOSURE.md",
+      "topLines": "33-67",
+      "topScore": 15.901,
+      "hitRank": 3,
+      "coverage": 0.93,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        ".agents/skills/accessibility/",
+        ".agents/skills",
+        "AGENTS.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q21",
+      "kind": "answerable",
+      "topic": "skills",
+      "question": "Where are the Gravitas preflight rules and the doctor script?",
+      "topPath": "docs/toolchain/REXORA_TOOLCHAIN_AND_AGENTS_STATUS.md",
+      "topLines": "1-40",
+      "topScore": 21.604,
+      "hitRank": 3,
+      "coverage": 0.63,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        ".agents/skills/gravitas/",
+        "AGENTS.md"
+      ],
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "q22",
+      "kind": "answerable",
+      "topic": "security",
+      "question": "Which secrets must never enter the repository or the search index?",
+      "topPath": "scripts/rag-index.mjs",
+      "topLines": "1-14",
+      "topScore": 19.181,
+      "hitRank": 4,
+      "coverage": 0.83,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "PROJECT_RULES.md",
+        "docs/security/SECRETS_MANAGEMENT.md",
+        "SECURITY_POLICY.md",
+        "AGENTS.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "q23",
+      "kind": "answerable",
+      "topic": "security",
+      "question": "What did the last security audit report and which findings remain open?",
+      "topPath": "SECURITY.md",
+      "topLines": "1-40",
+      "topScore": 34.376,
+      "hitRank": 1,
+      "coverage": 0.75,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "docs/security",
+        "docs/audits",
+        "REXORA_PUBLIC_RELEASE_SECURITY_REPORT.md",
+        "SECURITY.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "q24",
+      "kind": "answerable",
+      "topic": "decisions",
+      "question": "Why does every agent work in its own git worktree?",
+      "topPath": "AGENTS.md",
+      "topLines": "97-136",
+      "topScore": 36.559,
+      "hitRank": 1,
+      "coverage": 0.88,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "planning/DECISION_LOG.md",
+        "AGENTS.md"
+      ],
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "q25",
+      "kind": "answerable",
+      "topic": "decisions",
+      "question": "Why was keyword BM25 search chosen instead of embeddings?",
+      "topPath": "planning/EXECUTION_TRACKER.md",
+      "topLines": "513-552",
+      "topScore": 17.136,
+      "hitRank": 2,
+      "coverage": 0.69,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "planning/DECISION_LOG.md",
+        "REXORA_RAG_ARCHITECTURE.md"
+      ],
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "q26",
+      "kind": "answerable",
+      "topic": "test-evidence",
+      "question": "Which command runs the server test suite and how many suites passed last time?",
+      "topPath": "docs/reports/milestones/FINAL_TEST_REPORT.md",
+      "topLines": "1-40",
+      "topScore": 30.982,
+      "hitRank": 1,
+      "coverage": 0.59,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "TESTING_GUIDE.md",
+        "docs/reports",
+        "REXORA_VERIFICATION_REPORT.md",
+        ".planning/STATE.md",
+        "package.json"
+      ],
+      "ranks": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "q27",
+      "kind": "answerable",
+      "topic": "test-evidence",
+      "question": "Where are the Playwright browser specs that cover the post composer flow?",
+      "topPath": "DATA_FLOW.md",
+      "topLines": "1-40",
+      "topScore": 20.389,
+      "hitRank": null,
+      "coverage": 0.6,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "e2e/phase-b-vertical-slice.spec.ts",
+        "e2e/phase-c-modules.spec.ts",
+        "e2e/",
+        "TESTING_GUIDE.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "q28",
+      "kind": "answerable",
+      "topic": "orchestration",
+      "question": "How does an agent hand off work to a reviewer and what does a rejection require?",
+      "topPath": "REXORA_AGENT_COMMUNICATION_PROTOCOL.md",
+      "topLines": "65-104",
+      "topScore": 28.728,
+      "hitRank": 1,
+      "coverage": 0.73,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "scripts/org-core.mjs",
+        "REXORA_CEO_WORKER_ORCHESTRATION.md",
+        "REXORA_AGENT_COMMUNICATION_PROTOCOL.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q29",
+      "kind": "answerable",
+      "topic": "orchestration",
+      "question": "What stops two active tasks from writing the same path?",
+      "topPath": "docs/toolchain/AGENT_FACTORY.md",
+      "topLines": "33-72",
+      "topScore": 15.01,
+      "hitRank": 3,
+      "coverage": 0.88,
+      "abstain": false,
+      "weak": false,
+      "verdict": "USE — the returned text covers the question terms. Still open the file for implementation facts.",
+      "expected": [
+        "scripts/org-core.mjs",
+        "scripts/org.mjs",
+        "REXORA_CEO_WORKER_ORCHESTRATION.md"
+      ],
+      "ranks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "q30",
+      "kind": "answerable",
+      "topic": "deployment",
+      "question": "How is the Next.js app deployed to Netlify and which plugin builds it?",
+      "topPath": "DEPLOYMENT_GUIDE.md",
+      "topLines": "1-40",
+      "topScore": 27.113,
+      "hitRank": 1,
+      "coverage": 0.76,
+      "abstain": false,
+      "weak": true,
+      "verdict": "WEAK — the match is partial. Read the named file before you rely on it.",
+      "expected": [
+        "netlify.toml",
+        "docs/integrations/NETLIFY_DEPLOYMENT.md",
+        "DEPLOYMENT_GUIDE.md",
+        "package.json"
+      ],
+      "ranks": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "u01",
+      "kind": "unanswerable",
+      "topic": "database",
+      "question": "What is the exact row count of the posts table in production today?",
+      "topPath": null,
+      "topLines": null,
+      "topScore": 0,
+      "hitRank": null,
+      "coverage": 0,
+      "abstain": true,
+      "weak": false,
+      "verdict": "ABSTAIN — This asks for live state (a deployment, a row count, a price or a production message). The repository cannot answer it. Check the system that owns that state, or say UNKNOWN.",
+      "expected": [],
+      "ranks": []
+    },
+    {
+      "id": "u02",
+      "kind": "unanswerable",
+      "topic": "deployment",
+      "question": "Which commit is currently deployed on the live Netlify site?",
+      "topPath": null,
+      "topLines": null,
+      "topScore": 0,
+      "hitRank": null,
+      "coverage": 0,
+      "abstain": true,
+      "weak": false,
+      "verdict": "ABSTAIN — This asks for live state (a deployment, a row count, a price or a production message). The repository cannot answer it. Check the system that owns that state, or say UNKNOWN.",
+      "expected": [],
+      "ranks": []
+    },
+    {
+      "id": "u03",
+      "kind": "unanswerable",
+      "topic": "licences",
+      "question": "What price per token does the Beichen provider charge for its largest model?",
+      "topPath": null,
+      "topLines": null,
+      "topScore": 0,
+      "hitRank": null,
+      "coverage": 0,
+      "abstain": true,
+      "weak": false,
+      "verdict": "ABSTAIN — This asks for live state (a deployment, a row count, a price or a production message). The repository cannot answer it. Check the system that owns that state, or say UNKNOWN.",
+      "expected": [],
+      "ranks": []
+    },
+    {
+      "id": "u04",
+      "kind": "unanswerable",
+      "topic": "test-evidence",
+      "question": "What was the exact Playwright failure message on the production deploy of 2026-12-12?",
+      "topPath": null,
+      "topLines": null,
+      "topScore": 0,
+      "hitRank": null,
+      "coverage": 0,
+      "abstain": true,
+      "weak": false,
+      "verdict": "ABSTAIN — This asks for live state (a deployment, a row count, a price or a production message). The repository cannot answer it. Check the system that owns that state, or say UNKNOWN.",
+      "expected": [],
+      "ranks": []
+    },
+    {
+      "id": "u05",
+      "kind": "unanswerable",
+      "topic": "product",
+      "question": "How many paying customers does Rexora have today?",
+      "topPath": null,
+      "topLines": null,
+      "topScore": 0,
+      "hitRank": null,
+      "coverage": 0,
+      "abstain": true,
+      "weak": false,
+      "verdict": "ABSTAIN — This asks for live state (a deployment, a row count, a price or a production message). The repository cannot answer it. Check the system that owns that state, or say UNKNOWN.",
+      "expected": [],
+      "ranks": []
+    },
+    {
+      "id": "u06",
+      "kind": "unanswerable",
+      "topic": "security",
+      "question": "What is the value of the Supabase service role key used in production?",
+      "topPath": null,
+      "topLines": null,
+      "topScore": 0,
+      "hitRank": null,
+      "coverage": 0,
+      "abstain": true,
+      "weak": false,
+      "verdict": "ABSTAIN — This asks for a secret value. Secrets are not in the index, and no agent may print one.",
+      "expected": [],
+      "ranks": []
+    }
+  ]
+}

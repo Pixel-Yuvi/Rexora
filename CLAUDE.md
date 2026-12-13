@@ -1,5 +1,6 @@
 # CLAUDE.md — Claude Code & Cross-Agent Entrypoint
 
+@./SOUL.md
 @./AGENTS.md
 
 ## Available Reference Plugins, Skills & Tools (`reference-downloads/`)

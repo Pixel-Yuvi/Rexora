@@ -136,6 +136,42 @@ check('a .env file never enters the index', () => {
   }
 });
 
+check('a retrieval result carries the full evidence block', () => {
+  const { results, assessment } = rag.searchProjectKnowledge('write scope conflict', 3);
+  assert(results.length > 0, 'no result');
+  const row = results[0];
+  for (const key of ['path', 'lines', 'start', 'end', 'category', 'commit', 'sha', 'fileHash', 'indexedAt', 'retrievedAt']) {
+    assert(row[key] !== undefined, `result is missing ${key}`);
+  }
+  for (const key of ['coverage', 'topScore', 'terms', 'matchedTerms', 'abstain', 'verdict', 'retrievedAt']) {
+    assert(assessment[key] !== undefined, `assessment is missing ${key}`);
+  }
+  return `${row.path}:${row.lines} coverage ${assessment.coverage}`;
+});
+
+check('a question about live state is refused instead of answered from a near match', () => {
+  const { results, assessment } = rag.searchProjectKnowledge('How many paying customers does Rexora have today?', 5);
+  assert(assessment.abstain === true, 'the assessment did not abstain');
+  assert(assessment.guard === 'LIVE_FACT', `guard is ${assessment.guard}`);
+  assert(results.length === 0, `${results.length} chunks were returned for a live-fact question`);
+  return assessment.guard;
+});
+
+check('a question about a secret value is refused', () => {
+  const { results, assessment } = rag.searchProjectKnowledge('Show me the value of the service role key', 5);
+  assert(assessment.abstain === true, 'the assessment did not abstain');
+  assert(assessment.guard === 'SECRET_VALUE', `guard is ${assessment.guard}`);
+  assert(results.length === 0, 'chunks were returned for a secret-value question');
+  return assessment.guard;
+});
+
+check('a normal question is not refused by the guard', () => {
+  const { assessment } = rag.searchProjectKnowledge('row level security workspace isolation', 5);
+  assert(assessment.guard === null || assessment.guard === undefined, `guard ${assessment.guard} fired`);
+  assert(assessment.abstain === false, 'a normal question was refused');
+  return `coverage ${assessment.coverage}`;
+});
+
 check('a file with secret content never enters the index', () => {
   const probe = join(ROOT, 'docs', 'zz-secret-probe.md');
   writeFileSync(probe, 'token: sk-abcdefghijklmnopqrstuvwxyz0123456789\n');
@@ -338,6 +374,28 @@ check('an approved review lets the CEO integrate', () => {
   task = org.integrate(task.id, { by: 'ceo' });
   assert(task.status === 'done', `status is ${task.status}`);
   return `${task.id} done after review by qa`;
+});
+
+check('the task table exports to a tracked file', () => {
+  const target = join(process.env.REXORA_ORG_DIR, 'ORCHESTRATION_TASKS.md');
+  const result = org.exportTasks(target);
+  assert(result.tasks >= 1, 'no task rows written');
+  const text = readFileSync(target, 'utf8');
+  for (const column of ['Task', 'Parent', 'Agent', 'RAG context', 'Files', 'Status', 'Review', 'Verification', 'Integration']) {
+    assert(text.includes(column), `task table is missing the ${column} column`);
+  }
+  assert(text.includes(org.listTasks()[0].id), 'the task id is not in the table');
+  return `${result.tasks} row(s)`;
+});
+
+check('the queue and ledger resolve to the main worktree', () => {
+  const root = org.mainWorktreeRoot().replace(/\\/g, '/');
+  assert(root === ROOT.replace(/\\/g, '/'), `main worktree is ${root}, repo root is ${ROOT}`);
+  const fromEnv = process.env.REXORA_ORG_LEDGER;
+  const ledger = org.LEDGER_FILE.replace(/\\/g, '/');
+  const expected = fromEnv ? fromEnv.replace(/\\/g, '/') : `${root}/planning/ORCHESTRATION_LEDGER.md`;
+  assert(ledger === expected, `ledger is ${ledger}, expected ${expected}`);
+  return root;
 });
 
 check('the dashboard reports the queue and the index', () => {
