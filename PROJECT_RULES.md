@@ -11,7 +11,7 @@
 
 1. **Workspace Isolation:** The legacy repository at `C:\Users\<user>\Desktop\Rexora` is strictly read-only. Never modify, delete, or overwrite files in the old project directory.
 2. **Spec-Driven Progression:** No code may be written without an approved Ground State Prompt, an active task plan, and clear acceptance criteria.
-3. **No Next.js Migration:** The approved frontend architecture is a React 19 + Vite Single Page Application. Do not introduce Next.js or other server-rendered frameworks regardless of design template references.
+3. **One frontend runtime:** the app is Next.js 15 App Router with React 19 (`src/app`; `npm run dev` runs `next dev`, and `npm run build` builds the server then runs `next build`). Do not add a second framework beside it, and do not bring back the removed Vite client folder.
 4. **No JSON File Persistence:** Never store application data, tokens, or posts in local JSON files in production. All persistence must reside in Supabase PostgreSQL.
 5. **No Long-Running Daemons on Serverless Functions:** Never design a Netlify serverless function as a permanent daemon or listener.
 6. **Zero Plaintext Secrets:** Never commit `.env` files, API secrets, database passwords, or OAuth credentials to Git.
