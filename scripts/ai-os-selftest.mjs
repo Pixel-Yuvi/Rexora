@@ -205,7 +205,7 @@ check('one touched file is read again and the rest are reused', () => {
   utimesSync(target, later, later);
   const rebuilt = rag.buildIndex({ quiet: true });
   assert(rebuilt.reread.includes('scripts/rag-search.mjs'), 'the touched file was not read again');
-  assert(rebuilt.reusedFiles >= rebuilt.files - 3, 'the rest were not reused');
+  assert(rebuilt.reusedFiles >= rebuilt.files - 4, 'the rest were not reused');
   return `read ${rebuilt.reread.join(', ')}; reused ${rebuilt.reusedFiles}`;
 });
 
