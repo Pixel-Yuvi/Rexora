@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-13",
+  "policy": {
+    "defaultBilling": "free",
+    "paidRequiresOptIn": true,
+    "paidOptInFlag": "--allow-paid",
+    "paidOptInEnv": "REXORA_ALLOW_PAID=1",
+    "rule": "A free provider is the default. A paid provider is refused unless the caller opts in. A capability is only usable when a probe record says verified."
+  },
+  "providers": {
+    "ofm": {
+      "billing": "free",
+      "status": "offline-on-2026-12-13",
+      "statusNote": "GET http://127.0.0.1:18900/v1/models returned no connection on 2026-12-13. Probe records date from 2026-12-08.",
+      "baseUrl": "http://127.0.0.1:18900/v1",
+      "transport": "openai-compatible",
+      "env": ["OFM_API_KEY"],
+      "models": [
+        {
+          "id": "kilo-auto/free",
+          "capabilities": {
+            "text": "verified",
+            "streaming": "unverified",
+            "tool_calling": "unverified",
+            "coding": "unverified",
+            "reasoning": "unverified",
+            "long_context": "unverified"
+          },
+          "observed": { "probe": "2026-12-08", "result": "completion returned", "latencyMs": 1457 }
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "capabilities": {
+            "text": "verified",
+            "streaming": "unverified",
+            "tool_calling": "unverified",
+            "coding": "unverified",
+            "reasoning": "unverified",
+            "long_context": "unverified"
+          },
+          "observed": { "probe": "2026-12-08", "result": "completion returned", "latencyMs": 1538 }
+        },
+        {
+          "id": "nvidia/nemotron-3.5-lightning:free",
+          "capabilities": {
+            "text": "verified",
+            "streaming": "unverified",
+            "tool_calling": "unverified",
+            "coding": "unverified",
+            "reasoning": "unverified",
+            "long_context": "unverified"
+          },
+          "observed": { "probe": "2026-12-08", "result": "completion returned", "latencyMs": 1969 }
+        },
+        {
+          "id": "openrouter/free",
+          "capabilities": {
+            "text": "verified",
+            "streaming": "unverified",
+            "tool_calling": "unverified",
+            "coding": "unverified",
+            "reasoning": "unverified",
+            "long_context": "unverified"
+          },
+          "observed": { "probe": "2026-12-08", "result": "completion returned, slow", "latencyMs": 19307 }
+        },
+        {
+          "id": "deepseek-v4.1-flash-free",
+          "capabilities": { "text": "unverified" },
+          "observed": { "probe": "2026-12-08", "result": "HTTP 429 free-tier rate limit" }
+        },
+        {
+          "id": "big-pickle",
+          "capabilities": { "text": "unverified" },
+          "observed": { "probe": "2026-12-08", "result": "HTTP 429 free-tier rate limit" }
+        },
+        {
+          "id": "mimo-v2.6-flash-free",
+          "capabilities": { "text": "unverified" },
+          "observed": { "probe": "2026-12-08", "result": "HTTP 429 free-tier rate limit" }
+        }
+      ]
+    },
+    "opencode": {
+      "billing": "free",
+      "status": "installed-not-probed-today",
+      "statusNote": "opencode 2.4.2 is on PATH. A headless run answered through OFM on 2026-12-08; OFM was offline on 2026-12-13.",
+      "baseUrl": "local CLI",
+      "transport": "cli",
+      "env": ["OFM_API_KEY"],
+      "models": [
+        {
+          "id": "ofm/kilo-auto/free",
+          "capabilities": { "text": "verified", "tool_calling": "unverified", "coding": "unverified" },
+          "observed": { "probe": "2026-12-08", "result": "COUNCIL_PLUS_OPENCODE_OK" }
+        }
+      ]
+    },
+    "beichen": {
+      "billing": "paid",
+      "optIn": true,
+      "status": "configured-not-called-today",
+      "statusNote": "Paid credits. Never route a free task here. Catalogue: docs/toolchain/BEICHEN_MODEL_CATALOG.md.",
+      "baseUrl": "https://api.beichenapi.com/v1",
+      "transport": "openai-compatible",
+      "env": ["BEICHEN_API_KEY"],
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "capabilities": {
+            "text": "verified",
+            "streaming": "verified",
+            "tool_calling": "verified",
+            "coding": "unverified",
+            "reasoning": "unverified"
+          },
+          "observed": { "probe": "2026-12-08", "result": "completion, SSE stream and tool call observed" }
+        },
+        {
+          "id": "deepseek-v4-pro",
+          "capabilities": { "text": "verified", "streaming": "unverified", "tool_calling": "unverified" },
+          "observed": { "probe": "2026-12-08", "result": "completion observed, others not probed to save quota" }
+        }
+      ]
+    }
+  },
+  "tasks": {
+    "quick_edit": {
+      "provider": "ofm",
+      "model": "kilo-auto/free",
+      "needs": ["text"],
+      "note": "Small edit advice. The IDE agent makes the change and runs the checks."
+    },
+    "implementation": {
+      "provider": "ofm",
+      "model": "kilo-auto/free",
+      "needs": ["text"],
+      "note": "Coding quality is not measured on this machine. Treat the reply as advice, then verify with typecheck, lint and tests.",
+      "fallback": "direct repository inspection by the IDE agent, no model"
+    },
+    "docs_draft": {
+      "provider": "ofm",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "needs": ["text"],
+      "note": "Draft text only. A person or the docs worker checks every claim against the repository."
+    },
+    "review_second_opinion": {
+      "provider": "ofm",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "needs": ["text"],
+      "note": "Second opinion on a diff. It does not replace the factory gate, which runs the real commands.",
+      "fallback": "factory gate with two distinct agent names"
+    },
+    "bulk_summarise": {
+      "provider": "ofm",
+      "model": "openrouter/free",
+      "needs": ["text"],
+      "note": "About 19 s per reply. Use for batches, not for a loop."
+    },
+    "opencode_edit": {
+      "provider": "opencode",
+      "model": "ofm/kilo-auto/free",
+      "needs": ["text"],
+      "note": "Headless CLI run. It can edit files, so give it a worktree, not the shared tree."
+    },
+    "paid_deep_implementation": {
+      "provider": "beichen",
+      "model": "deepseek-v4.1-flash",
+      "needs": ["tool_calling"],
+      "note": "Paid. Requires an explicit opt-in from the owner and a note in the report."
+    }
+  }
+}

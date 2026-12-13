@@ -218,3 +218,66 @@ Every agent runs the same gate: one agent does the work, a different agent re-ru
 5. **Read the history.** `npm run factory:status` lists open claims. `planning/FACTORY_LEDGER.md` holds every submit, verdict and gate line. `.factory/` is a local cache and Git ignores it.
 
 The full guide is [docs/toolchain/AGENT_FACTORY.md](./docs/toolchain/AGENT_FACTORY.md).
+
+---
+
+## 11. CEO / Worker Organisation (task queue)
+
+Every task bigger than one edit goes through the queue in `.org/`, so a handoff is a record and not a memory. The program enforces the rules; `REXORA_CEO_WORKER_ORCHESTRATION.md` explains them.
+
+1. **Roles:** `ceo`, `cto`, `frontend`, `backend`, `database-security`, `creative-media`, `research-toolchain`, `qa`, `docs`.
+2. **Delegate first.**
+
+   ```bash
+   npm run org -- delegate --agent backend --role backend --request "Add a 400 guard to the posts route" \
+     --scope server/src/routes --accept "empty body returns 400" --verify "npm --prefix server test"
+   ```
+
+3. **Then start, hand off, review, integrate:** `org -- assign`, `org -- start`, `org -- handoff`, `org -- review --by <other-agent>`, `org -- integrate`. MCP form: `org_delegate`, `org_assign`, `org_start`, `org_handoff`, `org_request_help`, `org_review`, `org_integrate`, `org_status`, `org_dashboard`.
+4. **Write scope is the limit.** Two active tasks from different agents may not overlap, and a handoff that names a file outside its scope is refused. A worker that needs another area asks for a child task with `org_request_help` instead of editing it.
+5. **No self-approval.** A worker cannot review its own handoff, and only an approved task can be integrated.
+6. **Read the dashboard** before you start: `npm run org -- dashboard`.
+
+---
+
+## 12. RAG-first rule
+
+Before a substantive change, retrieve, then read, then plan. The tools are `search_project_knowledge`, `get_source_context`, `get_architecture_context`, `search_decisions`, `search_security_findings`, `search_skill_instructions`, `get_test_evidence` and `search_previous_agent_work` on the `rag` server. Every reply names `path:line`, the category, the commit and the chunk hash.
+
+1. List the retrieved sources in the handoff (`knowledgeSources`). A handoff with none is a thin report, and a reviewer may reject it.
+2. `search_codebase` still works as an alias.
+3. The index is keyword (BM25), local and secret-filtered. It ranks words, not meaning. Open the file it names with `get_source_context` before you change it.
+4. If the index is unavailable, say so and read the files directly. Never claim a retrieval that did not happen.
+
+Enforcement: the policy is written here, and the factory gate runs the real commands. There is no hook that blocks an edit, so say "policy" when you mean policy.
+
+---
+
+## 13. Model routing and cost control
+
+`ai/model-routing.json` is the record, `scripts/model-routing.mjs` is the gate, and `REXORA_MODEL_ROUTING_GUIDE.md` explains both.
+
+1. Free providers are the default: `npm run models -- route implementation`.
+2. A paid provider is refused by code: `route()` throws `PAID_PROVIDER_BLOCKED` unless the caller passes `--allow-paid` or sets `REXORA_ALLOW_PAID=1`. Never route a free task to a paid model, and say so in the report when you opt in.
+3. A capability counts only when the record says `verified`. A task that needs `tool_calling`, `coding`, `reasoning`, `streaming` or `long_context` fails on a model where that capability is `unverified`.
+4. Never send a `.env` value, a token or customer text to a gateway.
+
+---
+
+## 14. The operating system
+
+| Page | Content |
+| :-- | :-- |
+| `REXORA_COMPLETE_PROJECT_HISTORY.md` | what happened, phase by phase |
+| `REXORA_AI_AGENT_INVENTORY.md` | which agent is used, configured, available or unavailable |
+| `REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md` | how to run every tool |
+| `REXORA_MODEL_ROUTING_GUIDE.md` | models, capabilities, cost gate |
+| `REXORA_RAG_ARCHITECTURE.md` | index, metadata, exclusions, maintenance |
+| `REXORA_CEO_WORKER_ORCHESTRATION.md` | roles, lifecycle, concurrency |
+| `REXORA_AGENT_COMMUNICATION_PROTOCOL.md` | delegation record, handoff record, review rules |
+| `REXORA_SKILL_MCP_ROUTING_MATRIX.md` | task → agent → skill → tool → verification |
+| `REXORA_AGENT_AUTOMATION_SETUP.md` | what was installed, and what needs a restart |
+| `REXORA_ORCHESTRATION_PILOT_REPORT.md` | the first task run through the queue |
+| `REXORA_AI_OPERATING_SYSTEM_VERIFICATION.md` | the 26 checks and their results |
+
+Check the system with `npm run ai-os:verify` and `npm run rag:verify`. Both exit 1 on a failure.

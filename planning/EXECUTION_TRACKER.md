@@ -577,3 +577,26 @@
 - [x] **Hackatime state:** cumulative for 7 to 13 December 2026 is 2 h 18 m 18 s, read from the summaries API. That is 47 h 41 m short of the invite bar.
 - [x] **Reports written:** the eight files named in the mission, at the repository root.
 - [ ] **Not verified:** the Playwright suite, live OAuth and publishing, live RLS, the deployed commit, and the Hackatime link on phantom.hackclub.com (needs the owner's login).
+
+---
+
+## 22. AI engineering operating system (2026-12-13)
+
+- [x] **State re-checked:** `main` = `origin/main` = `7588341`; 74 commits; 1828 tracked files; one author; tag `rexora-v1.0.0` still the only tag; checkpoint branch `release/stable-2026-12-13` present. The nine toolchain reports the mission named are under `docs/toolchain/`, not the repository root.
+- [x] **RAG metadata:** each chunk now carries `path`, `start`, `end`, `text`, `sha`, `fileHash`, `category` and `indexedAt`; the index carries `commit`, `repo` and `builtAt`. Nine categories cover app, server, database, tests, tooling, planning, docs, skills and root files.
+- [x] **Index grew on purpose:** `.agents/skills/*/SKILL.md` is now indexed, so a skill can be found by its words. Index: **1093 files, 5897 chunks** (was 550 files before the skills root).
+- [x] **Incremental rebuild:** a rebuild re-reads only changed files and reuses every other chunk and hash. Measured: one touched file read, the rest reused; a deleted file leaves no chunk. The BM25 table is still rebuilt from all chunks (about 0.7 s).
+- [x] **Secret exclusion:** name denylist (`.env*`, key files, `.npmrc`, `credentials.json`), content denylist (private key headers, AWS, GitHub, OpenAI-style, Slack, full JWT, `service_role` value) and a read guard in `get_source_context`. Tested with a real `.env` probe and a `sk-` probe: neither entered the index.
+- [x] **Retrieval tools:** `search_project_knowledge`, `search_codebase` (alias), `get_source_context`, `get_architecture_context`, `search_decisions`, `search_security_findings`, `search_skill_instructions`, `get_test_evidence`, `search_previous_agent_work`, `repo_overview`, `rag_refresh`. Each reply names path, line range, category, commit and chunk hash.
+- [x] **Organisation queue:** `scripts/org-core.mjs` + `scripts/org.mjs` with `delegate → assign → start → handoff → review → integrate`; nine roles; per-task skills, tools, RAG context, write scope, dependencies, acceptance criteria, expected files and verification; a ledger in `planning/ORCHESTRATION_LEDGER.md`.
+- [x] **Rules proven by test:** overlapping write scope from a different agent refused (`SCOPE_CONFLICT`); a handoff naming a file outside the scope refused (`OUT_OF_SCOPE`); an empty handoff refused (`THIN_HANDOFF`); self-review refused (`SELF_REVIEW`); a rejection without notes refused (`THIN_REVIEW`); integrate before approval refused (`NOT_APPROVED`). A worker can create a child task with `org_request_help`.
+- [x] **Model routing:** `ai/model-routing.json` + `scripts/model-routing.mjs`. Free providers default; `PAID_PROVIDER_BLOCKED` without an opt-in; a capability only usable when the record says `verified`; `doctor` checks the table.
+- [x] **Model evidence:** the free gateway (`127.0.0.1:18900`) returned no connection on 2026-12-13, and `OFM_API_KEY` / `BEICHEN_API_KEY` were **not set in this shell**, so this pass made no live model call. Capability rows are 2026-12-08 probe records and say so.
+- [x] **Freebuff config:** `~/.freebuff/mcp.json` was `{"servers":{}}`; it now holds `rag` and `agent-browser` under `servers` (backup in `~/.mcp-backups/2026-12-13/`). `rag-verify.mjs` was corrected to read that key.
+- [x] **Config audit:** `npm run rag:verify` → **18 pass, 0 fail, 0 skip** across 15 agent configs plus a live MCP probe; a fresh process listed 24 tools.
+- [x] **Behaviour checks:** `npm run ai-os:verify` → **26 pass, 0 fail**.
+- [x] **Pilot:** one real task ran through the queue and the gate on a disposable worktree. Details and ids: `REXORA_ORCHESTRATION_PILOT_REPORT.md`.
+- [x] **Eleven documents written:** `REXORA_COMPLETE_PROJECT_HISTORY.md`, `REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md`, `REXORA_AI_AGENT_INVENTORY.md`, `REXORA_MODEL_ROUTING_GUIDE.md`, `REXORA_RAG_ARCHITECTURE.md`, `REXORA_CEO_WORKER_ORCHESTRATION.md`, `REXORA_AGENT_COMMUNICATION_PROTOCOL.md`, `REXORA_SKILL_MCP_ROUTING_MATRIX.md`, `REXORA_AGENT_AUTOMATION_SETUP.md`, `REXORA_ORCHESTRATION_PILOT_REPORT.md`, `REXORA_AI_OPERATING_SYSTEM_VERIFICATION.md`.
+- [x] **Governance updated:** `AGENTS.md` sections 11–14, `PROJECT_RULES.md` section 4, `.planning/ROADMAP.md` Phase F, `.planning/STATE.md`, `docs/INDEX.md`.
+- [ ] **Not verified:** a second model reviewing a handoff (gateway offline, no key), Playwright for the final tree, live OAuth and RLS, the deployed Netlify commit, and that each desktop app shows the 24 tools before a restart.
+- [ ] **Open:** `.org/` is ignored through `.git/info/exclude`, not `.gitignore`, because another agent had uncommitted `.gitignore` changes. Add it to `.gitignore` in a later pass.

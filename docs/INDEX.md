@@ -37,6 +37,20 @@ Start with [README](../README.md) if you only want to run Rexora. This page is t
 - [REXORA_TOP_20_SKILLS.md](./toolchain/REXORA_TOP_20_SKILLS.md), [REXORA_MCP_TOOL_COLLECTION.md](./toolchain/REXORA_MCP_TOOL_COLLECTION.md), [REXORA_BLENDER_AGENT_SETUP.md](./toolchain/REXORA_BLENDER_AGENT_SETUP.md)
 - [AGENT_FACTORY.md](./toolchain/AGENT_FACTORY.md) — the shared verify loop: agents submit work and check each other.
 
+## AI operating system
+
+- [REXORA_COMPLETE_PROJECT_HISTORY.md](../REXORA_COMPLETE_PROJECT_HISTORY.md) — the project, phase by phase, with evidence
+- [REXORA_AI_AGENT_INVENTORY.md](../REXORA_AI_AGENT_INVENTORY.md) — which agent is used, configured, available or unavailable
+- [REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md](../REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md) — how to run each tool
+- [REXORA_MODEL_ROUTING_GUIDE.md](../REXORA_MODEL_ROUTING_GUIDE.md) — models, capabilities, cost gate
+- [REXORA_RAG_ARCHITECTURE.md](../REXORA_RAG_ARCHITECTURE.md) — index, metadata, exclusions, maintenance
+- [REXORA_CEO_WORKER_ORCHESTRATION.md](../REXORA_CEO_WORKER_ORCHESTRATION.md) — roles, lifecycle, concurrency
+- [REXORA_AGENT_COMMUNICATION_PROTOCOL.md](../REXORA_AGENT_COMMUNICATION_PROTOCOL.md) — delegation and handoff records
+- [REXORA_SKILL_MCP_ROUTING_MATRIX.md](../REXORA_SKILL_MCP_ROUTING_MATRIX.md) — task → agent → skill → tool → check
+- [REXORA_AGENT_AUTOMATION_SETUP.md](../REXORA_AGENT_AUTOMATION_SETUP.md) — what was installed and what needs a restart
+- [REXORA_ORCHESTRATION_PILOT_REPORT.md](../REXORA_ORCHESTRATION_PILOT_REPORT.md) — the first queued task, end to end
+- [REXORA_AI_OPERATING_SYSTEM_VERIFICATION.md](../REXORA_AI_OPERATING_SYSTEM_VERIFICATION.md) — the 26 checks and their results
+
 ## Notes on this map
 
 Most of these pages were written during the build and carry the date of the phase they belong to. Where a page and the code disagree, the code wins and the page gets fixed. If you find one that is out of date, open an issue with the path.
