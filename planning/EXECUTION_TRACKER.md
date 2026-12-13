@@ -530,7 +530,7 @@
 
 ## 19. One Tree, agent-browser and In-Repo RAG (2026-12-12)
 
-- [x] **One tree:** stale worktrees removed (`tubeworm`, `zany-chocolate`); branch `Pixel-Yuvi/tubeworm` deleted. `git worktree list` now shows only `C:/Users/Yuvraj/Desktop/Project/Rexora 060c032 [main]`.
+- [x] **One tree:** stale worktrees removed (`tubeworm`, `zany-chocolate`); branch `Pixel-Yuvi/tubeworm` deleted. `git worktree list` now shows only `<repo-root> 060c032 [main]`.
 - [x] **AGENTS.md restored:** another agent had overwritten it with a workspace-wide supervisor doc. The displaced text was saved to `~/AGENTS-workspace-supervisor.md`; the project file was restored with `git checkout -- AGENTS.md`. `COUNCIL_REVIEW.md` was moved to `~/COUNCIL_REVIEW-workspace.md`.
 - [x] **agent-browser installed:** `agent-browser 0.45.0` (global). Verified `open https://example.com` plus `snapshot` returned the accessibility tree; `agent-browser skills list` listed core, dogfood, electron, slack and others; `agent-browser mcp --help` printed usage; browser closed after the test. `agent-browser install` (Chrome for Testing download) timed out at 295 s; system Chrome is used instead.
 - [x] **Craft Anything removed:** entries deleted from `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`; data folders `AppData/Roaming/craft-anything` (1402 MB) and `AppData/Roaming/ai.storyteller.craft-anything` deleted. No uninstall entry existed. `ai.storyteller.artcraft-launcher` left in place (different app).
@@ -560,3 +560,20 @@
 - [x] **Broken subtitles file restored (2026-12-13):** `src/services/localAutoClipperSubtitles.ts` held 600 added lines that were a scrambled copy of the same file, with unclosed blocks at line 246 and more. No other file imported the added names. The file is back at the last good version (234 lines); a copy of the broken text is at `~/localAutoClipperSubtitles-broken-2026-12-13.txt` (not in the repo). `npm run typecheck` and `npm run lint` now exit 0.
 - [x] **Default checks pass in the gate:** claim `f-20261213043500-7613` (kilo) ran `typecheck=pass lint=pass tests=pass` under `claude` and under `codex`.
 - [ ] **Not verified:** that every desktop app shows the new MCP tools before a restart. The gate runs checks only; it does not review the diff.
+
+---
+
+## 21. PHANTOM readiness and stable baseline (2026-12-13)
+
+- [x] **Baseline chosen:** `main` at `1d1201b`, the only tree where all four checks ran today. Tag `rexora-v1.0.0` (`49900da`, 2026-11-10) predates phases B to E and is not the product state. Record: `REXORA_STABLE_BASELINE_REPORT.md`.
+- [x] **Checks at the baseline:** `npx tsc --noEmit` exit 0; `npx eslint src --ext ts,tsx --max-warnings 0` exit 0; `npm --prefix server test` exit 0 with 17 suites and 114 tests; `npm run build` exit 0; `npm audit --omit=dev` found 0 in the root and 0 in `server/`.
+- [x] **Checkpoint:** branch `release/stable-2026-12-13` pushed. `main` not moved backwards, no force push, no history rewrite in this pass.
+- [x] **Demo reachable:** `https://rexora-app.netlify.app` returned 307 to `/app/summit-agency/overview`, which returned 200. The deployed commit is unknown: no Netlify login on this machine.
+- [x] **Secret scan, tree:** custom scan over tracked and untracked text files, 11 patterns. 83 signals, all vendored documentation examples, a truncated `eyJh...` placeholder in `docs/integrations/ENVIRONMENT.md`, and local Windows paths. No live credential. `gitleaks`, `trufflehog` and `detect-secrets` are not installed on this machine.
+- [x] **Secret scan, history:** 7 hard patterns (AWS, GitHub, Google, Stripe, Slack, private key, JWT) over all 70 commits and every ref: 0 hits.
+- [x] **Local path leaks fixed:** `planning/DECISION_LOG.md` and `planning/EXECUTION_TRACKER.md` no longer carry `C:/Users/Yuvraj/...`; both show `<repo-root>`. 38 other mentions remain in old reports (listed in the security report).
+- [x] **Authorship disclosed:** history is single-author since Decision 037, so per-commit agent attribution is gone. `AI_USAGE_AND_AUTHORSHIP_DISCLOSURE.md` states that, lists the tools, and refuses to invent an AI percentage. `AUTHORS.md` no longer claims a `Rexora Agent` identity that the log does not contain.
+- [x] **PHANTOM rules read:** 50 hours, Hackatime, review, fragments, ages 13 to 18, 12 to 14 February 2027. No AI policy is published; `/faq` returns 404. Draft question for the organisers is in `PHANTOM_SUBMISSION_READINESS.md`.
+- [x] **Hackatime state:** cumulative for 7 to 13 December 2026 is 2 h 18 m 18 s, read from the summaries API. That is 47 h 41 m short of the invite bar.
+- [x] **Reports written:** the eight files named in the mission, at the repository root.
+- [ ] **Not verified:** the Playwright suite, live OAuth and publishing, live RLS, the deployed commit, and the Hackatime link on phantom.hackclub.com (needs the owner's login).
