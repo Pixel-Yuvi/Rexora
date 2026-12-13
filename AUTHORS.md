@@ -8,11 +8,16 @@
 
 | Identity | What it is |
 |---|---|
-| `Yuvraj <yuvraj@rexora.local>` | The maintainer, working locally. Most commits. |
-| `Rexora Agent <agent@rexora.local>` | The local automation identity, used during the hardening pass in December 2026. Each of those commits is a reviewed change, not an unreviewed bulk write. `git log --author="Rexora Agent" --oneline` lists them. |
+| `Yuvraj <yuvraj@rexora.local>` | The maintainer. Every commit in this repository has this author. |
 | `dependabot[bot]` | The dependency bump from GitHub. |
 
 `.mailmap` folds the older personal address into `Yuvraj <yuvraj@rexora.local>`, so `git shortlog` shows one person.
+
+## How the code was written
+
+AI coding agents wrote or edited a large share of the code. On 2026-12-13 the history was rewritten to one author, which removed the agent identities and the `Co-Authored-By` trailers, so the commit log no longer shows which agent produced which change. That is stated plainly, with the tools and the limits, in [AI_USAGE_AND_AUTHORSHIP_DISCLOSURE.md](AI_USAGE_AND_AUTHORSHIP_DISCLOSURE.md). No percentage is claimed, because nothing in this repository measures one.
+
+The older `Rexora Agent <agent@rexora.local>` identity no longer appears in `git log`. The file used to describe it as active, which was no longer true.
 
 ## Third-party work
 
