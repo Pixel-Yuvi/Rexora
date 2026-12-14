@@ -1,0 +1,60 @@
+{
+  "placeholderFixes": [
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.mcp.json",
+      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.cursor\\mcp.json",
+      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.copilot\\mcp-config.json",
+      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.config\\kilo\\kilo.json",
+      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.config\\opencode\\opencode.json",
+      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.agents\\mcp.json",
+      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.gemini\\config\\mcp_config.json",
+      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.cursor\\mcp.json",
+      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+    }
+  ],
+  "gsdAdded": [
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.mcp.json",
+      "key": "mcpServers"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.cursor\\mcp.json",
+      "key": "mcpServers"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.vscode\\mcp.json",
+      "key": "servers"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.kiro\\settings\\mcp.json",
+      "key": "mcpServers"
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.kilo\\kilo.json",
+      "key": "mcp"
+    }
+  ],
+  "skipped": [],
+  "errors": []
+}

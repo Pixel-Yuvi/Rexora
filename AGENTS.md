@@ -154,7 +154,8 @@ Every agent on this machine uses the same servers, set once in each tool's own c
 | :-- | :-- | :-- |
 | `agent-browser` | Native Rust browser CLI. Opens pages, reads the accessibility tree, clicks, types, takes screenshots. The browser check for every UI task. | `cmd /c agent-browser mcp` |
 | `rag` | Search this repository before you edit it. Keyword ranking over source, docs and planning files. | `node scripts/rag-mcp.mjs` |
-| `ai-council` | Local Our Free Model and OpenCode subagents. Project only. | `node ~/.our-free-model/mcp-council/server.mjs` |
+| `ai-council` | Local Our Free Model and OpenCode subagents. Project only. **BLOCKED on this machine:** `~/.our-free-model/mcp-council/server.mjs` is absent and `127.0.0.1:18900` refuses a connection. | `node ~/.our-free-model/mcp-council/server.mjs` |
+| `gsd` | GSD state and commands: `gsd_read_state`, `gsd_write_state`, `gsd_invoke_command` (14 command families). | `npx -y -p @opengsd/gsd-core gsd-mcp-server --no-prompts` |
 
 Config files that hold `agent-browser` and `rag`:
 
@@ -162,6 +163,12 @@ Config files that hold `agent-browser` and `rag`:
 - Machine: `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`, `~/.agents/mcp.json`, `~/.freebuff/mcp.json`, `~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `~/.claude.json`, `~/.codex/config.toml` and `~/.codeium/windsurf/mcp_config.json`
 
 When you change a server, change it in all of them, or the agents use two versions. Old copies live in `~/.mcp-backups/`.
+
+**Check before you claim a server works.** `npm run mcp:probe` starts each stdio server, performs the handshake and lists its tools. `node scripts/mcp-probe.mjs gsd --schemas` prints the input schema of every tool. A config entry is not proof: on 2026-12-14 three entries pointed at programs that do not exist on this machine. Full result in [REXORA_MCP_AND_GSD_STATUS.md](./REXORA_MCP_AND_GSD_STATUS.md).
+
+**Repair the configs:** `node scripts/mcp-config-fix.mjs` (dry run) and `--apply`. It replaces a `<user>` path placeholder and adds the `gsd` entry where it is missing.
+
+**Run GSD MCP calls:** `npm run gsd:mcp` reads `.planning/STATE.md` and `.planning/ROADMAP.md`, proves `gsd_write_state` on a scratch file and asks one command family. Use `node scripts/gsd-mcp-run.mjs --family <name> <subcommand>` for another family.
 
 History: `craft-anything` was removed on 2026-12-12; its program was already gone. It was replaced by `agent-browser`, a Rust binary with a command line and an MCP mode.
 

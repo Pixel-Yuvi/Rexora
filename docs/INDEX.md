@@ -44,6 +44,7 @@ Start with [README](../README.md) if you only want to run Rexora. This page is t
 - [REXORA_MULTI_AGENT_OPERATING_STANDARD.md](../REXORA_MULTI_AGENT_OPERATING_STANDARD.md) — lifecycle, roles, handoff, review and model tiers
 - [REXORA_RAG_QUALITY_AND_SAFETY_REPORT.md](../REXORA_RAG_QUALITY_AND_SAFETY_REPORT.md) — measured retrieval quality, known misses, safety tests
 - [REXORA_SKILL_KNOWLEDGE_CONSOLIDATION.md](../REXORA_SKILL_KNOWLEDGE_CONSOLIDATION.md) — the one user-wide skill store, the five junctions and the measured before/after
+- [REXORA_MCP_AND_GSD_STATUS.md](../REXORA_MCP_AND_GSD_STATUS.md) — which MCP server starts, which one cannot, the GSD tool results and the broken entries
 - [REXORA_REPOSITORY_CLEANUP_REPORT.md](../REXORA_REPOSITORY_CLEANUP_REPORT.md) and [REXORA_CLEANUP_MANIFEST.md](../REXORA_CLEANUP_MANIFEST.md) — the measured inventory and every cleanup decision
 - [REXORA_CURRENT_PROJECT_STATE.md](../REXORA_CURRENT_PROJECT_STATE.md) — the current state, with the command behind every number
 - [REXORA_AGENT_SYSTEM_VERIFICATION.md](../REXORA_AGENT_SYSTEM_VERIFICATION.md) — every check and its exact result

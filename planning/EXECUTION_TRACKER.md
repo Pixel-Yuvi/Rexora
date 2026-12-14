@@ -627,3 +627,15 @@
 - [x] **Checks:** `npm run rag:refresh` indexed 1536 files; `npm run rag:search -- "opengame trailer montage plan"` returns `.agents/skills/opengame-montage-plan/SKILL.md`; `npm run rag:eval` recall@5 25/30 (83.3%), abstain 6/6, false answers 0/6; `npm run ai-os:verify` 32 pass / 0 fail; `npm run rag:verify` 18 pass / 0 fail; `npm run lint` exit 0.
 - [ ] **Not verified:** that each agent application lists the merged skills in its own interface. The paths, link targets and files were verified; the applications were not opened.
 - [ ] **Open:** the backup folder `%TEMP%\rexora-skills-backup-2026-12-14T04-20-53` must be kept until every agent has been opened once.
+
+## 25. MCP repair and GSD MCP (2026-12-14)
+
+- [x] **Probed every server:** `rag` 24 tools (114–116 ms), `agent-browser` 33 tools (74–94 ms), `gsd` 3 tools (1206–1944 ms, gsd-core 1.25.0). Tool: `npm run mcp:probe`.
+- [x] **Cause of the broken local servers:** `ai-council` pointed at `C:\Users\<user>\.our-free-model\mcp-council\server.mjs` — a literal `<user>` placeholder and a folder that does not exist; `127.0.0.1:18900` refuses a connection. `headroom` pointed at `~/.local/bin/headroom.EXE`, which does not exist.
+- [x] **Fixed what can be fixed:** 8 configs now carry the real profile path, and `gsd` was added to `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.kiro/settings/mcp.json`, `.kilo/kilo.json` and `~/.freebuff/mcp.json`. Tool: `node scripts/mcp-config-fix.mjs`. Every edited file re-parsed as JSON.
+- [x] **Ran the GSD MCP for real:** read `.planning/STATE.md` and `.planning/ROADMAP.md`, wrote and read back a scratch state file, and invoked the `intel`, `audit-open`, `graphify`, `refactor`, `audit-uat`, `scan-sessions` and `claude-orchestration` families. Results in `REXORA_MCP_AND_GSD_STATUS.md`.
+- [x] **Used it for real work:** found the state files behind the tree (ROADMAP names `b12c4f8`, tree is `419c25a`; Phase G line says recall 26/30, measured 25/30) and appended a dated section to `.planning/STATE.md` through `gsd_write_state`.
+- [x] **Checks after the edits:** `npm run rag:verify` 18 pass / 0 fail / 0 skip; `npm run ai-os:verify` 32 pass / 0 fail.
+- [ ] **BLOCKED:** `ai-council` and `headroom` cannot start until `~/.our-free-model/mcp-council/server.mjs` and `~/.local/bin/headroom.EXE` exist.
+- [ ] **Not verified:** that any agent application now lists the `gsd` server; a config change needs an application restart. The ROADMAP header still names the old commit.
+- [ ] **Open:** the MCP entry runs gsd-core 1.25.0 while the repository holds 1.20.1. Pin the version if one version is wanted.

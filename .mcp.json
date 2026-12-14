@@ -3,7 +3,7 @@
     "ai-council": {
       "command": "node",
       "args": [
-        "C:\\Users\\<user>\\.our-free-model\\mcp-council\\server.mjs"
+        "C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"
       ],
       "env": {
         "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
@@ -24,6 +24,16 @@
         "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
       ],
       "type": "stdio"
+    },
+    "gsd": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "-p",
+        "@opengsd/gsd-core",
+        "gsd-mcp-server",
+        "--no-prompts"
+      ]
     }
   }
 }

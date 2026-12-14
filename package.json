@@ -36,7 +36,10 @@
     "factory:verify": "node scripts/factory.mjs verify",
     "factory:status": "node scripts/factory.mjs status",
     "skills:consolidate": "node scripts/skills-consolidate.mjs",
-    "skills:consolidate:apply": "node scripts/skills-consolidate.mjs --apply"
+    "skills:consolidate:apply": "node scripts/skills-consolidate.mjs --apply",
+    "mcp:probe": "node scripts/mcp-probe.mjs --all",
+    "mcp:fix": "node scripts/mcp-config-fix.mjs",
+    "gsd:mcp": "node scripts/gsd-mcp-run.mjs --plan"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.16.10",
