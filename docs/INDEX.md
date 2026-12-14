@@ -39,6 +39,14 @@ Start with [README](../README.md) if you only want to run Rexora. This page is t
 
 ## AI operating system
 
+- [SOUL.md](../SOUL.md) — the shared engineering standard: principles, anti-hallucination rules, evidence words
+- [REXORA_AGENT_INSTRUCTION_COMPATIBILITY.md](../REXORA_AGENT_INSTRUCTION_COMPATIBILITY.md) — which agent reads the standard, by which mechanism, and what was verified
+- [REXORA_MULTI_AGENT_OPERATING_STANDARD.md](../REXORA_MULTI_AGENT_OPERATING_STANDARD.md) — lifecycle, roles, handoff, review and model tiers
+- [REXORA_RAG_QUALITY_AND_SAFETY_REPORT.md](../REXORA_RAG_QUALITY_AND_SAFETY_REPORT.md) — measured retrieval quality, known misses, safety tests
+- [REXORA_SKILL_KNOWLEDGE_CONSOLIDATION.md](../REXORA_SKILL_KNOWLEDGE_CONSOLIDATION.md) — the one user-wide skill store, the five junctions and the measured before/after
+- [REXORA_REPOSITORY_CLEANUP_REPORT.md](../REXORA_REPOSITORY_CLEANUP_REPORT.md) and [REXORA_CLEANUP_MANIFEST.md](../REXORA_CLEANUP_MANIFEST.md) — the measured inventory and every cleanup decision
+- [REXORA_CURRENT_PROJECT_STATE.md](../REXORA_CURRENT_PROJECT_STATE.md) — the current state, with the command behind every number
+- [REXORA_AGENT_SYSTEM_VERIFICATION.md](../REXORA_AGENT_SYSTEM_VERIFICATION.md) — every check and its exact result
 - [REXORA_COMPLETE_PROJECT_HISTORY.md](../REXORA_COMPLETE_PROJECT_HISTORY.md) — the project, phase by phase, with evidence
 - [REXORA_AI_AGENT_INVENTORY.md](../REXORA_AI_AGENT_INVENTORY.md) — which agent is used, configured, available or unavailable
 - [REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md](../REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md) — how to run each tool

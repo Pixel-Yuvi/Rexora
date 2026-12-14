@@ -42,6 +42,7 @@ Desktop.ini
 !.vscode/settings.json
 !.vscode/extensions.json
 !.vscode/tasks.json
+!.vscode/mcp.json
 .idea/
 *.sublime-project
 *.sublime-workspace
@@ -53,8 +54,16 @@ Desktop.ini
 # Local RAG index, rebuilt with `npm run rag:index`
 .rag/
 
+# CEO / worker queue state (the tracked record is planning/ORCHESTRATION_LEDGER.md)
+.org/
+
 # Local agent + tooling state that must never be published
-.kiro/
+# (only the shared MCP config under .kiro/settings is published)
+.kiro/*
+!.kiro/settings/
+!.kiro/settings/mcp.json
+!.kiro/steering/
+!.kiro/steering/*.md
 .agents/skills/
 .agents/state/
 .gsd/
@@ -88,8 +97,8 @@ bang_motion/
 Gravitas/
 evidence/
 _api_trees/
+
+# Skills live in one user-wide store (~/.agents/skills) and are linked into
+# the project by a directory junction. They are shared tooling, not project
+# source, so the repository tracks no skill files.
 .agents/skills/
-!.agents/skills/gravitas/
-!.agents/skills/bang-motion/
-!.agents/skills/ui-ux-pro-max/
-!.agents/skills/readme-craft/

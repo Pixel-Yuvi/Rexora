@@ -34,7 +34,9 @@
     "factory": "node scripts/factory.mjs",
     "factory:submit": "node scripts/factory.mjs submit",
     "factory:verify": "node scripts/factory.mjs verify",
-    "factory:status": "node scripts/factory.mjs status"
+    "factory:status": "node scripts/factory.mjs status",
+    "skills:consolidate": "node scripts/skills-consolidate.mjs",
+    "skills:consolidate:apply": "node scripts/skills-consolidate.mjs --apply"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.16.10",

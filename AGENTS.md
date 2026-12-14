@@ -5,6 +5,7 @@
 **Engine:** GSD Core v1.20.1  
 **Reliability Runtime:** GRAVITAS (`https://github.com/udaysharmadev/Gravitas`) — Mandatory Golden Rule  
 **Operating System:** Windows
+**Shared engineering standard:** [SOUL.md](./SOUL.md) — identity, anti-hallucination rules, evidence words and the preflight / completion contract. Read it with this file; it applies to every agent.
 
 ---
 
@@ -58,7 +59,7 @@ The following 20 rules govern all Rexora engineering conversations, subagents, a
 - `supabase/`: Database definitions, RLS policies, and migration scripts.
 - `assets/branding/`: Brand marks, logos (`rexora-logo-universal.png`), and marketing visuals.
 - `planning/`: Spec memory, roadmaps, and the 16 Ground State Prompts.
-- `.agents/skills/`: Local project skills recognized by Antigravity 2.0.
+- `.agents/skills/`: a junction to the one user-wide skill store (`~/.agents/skills`). Skills are shared tooling; the repository tracks none of them. See [REXORA_SKILL_KNOWLEDGE_CONSOLIDATION.md](./REXORA_SKILL_KNOWLEDGE_CONSOLIDATION.md).
 
 ---
 
@@ -72,6 +73,20 @@ When executing tasks, activate skills progressively as defined in [AGENT_SKILL_P
 - **Database & RLS Tasks:** Enforce rules from `supabase-postgres-best-practices` and `postgresql-table-design`.
 - **API Endpoints:** Apply contracts from `api-and-interface-design` and security boundaries from `security-and-hardening`.
 - **Testing:** Automate browser verification using `agent-browser` (native Rust CLI; MCP mode `cmd /c agent-browser mcp`).
+
+### 3.1 One skill store, every agent
+
+Every skill lives once, in `~/.agents/skills`. Each agent location is one directory junction to it:
+`~/.claude/skills`, `~/.config/opencode/skills`, `~/.gemini/skills`, `~/.kiro/skills` and
+`<repo>/.agents/skills`. Do not install a skill into one agent's folder, and do not copy a skill
+into the repository.
+
+1. Run `npm run skills:consolidate` to see the plan and `npm run skills:consolidate:apply` to merge
+   a new store and refresh the junctions. Both are safe to re-run.
+2. `npm run skills:consolidate:apply` writes a full backup of every store it replaces, and prints
+   the backup path. Keep that path until each agent has been opened once.
+3. If a store loses content, rebuild it with `node scripts/skills-repair-store.mjs <backupRoot> --apply`.
+4. Before you claim a skill exists, confirm its `SKILL.md` at the store path. `UNVERIFIED` otherwise.
 
 ---
 
@@ -143,8 +158,8 @@ Every agent on this machine uses the same servers, set once in each tool's own c
 
 Config files that hold `agent-browser` and `rag`:
 
-- Project: [.mcp.json](./.mcp.json) and [.cursor/mcp.json](./.cursor/mcp.json)
-- Machine: `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`, `~/.agents/mcp.json`, `~/.freebuff/mcp.json`, `~/.gemini/config/mcp_config.json`
+- Project: [.mcp.json](./.mcp.json), [.cursor/mcp.json](./.cursor/mcp.json), [.vscode/mcp.json](./.vscode/mcp.json), [.kiro/settings/mcp.json](./.kiro/settings/mcp.json) and [.kilo/kilo.json](./.kilo/kilo.json)
+- Machine: `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`, `~/.agents/mcp.json`, `~/.freebuff/mcp.json`, `~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `~/.claude.json`, `~/.codex/config.toml` and `~/.codeium/windsurf/mcp_config.json`
 
 When you change a server, change it in all of them, or the agents use two versions. Old copies live in `~/.mcp-backups/`.
 
@@ -175,6 +190,8 @@ Every agent uses one local search index of this repository. It answers "where is
 4. **Limits.** The index ranks words, not meaning. It does not parse TypeScript, so a rename still needs a normal search.
 
 5. **Do not commit** `.rag/`. It is a local cache.
+
+6. **Verify every agent, continuously.** `npm run rag:verify` refreshes the index, audits every project and machine agent config above (each must resolve `rag` to `scripts/rag-mcp.mjs`, with no UTF-8 BOM), probes a fresh MCP process, and cross-checks the CLI search top hit against the MCP one. `npm run rag:watch` rebuilds the index whenever a source file changes while you work.
 
 The browser CLI serves its own guide, so it never goes stale:
 
@@ -281,3 +298,30 @@ Enforcement: the policy is written here, and the factory gate runs the real comm
 | `REXORA_AI_OPERATING_SYSTEM_VERIFICATION.md` | the 26 checks and their results |
 
 Check the system with `npm run ai-os:verify` and `npm run rag:verify`. Both exit 1 on a failure.
+
+---
+
+## 15. One standard, every agent
+
+`SOUL.md` is the shared standard: ten principles, the anti-hallucination list, the evidence
+words (`VERIFIED FACT`, `INFERENCE`, `PROPOSAL`, `UNVERIFIED`, `BLOCKED`) and the preflight /
+completion contract. `REXORA_MULTI_AGENT_OPERATING_STANDARD.md` maps that standard onto each
+role, and `REXORA_AGENT_INSTRUCTION_COMPATIBILITY.md` records which instruction mechanism each
+agent was verified to read on which version.
+
+1. **Retrieve, read, plan, implement, test, review, integrate, report.** No step is optional for a
+   substantial task, and no report claims a step that did not happen.
+2. **Evidence words are mandatory.** A claim without a path, a commit and a command result is
+   `UNVERIFIED`. An item that needs a login or a missing credential is `BLOCKED`, with the
+   missing thing named.
+3. **A retrieval reply carries its own verdict.** `search_project_knowledge` returns a
+   `retrieval:` line with query-term coverage and, for a live fact or a secret value, an
+   abstain. Do not answer past an abstain; say `UNKNOWN — INSUFFICIENT EVIDENCE`.
+4. **The task table is tracked.** `planning/ORCHESTRATION_TASKS.md` (`npm run org -- export`) holds
+   one row per task with its RAG context, files, review verdict, verification and integration.
+   The event history is `planning/ORCHESTRATION_LEDGER.md`. Both live in the main worktree, so a
+   deleted worktree cannot take the record with it.
+5. **Measure retrieval, do not assume it.** `npm run rag:eval` scores a fixed question set
+   (recall@5, term coverage, abstain rate, false-answer rate) and writes
+   `ai/rag-eval-results.json`. The current numbers and the known misses are in
+   `REXORA_RAG_QUALITY_AND_SAFETY_REPORT.md`.

@@ -1,0 +1,175 @@
+{
+  "generatedAt": "2026-12-14T04:26:45.515Z",
+  "apply": true,
+  "canonical": {
+    "path": "C:\\Users\\Yuvraj\\.agents\\skills",
+    "exists": true,
+    "skills": 965,
+    "bytes": 401004824
+  },
+  "stores": [
+    {
+      "id": "canonical",
+      "label": "User-wide shared store (~/.agents/skills)",
+      "path": "C:\\Users\\Yuvraj\\.agents\\skills",
+      "exists": true,
+      "linked": false,
+      "realPath": "C:\\Users\\Yuvraj\\.agents\\skills",
+      "skills": 965,
+      "bytes": 401004824,
+      "humanBytes": "382 MB"
+    },
+    {
+      "id": "claude",
+      "label": "Claude Code / Freebuff user skills (~/.claude/skills)",
+      "path": "C:\\Users\\Yuvraj\\.claude\\skills",
+      "exists": false,
+      "linked": false,
+      "realPath": null,
+      "skills": 0,
+      "bytes": 0,
+      "humanBytes": "0 B"
+    },
+    {
+      "id": "opencode",
+      "label": "OpenCode global skills (~/.config/opencode/skills)",
+      "path": "C:\\Users\\Yuvraj\\.config\\opencode\\skills",
+      "exists": false,
+      "linked": false,
+      "realPath": null,
+      "skills": 0,
+      "bytes": 0,
+      "humanBytes": "0 B"
+    },
+    {
+      "id": "gemini",
+      "label": "Gemini CLI / Antigravity skills (~/.gemini/skills)",
+      "path": "C:\\Users\\Yuvraj\\.gemini\\skills",
+      "exists": false,
+      "linked": false,
+      "realPath": null,
+      "skills": 0,
+      "bytes": 0,
+      "humanBytes": "0 B"
+    },
+    {
+      "id": "kiro",
+      "label": "Kiro skills (~/.kiro/skills)",
+      "path": "C:\\Users\\Yuvraj\\.kiro\\skills",
+      "exists": false,
+      "linked": false,
+      "realPath": null,
+      "skills": 0,
+      "bytes": 0,
+      "humanBytes": "0 B"
+    },
+    {
+      "id": "project",
+      "label": "Project store (<repo>/.agents/skills)",
+      "path": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.agents\\skills",
+      "exists": false,
+      "linked": false,
+      "realPath": null,
+      "skills": 0,
+      "bytes": 0,
+      "humanBytes": "0 B"
+    },
+    {
+      "id": "project-opencode",
+      "label": "Project OpenCode skills (<repo>/.opencode/skill)",
+      "path": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.opencode\\skill",
+      "exists": false,
+      "linked": false,
+      "realPath": null,
+      "skills": 0,
+      "bytes": 0,
+      "humanBytes": "0 B"
+    },
+    {
+      "id": "freebuff",
+      "label": "Freebuff project skills (<repo>/.freebuff/skills)",
+      "path": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.freebuff\\skills",
+      "exists": false,
+      "linked": false,
+      "realPath": null,
+      "skills": 0,
+      "bytes": 0,
+      "humanBytes": "0 B"
+    }
+  ],
+  "merge": {
+    "skillsToAdd": 0,
+    "sizeToAdd": 0,
+    "skillsToUpgrade": 0,
+    "conflicts": []
+  },
+  "replaceWithJunction": [
+    {
+      "id": "claude",
+      "path": "C:\\Users\\Yuvraj\\.claude\\skills",
+      "bytes": 0
+    },
+    {
+      "id": "opencode",
+      "path": "C:\\Users\\Yuvraj\\.config\\opencode\\skills",
+      "bytes": 0
+    },
+    {
+      "id": "gemini",
+      "path": "C:\\Users\\Yuvraj\\.gemini\\skills",
+      "bytes": 0
+    },
+    {
+      "id": "kiro",
+      "path": "C:\\Users\\Yuvraj\\.kiro\\skills",
+      "bytes": 0
+    },
+    {
+      "id": "project",
+      "path": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.agents\\skills",
+      "bytes": 0
+    }
+  ],
+  "estimatedSavingsBytes": 0,
+  "estimatedSavings": "0 B",
+  "backupRoot": "C:\\Users\\Yuvraj\\AppData\\Local\\Temp\\rexora-skills-backup-2026-12-14T04-26-45",
+  "backups": [],
+  "merged": [],
+  "linked": [
+    {
+      "id": "claude",
+      "path": "C:\\Users\\Yuvraj\\.claude\\skills",
+      "target": "C:\\Users\\Yuvraj\\.agents\\skills",
+      "verified": true
+    },
+    {
+      "id": "opencode",
+      "path": "C:\\Users\\Yuvraj\\.config\\opencode\\skills",
+      "target": "C:\\Users\\Yuvraj\\.agents\\skills",
+      "verified": true
+    },
+    {
+      "id": "gemini",
+      "path": "C:\\Users\\Yuvraj\\.gemini\\skills",
+      "target": "C:\\Users\\Yuvraj\\.agents\\skills",
+      "verified": true
+    },
+    {
+      "id": "kiro",
+      "path": "C:\\Users\\Yuvraj\\.kiro\\skills",
+      "target": "C:\\Users\\Yuvraj\\.agents\\skills",
+      "verified": true
+    },
+    {
+      "id": "project",
+      "path": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.agents\\skills",
+      "target": "C:\\Users\\Yuvraj\\.agents\\skills",
+      "verified": true
+    }
+  ],
+  "errors": [],
+  "final": {
+    "canonicalSkills": 965,
+    "canonicalBytes": "382 MB"
+  }
+}
