@@ -9,7 +9,7 @@
  * Usage:
  *   node scripts/mcp-probe.mjs rag
  *   node scripts/mcp-probe.mjs gsd
- *   node scripts/mcp-probe.mjs --command "npx -y -p @opengsd/gsd-core gsd-mcp-server --no-prompts"
+ *   node scripts/mcp-probe.mjs --command "npx -y -p @opengsd/gsd-core@1.20.1 gsd-mcp-server --no-prompts"
  *   node scripts/mcp-probe.mjs gsd --call gsd_status --args '{}'
  *   node scripts/mcp-probe.mjs --all
  */
@@ -26,14 +26,12 @@ const KNOWN = {
   rag: { command: 'node', args: [path.join(projectRoot, 'scripts', 'rag-mcp.mjs')] },
   gsd: {
     command: 'npx',
-    args: ['-y', '-p', '@opengsd/gsd-core', 'gsd-mcp-server', '--no-prompts'],
+    args: ['-y', '-p', '@opengsd/gsd-core@1.20.1', 'gsd-mcp-server', '--no-prompts'],
   },
   'agent-browser': { command: 'cmd', args: ['/c', 'agent-browser', 'mcp'] },
-  headroom: {
-    command: path.join(process.env.USERPROFILE || '', '.local', 'bin', 'headroom.EXE'),
-    args: [],
-  },
 };
+// `ai-council` and `headroom` are not probed: their programs are absent, so they are not
+// configured anywhere. See REXORA_MCP_AND_GSD_STATUS.md section 2.
 
 function pick(name) {
   if (!KNOWN[name]) {
@@ -200,23 +198,12 @@ async function main() {
   }
 
   const targets = args.includes('--all')
-    ? ['rag', 'gsd', 'agent-browser', 'headroom']
+    ? ['rag', 'gsd', 'agent-browser']
     : [args.find((a) => !a.startsWith('--')) || 'rag'];
 
   let failed = 0;
   for (const name of targets) {
     const server = pick(name);
-    if (name === 'headroom') {
-      if (!fs.existsSync(server.command)) {
-        console.log(`${name}: FAILED — ${server.command} does not exist`);
-        failed += 1;
-        continue;
-      }
-      console.log(
-        `${name}: binary exists at ${server.command}; a live probe needs the app's key arguments`,
-      );
-      continue;
-    }
     const result = await probe(server, { call });
     result.wantSchemas = wantSchemas;
     console.log(`${name}: ${human(result)}`);

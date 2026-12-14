@@ -138,6 +138,7 @@ Rexora has one production version: `main`. Many agents may work at the same time
 7. **Report what you did not verify.** A green build is not proof of a working screen.
 
 Check the current copies at any time:
+
 ```bash
 git worktree list
 git branch -vv
@@ -150,12 +151,17 @@ git log --oneline origin/main..HEAD   # nothing means you are in sync
 
 Every agent on this machine uses the same servers, set once in each tool's own config file. Do not add a second browser server.
 
-| Server | What it does | Start command |
-| :-- | :-- | :-- |
-| `agent-browser` | Native Rust browser CLI. Opens pages, reads the accessibility tree, clicks, types, takes screenshots. The browser check for every UI task. | `cmd /c agent-browser mcp` |
-| `rag` | Search this repository before you edit it. Keyword ranking over source, docs and planning files. | `node scripts/rag-mcp.mjs` |
-| `ai-council` | Local Our Free Model and OpenCode subagents. Project only. **BLOCKED on this machine:** `~/.our-free-model/mcp-council/server.mjs` is absent and `127.0.0.1:18900` refuses a connection. | `node ~/.our-free-model/mcp-council/server.mjs` |
-| `gsd` | GSD state and commands: `gsd_read_state`, `gsd_write_state`, `gsd_invoke_command` (14 command families). | `npx -y -p @opengsd/gsd-core gsd-mcp-server --no-prompts` |
+| Server          | What it does                                                                                                                                                                 | Start command                                                    |
+| :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| `agent-browser` | Native Rust browser CLI. Opens pages, reads the accessibility tree, clicks, types, takes screenshots. The browser check for every UI task.                                   | `cmd /c agent-browser mcp`                                       |
+| `rag`           | Search this repository before you edit it. Keyword ranking over source, docs and planning files.                                                                             | `node scripts/rag-mcp.mjs`                                       |
+| `gsd`           | GSD state and commands: `gsd_read_state`, `gsd_write_state`, `gsd_invoke_command` (14 command families). Pinned to `1.20.1`, the same version as `.agents/gsd-core/VERSION`. | `npx -y -p @opengsd/gsd-core@1.20.1 gsd-mcp-server --no-prompts` |
+
+`ai-council` and `headroom` are **not configured** on this machine. Their programs are absent: `~/.our-free-model/mcp-council/server.mjs` (Our Free Model is not installed, port `18900` closed) and `~/.local/bin/headroom.EXE` (Headroom is not installed, and neither is `uv`). A dead entry makes every agent wait on a server that cannot start, so both were removed from all configs on 2026-12-14. The old entries are in `~/.mcp-backups/mcp-fix-2026-12-14T05-17-02-854Z/`.
+
+- To bring `ai-council` back: restore the Our Free Model folder, then run `node scripts/mcp-config-fix.mjs` — it re-adds no server by itself, so copy the `ai-council` block from the backup, or add it by hand to `.mcp.json` and `~/.agents/mcp.json`.
+- To bring `headroom` back: install `uv`, run `uv tool install --python 3.13 "headroom-ai[mcp]"`, then add an entry that runs the installed `headroom` with `mcp serve`.
+- `node scripts/mcp-config-fix.mjs` (dry run) and `--apply` now do three jobs: drop an entry whose program is missing, fix a `<user>` placeholder, and pin or add the `gsd` entry.
 
 Config files that hold `agent-browser` and `rag`:
 
@@ -166,7 +172,7 @@ When you change a server, change it in all of them, or the agents use two versio
 
 **Check before you claim a server works.** `npm run mcp:probe` starts each stdio server, performs the handshake and lists its tools. `node scripts/mcp-probe.mjs gsd --schemas` prints the input schema of every tool. A config entry is not proof: on 2026-12-14 three entries pointed at programs that do not exist on this machine. Full result in [REXORA_MCP_AND_GSD_STATUS.md](./REXORA_MCP_AND_GSD_STATUS.md).
 
-**Repair the configs:** `node scripts/mcp-config-fix.mjs` (dry run) and `--apply`. It replaces a `<user>` path placeholder and adds the `gsd` entry where it is missing.
+**Repair the configs:** `node scripts/mcp-config-fix.mjs` (dry run) and `--apply`. It drops an entry whose program is absent, replaces a `<user>` path placeholder, and pins or adds the `gsd` entry. The pinned version lives in that one file; change `GSD_VERSION` there to move every config together.
 
 **Run GSD MCP calls:** `npm run gsd:mcp` reads `.planning/STATE.md` and `.planning/ROADMAP.md`, proves `gsd_write_state` on a scratch file and asks one command family. Use `node scripts/gsd-mcp-run.mjs --family <name> <subcommand>` for another family.
 
@@ -290,19 +296,19 @@ Enforcement: the policy is written here, and the factory gate runs the real comm
 
 ## 14. The operating system
 
-| Page | Content |
-| :-- | :-- |
-| `REXORA_COMPLETE_PROJECT_HISTORY.md` | what happened, phase by phase |
-| `REXORA_AI_AGENT_INVENTORY.md` | which agent is used, configured, available or unavailable |
-| `REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md` | how to run every tool |
-| `REXORA_MODEL_ROUTING_GUIDE.md` | models, capabilities, cost gate |
-| `REXORA_RAG_ARCHITECTURE.md` | index, metadata, exclusions, maintenance |
-| `REXORA_CEO_WORKER_ORCHESTRATION.md` | roles, lifecycle, concurrency |
-| `REXORA_AGENT_COMMUNICATION_PROTOCOL.md` | delegation record, handoff record, review rules |
-| `REXORA_SKILL_MCP_ROUTING_MATRIX.md` | task → agent → skill → tool → verification |
-| `REXORA_AGENT_AUTOMATION_SETUP.md` | what was installed, and what needs a restart |
-| `REXORA_ORCHESTRATION_PILOT_REPORT.md` | the first task run through the queue |
-| `REXORA_AI_OPERATING_SYSTEM_VERIFICATION.md` | the 26 checks and their results |
+| Page                                         | Content                                                   |
+| :------------------------------------------- | :-------------------------------------------------------- |
+| `REXORA_COMPLETE_PROJECT_HISTORY.md`         | what happened, phase by phase                             |
+| `REXORA_AI_AGENT_INVENTORY.md`               | which agent is used, configured, available or unavailable |
+| `REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md`  | how to run every tool                                     |
+| `REXORA_MODEL_ROUTING_GUIDE.md`              | models, capabilities, cost gate                           |
+| `REXORA_RAG_ARCHITECTURE.md`                 | index, metadata, exclusions, maintenance                  |
+| `REXORA_CEO_WORKER_ORCHESTRATION.md`         | roles, lifecycle, concurrency                             |
+| `REXORA_AGENT_COMMUNICATION_PROTOCOL.md`     | delegation record, handoff record, review rules           |
+| `REXORA_SKILL_MCP_ROUTING_MATRIX.md`         | task → agent → skill → tool → verification                |
+| `REXORA_AGENT_AUTOMATION_SETUP.md`           | what was installed, and what needs a restart              |
+| `REXORA_ORCHESTRATION_PILOT_REPORT.md`       | the first task run through the queue                      |
+| `REXORA_AI_OPERATING_SYSTEM_VERIFICATION.md` | the 26 checks and their results                           |
 
 Check the system with `npm run ai-os:verify` and `npm run rag:verify`. Both exit 1 on a failure.
 

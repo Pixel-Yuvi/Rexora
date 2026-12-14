@@ -55,3 +55,15 @@
 - **Broken local servers:** `ai-council` points at `~/.our-free-model/mcp-council/server.mjs`, which does not exist, and `127.0.0.1:18900` refuses a connection. `headroom` points at `~/.local/bin/headroom.EXE`, which does not exist. Both are BLOCKED until those programs are installed.
 - **Stale numbers in this file:** the Phase G line reports recall@5 26/30; `npm run rag:eval` on 2026-12-14 measured 25/30 (83.3%) with abstain 6/6 and 0 false answers. The ROADMAP header still names HEAD `b12c4f8`; the tree is at `419c25a`.
 - **Verified after the MCP edits:** `npm run rag:verify` 18 pass / 0 fail / 0 skip; `npm run ai-os:verify` 32 pass / 0 fail.
+
+---
+
+## MCP Decision and GSD Version Pin (2026-12-14, later)
+
+- **`ai-council` removed from configs.** The program `~/.our-free-model/mcp-council/server.mjs` is absent and port `18900` is closed. The dead entry was in 9 config files, so every agent waited on a server that cannot start. The project runner `scripts/ai-council.mjs` is unchanged; only the config entries were removed. Backup: `~/.mcp-backups/mcp-fix-2026-12-14T05-17-02-854Z/`. Restore by installing Our Free Model and copying the block back.
+- **`headroom` removed from configs.** `~/.local/bin/headroom.EXE` is absent, and so are `uv` and Python 3.13 (only 3.15.1 is installed). Install path: `winget install astral-sh.uv`, then `uv tool install --python 3.13 "headroom-ai[mcp]"`, then add an entry for `headroom mcp serve` and probe it. No compression saving is claimed; Headroom never ran here.
+- **GSD pinned to 1.20.1.** All 7 configs now use `npx -y -p @opengsd/gsd-core@1.20.1 gsd-mcp-server --no-prompts`, so the MCP core matches `.agents/gsd-core/VERSION` and the `AGENTS.md` header. Probed: `gsd-core 1.20.1`, 3 tools, OK. The drift to 1.25.0 is gone.
+- **Tool:** `node scripts/mcp-config-fix.mjs` now drops an entry whose program is missing (after backup), fixes the `<user>` placeholder, and pins or adds `gsd`. The version lives in one constant, `GSD_VERSION`.
+- **Checks:** 13 configs re-parsed as JSON; `npm run rag:verify` 18 pass / 0 fail. A timed-out `npx` install had left a 335 MB partial folder in the npm `_npx` cache; it was removed and the pinned server then started clean.
+- **Docs:** `REXORA_MCP_AND_GSD_STATUS.md` §1, §2, §4, §5 and §6 rewritten; `AGENTS.md` §8 rows updated.
+- **Still open:** each agent application must be restarted once to show the new list; `UNVERIFIED` until then.

@@ -102,11 +102,15 @@ function buildCalls() {
 
 const calls = buildCalls();
 
-const child = spawn('npx', ['-y', '-p', '@opengsd/gsd-core', 'gsd-mcp-server', '--no-prompts'], {
-  cwd: projectRoot,
-  stdio: ['pipe', 'pipe', 'pipe'],
-  shell: process.platform === 'win32',
-});
+const child = spawn(
+  'npx',
+  ['-y', '-p', '@opengsd/gsd-core@1.20.1', 'gsd-mcp-server', '--no-prompts'],
+  {
+    cwd: projectRoot,
+    stdio: ['pipe', 'pipe', 'pipe'],
+    shell: process.platform === 'win32',
+  },
+);
 
 let buffer = '';
 let stderr = '';

@@ -1,60 +1,175 @@
 {
-  "placeholderFixes": [
+  "gsdVersion": "1.20.1",
+  "dropped": [
     {
       "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.mcp.json",
-      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+      "key": "mcpServers",
+      "server": "ai-council",
+      "reason": "Our Free Model MCP server file is absent",
+      "previous": {
+        "command": "node",
+        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+        "env": {
+          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
+        }
+      }
     },
     {
       "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.cursor\\mcp.json",
-      "replacedWith": "C:\\\\Users\\\\Yuvraj"
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\.copilot\\mcp-config.json",
-      "replacedWith": "C:\\\\Users\\\\Yuvraj"
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\.config\\kilo\\kilo.json",
-      "replacedWith": "C:\\\\Users\\\\Yuvraj"
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\.config\\opencode\\opencode.json",
-      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+      "key": "mcpServers",
+      "server": "ai-council",
+      "reason": "Our Free Model MCP server file is absent",
+      "previous": {
+        "command": "node",
+        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+        "env": {
+          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
+        }
+      }
     },
     {
       "file": "C:\\Users\\Yuvraj\\.agents\\mcp.json",
-      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+      "key": "mcpServers",
+      "server": "ai-council",
+      "reason": "Our Free Model MCP server file is absent",
+      "previous": {
+        "command": "node",
+        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+        "env": {
+          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
+        }
+      }
     },
     {
-      "file": "C:\\Users\\Yuvraj\\.gemini\\config\\mcp_config.json",
-      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+      "file": "C:\\Users\\Yuvraj\\.agents\\mcp.json",
+      "key": "mcpServers",
+      "server": "headroom",
+      "reason": "the headroom program is not installed",
+      "previous": {
+        "type": "stdio",
+        "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.EXE",
+        "args": ["freebuff-keychain:<redacted>", "freebuff-keychain:<redacted>"],
+        "env": {}
+      }
     },
     {
       "file": "C:\\Users\\Yuvraj\\.cursor\\mcp.json",
-      "replacedWith": "C:\\\\Users\\\\Yuvraj"
+      "key": "mcpServers",
+      "server": "ai-council",
+      "reason": "Our Free Model MCP server file is absent",
+      "previous": {
+        "command": "node",
+        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+        "env": {
+          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
+        }
+      }
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.copilot\\mcp-config.json",
+      "key": "mcpServers",
+      "server": "ai-council",
+      "reason": "Our Free Model MCP server file is absent",
+      "previous": {
+        "command": "node",
+        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+        "env": {
+          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
+        }
+      }
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.config\\kilo\\kilo.json",
+      "key": "mcpServers",
+      "server": "ai-council",
+      "reason": "Our Free Model MCP server file is absent",
+      "previous": {
+        "command": "node",
+        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+        "env": {
+          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
+        }
+      }
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.config\\opencode\\opencode.json",
+      "key": "mcpServers",
+      "server": "ai-council",
+      "reason": "Our Free Model MCP server file is absent",
+      "previous": {
+        "command": "node",
+        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+        "env": {
+          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
+        }
+      }
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.gemini\\config\\mcp_config.json",
+      "key": "mcpServers",
+      "server": "ai-council",
+      "reason": "Our Free Model MCP server file is absent",
+      "previous": {
+        "command": "node",
+        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
+        "env": {
+          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
+        }
+      }
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.claude.json",
+      "key": "mcpServers",
+      "server": "headroom",
+      "reason": "the headroom program is not installed",
+      "previous": {
+        "type": "stdio",
+        "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.EXE",
+        "args": ["mcp", "serve"],
+        "env": {}
+      }
     }
   ],
-  "gsdAdded": [
+  "pinned": [
     {
       "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.mcp.json",
-      "key": "mcpServers"
+      "key": "mcpServers",
+      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
     },
     {
       "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.cursor\\mcp.json",
-      "key": "mcpServers"
+      "key": "mcpServers",
+      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
     },
     {
       "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.vscode\\mcp.json",
-      "key": "servers"
+      "key": "servers",
+      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
     },
     {
       "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.kiro\\settings\\mcp.json",
-      "key": "mcpServers"
+      "key": "mcpServers",
+      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
     },
     {
       "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.kilo\\kilo.json",
-      "key": "mcp"
+      "key": "mcp",
+      "from": null
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.config\\opencode\\opencode.json",
+      "key": "mcp",
+      "from": null
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\.freebuff\\mcp.json",
+      "key": "servers",
+      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
     }
   ],
+  "placeholderFixes": [],
+  "gsdAdded": [],
   "skipped": [],
-  "errors": []
+  "errors": [],
+  "backupDir": "C:\\Users\\Yuvraj\\.mcp-backups\\mcp-fix-2026-12-14T05-17-02-854Z"
 }
