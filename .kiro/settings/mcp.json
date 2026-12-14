@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "rag": {
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/scripts/rag-mcp.mjs"
+      ],
+      "disabled": false,
+      "autoApprove": [
+        "search_codebase",
+        "repo_overview"
+      ]
+    },
+    "gsd": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "-p",
+        "@opengsd/gsd-core@1.20.1",
+        "gsd-mcp-server",
+        "--no-prompts"
+      ]
+    },
+    "headroom": {
+      "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.exe",
+      "args": [
+        "mcp",
+        "serve"
+      ],
+      "disabled": false
+    }
+  }
+}

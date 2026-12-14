@@ -25,6 +25,14 @@
         "gsd-mcp-server",
         "--no-prompts"
       ]
+    },
+    "headroom": {
+      "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.exe",
+      "args": [
+        "mcp",
+        "serve"
+      ],
+      "type": "stdio"
     }
   }
 }

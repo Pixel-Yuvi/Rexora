@@ -29,9 +29,13 @@ const KNOWN = {
     args: ['-y', '-p', '@opengsd/gsd-core@1.20.1', 'gsd-mcp-server', '--no-prompts'],
   },
   'agent-browser': { command: 'cmd', args: ['/c', 'agent-browser', 'mcp'] },
+  headroom: {
+    command: path.join(process.env.USERPROFILE || '', '.local', 'bin', 'headroom.exe'),
+    args: ['mcp', 'serve'],
+  },
 };
-// `ai-council` and `headroom` are not probed: their programs are absent, so they are not
-// configured anywhere. See REXORA_MCP_AND_GSD_STATUS.md section 2.
+// `ai-council` is not probed: its program is absent, so it is not configured anywhere.
+// See REXORA_MCP_AND_GSD_STATUS.md section 2.
 
 function pick(name) {
   if (!KNOWN[name]) {
@@ -198,7 +202,7 @@ async function main() {
   }
 
   const targets = args.includes('--all')
-    ? ['rag', 'gsd', 'agent-browser']
+    ? ['rag', 'gsd', 'agent-browser', 'headroom']
     : [args.find((a) => !a.startsWith('--')) || 'rag'];
 
   let failed = 0;
