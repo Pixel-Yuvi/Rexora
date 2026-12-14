@@ -64,9 +64,38 @@ The proxy (`http://127.0.0.1:8787`) is **not** started. `headroom_stats` reports
 
 ---
 
+## 2c. Headroom entries in every config (2026-12-14, second pass)
+
+Every config in `AGENTS.md` §8 now carries the same block, with no proxy argument (MCP-only mode):
+
+```json
+"headroom": { "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.exe", "args": ["mcp", "serve"], "type": "stdio" }
+```
+
+Added in this pass: `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.codeium/windsurf/mcp_config.json` (JSON `mcpServers`) and `.kilo/kilo.json` (Kilo `mcp` form, `type: local`, command as an array). `~/.gemini/config/mcp_config.json`, `~/.claude.json`, `~/.codex/config.toml` and `~/.config/opencode/opencode.json` had a `.EXE` spelling; it was normalised to `.exe`. All 14 JSON configs re-parse. `headroom mcp status` reports all five registrars configured. The proxy is still not started, and no entry passes `--proxy-url`.
+
+No duplicate registration exists: one `headroom` key per file.
+
+---
+
 ## 2b. What the compression tools do with a large output — measured
 
 Run: `node scripts/headroom-trial.mjs [file]`. Each run starts the real server, compresses, retrieves by hash, compares the retrieved text with the original, then reads stats.
+
+Second pass (env `HEADROOM_TIKTOKEN_LOAD_TIMEOUT_SECONDS=30`):
+
+| Input                                | Size     | Chars in → out     | Claimed tokens | Transform                     | Compress | Retrieve           |
+| ------------------------------------ | -------- | ------------------ | -------------- | ----------------------------- | -------- | ------------------ |
+| `package-lock.json`                  | 185 KiB  | 189,587 → 146,390  | 54,176 → 41,834 (**22.8%**) | `router:json_minifier:0.80` | 32 s first call | exact, 17 ms |
+| `package.json`                       | 3 KiB    | 3,052 → 2,592      | 880 → 749 (**14.9%**) | `router:json_minifier:0.85` | 2.0 s | exact, 5 ms |
+| RAG search reply (structured JSON)   | 17 KiB   | 17,382 → 17,382    | 0%             | `router:protected:recent_code` | 2.0 s    | exact, 2 ms |
+| `planning/EXECUTION_TRACKER.md`      | 75 KiB   | 76,325 → 76,325    | 0%             | `router:noop`                 | 2.1 s    | exact, 12 ms |
+| `git ls-files` output (1,573 lines)  | 66 KiB   | 67,916 → 67,916    | 0%             | `router:noop`                 | 2.1 s    | exact, 8 ms |
+| `git log --stat -80` output          | 170 KiB  | 173,967 → 173,967  | 0%             | `router:noop`                 | 2.2 s    | exact, 27 ms |
+
+`tools/list` reply for the three tools: **1,260 bytes** — the schema cost an agent pays once per session to see them.
+
+First pass, for comparison:
 
 | Input                          | Size      | Tokens (est.)     | Savings | Transform                    | Retrieve          |
 | ------------------------------ | --------- | ----------------- | ------- | ---------------------------- | ----------------- |
@@ -81,6 +110,13 @@ What this shows:
 - **Each call costs about 12 s.** Almost all of it is a tiktoken load that times out (`WARNING: tiktoken encoding 'o200k_base' did not load within 10.0s ... falling back to token estimation`). The token counts above are therefore estimates, not exact counts; the percentage matches the character reduction, so the ratio is sound.
 - **Retrieve is cheap and lossless** (8–56 ms, exact bytes). The original is kept in a local store (1000 entries max) and `headroom_stats` reports compressions, retrievals, tokens saved and an estimated cost saving (`$0.037` for the JSON run).
 - **What it does not do:** the tools compress only the content you pass. They do not compact the conversation, and the call plus its result also use context. Automatic compression of every request needs `headroom proxy` and `ANTHROPIC_BASE_URL=http://127.0.0.1:8787`, which was not started and was not measured here.
+- **Token counts are estimates, not model tokens.** The tokenizer never loaded, even with a 30 s budget: `WARNING: tiktoken encoding 'o200k_base' did not load`. A local `tiktoken` 0.14.0 is installed, but fetching the BPE file hung on this network. So 22.8% is a size ratio of the same text, not a measured cut in the tokens a model is billed for.
+- **Retrieval has one form.** `headroom_retrieve` takes only a `hash`; there is no query filter in the MCP tool. Targeted retrieval means you read part of the returned text, and the whole original still crosses the tool boundary.
+- **Policy from these numbers:** use Headroom only for large JSON (package locks, big API payloads). Do not call it for logs, file lists, Markdown or RAG replies: all measured 0%, and each call still costs about 2 s plus the tool result.
+
+### Net saving of one Headroom call
+
+A call adds the compressed text to the context and keeps the assistant turn that asked for it. For `package-lock.json` the cut is 43,197 characters, but the tool result also carries a ~208 KB copy when you retrieve it. Retrieve only when the compressed text lacks a detail. Net saving is real only when you do not retrieve, and it is never more than the compressed/original ratio of that one payload.
 
 ---
 
@@ -153,4 +189,70 @@ All configs were re-parsed as JSON after the write, and `npm run mcp:probe` repo
 - `UNVERIFIED`: that each agent application shows `headroom` in its tool list. The configs are written and valid, but each agent must restart to read them.
 - `UNVERIFIED`: Headroom's proxy mode (`headroom proxy` on port 8787). It was not started, so no automatic, every-request compression was measured.
 - `UNVERIFIED`: any `ai-council` tool call. Its program is absent.
+
+---
+
+## 7. Context7 — authenticated and version-tested (2026-12-14)
+
+`ctx7 0.13.3`, `ctx7 whoami` → **Logged in**. Skill `find-docs` is one real folder at `~/.agents/skills/find-docs` (8,308 bytes). `~/.claude/skills` is a junction to the shared store, so it already sees it. `~/.cursor/skills/find-docs` and `~/.agent/skills/find-docs` are junctions to the same folder. `~/.config/opencode/skills`, `~/.gemini/skills` and `~/.kiro/skills` are junctions to the whole store.
+
+Retrieval runs (`ctx7 docs <lib> <query> --tag <version>`), compared with `package.json`:
+
+| Library  | Rexora needs | Tag asked | What came back                                          | Version fit                     |
+| -------- | ------------ | --------- | ------------------------------------------------------- | ------------------------------- |
+| Next.js  | `^15.5.29`   | `15.5.29` | `revalidatePath` Server Action snippet, source `v15.5.28` docs | 15.5.x line, fits           |
+| React    | `^19.0.0`    | `19.0.0`  | `useOptimistic` + `startTransition` example             | CLI said 19.0.0 is not indexed, current docs served (React 19 content) |
+| Supabase | not a dependency in `package.json` | `2.0.0` | RLS policy SQL example | CLI said 2.0.0 is not indexed; treat as general guidance |
+| TypeScript | `^5.7.3`   | `5.7.3`   | `const` type parameters | exact version match             |
+| Playwright | `^1.65.0`  | `1.65.0`  | `webServer` config table, source `v1.65.2` docs | patch ahead, fits            |
+
+Two libraries answer with a version note instead of a silent mismatch, which is the behaviour you want. No MCP registration was added: the CLI plus the skill covers every agent.
+
+---
+
+## 8. Skills review — superpowers and anthropics/skills (2026-12-14)
+
+Both repositories were cloned to a temp folder and inspected, not installed wholesale.
+
+- `obra/superpowers` — MIT, 15 skills (TDD, systematic debugging, writing/executing plans, code review request/receive, git worktrees, verification before completion, subagent dispatch, writing skills). The repo also ships `hooks/` and an `index.js`; neither was installed.
+- `anthropics/skills` — 19 skills (frontend-design, webapp-testing, mcp-builder, pdf, pptx, xlsx, doc-coauthoring, skill-creator, canvas-design and others).
+
+Findings in the shared store (`~/.agents/skills`, 969 skills): `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `writing-plans`, `executing-plans`, `verification-before-completion`, `using-superpowers`, `code-review`, `mcp-builder`, `webapp-testing` and `frontend-design` **already exist**. `test-driven-development` is byte-identical to upstream; `systematic-debugging` differs in one cross-reference line only. So no new copy was added and no duplicate was created.
+
+`npm run skills:consolidate` → canonical 969 skills (382 MB), five junction stores, 0 merges, 0 conflicts, 0 B to reclaim. `~/.cursor/skills` is a real folder (549 KB) of links, not a full copy. Gravitas and GSD instructions stay on top; no superpowers hook or bootstrap file was enabled.
+
+---
+
+## 9. Repomix — selective CLI only (2026-12-14)
+
+`npx repomix@latest` on the whole repo gives **13.2 MB** with `--compress`; that is far above any context budget. Narrow packs are usable:
+
+| Pack                          | Files | Size    |
+| ----------------------------- | ----- | ------- |
+| `server/src` (`**/*.ts`)      | 92    | 150 KB  |
+| `src` (`**/*.{ts,tsx}`)       | —     | 158 KB  |
+| RAG `search_codebase` reply, 25 hits | 25 | 17 KB |
+
+For a normal question the RAG reply is about nine times smaller than a packed subsystem and names exact lines. Decision: keep Repomix as a manual CLI for a one-off whole-subsystem study. No MCP server was added, and no sandbox MCP run was done.
+
+---
+
+## 10. Serena pilot — installed, handshake only (2026-12-14)
+
+`uv tool install --python 3.13 serena-agent` → Serena 2.1.0 (`~/.local/bin/serena.exe`). Probe of `serena start-mcp-server --context ide-assistant --project <repo>`: **2 tools** (`initial_instructions`, `serena_repl`), 1.9 s, and `initial_instructions` answered. Not registered in any agent config, so it is not active in normal sessions.
+
+`UNVERIFIED`: symbol lookup, cross-file navigation, reference search and safe refactoring. Those need the language server to index the project, which this pilot did not wait for.
+
+---
+
+## 11. Cleanup and disk (2026-12-14)
+
+Nothing destructive was run. Removed only temp artefacts made in this pass: the two cloned skill repos, three Repomix packs and the trial outputs in `%TEMP%`. Kept: repository, history, reports, `.rag/`, skill store, GSD and Gravitas, `~/.mcp-backups/`, model configs, and both installed tools (headroom, serena).
+
+| Item                              | Size    |
+| --------------------------------- | ------- |
+| Shared skill store `~/.agents/skills` | 382 MB |
+| `~/.cursor/skills` (links)        | 549 KB  |
+| Repomix whole-repo pack (temp, deleted) | 13.2 MB |
+| Headroom + Serena tool envs (`~/AppData/Roaming/uv/tools`) | see `du` in the report |
 - `BLOCKED`: Our Free Model on `127.0.0.1:18900`; no provider key in the shell.

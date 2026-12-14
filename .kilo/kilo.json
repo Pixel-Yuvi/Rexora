@@ -1,0 +1,34 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "mcp": {
+    "rag": {
+      "type": "local",
+      "command": [
+        "node",
+        "scripts/rag-mcp.mjs"
+      ],
+      "enabled": true
+    },
+    "gsd": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "-p",
+        "@opengsd/gsd-core@1.20.1",
+        "gsd-mcp-server",
+        "--no-prompts"
+      ],
+      "enabled": true
+    },
+    "headroom": {
+      "type": "local",
+      "command": [
+        "C:\\Users\\Yuvraj\\.local\\bin\\headroom.exe",
+        "mcp",
+        "serve"
+      ],
+      "enabled": true
+    }
+  }
+}
