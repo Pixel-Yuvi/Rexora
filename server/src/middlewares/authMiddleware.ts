@@ -2,8 +2,21 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { ForbiddenError, UnauthorizedError } from '../utils/problemDetails.js';
 import { allowedOrigins, env, isSupabaseConfigured } from '../config/env.js';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { getSupabaseAnon } from '../integrations/supabase.js';
+import {
+  getAuthSessionRevocationRepository,
+  getTwoFactorRepository,
+} from '../database/persistentRepositories.js';
+
+async function enforceExternalTokenMfa(userId: string, token: string): Promise<boolean> {
+  const twoFactor = await getTwoFactorRepository().getActiveByUserId(userId);
+  if (twoFactor?.status !== 'enabled') {
+    return true;
+  }
+  const marker = `mfa-ok:${createHash('sha256').update(token).digest('hex')}`;
+  return getAuthSessionRevocationRepository().isTokenRevoked(marker);
+}
 
 export const ACCESS_COOKIE_NAME = 'rexora_sb_access_token';
 export const REFRESH_COOKIE_NAME = 'rexora_sb_refresh_token';
@@ -203,8 +216,17 @@ export async function authMiddleware(
       }
     }
     if (typeof decoded.iss === 'string' && decoded.iss.length > 0) {
-      if (isSupabaseConfigured() && !decoded.iss.startsWith(env.SUPABASE_URL)) {
+      const isAppIssuer = decoded.iss === 'rexora-api';
+      if (isSupabaseConfigured() && !isAppIssuer && !decoded.iss.startsWith(env.SUPABASE_URL)) {
         return next(new UnauthorizedError('Token issuer is invalid'));
+      }
+      if (isSupabaseConfigured() && !isAppIssuer && decoded.iss.startsWith(env.SUPABASE_URL)) {
+        const mfaOk = await enforceExternalTokenMfa(decoded.sub, token);
+        if (!mfaOk) {
+          return next(
+            new UnauthorizedError('Two-factor authentication verification is required for this session.'),
+          );
+        }
       }
     }
 
@@ -232,6 +254,14 @@ export async function authMiddleware(
         const supabase = getSupabaseAnon();
         const { data, error } = await supabase.auth.getUser(token);
         if (!error && data?.user) {
+          const mfaOk = await enforceExternalTokenMfa(data.user.id, token);
+          if (!mfaOk) {
+            return next(
+              new UnauthorizedError(
+                'Two-factor authentication verification is required for this session.',
+              ),
+            );
+          }
           const providerRaw = data.user.app_metadata?.provider;
           const provider =
             providerRaw === 'google' || providerRaw === 'github' ? providerRaw : 'email';

@@ -2,7 +2,12 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { env, isPersistentStoreRequired, isSupabaseConfigured } from '../config/env.js';
-import { getProfileRepository } from '../database/persistentRepositories.js';
+import {
+  getAccountDeletionRepository,
+  getAuthSessionRevocationRepository,
+  getProfileRepository,
+  getTwoFactorRepository,
+} from '../database/persistentRepositories.js';
 import { AuthUser } from '../types/auth.js';
 import {
   BadRequestError,
@@ -14,7 +19,6 @@ import { getSupabaseAdmin, getSupabaseAnon } from '../integrations/supabase.js';
 import { oauthManager } from '../integrations/core/oauthManager.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { logger } from '../utils/logger.js';
-import { db } from '../database/repository.js';
 import { TwoFactorRecord, AccountDeletionRequest } from '../types/auth.js';
 import {
   buildOtpauthUri,
@@ -34,7 +38,29 @@ export interface AuthTokens {
   message?: string;
   /** Set to true when the account has 2FA enabled and a TOTP challenge is required. */
   twoFactorRequired?: boolean;
+  /** Signed, short-lived pending 2FA challenge token issued after verified primary authentication. */
+  twoFactorToken?: string;
 }
+
+interface SealedSupabaseSession {
+  accessToken: string;
+  refreshToken?: string;
+  expiresIn: number;
+}
+
+interface TwoFactorChallengeJwtPayload {
+  sub?: string;
+  email?: string;
+  jti?: string;
+  purpose?: string;
+  aud?: string | string[];
+  iss?: string;
+  exp?: number;
+  rememberMe?: boolean;
+  sealedSession?: string;
+}
+
+const MAX_TWO_FACTOR_CHALLENGE_FAILURES = 5;
 
 export interface AuthProvidersStatus {
   emailPassword: boolean;
@@ -112,13 +138,58 @@ export class AuthService {
 
   private goTrueSettingsCache: { expiresAt: number; google: boolean; github: boolean } | null =
     null;
-  private usedAuthCodes = new Map<string, number>();
+  private twoFactorFailedAttempts = new Map<string, number>();
 
-  private pruneUsedAuthCodes(): void {
-    const now = Date.now();
-    for (const [jti, exp] of this.usedAuthCodes.entries()) {
-      if (now > exp) this.usedAuthCodes.delete(jti);
+  private externalTokenMarkerKey(token: string): string {
+    return `mfa-ok:${crypto.createHash('sha256').update(token).digest('hex')}`;
+  }
+
+  public async markExternalTokenMfaVerified(
+    token: string,
+    userId: string,
+    expiresInSeconds = 3600,
+  ): Promise<void> {
+    if (!token) return;
+    const decoded = jwt.decode(token) as { exp?: number } | null;
+    const expiresAtMs = decoded?.exp
+      ? decoded.exp * 1000
+      : Date.now() + expiresInSeconds * 1000;
+    await getAuthSessionRevocationRepository().revokeToken({
+      jti: this.externalTokenMarkerKey(token),
+      userId,
+      purpose: 'access',
+      expiresAtMs,
+    });
+  }
+
+  public async isExternalTokenMfaVerified(token: string): Promise<boolean> {
+    if (!token) return false;
+    return getAuthSessionRevocationRepository().isTokenRevoked(
+      this.externalTokenMarkerKey(token),
+    );
+  }
+
+  public issueTwoFactorChallengeToken(
+    user: AuthUser,
+    rememberMe = false,
+    sealedSession?: SealedSupabaseSession,
+  ): string {
+    const payload: Record<string, unknown> = {
+      sub: user.id,
+      email: user.email,
+      jti: crypto.randomUUID(),
+      purpose: '2fa_challenge',
+      rememberMe: Boolean(rememberMe),
+      provider: user.provider || 'email',
+    };
+    if (sealedSession) {
+      payload.sealedSession = tokenManager.encryptToken(JSON.stringify(sealedSession));
     }
+    return jwt.sign(payload, env.SUPABASE_JWT_SECRET, {
+      expiresIn: 300,
+      audience: 'rexora-2fa',
+      issuer: 'rexora-api',
+    });
   }
 
   private async probeGoTrueOAuthRedirect(
@@ -299,28 +370,116 @@ export class AuthService {
     };
   }
 
-  private hasEnabledTwoFactor(userId: string): boolean {
-    return db.twoFactorRecords.some((r) => r.userId === userId && r.status === 'enabled');
+  public async hasEnabledTwoFactor(userId: string): Promise<boolean> {
+    const record = await getTwoFactorRepository().getActiveByUserId(userId);
+    return record?.status === 'enabled';
   }
 
-  async challengeTwoFactor(userId: string, token: string, rememberMe = false): Promise<AuthTokens> {
-    const record = db.twoFactorRecords.find(
-      (r) => r.userId === userId && r.status === 'enabled',
-    );
-    if (!record) {
+  async challengeTwoFactor(
+    pendingToken: string,
+    token: string,
+    rememberMeOverride?: boolean,
+  ): Promise<AuthTokens> {
+    let decoded: TwoFactorChallengeJwtPayload;
+    try {
+      decoded = jwt.verify(pendingToken, env.SUPABASE_JWT_SECRET, {
+        algorithms: ['HS256'],
+        audience: 'rexora-2fa',
+        issuer: 'rexora-api',
+      }) as TwoFactorChallengeJwtPayload;
+    } catch {
+      throw new UnauthorizedError(
+        'Two-factor challenge token is invalid or expired. Please sign in again.',
+      );
+    }
+
+    if (!decoded?.sub || !decoded?.jti || decoded.purpose !== '2fa_challenge') {
+      throw new UnauthorizedError('Invalid two-factor challenge token.');
+    }
+
+    const revocationRepo = getAuthSessionRevocationRepository();
+    if (await revocationRepo.isTokenRevoked(decoded.jti)) {
+      throw new UnauthorizedError(
+        'Two-factor challenge has already been completed or locked. Please sign in again.',
+      );
+    }
+
+    const twoFactorRepo = getTwoFactorRepository();
+    const record = await twoFactorRepo.getActiveByUserId(decoded.sub);
+    if (!record || record.status !== 'enabled') {
       throw new BadRequestError('Two-factor authentication is not enabled for this account.');
     }
-    const user = await this.getUserById(userId);
+
+    const user = await this.getUserById(decoded.sub);
     if (!user) {
       throw new UnauthorizedError('User account no longer exists.');
     }
-    if (!verifyTotp(record.secret, token)) {
-      if (record.recoveryCodes.includes(token.trim())) {
-        record.recoveryCodes = record.recoveryCodes.filter((c) => c !== token.trim());
-      } else {
-        throw new UnauthorizedError('The two-factor code is invalid or expired. Try again.');
+
+    const isValidTotp = verifyTotp(record.secret, token);
+    const isValidRecovery = !isValidTotp
+      ? await twoFactorRepo.consumeRecoveryCode(decoded.sub, token)
+      : false;
+
+    if (!isValidTotp && !isValidRecovery) {
+      const failures = (this.twoFactorFailedAttempts.get(decoded.jti) ?? 0) + 1;
+      if (failures >= MAX_TWO_FACTOR_CHALLENGE_FAILURES) {
+        this.twoFactorFailedAttempts.delete(decoded.jti);
+        await revocationRepo.revokeToken({
+          jti: decoded.jti,
+          userId: decoded.sub,
+          purpose: '2fa_challenge',
+          expiresAtMs: decoded.exp ? decoded.exp * 1000 : Date.now() + 300_000,
+        });
+        throw new UnauthorizedError(
+          'Too many invalid two-factor attempts. Please sign in again.',
+        );
+      }
+      this.twoFactorFailedAttempts.set(decoded.jti, failures);
+      throw new UnauthorizedError('The two-factor code is invalid or expired. Try again.');
+    }
+
+    const consumed = await revocationRepo.consumeOneTimeToken({
+      jti: decoded.jti,
+      userId: decoded.sub,
+      purpose: '2fa_challenge',
+      expiresAtMs: decoded.exp ? decoded.exp * 1000 : Date.now() + 300_000,
+    });
+    this.twoFactorFailedAttempts.delete(decoded.jti);
+    if (!consumed) {
+      throw new UnauthorizedError('Two-factor challenge has already been completed.');
+    }
+
+    if (decoded.sealedSession) {
+      try {
+        const unsealed = JSON.parse(
+          tokenManager.decryptToken(decoded.sealedSession),
+        ) as SealedSupabaseSession;
+        if (unsealed.accessToken) {
+          await this.markExternalTokenMfaVerified(
+            unsealed.accessToken,
+            user.id,
+            unsealed.expiresIn || 3600,
+          );
+          if (unsealed.refreshToken) {
+            await this.markExternalTokenMfaVerified(
+              unsealed.refreshToken,
+              user.id,
+              30 * 86400,
+            );
+          }
+          return {
+            accessToken: unsealed.accessToken,
+            refreshToken: unsealed.refreshToken || '',
+            expiresIn: unsealed.expiresIn || 3600,
+            user,
+          };
+        }
+      } catch {
+        throw new UnauthorizedError('Sealed session expired. Please sign in again.');
       }
     }
+
+    const rememberMe = rememberMeOverride ?? Boolean(decoded.rememberMe);
     const accessTtlSeconds = rememberMe ? 30 * 86400 : 86400;
     return {
       accessToken: this.generateAccessToken(user, accessTtlSeconds),
@@ -368,13 +527,19 @@ export class AuthService {
         });
       }
 
-      if (this.hasEnabledTwoFactor(authUser.id)) {
+      if (await this.hasEnabledTwoFactor(authUser.id)) {
+        const twoFactorToken = this.issueTwoFactorChallengeToken(authUser, rememberMe, {
+          accessToken: data.session.access_token,
+          refreshToken: data.session.refresh_token,
+          expiresIn: data.session.expires_in || 3600,
+        });
         return {
           accessToken: '',
           refreshToken: '',
           expiresIn: 0,
           user: authUser,
           twoFactorRequired: true,
+          twoFactorToken,
           message: 'Two-factor authentication code required to continue.',
         };
       }
@@ -409,13 +574,15 @@ export class AuthService {
       provider: user.provider || 'email',
     };
 
-    if (this.hasEnabledTwoFactor(authUser.id)) {
+    if (await this.hasEnabledTwoFactor(authUser.id)) {
+      const twoFactorToken = this.issueTwoFactorChallengeToken(authUser, rememberMe);
       return {
         accessToken: '',
         refreshToken: '',
         expiresIn: 0,
         user: authUser,
         twoFactorRequired: true,
+        twoFactorToken,
         message: 'Two-factor authentication code required to continue.',
       };
     }
@@ -866,11 +1033,10 @@ export class AuthService {
     };
   }
 
-  public exchangeOAuthCode(
+  public async exchangeOAuthCode(
     authCode: string,
-  ): AuthTokens & { provider: OAuthIdentityProvider; intent: string } {
+  ): Promise<AuthTokens & { provider: OAuthIdentityProvider; intent: string }> {
     try {
-      this.pruneUsedAuthCodes();
       const decrypted = tokenManager.decryptToken(authCode);
       const payload = JSON.parse(decrypted) as {
         jti?: string;
@@ -883,12 +1049,31 @@ export class AuthService {
         throw new UnauthorizedError('OAuth handoff code has expired. Please sign in again.');
       }
       if (payload.jti) {
-        if (this.usedAuthCodes.has(payload.jti)) {
+        const consumed = await getAuthSessionRevocationRepository().consumeOneTimeToken({
+          jti: payload.jti,
+          userId: payload.tokens.user.id,
+          purpose: 'oauth_code',
+          expiresAtMs: payload.exp,
+        });
+        if (!consumed) {
           throw new UnauthorizedError('OAuth handoff code has already been exchanged.');
         }
-        this.usedAuthCodes.set(payload.jti, payload.exp);
       }
       this.upsertLocalUser(payload.tokens.user);
+      if (await this.hasEnabledTwoFactor(payload.tokens.user.id)) {
+        const twoFactorToken = this.issueTwoFactorChallengeToken(payload.tokens.user, false);
+        return {
+          accessToken: '',
+          refreshToken: '',
+          expiresIn: 0,
+          user: payload.tokens.user,
+          twoFactorRequired: true,
+          twoFactorToken,
+          message: 'Two-factor authentication code required to continue.',
+          provider: payload.provider,
+          intent: payload.intent || 'login',
+        };
+      }
       return {
         ...payload.tokens,
         provider: payload.provider,
@@ -970,6 +1155,14 @@ export class AuthService {
       if (error || !data.session || !data.user) {
         throw new UnauthorizedError(error?.message || 'Refresh token is invalid or expired.');
       }
+      if (await this.hasEnabledTwoFactor(data.user.id)) {
+        const verifiedRefresh = await this.isExternalTokenMfaVerified(refreshToken);
+        if (!verifiedRefresh) {
+          throw new UnauthorizedError(
+            'Two-factor verification required before refreshing this session.',
+          );
+        }
+      }
       const providerRaw = data.user.app_metadata?.provider;
       const provider = providerRaw === 'google' || providerRaw === 'github' ? providerRaw : 'email';
       const user: AuthUser = {
@@ -985,6 +1178,18 @@ export class AuthService {
           (data.user.user_metadata?.picture as string | undefined),
         provider,
       };
+      if (await this.hasEnabledTwoFactor(user.id)) {
+        await this.markExternalTokenMfaVerified(
+          data.session.access_token,
+          user.id,
+          data.session.expires_in || 3600,
+        );
+        await this.markExternalTokenMfaVerified(
+          data.session.refresh_token,
+          user.id,
+          30 * 86400,
+        );
+      }
       return {
         accessToken: data.session.access_token,
         refreshToken: data.session.refresh_token,
@@ -1126,17 +1331,28 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedError('User account no longer exists.');
     }
-    const existing = db.twoFactorRecords.find(
-      (r) => r.userId === userId && r.status !== 'disabled',
-    );
+    const twoFactorRepo = getTwoFactorRepository();
+    const existing = await twoFactorRepo.getActiveByUserId(userId);
     if (existing?.status === 'enabled') {
       throw new ConflictError('Two-factor authentication is already enabled for this account.');
     }
     if (existing?.status === 'pending_setup') {
+      if (existing.recoveryCodes.length > 0) {
+        return {
+          secret: existing.secret,
+          otpauthUri: buildOtpauthUri(existing.secret, user.email),
+          recoveryCodes: existing.recoveryCodes,
+        };
+      }
+      const refreshedCodes = generateRecoveryCodes();
+      await twoFactorRepo.saveRecord({
+        ...existing,
+        recoveryCodes: refreshedCodes,
+      });
       return {
         secret: existing.secret,
         otpauthUri: buildOtpauthUri(existing.secret, user.email),
-        recoveryCodes: existing.recoveryCodes,
+        recoveryCodes: refreshedCodes,
       };
     }
 
@@ -1150,56 +1366,64 @@ export class AuthService {
       status: 'pending_setup',
       createdAt: new Date().toISOString(),
     };
-    db.twoFactorRecords.push(record);
+    await twoFactorRepo.saveRecord({
+      ...record,
+      recoveryCodes: [...recoveryCodes],
+    });
     return {
       secret,
       otpauthUri: buildOtpauthUri(secret, user.email),
-      recoveryCodes,
+      recoveryCodes: [...recoveryCodes],
     };
   }
 
   async verifyTwoFactor(userId: string, token: string): Promise<{ message: string }> {
-    const record = db.twoFactorRecords.find(
-      (r) => r.userId === userId && r.status !== 'disabled',
-    );
+    const twoFactorRepo = getTwoFactorRepository();
+    const record = await twoFactorRepo.getActiveByUserId(userId);
     if (!record || record.status !== 'pending_setup') {
       throw new BadRequestError('Two-factor setup was not started for this account.');
     }
     if (!verifyTotp(record.secret, token)) {
       throw new UnauthorizedError('The TOTP code is invalid or expired. Try again.');
     }
-    record.status = 'enabled';
-    record.enabledAt = new Date().toISOString();
+    await twoFactorRepo.saveRecord({
+      ...record,
+      status: 'enabled',
+      enabledAt: new Date().toISOString(),
+    });
     return { message: 'Two-factor authentication enabled successfully.' };
   }
 
   async disableTwoFactor(userId: string, token?: string): Promise<{ message: string }> {
-    const record = db.twoFactorRecords.find(
-      (r) => r.userId === userId && r.status === 'enabled',
-    );
-    if (!record) {
+    const twoFactorRepo = getTwoFactorRepository();
+    const record = await twoFactorRepo.getActiveByUserId(userId);
+    if (!record || record.status !== 'enabled') {
       throw new BadRequestError('Two-factor authentication is not enabled for this account.');
     }
-    // Require a valid TOTP code to disable (or a recovery code) to prevent account takeovers.
     if (token) {
-      if (verifyTotp(record.secret, token)) {
-        record.status = 'disabled';
-        record.disabledAt = new Date().toISOString();
-        return { message: 'Two-factor authentication disabled successfully.' };
-      }
-      if (record.recoveryCodes.includes(token.trim())) {
-        record.status = 'disabled';
-        record.disabledAt = new Date().toISOString();
-        record.recoveryCodes = record.recoveryCodes.filter((c) => c !== token.trim());
+      const validTotp = verifyTotp(record.secret, token);
+      const validRecovery = !validTotp
+        ? await twoFactorRepo.consumeRecoveryCode(userId, token)
+        : false;
+      if (validTotp || validRecovery) {
+        const latest = (await twoFactorRepo.getActiveByUserId(userId)) ?? record;
+        await twoFactorRepo.saveRecord({
+          ...latest,
+          status: 'disabled',
+          disabledAt: new Date().toISOString(),
+        });
         return { message: 'Two-factor authentication disabled successfully.' };
       }
       throw new UnauthorizedError('The TOTP code or recovery code is invalid.');
     }
     // No code supplied: allow disabling only in non-persistent (sandbox) mode where
-    // there is no live recovery path; production flows should always pass a code.
+    // there is no live recovery path; production flows must always pass a code.
     if (!isSupabaseConfigured() && !isPersistentStoreRequired()) {
-      record.status = 'disabled';
-      record.disabledAt = new Date().toISOString();
+      await twoFactorRepo.saveRecord({
+        ...record,
+        status: 'disabled',
+        disabledAt: new Date().toISOString(),
+      });
       return { message: 'Two-factor authentication disabled successfully.' };
     }
     throw new BadRequestError('A valid TOTP or recovery code is required to disable 2FA.');
@@ -1213,9 +1437,8 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedError('User account no longer exists.');
     }
-    const pending = db.accountDeletionRequests.find(
-      (r) => r.userId === userId && r.status === 'pending',
-    );
+    const repo = getAccountDeletionRepository();
+    const pending = await repo.findPendingByUserId(userId);
     if (pending) {
       return pending;
     }
@@ -1229,19 +1452,15 @@ export class AuthService {
       scheduledAt: new Date(Date.now() + graceDays * 86400000).toISOString(),
       createdAt: new Date().toISOString(),
     };
-    db.accountDeletionRequests.push(record);
-    return record;
+    return repo.createPending(record);
   }
 
   async cancelAccountDeletion(userId: string): Promise<{ message: string }> {
-    const record = db.accountDeletionRequests.find(
-      (r) => r.userId === userId && r.status === 'pending',
-    );
-    if (!record) {
+    const repo = getAccountDeletionRepository();
+    const cancelled = await repo.cancelPending(userId);
+    if (!cancelled) {
       throw new BadRequestError('No pending account deletion request found for this account.');
     }
-    record.status = 'cancelled';
-    record.cancelledAt = new Date().toISOString();
     return { message: 'Account deletion request cancelled. Your account is safe.' };
   }
 

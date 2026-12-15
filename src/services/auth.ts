@@ -41,6 +41,8 @@ export interface AuthSession {
   provider?: 'email' | 'google' | 'github';
   /** Set when the account has 2FA enabled; a TOTP challenge must be completed. */
   twoFactorRequired?: boolean;
+  /** Signed pending 2FA challenge token returned after verified primary authentication. */
+  twoFactorToken?: string;
 }
 
 export interface TwoFactorSetupResult {
@@ -296,7 +298,9 @@ class AuthService {
     }
 
     const data: AuthSession = await res.json();
-    this.persistSession(data);
+    if (!data.twoFactorRequired) {
+      this.persistSession(data);
+    }
     return data;
   }
 
@@ -314,7 +318,9 @@ class AuthService {
     }
 
     const data: AuthSession = await res.json();
-    this.persistSession(data);
+    if (!data.twoFactorRequired) {
+      this.persistSession(data);
+    }
     return data;
   }
 
@@ -425,7 +431,7 @@ class AuthService {
   }
 
   async challengeTwoFactor(
-    email: string,
+    pendingToken: string,
     token: string,
     rememberMe = false,
   ): Promise<AuthSession> {
@@ -433,7 +439,7 @@ class AuthService {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ email, token, rememberMe }),
+      body: JSON.stringify({ pendingToken, token, rememberMe }),
     });
 
     if (!res.ok) {

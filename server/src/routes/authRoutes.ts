@@ -78,8 +78,8 @@ const supabaseSessionSchema = z.object({
 });
 
 const twoFactorChallengeSchema = z.object({
-  email: z.string().email('Valid email address is required'),
-  token: z.string().trim().min(6, 'TOTP code must be at least 6 characters'),
+  pendingToken: z.string().min(20, 'Signed 2FA challenge token is required'),
+  token: z.string().trim().min(5, 'TOTP or recovery code must be at least 5 characters').max(32),
   rememberMe: z.boolean().optional(),
 });
 

@@ -276,6 +276,7 @@ export const LoginPage: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [twoFactorToken, setTwoFactorToken] = useState('');
   const [twoFactorPending, setTwoFactorPending] = useState(false);
+  const [twoFactorPendingToken, setTwoFactorPendingToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(() =>
     sanitizeOAuthError(searchParams?.get('oauth_error') ?? null),
   );
@@ -440,6 +441,10 @@ export const LoginPage: React.FC = () => {
           : await signUp(email, password, fullName || email.split('@')[0] || 'Member');
 
       if (session.twoFactorRequired) {
+        if (!session.twoFactorToken) {
+          throw new Error('Server did not issue a valid two-factor challenge token.');
+        }
+        setTwoFactorPendingToken(session.twoFactorToken);
         setTwoFactorPending(true);
         setNotice(
           session.message || 'Enter the 6-digit code from your authenticator app to continue.',
@@ -469,8 +474,12 @@ export const LoginPage: React.FC = () => {
     setError(null);
     setNotice(null);
     try {
-      const session = await challengeTwoFactor(email, twoFactorToken, rememberMe);
+      if (!twoFactorPendingToken) {
+        throw new Error('Two-factor challenge expired. Please sign in again.');
+      }
+      const session = await challengeTwoFactor(twoFactorPendingToken, twoFactorToken, rememberMe);
       setTwoFactorPending(false);
+      setTwoFactorPendingToken(null);
       if (session.accessStatus && session.accessStatus !== 'approved') {
         router.push('/pending-approval');
       } else {

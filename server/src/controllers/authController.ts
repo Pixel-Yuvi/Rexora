@@ -145,11 +145,8 @@ export async function challengeTwoFactor(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { email, token, rememberMe } = req.body;
-    // Re-resolve the user by credentials to keep the challenge stateless (no partial session).
-    const user = await authService.getUserByEmail(email);
-    if (!user) throw new UnauthorizedError('Invalid email or password credentials provided');
-    const result = await authService.challengeTwoFactor(user.id, token, rememberMe);
+    const { pendingToken, token, rememberMe } = req.body;
+    const result = await authService.challengeTwoFactor(pendingToken, token, rememberMe);
     const access = await workspaceService.resolveUserAccess(result.user, result.accessToken);
     setAuthCookies(res, result.accessToken, result.refreshToken, result.expiresIn);
     res.status(200).json(stripRefreshTokenForCookieResponse({ ...result, ...access }));
@@ -341,7 +338,17 @@ export async function exchangeOAuthCode(
 ): Promise<void> {
   try {
     const { authCode } = req.body;
-    const result = authService.exchangeOAuthCode(authCode);
+    const result = await authService.exchangeOAuthCode(authCode);
+    if (result.twoFactorRequired) {
+      res.status(200).json(
+        stripRefreshTokenForCookieResponse({
+          ...result,
+          accessStatus: 'approved',
+          membership: null,
+        }),
+      );
+      return;
+    }
     const access = await workspaceService.resolveUserAccess(result.user, result.accessToken);
     setAuthCookies(res, result.accessToken, result.refreshToken, result.expiresIn);
     res.status(200).json(stripRefreshTokenForCookieResponse({ ...result, ...access }));
@@ -358,6 +365,24 @@ export async function verifySupabaseSession(
   try {
     const { accessToken, refreshToken } = req.body;
     const user = await authService.resolveExternalBearerToken(accessToken);
+    if (await authService.hasEnabledTwoFactor(user.id)) {
+      const twoFactorToken = authService.issueTwoFactorChallengeToken(user, false, {
+        accessToken,
+        refreshToken,
+        expiresIn: 3600,
+      });
+      res.status(200).json({
+        accessToken: '',
+        expiresIn: 0,
+        user,
+        twoFactorRequired: true,
+        twoFactorToken,
+        message: 'Two-factor authentication code required to continue.',
+        accessStatus: 'approved',
+        membership: null,
+      });
+      return;
+    }
     const access = await workspaceService.resolveUserAccess(user, accessToken);
     setAuthCookies(res, accessToken, refreshToken, 3600);
     res.status(200).json({

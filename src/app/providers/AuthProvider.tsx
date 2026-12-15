@@ -41,7 +41,7 @@ interface AuthContextType {
   enterDemoSandbox: () => void;
   signOut: () => Promise<void>;
   challengeTwoFactor: (
-    email: string,
+    pendingToken: string,
     token: string,
     rememberMe?: boolean,
   ) => Promise<AuthSession>;
@@ -242,7 +242,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(true);
       try {
         const session = await authService.exchangeOAuthCode(authCode);
-        applySession(session);
+        if (!session.twoFactorRequired) {
+          applySession(session);
+        }
         return session;
       } finally {
         setIsLoading(false);
@@ -256,7 +258,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(true);
       try {
         const session = await authService.verifySupabaseSession(accessToken, refreshToken);
-        applySession(session);
+        if (!session.twoFactorRequired) {
+          applySession(session);
+        }
         return session;
       } finally {
         setIsLoading(false);
@@ -279,13 +283,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const challengeTwoFactor = async (
-    email: string,
+    pendingToken: string,
     token: string,
     rememberMe = false,
   ): Promise<AuthSession> => {
     setIsLoading(true);
     try {
-      const session = await authService.challengeTwoFactor(email, token, rememberMe);
+      const session = await authService.challengeTwoFactor(pendingToken, token, rememberMe);
       applySession(session);
       return session;
     } finally {

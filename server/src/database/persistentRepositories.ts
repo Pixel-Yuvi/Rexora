@@ -3048,13 +3048,20 @@ export class InMemoryTwoFactorTestRepository implements ITwoFactorRepository {
   }
 
   async saveRecord(record: TwoFactorRecord): Promise<TwoFactorRecord> {
+    const cloned: TwoFactorRecord = {
+      ...record,
+      recoveryCodes: [...record.recoveryCodes],
+    };
     const idx = db.twoFactorRecords.findIndex((r) => r.userId === record.userId);
     if (idx === -1) {
-      db.twoFactorRecords.push(record);
+      db.twoFactorRecords.push(cloned);
     } else {
-      db.twoFactorRecords[idx] = record;
+      db.twoFactorRecords[idx] = cloned;
     }
-    return record;
+    return {
+      ...cloned,
+      recoveryCodes: [...cloned.recoveryCodes],
+    };
   }
 
   async consumeRecoveryCode(userId: string, code: string): Promise<boolean> {
