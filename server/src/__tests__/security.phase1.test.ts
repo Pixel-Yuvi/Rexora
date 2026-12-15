@@ -562,4 +562,187 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
       expect(saved.secret).toBe('JBSWY3DPEHPK3PXP');
     });
   });
+
+  describe('NEW-03 & SEC-AUDIT-02: Token Purpose Separation, Claim Validation & Revocation', () => {
+    const app = createApp();
+    const ownerId = '11111111-1111-1111-1111-111111111111';
+    const originalUrl = env.SUPABASE_URL;
+    const originalAnon = env.SUPABASE_ANON_KEY;
+
+    beforeEach(() => {
+      db.twoFactorRecords = [];
+      setRepositoryOverrides({
+        authRevocationRepo: new InMemoryAuthSessionRevocationTestRepository(),
+      });
+    });
+
+    afterEach(() => {
+      setRepositoryOverrides(null);
+      jest.restoreAllMocks();
+      env.SUPABASE_URL = originalUrl;
+      env.SUPABASE_ANON_KEY = originalAnon;
+      db.twoFactorRecords = [];
+    });
+
+    it('rejects refresh tokens wherever access tokens are expected (/auth/me and /auth/session)', async () => {
+      const signInRes = await request(app)
+        .post('/api/v1/auth/sign-in')
+        .send({ email: 'owner@example.com', password: 'password123' });
+      expect(signInRes.status).toBe(200);
+
+      const cookies = signInRes.headers['set-cookie'] as unknown as string[];
+      const refreshCookie = cookies.find((c) => c.startsWith('rexora_sb_refresh_token='))!;
+      const refreshJwt = refreshCookie.split(';')[0].split('=')[1];
+
+      const meWithRefresh = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${refreshJwt}`);
+      expect(meWithRefresh.status).toBe(401);
+
+      const sessionWithRefresh = await request(app)
+        .get('/api/v1/auth/session')
+        .set('Authorization', `Bearer ${refreshJwt}`);
+      expect(sessionWithRefresh.status).toBe(200);
+      expect(sessionWithRefresh.body.authenticated).toBe(false);
+
+      // Even a token signed directly with SUPABASE_JWT_SECRET marked type: 'refresh' must fail access auth
+      const sameKeyRefresh = jwt.sign(
+        { sub: ownerId, email: 'owner@example.com', type: 'refresh', aud: 'rexora-refresh' },
+        env.SUPABASE_JWT_SECRET,
+        { expiresIn: 3600 },
+      );
+      const forgedMe = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${sameKeyRefresh}`);
+      expect(forgedMe.status).toBe(401);
+    });
+
+    it('enforces aud and iss strictly on /auth/session and authMiddleware in Supabase mode', async () => {
+      env.SUPABASE_URL = 'https://example.supabase.co';
+      env.SUPABASE_ANON_KEY = 'anon-key';
+      setRepositoryOverrides({
+        authRevocationRepo: new InMemoryAuthSessionRevocationTestRepository(),
+      });
+
+      const missingClaimsToken = jwt.sign(
+        { sub: ownerId, email: 'owner@example.com' },
+        env.SUPABASE_JWT_SECRET,
+        { expiresIn: 3600 },
+      );
+
+      const meRes = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${missingClaimsToken}`);
+      expect(meRes.status).toBe(401);
+      expect(meRes.body.detail).toContain('audience');
+
+      const sessionRes = await request(app)
+        .get('/api/v1/auth/session')
+        .set('Authorization', `Bearer ${missingClaimsToken}`);
+      expect(sessionRes.status).toBe(200);
+      expect(sessionRes.body.authenticated).toBe(false);
+
+      const badIssuerToken = jwt.sign(
+        { sub: ownerId, email: 'owner@example.com', aud: 'authenticated', iss: 'https://evil.attacker' },
+        env.SUPABASE_JWT_SECRET,
+        { expiresIn: 3600 },
+      );
+      const badIssuerMe = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${badIssuerToken}`);
+      expect(badIssuerMe.status).toBe(401);
+      expect(badIssuerMe.body.detail).toContain('issuer');
+    });
+
+    it('rotates refresh tokens and revokes the entire session family upon refresh token reuse', async () => {
+      const signInRes = await request(app)
+        .post('/api/v1/auth/sign-in')
+        .send({ email: 'owner@example.com', password: 'password123' });
+      const firstCookies = (signInRes.headers['set-cookie'] as unknown as string[])
+        .map((c) => c.split(';')[0])
+        .join('; ');
+
+      // Access tokens cannot be submitted to /auth/refresh
+      const accessAsRefresh = await request(app)
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: signInRes.body.accessToken });
+      expect(accessAsRefresh.status).toBe(401);
+
+      // First legitimate rotation succeeds and yields fresh tokens
+      const rotatedRes = await request(app)
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', firstCookies)
+        .send({});
+      expect(rotatedRes.status).toBe(200);
+      const rotatedAccessToken = rotatedRes.body.accessToken as string;
+
+      // Replaying the already-rotated refresh cookie fails AND revokes the new token's family
+      const replayRes = await request(app)
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', firstCookies)
+        .send({});
+      expect(replayRes.status).toBe(401);
+
+      const meAfterReuse = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${rotatedAccessToken}`);
+      expect(meAfterReuse.status).toBe(401);
+    });
+
+    it('revokes tokens on sign-out and invalidates prior sessions on password update', async () => {
+      const signInRes = await request(app)
+        .post('/api/v1/auth/sign-in')
+        .send({ email: 'owner@example.com', password: 'password123' });
+      const tokenA = signInRes.body.accessToken as string;
+      const cookiesA = (signInRes.headers['set-cookie'] as unknown as string[])
+        .map((c) => c.split(';')[0])
+        .join('; ');
+
+      const signOutRes = await request(app)
+        .post('/api/v1/auth/sign-out')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .set('Cookie', cookiesA);
+      expect(signOutRes.status).toBe(200);
+
+      // Logged-out access token and refresh cookie are both rejected immediately
+      const meAfterSignOut = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${tokenA}`);
+      expect(meAfterSignOut.status).toBe(401);
+
+      const refreshAfterSignOut = await request(app)
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', cookiesA)
+        .send({});
+      expect(refreshAfterSignOut.status).toBe(401);
+
+      // Fresh sign-in, then password update invalidates prior minted token via sessionEpoch bump
+      const signIn2 = await request(app)
+        .post('/api/v1/auth/sign-in')
+        .send({ email: 'owner@example.com', password: 'password123' });
+      const tokenB = signIn2.body.accessToken as string;
+
+      const pwRes = await request(app)
+        .post('/api/v1/auth/password-update')
+        .set('Authorization', `Bearer ${tokenB}`)
+        .send({ password: 'new-strong-password-123' });
+      expect(pwRes.status).toBe(200);
+
+      const meAfterPwChange = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${tokenB}`);
+      expect(meAfterPwChange.status).toBe(401);
+
+      // Restore sandbox test password so subsequent test suites remain deterministic
+      await request(app)
+        .post('/api/v1/auth/sign-in')
+        .send({ email: 'owner@example.com', password: 'new-strong-password-123' })
+        .then((res) =>
+          request(app)
+            .post('/api/v1/auth/password-update')
+            .set('Authorization', `Bearer ${res.body.accessToken}`)
+            .send({ password: 'password123' }),
+        );
+    });
+  });
 });

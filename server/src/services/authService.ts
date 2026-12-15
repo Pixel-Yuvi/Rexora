@@ -309,11 +309,26 @@ export class AuthService {
     };
   }
 
-  generateAccessToken(user: AuthUser, expiresInSeconds = 86400): string {
+  private getRefreshJwtSecret(): string {
+    return crypto
+      .createHmac('sha256', 'rexora-refresh-token-v1')
+      .update(env.SUPABASE_JWT_SECRET)
+      .digest('hex');
+  }
+
+  public generateAccessToken(
+    user: AuthUser,
+    expiresInSeconds = 86400,
+    options?: { sessionEpoch?: number; mfaVerified?: boolean },
+  ): string {
     return jwt.sign(
       {
         sub: user.id,
         email: user.email,
+        jti: crypto.randomUUID(),
+        type: 'access',
+        sessionEpoch: options?.sessionEpoch ?? 1,
+        ...(options?.mfaVerified ? { mfa: 'totp' } : {}),
         user_metadata: {
           full_name: user.fullName,
           avatar_url: user.avatarUrl,
@@ -322,6 +337,7 @@ export class AuthService {
           provider: user.provider || 'email',
         },
         aud: 'authenticated',
+        iss: 'rexora-api',
         role: 'authenticated',
       },
       env.SUPABASE_JWT_SECRET,
@@ -329,10 +345,95 @@ export class AuthService {
     );
   }
 
-  generateRefreshToken(userId: string): string {
-    return jwt.sign({ sub: userId, type: 'refresh' }, env.SUPABASE_JWT_SECRET, {
-      expiresIn: 30 * 86400,
-    });
+  public generateRefreshToken(
+    userId: string,
+    options?: { sessionEpoch?: number; mfaVerified?: boolean },
+  ): string {
+    return jwt.sign(
+      {
+        sub: userId,
+        jti: crypto.randomUUID(),
+        type: 'refresh',
+        sessionEpoch: options?.sessionEpoch ?? 1,
+        mfaVerified: Boolean(options?.mfaVerified),
+      },
+      this.getRefreshJwtSecret(),
+      {
+        expiresIn: 30 * 86400,
+        audience: 'rexora-refresh',
+        issuer: 'rexora-api',
+      },
+    );
+  }
+
+  private async mintSessionTokens(
+    user: AuthUser,
+    expiresInSeconds = 86400,
+    mfaVerified = false,
+  ): Promise<AuthTokens> {
+    const sessionEpoch = await getAuthSessionRevocationRepository().getSessionEpoch(user.id);
+    return {
+      accessToken: this.generateAccessToken(user, expiresInSeconds, { sessionEpoch, mfaVerified }),
+      refreshToken: this.generateRefreshToken(user.id, { sessionEpoch, mfaVerified }),
+      expiresIn: expiresInSeconds,
+      user,
+    };
+  }
+
+  public async revokeSessionOnSignOut(
+    accessToken?: string,
+    refreshToken?: string,
+  ): Promise<void> {
+    const revocationRepo = getAuthSessionRevocationRepository();
+
+    if (accessToken) {
+      try {
+        const decoded = jwt.decode(accessToken) as {
+          sub?: string;
+          jti?: string;
+          exp?: number;
+        } | null;
+        const expiresAtMs = decoded?.exp ? decoded.exp * 1000 : Date.now() + 86400 * 1000;
+        if (decoded?.jti) {
+          await revocationRepo.revokeToken({
+            jti: decoded.jti,
+            userId: decoded.sub,
+            purpose: 'access',
+            expiresAtMs,
+          });
+        }
+        const fp = `revoked:${crypto.createHash('sha256').update(accessToken).digest('hex')}`;
+        await revocationRepo.revokeToken({
+          jti: fp,
+          userId: decoded?.sub,
+          purpose: 'access',
+          expiresAtMs,
+        });
+      } catch {
+        // Non-fatal fallback
+      }
+    }
+
+    if (refreshToken) {
+      try {
+        const decoded = jwt.decode(refreshToken) as {
+          sub?: string;
+          jti?: string;
+          exp?: number;
+        } | null;
+        const expiresAtMs = decoded?.exp ? decoded.exp * 1000 : Date.now() + 30 * 86400 * 1000;
+        if (decoded?.jti) {
+          await revocationRepo.revokeToken({
+            jti: decoded.jti,
+            userId: decoded.sub,
+            purpose: 'refresh',
+            expiresAtMs,
+          });
+        }
+      } catch {
+        // Non-fatal fallback
+      }
+    }
   }
 
   private upsertLocalUser(user: AuthUser, passwordHash?: string): AuthUser {
@@ -481,12 +582,7 @@ export class AuthService {
 
     const rememberMe = rememberMeOverride ?? Boolean(decoded.rememberMe);
     const accessTtlSeconds = rememberMe ? 30 * 86400 : 86400;
-    return {
-      accessToken: this.generateAccessToken(user, accessTtlSeconds),
-      refreshToken: this.generateRefreshToken(user.id),
-      expiresIn: accessTtlSeconds,
-      user,
-    };
+    return this.mintSessionTokens(user, accessTtlSeconds, true);
   }
 
   async signIn(email: string, password: string, rememberMe = false): Promise<AuthTokens> {
@@ -587,12 +683,7 @@ export class AuthService {
       };
     }
 
-    return {
-      accessToken: this.generateAccessToken(authUser, accessTtlSeconds),
-      refreshToken: this.generateRefreshToken(authUser.id),
-      expiresIn: accessTtlSeconds,
-      user: authUser,
-    };
+    return this.mintSessionTokens(authUser, accessTtlSeconds, false);
   }
 
   async signUp(email: string, password: string, fullName: string): Promise<AuthTokens> {
@@ -674,12 +765,7 @@ export class AuthService {
       passwordHash,
     );
 
-    return {
-      accessToken: this.generateAccessToken(authUser),
-      refreshToken: this.generateRefreshToken(authUser.id),
-      expiresIn: 86400,
-      user: authUser,
-    };
+    return this.mintSessionTokens(authUser, 86400, false);
   }
 
   async sendMagicLink(email: string, redirectTo: string): Promise<{ message: string }> {
@@ -1007,12 +1093,7 @@ export class AuthService {
       provider: params.provider,
     });
 
-    const tokens: AuthTokens = {
-      accessToken: this.generateAccessToken(authUser),
-      refreshToken: this.generateRefreshToken(authUser.id),
-      expiresIn: 86400,
-      user: authUser,
-    };
+    const tokens = await this.mintSessionTokens(authUser, 86400, false);
 
     const jti = crypto.randomUUID();
     const authCode = tokenManager.encryptToken(
@@ -1129,24 +1210,53 @@ export class AuthService {
   }
 
   async refreshSession(refreshToken: string): Promise<AuthTokens> {
-    // Direct Google/GitHub OAuth issues signed HS256 refresh JWTs when direct_oauth is active
+    // Direct Google/GitHub OAuth and sandbox login issue signed HS256 refresh JWTs on a dedicated key/audience
     try {
-      const decoded = jwt.verify(refreshToken, env.SUPABASE_JWT_SECRET, {
+      const decoded = jwt.verify(refreshToken, this.getRefreshJwtSecret(), {
         algorithms: ['HS256'],
-      }) as { sub?: string; type?: string };
+        audience: 'rexora-refresh',
+        issuer: 'rexora-api',
+      }) as {
+        sub?: string;
+        jti?: string;
+        type?: string;
+        sessionEpoch?: number;
+        mfaVerified?: boolean;
+        exp?: number;
+      };
       if (decoded?.sub && decoded.type === 'refresh') {
+        const revocationRepo = getAuthSessionRevocationRepository();
+        const currentEpoch = await revocationRepo.getSessionEpoch(decoded.sub);
+        if (typeof decoded.sessionEpoch !== 'number' || decoded.sessionEpoch < currentEpoch) {
+          throw new UnauthorizedError('Session has been revoked. Please sign in again.');
+        }
+
+        if (decoded.jti) {
+          const consumed = await revocationRepo.consumeOneTimeToken({
+            jti: decoded.jti,
+            userId: decoded.sub,
+            purpose: 'refresh',
+            expiresAtMs: decoded.exp ? decoded.exp * 1000 : Date.now() + 30 * 86400 * 1000,
+          });
+          if (!consumed) {
+            // Replay of an already-rotated or logged-out refresh token: invalidate the session family.
+            await revocationRepo.bumpSessionEpoch(decoded.sub);
+            throw new UnauthorizedError('Refresh token has been revoked or already used.');
+          }
+        }
+
         const user = await this.getUserById(decoded.sub);
         if (!user) throw new UnauthorizedError('User account no longer exists.');
-        return {
-          accessToken: this.generateAccessToken(user),
-          refreshToken: this.generateRefreshToken(user.id),
-          expiresIn: 86400,
-          user,
-        };
+        if ((await this.hasEnabledTwoFactor(user.id)) && !decoded.mfaVerified) {
+          throw new UnauthorizedError(
+            'Two-factor verification required before refreshing this session.',
+          );
+        }
+        return this.mintSessionTokens(user, 86400, Boolean(decoded.mfaVerified));
       }
     } catch (err) {
       if (err instanceof UnauthorizedError) throw err;
-      // Not an HS256 app refresh JWT — fall through to Supabase GoTrue opaque refresh token flow
+      // Not an app refresh JWT — fall through to Supabase GoTrue opaque refresh token flow
     }
 
     if (isSupabaseConfigured()) {
@@ -1237,6 +1347,7 @@ export class AuthService {
       if (user) {
         user.passwordHash = await bcrypt.hash(newPassword, 10);
       }
+      await getAuthSessionRevocationRepository().bumpSessionEpoch(userId);
       return { message: 'Password updated successfully.' };
     }
 
@@ -1247,6 +1358,7 @@ export class AuthService {
     if (error) {
       throw new BadRequestError(error.message);
     }
+    await getAuthSessionRevocationRepository().bumpSessionEpoch(userId);
     return { message: 'Password updated successfully.' };
   }
 

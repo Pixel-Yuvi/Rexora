@@ -2726,7 +2726,7 @@ export interface IAuthSessionRevocationRepository {
   consumeOneTimeToken(params: {
     jti: string;
     userId?: string;
-    purpose: '2fa_challenge' | 'oauth_code';
+    purpose: 'refresh' | '2fa_challenge' | 'oauth_code';
     expiresAtMs: number;
   }): Promise<boolean>;
 }
@@ -3233,7 +3233,7 @@ export class SupabaseAuthSessionRevocationRepository implements IAuthSessionRevo
   async consumeOneTimeToken(params: {
     jti: string;
     userId?: string;
-    purpose: '2fa_challenge' | 'oauth_code';
+    purpose: 'refresh' | '2fa_challenge' | 'oauth_code';
     expiresAtMs: number;
   }): Promise<boolean> {
     const admin = getSupabaseAdmin();
@@ -3296,7 +3296,7 @@ export class InMemoryAuthSessionRevocationTestRepository
   async consumeOneTimeToken(params: {
     jti: string;
     userId?: string;
-    purpose: '2fa_challenge' | 'oauth_code';
+    purpose: 'refresh' | '2fa_challenge' | 'oauth_code';
     expiresAtMs: number;
   }): Promise<boolean> {
     this.prune();
