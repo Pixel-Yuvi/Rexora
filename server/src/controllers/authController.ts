@@ -260,7 +260,13 @@ export async function updatePassword(
   try {
     if (!req.user) throw new UnauthorizedError();
     const { password } = req.body;
-    const result = await authService.updatePassword(req.user.id, password);
+    const refreshToken = extractCookieValue(req.headers.cookie, REFRESH_COOKIE_NAME);
+    const result = await authService.updatePassword(
+      req.user.id,
+      password,
+      req.accessToken,
+      refreshToken,
+    );
     res.status(200).json(result);
   } catch (err) {
     next(err);

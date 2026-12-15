@@ -64,10 +64,11 @@ BEGIN
     END
   INTO v_email, v_name, v_avatar, v_provider
   FROM auth.users u
-  WHERE u.id = v_uid;
+  WHERE u.id = v_uid
+    AND u.email_confirmed_at IS NOT NULL;
 
-  IF v_email = '' THEN
-    RAISE EXCEPTION 'Authenticated account has no verified email';
+  IF v_email IS NULL OR v_email = '' THEN
+    RAISE EXCEPTION 'Authenticated account has no confirmed email';
   END IF;
 
   INSERT INTO public.profiles (id, email, full_name, avatar_url)
@@ -224,10 +225,11 @@ BEGIN
     COALESCE(u.raw_user_meta_data->>'avatar_url', u.raw_user_meta_data->>'picture')
   INTO v_email, v_name, v_avatar
   FROM auth.users u
-  WHERE u.id = p_user_id;
+  WHERE u.id = p_user_id
+    AND u.email_confirmed_at IS NOT NULL;
 
-  IF v_email = '' OR v_email <> lower(trim(p_owner_email)) THEN
-    RAISE EXCEPTION 'Verified user email does not match configured owner email';
+  IF v_email IS NULL OR v_email = '' OR v_email <> lower(trim(p_owner_email)) THEN
+    RAISE EXCEPTION 'Confirmed user email does not match configured owner email';
   END IF;
 
   INSERT INTO public.profiles (id, email, full_name, avatar_url)
@@ -297,7 +299,7 @@ CREATE TABLE IF NOT EXISTS public.user_two_factor (
 DROP TRIGGER IF EXISTS trg_user_two_factor_updated_at ON public.user_two_factor;
 CREATE TRIGGER trg_user_two_factor_updated_at
   BEFORE UPDATE ON public.user_two_factor
-  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+  FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
 ALTER TABLE public.user_two_factor ENABLE ROW LEVEL SECURITY;
 
@@ -335,7 +337,7 @@ CREATE INDEX IF NOT EXISTS idx_account_deletion_user_created
 DROP TRIGGER IF EXISTS trg_account_deletion_requests_updated_at ON public.account_deletion_requests;
 CREATE TRIGGER trg_account_deletion_requests_updated_at
   BEFORE UPDATE ON public.account_deletion_requests
-  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+  FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
 ALTER TABLE public.account_deletion_requests ENABLE ROW LEVEL SECURITY;
 
@@ -410,6 +412,17 @@ BEGIN
       );
   END IF;
 END $$;
+
+DROP POLICY IF EXISTS media_assets_delete_admin ON public.media_assets;
+CREATE POLICY media_assets_delete_admin ON public.media_assets
+  FOR DELETE TO authenticated
+  USING (
+    public.has_workspace_role(workspace_id, ARRAY['owner', 'admin'])
+    OR (
+      (SELECT auth.uid()) = uploader_id
+      AND public.has_workspace_role(workspace_id, ARRAY['editor'])
+    )
+  );
 
 -- ----------------------------------------------------------------------------
 -- 5. HIGH-07b: Reconcile Private Chat Channel Membership & RLS

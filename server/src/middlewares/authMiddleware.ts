@@ -43,6 +43,7 @@ interface SupabaseJwtPayload {
     provider?: string;
   };
   role?: string;
+  iat?: number;
   exp?: number;
 }
 
@@ -243,6 +244,11 @@ export async function verifyAccessToken(token: string): Promise<AuthUser> {
       if (decoded.sessionEpoch < currentEpoch) {
         throw new UnauthorizedError('Session invalidated by security update. Please sign in again.');
       }
+    } else if (typeof decoded.iat === 'number') {
+      const epochRecord = await revocationRepo.getSessionEpochRecord(decoded.sub);
+      if (epochRecord.epoch > 1 && decoded.iat * 1000 < epochRecord.updatedAtMs) {
+        throw new UnauthorizedError('Session invalidated by security update. Please sign in again.');
+      }
     }
 
     const providerRaw = decoded.app_metadata?.provider;
@@ -264,9 +270,11 @@ export async function verifyAccessToken(token: string): Promise<AuthUser> {
       throw err;
     }
 
-    // Fallback to live Supabase GoTrue verification ONLY for asymmetric external tokens,
-    // never for expired HS256 tokens.
-    if (isSupabaseConfigured() && !(err instanceof jwt.TokenExpiredError)) {
+    // Fallback to live Supabase GoTrue verification ONLY for asymmetric external tokens
+    // (never for expired tokens or invalid HS256 signatures).
+    const isAsymmetricAlg =
+      err instanceof jwt.JsonWebTokenError && err.message === 'invalid algorithm';
+    if (isSupabaseConfigured() && isAsymmetricAlg) {
       if (await revocationRepo.isTokenRevoked(tokenRevocationKey(token))) {
         throw new UnauthorizedError('Session token has been revoked. Please sign in again.');
       }
@@ -274,6 +282,15 @@ export async function verifyAccessToken(token: string): Promise<AuthUser> {
         const supabase = getSupabaseAnon();
         const { data, error } = await supabase.auth.getUser(token);
         if (!error && data?.user) {
+          const unverified = jwt.decode(token) as { iat?: number } | null;
+          if (typeof unverified?.iat === 'number') {
+            const epochRecord = await revocationRepo.getSessionEpochRecord(data.user.id);
+            if (epochRecord.epoch > 1 && unverified.iat * 1000 < epochRecord.updatedAtMs) {
+              throw new UnauthorizedError(
+                'Session invalidated by security update. Please sign in again.',
+              );
+            }
+          }
           const mfaOk = await enforceExternalTokenMfa(data.user.id, token);
           if (!mfaOk) {
             throw new UnauthorizedError(

@@ -419,6 +419,10 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (twoFactorPending) {
+      await handleTwoFactorChallenge(e);
+      return;
+    }
     setError(null);
     setNotice(null);
 
@@ -852,19 +856,18 @@ export const LoginPage: React.FC = () => {
                     </span>
                   </div>
                   <Input
-                    inputMode="numeric"
                     value={twoFactorToken}
                     onChange={(e) =>
-                      setTwoFactorToken(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))
+                      setTwoFactorToken(e.target.value.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 12))
                     }
-                    placeholder="6-digit code"
+                    placeholder="6-digit code or recovery code"
                     required
                     autoFocus
                   />
                   <Button
                     type="button"
                     onClick={handleTwoFactorChallenge}
-                    disabled={isLoading || twoFactorToken.length !== 6}
+                    disabled={isLoading || twoFactorToken.trim().length < 5}
                     className="w-full h-10 text-xs"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />

@@ -4,6 +4,7 @@ import { createApp } from '../app/createApp.js';
 import { env } from '../config/env.js';
 import { db } from '../database/repository.js';
 import { authService } from '../services/authService.js';
+import { authRateLimiter } from '../middlewares/rateLimiter.js';
 
 describe('Two-Factor Authentication API', () => {
   const app = createApp();
@@ -24,6 +25,9 @@ describe('Two-Factor Authentication API', () => {
 
   beforeEach(() => {
     db.twoFactorRecords = [];
+    authRateLimiter.resetKey('127.0.0.1');
+    authRateLimiter.resetKey('::ffff:127.0.0.1');
+    authRateLimiter.resetKey('::1');
   });
 
   describe('POST /api/v1/auth/2fa/setup', () => {

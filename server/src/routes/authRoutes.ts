@@ -161,14 +161,14 @@ authRoutes.post(
 authRoutes.post(
   '/2fa/verify',
   authMiddleware,
-  standardRateLimiter,
+  authRateLimiter,
   validateRequest({ body: twoFactorVerifySchema }),
   verifyTwoFactor,
 );
 authRoutes.post(
   '/2fa/disable',
   authMiddleware,
-  standardRateLimiter,
+  authRateLimiter,
   validateRequest({ body: twoFactorDisableSchema }),
   disableTwoFactor,
 );

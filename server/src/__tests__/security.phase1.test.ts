@@ -7,6 +7,7 @@ import { env } from '../config/env.js';
 import * as supabaseMod from '../integrations/supabase.js';
 import { db } from '../database/repository.js';
 import { authService } from '../services/authService.js';
+import { authRateLimiter } from '../middlewares/rateLimiter.js';
 import { workspaceService } from '../services/workspaceService.js';
 import { chatService } from '../services/chatService.js';
 import { mediaService } from '../services/mediaService.js';
@@ -55,6 +56,10 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
       );
       expect(sql12).toContain('ALTER TABLE public.auth_session_epochs ENABLE ROW LEVEL SECURITY;');
       expect(sql12).toContain('ALTER TABLE public.revoked_auth_tokens ENABLE ROW LEVEL SECURITY;');
+      expect(sql12).toContain('EXECUTE FUNCTION public.handle_updated_at();');
+      expect(sql12).not.toContain('set_updated_at');
+      expect(sql12).toContain('AND u.email_confirmed_at IS NOT NULL');
+      expect(sql12).toContain('CREATE POLICY media_assets_delete_admin ON public.media_assets');
     });
 
     it('HIGH-06b: requires approved active workspace membership in storage DELETE policy rexora_media_delete_admin_or_owner', () => {
@@ -77,6 +82,12 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
     const originalUrl = env.SUPABASE_URL;
     const originalAnon = env.SUPABASE_ANON_KEY;
     const originalOwnerEmail = env.ADMIN_OWNER_EMAIL;
+
+    beforeEach(() => {
+      authRateLimiter.resetKey('127.0.0.1');
+      authRateLimiter.resetKey('::ffff:127.0.0.1');
+      authRateLimiter.resetKey('::1');
+    });
 
     afterEach(() => {
       jest.restoreAllMocks();
@@ -166,6 +177,12 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
   describe('HIGH-07b: Private chat channel member filtering & relational sync', () => {
     const originalUrl = env.SUPABASE_URL;
     const originalAnon = env.SUPABASE_ANON_KEY;
+
+    beforeEach(() => {
+      authRateLimiter.resetKey('127.0.0.1');
+      authRateLimiter.resetKey('::ffff:127.0.0.1');
+      authRateLimiter.resetKey('::1');
+    });
 
     afterEach(() => {
       jest.restoreAllMocks();
@@ -259,6 +276,15 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
 
     beforeEach(() => {
       db.twoFactorRecords = [];
+      authRateLimiter.resetKey('127.0.0.1');
+      authRateLimiter.resetKey('::ffff:127.0.0.1');
+      authRateLimiter.resetKey('::1');
+    });
+
+    beforeEach(() => {
+      authRateLimiter.resetKey('127.0.0.1');
+      authRateLimiter.resetKey('::ffff:127.0.0.1');
+      authRateLimiter.resetKey('::1');
     });
 
     afterEach(() => {
@@ -572,9 +598,19 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
 
     beforeEach(() => {
       db.twoFactorRecords = [];
+      authRateLimiter.resetKey('127.0.0.1');
+      authRateLimiter.resetKey('::ffff:127.0.0.1');
+      authRateLimiter.resetKey('::1');
       setRepositoryOverrides({
+        twoFactorRepo: new InMemoryTwoFactorTestRepository(),
         authRevocationRepo: new InMemoryAuthSessionRevocationTestRepository(),
       });
+    });
+
+    beforeEach(() => {
+      authRateLimiter.resetKey('127.0.0.1');
+      authRateLimiter.resetKey('::ffff:127.0.0.1');
+      authRateLimiter.resetKey('::1');
     });
 
     afterEach(() => {
@@ -622,6 +658,7 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
       env.SUPABASE_URL = 'https://example.supabase.co';
       env.SUPABASE_ANON_KEY = 'anon-key';
       setRepositoryOverrides({
+        twoFactorRepo: new InMemoryTwoFactorTestRepository(),
         authRevocationRepo: new InMemoryAuthSessionRevocationTestRepository(),
       });
 
@@ -753,6 +790,12 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
     const uploaderId = '11111111-1111-4111-8111-111111111111';
     const originalUrl = env.SUPABASE_URL;
     const originalAnon = env.SUPABASE_ANON_KEY;
+
+    beforeEach(() => {
+      authRateLimiter.resetKey('127.0.0.1');
+      authRateLimiter.resetKey('::ffff:127.0.0.1');
+      authRateLimiter.resetKey('::1');
+    });
 
     afterEach(() => {
       setRepositoryOverrides(null);
@@ -905,6 +948,79 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
       expect(apiRes.status).toBe(503);
       expect(apiRes.body.detail).toBe('Database connectivity check failed.');
       expect(JSON.stringify(apiRes.body)).not.toContain('10.0.1.42');
+    });
+
+    it('SEC-AUDIT-02: revokes opaque GoTrue refresh cookies on sign-out and rejects pre-epoch GoTrue JWTs after password update', async () => {
+      const supaUserId = '11111111-1111-4111-8111-111111111111';
+      env.SUPABASE_URL = 'https://example.supabase.co';
+      env.SUPABASE_ANON_KEY = 'anon-key';
+      setRepositoryOverrides({
+        twoFactorRepo: new InMemoryTwoFactorTestRepository(),
+        authRevocationRepo: new InMemoryAuthSessionRevocationTestRepository(),
+      });
+
+      const opaqueRefreshToken = 'supabase-opaque-refresh-token-abc';
+      const staleGoTrueJwt = jwt.sign(
+        {
+          sub: supaUserId,
+          email: 'owner@example.com',
+          aud: 'authenticated',
+          iss: 'https://example.supabase.co/auth/v1',
+          iat: Math.floor(Date.now() / 1000) - 5,
+        },
+        env.SUPABASE_JWT_SECRET,
+        { expiresIn: 3600 },
+      );
+
+      jest.spyOn(supabaseMod, 'getSupabaseAdmin').mockReturnValue({
+        auth: {
+          admin: {
+            signOut: jest.fn().mockResolvedValue({ error: null }),
+            updateUserById: jest.fn().mockResolvedValue({ error: null }),
+          },
+        },
+      } as unknown as ReturnType<typeof supabaseMod.getSupabaseAdmin>);
+
+      const refreshSpy = jest.fn().mockResolvedValue({
+        data: { session: null, user: null },
+        error: { message: 'Should not reach GoTrue after local revocation' },
+      });
+      jest.spyOn(supabaseMod, 'getSupabaseAnon').mockReturnValue({
+        auth: {
+          refreshSession: refreshSpy,
+        },
+      } as unknown as ReturnType<typeof supabaseMod.getSupabaseAnon>);
+
+      // Sign out with opaque GoTrue refresh cookie (even without Bearer header)
+      const signOutRes = await request(app)
+        .post('/api/v1/auth/sign-out')
+        .set('Cookie', `rexora_sb_refresh_token=${opaqueRefreshToken}`);
+      expect(signOutRes.status).toBe(200);
+
+      // Attempting to refresh with the revoked opaque GoTrue refresh token must fail locally before GoTrue
+      const refreshAttempt = await request(app)
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: opaqueRefreshToken });
+      expect(refreshAttempt.status).toBe(401);
+      expect(refreshSpy).not.toHaveBeenCalled();
+
+      // Password update bumps epoch and invalidates pre-existing GoTrue access JWT by iat
+      const freshAppAccessToken = authService.generateAccessToken(
+        { id: supaUserId, email: 'owner@example.com', fullName: 'Owner' },
+        3600,
+        { sessionEpoch: 1 },
+      );
+      const pwUpdateRes = await request(app)
+        .post('/api/v1/auth/password-update')
+        .set('Authorization', `Bearer ${freshAppAccessToken}`)
+        .send({ password: 'new-strong-password-123' });
+      expect(pwUpdateRes.status).toBe(200);
+
+      const staleAttempt = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${staleGoTrueJwt}`);
+      expect(staleAttempt.status).toBe(401);
+      expect(staleAttempt.body.detail).toContain('Session invalidated');
     });
   });
 });

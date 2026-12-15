@@ -1712,8 +1712,8 @@ export class SupabaseChatRepository implements IChatRepository {
         if (!c.isPrivate) return c;
         const relMembers = byChannel.get(c.id);
         if (!relMembers || relMembers.size === 0) return c;
-        const merged = Array.from(new Set([...(c.memberIds ?? []), ...relMembers]));
-        return { ...c, memberIds: merged };
+        // Prefer relational chat_channel_members (enforced by RLS) over potentially stale member_ids
+        return { ...c, memberIds: Array.from(new Set([c.createdBy, ...relMembers])) };
       });
     } catch {
       return channels;
@@ -2715,6 +2715,7 @@ export interface IAccountDeletionRepository {
 
 export interface IAuthSessionRevocationRepository {
   getSessionEpoch(userId: string): Promise<number>;
+  getSessionEpochRecord(userId: string): Promise<{ epoch: number; updatedAtMs: number }>;
   bumpSessionEpoch(userId: string): Promise<number>;
   isTokenRevoked(jti: string): Promise<boolean>;
   revokeToken(params: {
@@ -3164,17 +3165,24 @@ export class InMemoryAccountDeletionTestRepository implements IAccountDeletionRe
 }
 
 export class SupabaseAuthSessionRevocationRepository implements IAuthSessionRevocationRepository {
-  async getSessionEpoch(userId: string): Promise<number> {
-    if (!isUuid(userId)) return 1;
+  async getSessionEpochRecord(userId: string): Promise<{ epoch: number; updatedAtMs: number }> {
+    if (!isUuid(userId)) return { epoch: 1, updatedAtMs: 0 };
     const admin = getSupabaseAdmin();
     const { data, error } = await admin
       .from('auth_session_epochs')
-      .select('session_epoch')
+      .select('session_epoch,updated_at')
       .eq('user_id', userId)
       .maybeSingle();
 
     if (error) mapSupabaseError(error, 'authRevocation.getSessionEpoch');
-    return data && typeof data.session_epoch === 'number' ? data.session_epoch : 1;
+    const epoch = data && typeof data.session_epoch === 'number' ? data.session_epoch : 1;
+    const updatedAtMs = data?.updated_at ? Date.parse(String(data.updated_at)) || 0 : 0;
+    return { epoch, updatedAtMs };
+  }
+
+  async getSessionEpoch(userId: string): Promise<number> {
+    const rec = await this.getSessionEpochRecord(userId);
+    return rec.epoch;
   }
 
   async bumpSessionEpoch(userId: string): Promise<number> {
@@ -3258,7 +3266,7 @@ export class SupabaseAuthSessionRevocationRepository implements IAuthSessionRevo
 export class InMemoryAuthSessionRevocationTestRepository
   implements IAuthSessionRevocationRepository
 {
-  private epochs = new Map<string, number>();
+  private epochs = new Map<string, { epoch: number; updatedAtMs: number }>();
   private revokedJtis = new Map<string, number>();
 
   private prune(): void {
@@ -3268,13 +3276,18 @@ export class InMemoryAuthSessionRevocationTestRepository
     }
   }
 
+  async getSessionEpochRecord(userId: string): Promise<{ epoch: number; updatedAtMs: number }> {
+    return this.epochs.get(userId) ?? { epoch: 1, updatedAtMs: 0 };
+  }
+
   async getSessionEpoch(userId: string): Promise<number> {
-    return this.epochs.get(userId) ?? 1;
+    return (await this.getSessionEpochRecord(userId)).epoch;
   }
 
   async bumpSessionEpoch(userId: string): Promise<number> {
-    const next = (this.epochs.get(userId) ?? 1) + 1;
-    this.epochs.set(userId, next);
+    const prev = await this.getSessionEpochRecord(userId);
+    const next = prev.epoch + 1;
+    this.epochs.set(userId, { epoch: next, updatedAtMs: Date.now() });
     return next;
   }
 

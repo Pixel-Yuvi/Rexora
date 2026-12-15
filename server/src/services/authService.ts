@@ -430,6 +430,13 @@ export class AuthService {
             expiresAtMs,
           });
         }
+        const refreshFp = `revoked-refresh:${crypto.createHash('sha256').update(refreshToken).digest('hex')}`;
+        await revocationRepo.revokeToken({
+          jti: refreshFp,
+          userId: decoded?.sub,
+          purpose: 'refresh',
+          expiresAtMs,
+        });
       } catch {
         // Non-fatal fallback
       }
@@ -1260,6 +1267,12 @@ export class AuthService {
     }
 
     if (isSupabaseConfigured()) {
+      const revocationRepo = getAuthSessionRevocationRepository();
+      const refreshFp = `revoked-refresh:${crypto.createHash('sha256').update(refreshToken).digest('hex')}`;
+      if (await revocationRepo.isTokenRevoked(refreshFp)) {
+        throw new UnauthorizedError('Refresh token has been revoked. Please sign in again.');
+      }
+
       const supabase = getSupabaseAnon();
       const { data, error } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
       if (error || !data.session || !data.user) {
@@ -1273,6 +1286,12 @@ export class AuthService {
           );
         }
       }
+      await revocationRepo.revokeToken({
+        jti: refreshFp,
+        userId: data.user.id,
+        purpose: 'refresh',
+        expiresAtMs: Date.now() + 30 * 86400 * 1000,
+      });
       const providerRaw = data.user.app_metadata?.provider;
       const provider = providerRaw === 'google' || providerRaw === 'github' ? providerRaw : 'email';
       const user: AuthUser = {
@@ -1338,7 +1357,12 @@ export class AuthService {
     };
   }
 
-  async updatePassword(userId: string, newPassword: string): Promise<{ message: string }> {
+  async updatePassword(
+    userId: string,
+    newPassword: string,
+    accessToken?: string,
+    refreshToken?: string,
+  ): Promise<{ message: string }> {
     if (!isSupabaseConfigured()) {
       if (isPersistentStoreRequired()) {
         throw new ServiceUnavailableError('Password update requires live Supabase configuration.');
@@ -1348,6 +1372,7 @@ export class AuthService {
         user.passwordHash = await bcrypt.hash(newPassword, 10);
       }
       await getAuthSessionRevocationRepository().bumpSessionEpoch(userId);
+      await this.revokeSessionOnSignOut(accessToken, refreshToken);
       return { message: 'Password updated successfully.' };
     }
 
@@ -1358,7 +1383,15 @@ export class AuthService {
     if (error) {
       throw new BadRequestError(error.message);
     }
+    if (accessToken) {
+      try {
+        await admin.auth.admin.signOut(accessToken, 'global');
+      } catch {
+        // Non-fatal if GoTrue token already rotated or unavailable in mocked runs
+      }
+    }
     await getAuthSessionRevocationRepository().bumpSessionEpoch(userId);
+    await this.revokeSessionOnSignOut(accessToken, refreshToken);
     return { message: 'Password updated successfully.' };
   }
 
