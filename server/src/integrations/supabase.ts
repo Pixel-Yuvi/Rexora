@@ -1,6 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { env, isPersistentStoreRequired, isSupabaseConfigured } from '../config/env.js';
-import { BadRequestError, ServiceUnavailableError } from '../utils/problemDetails.js';
+import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../utils/problemDetails.js';
 import { logger } from '../utils/logger.js';
 
 let supabaseAdmin: SupabaseClient | null = null;
@@ -164,6 +164,58 @@ export class SupabaseStorageService {
       storagePath,
       bucket: this.bucketName,
       expiresInSeconds: 300,
+    };
+  }
+
+  async verifyUploadedObject(
+    storagePath: string,
+  ): Promise<{ fileSizeBytes: number; mimeType: string } | null> {
+    if (!isSupabaseConfigured()) {
+      if (isPersistentStoreRequired()) {
+        throw new ServiceUnavailableError(
+          'STORAGE_UNCONFIGURED: Supabase storage credentials are required.',
+        );
+      }
+      return null;
+    }
+
+    const client = this.getAdminClient();
+    const { data, error } = await client.storage.from(this.bucketName).info(storagePath);
+
+    const record = data as unknown as
+      | (typeof data & { content_type?: string; is_delete_marker?: boolean })
+      | null;
+    if (error || !record || record.isDeleteMarker || record.is_delete_marker) {
+      logger.warn('Media confirmUpload rejected: object missing in storage', {
+        storagePath,
+        error: error?.message,
+      });
+      throw new NotFoundError('Uploaded media object was not found in storage.');
+    }
+
+    const meta = (record.metadata as Record<string, unknown> | undefined) ?? {};
+    const size =
+      typeof record.size === 'number'
+        ? record.size
+        : typeof meta.size === 'number'
+          ? meta.size
+          : Number(meta.size ?? 0);
+    const rawMime =
+      record.contentType ||
+      record.content_type ||
+      (typeof meta.mimetype === 'string' ? meta.mimetype : '');
+    const cleanMime = rawMime.split(';')[0]!.trim().toLowerCase();
+
+    if (!Number.isFinite(size) || size <= 0) {
+      throw new BadRequestError('Uploaded media object is empty or missing size metadata.');
+    }
+    if (!cleanMime) {
+      throw new BadRequestError('Uploaded media object is missing a valid content type.');
+    }
+
+    return {
+      fileSizeBytes: size,
+      mimeType: cleanMime,
     };
   }
 

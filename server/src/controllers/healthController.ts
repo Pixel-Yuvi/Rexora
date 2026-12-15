@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { env, isSupabaseConfigured } from '../config/env.js';
 import { getSupabaseAdmin } from '../integrations/supabase.js';
+import { logger } from '../utils/logger.js';
 
 export function getHealth(_req: Request, res: Response): void {
   res.status(200).json({
@@ -12,7 +13,7 @@ export function getHealth(_req: Request, res: Response): void {
   });
 }
 
-export async function getReadiness(_req: Request, res: Response): Promise<void> {
+export async function getReadiness(req: Request, res: Response): Promise<void> {
   if (!isSupabaseConfigured()) {
     if (env.NODE_ENV === 'production' || process.env.NETLIFY === 'true') {
       res.status(503).json({
@@ -40,11 +41,17 @@ export async function getReadiness(_req: Request, res: Response): Promise<void> 
       .from('workspaces')
       .select('id', { count: 'exact', head: true });
     if (error) {
+      logger.error('Readiness database check returned an error', {
+        error: error.message,
+        code: error.code,
+        correlationId: req.correlationId,
+      });
       res.status(503).json({
         status: 'degraded',
         mode: 'supabase',
         database: 'error',
-        detail: error.message,
+        detail: 'Database connectivity check failed.',
+        correlationId: req.correlationId,
         timestamp: new Date().toISOString(),
       });
       return;
@@ -58,11 +65,16 @@ export async function getReadiness(_req: Request, res: Response): Promise<void> 
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
+    logger.error('Readiness check threw unexpected exception', {
+      error: err instanceof Error ? err.message : String(err),
+      correlationId: req.correlationId,
+    });
     res.status(503).json({
       status: 'degraded',
       mode: 'supabase',
       database: 'error',
-      detail: err instanceof Error ? err.message : 'Database connection check failed',
+      detail: 'Database connectivity check failed.',
+      correlationId: req.correlationId,
       timestamp: new Date().toISOString(),
     });
   }

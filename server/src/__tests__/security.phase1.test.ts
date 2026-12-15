@@ -9,6 +9,7 @@ import { db } from '../database/repository.js';
 import { authService } from '../services/authService.js';
 import { workspaceService } from '../services/workspaceService.js';
 import { chatService } from '../services/chatService.js';
+import { mediaService } from '../services/mediaService.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { generateTotp } from '../utils/totp.js';
 import {
@@ -743,6 +744,167 @@ describe('Phase 1 Security Hardening — Logical Unit 1 (CRIT-01, HIGH-06b, HIGH
             .set('Authorization', `Bearer ${res.body.accessToken}`)
             .send({ password: 'password123' }),
         );
+    });
+  });
+
+  describe('HIGH-06a & HIGH-07a: Media Upload Object Verification & Readiness Sanitization', () => {
+    const app = createApp();
+    const wsId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const uploaderId = '11111111-1111-4111-8111-111111111111';
+    const originalUrl = env.SUPABASE_URL;
+    const originalAnon = env.SUPABASE_ANON_KEY;
+
+    afterEach(() => {
+      setRepositoryOverrides(null);
+      jest.restoreAllMocks();
+      env.SUPABASE_URL = originalUrl;
+      env.SUPABASE_ANON_KEY = originalAnon;
+    });
+
+    it('HIGH-06a: rejects confirmUpload when storage object does not exist or MIME type is spoofed', async () => {
+      env.SUPABASE_URL = 'https://example.supabase.co';
+      env.SUPABASE_ANON_KEY = 'anon-key';
+
+      const infoMock = jest
+        .fn()
+        .mockResolvedValueOnce({ data: null, error: { message: 'Object not found' } })
+        .mockResolvedValueOnce({
+          data: {
+            id: 'obj-1',
+            name: 'evil.html',
+            size: 1024,
+            contentType: 'text/html',
+            isDeleteMarker: false,
+          },
+          error: null,
+        })
+        .mockResolvedValueOnce({
+          data: {
+            id: 'obj-2',
+            name: 'real.png',
+            size: 4096,
+            contentType: 'image/png',
+            isDeleteMarker: false,
+          },
+          error: null,
+        });
+
+      jest
+        .spyOn(
+          supabaseMod.supabaseStorage as unknown as { getAdminClient: () => unknown },
+          'getAdminClient',
+        )
+        .mockReturnValue({
+          storage: {
+            from: () => ({
+              info: infoMock,
+              createSignedUrls: async (paths: string[]) => ({
+                data: paths.map((p) => ({ path: p, signedUrl: `https://cdn.local/${p}` })),
+                error: null,
+              }),
+            }),
+          },
+        });
+
+      setRepositoryOverrides({
+        mediaRepo: {
+          listByWorkspace: async () => [],
+          getById: async () => null,
+          create: async (input) => ({
+            id: 'm-created-1',
+            ...input,
+            createdAt: '2026-12-15T00:00:00Z',
+          }),
+          delete: async () => true,
+        },
+      });
+
+      const validPath = `workspaces/${wsId}/root/12345678-1234-4123-8123-123456789012.png`;
+
+      // Missing object in storage -> 404 NotFoundError
+      await expect(
+        mediaService.confirmUpload({
+          workspaceId: wsId,
+          folderId: 'root',
+          storagePath: validPath,
+          fileName: 'photo.png',
+          mimeType: 'image/png',
+          fileSizeBytes: 512,
+          uploaderId,
+        }),
+      ).rejects.toThrow('Uploaded media object was not found');
+
+      // Mismatched folder namespace -> 403 ForbiddenError
+      await expect(
+        mediaService.confirmUpload({
+          workspaceId: wsId,
+          folderId: 'other-folder',
+          storagePath: validPath,
+          fileName: 'photo.png',
+          mimeType: 'image/png',
+          fileSizeBytes: 512,
+          uploaderId,
+        }),
+      ).rejects.toThrow('Storage path folder does not match');
+
+      // MIME spoofing -> client claims image/png, storage actually has text/html
+      await expect(
+        mediaService.confirmUpload({
+          workspaceId: wsId,
+          folderId: 'root',
+          storagePath: validPath,
+          fileName: 'evil.png',
+          mimeType: 'image/png',
+          fileSizeBytes: 512,
+          uploaderId,
+        }),
+      ).rejects.toThrow('Declared media MIME type does not match');
+
+      // Real object metadata size (4096) overrides forged client size (12)
+      const confirmed = await mediaService.confirmUpload({
+        workspaceId: wsId,
+        folderId: 'root',
+        storagePath: validPath,
+        fileName: 'real.png',
+        mimeType: 'image/png',
+        fileSizeBytes: 12,
+        uploaderId,
+      });
+      expect(confirmed.fileSizeBytes).toBe(4096);
+      expect(confirmed.mimeType).toBe('image/png');
+    });
+
+    it('HIGH-07a: /ready and /api/ready sanitize database error details on 503', async () => {
+      env.SUPABASE_URL = 'https://example.supabase.co';
+      env.SUPABASE_ANON_KEY = 'anon-key';
+
+      jest.spyOn(supabaseMod, 'getSupabaseAdmin').mockReturnValue({
+        from: () => ({
+          select: async () => ({
+            error: {
+              code: '42P01',
+              message: 'relation "public.workspaces" does not exist at pg://secret-host',
+            },
+          }),
+        }),
+      } as unknown as ReturnType<typeof supabaseMod.getSupabaseAdmin>);
+
+      const res = await request(app).get('/ready');
+      expect(res.status).toBe(503);
+      expect(res.body.status).toBe('degraded');
+      expect(res.body.detail).toBe('Database connectivity check failed.');
+      expect(JSON.stringify(res.body)).not.toContain('pg://');
+      expect(JSON.stringify(res.body)).not.toContain('public.workspaces');
+      expect(JSON.stringify(res.body)).not.toContain('does not exist');
+
+      jest.spyOn(supabaseMod, 'getSupabaseAdmin').mockImplementation(() => {
+        throw new Error('ECONNREFUSED 10.0.1.42:5432');
+      });
+
+      const apiRes = await request(app).get('/api/ready');
+      expect(apiRes.status).toBe(503);
+      expect(apiRes.body.detail).toBe('Database connectivity check failed.');
+      expect(JSON.stringify(apiRes.body)).not.toContain('10.0.1.42');
     });
   });
 });
