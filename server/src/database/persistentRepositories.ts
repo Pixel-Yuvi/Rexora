@@ -25,7 +25,14 @@ import {
   WorkspaceSettingsRecord,
   db,
 } from './repository.js';
-import { WorkspaceRole, resolveMemberPermissions } from '../types/auth.js';
+import {
+  AccountDeletionRequest,
+  TwoFactorRecord,
+  TwoFactorStatus,
+  WorkspaceRole,
+  resolveMemberPermissions,
+} from '../types/auth.js';
+import { tokenManager } from '../integrations/core/tokenManager.js';
 import {
   BadRequestError,
   ConflictError,
@@ -1677,6 +1684,42 @@ export class SupabaseChatRepository implements IChatRepository {
     };
   }
 
+  private async attachPrivateChannelMembers(
+    client: SupabaseClient,
+    channels: ChatChannelRecord[],
+  ): Promise<ChatChannelRecord[]> {
+    const privateIds = channels.filter((c) => c.isPrivate).map((c) => c.id);
+    if (privateIds.length === 0) return channels;
+
+    try {
+      const { data, error } = await client
+        .from('chat_channel_members')
+        .select('channel_id,user_id')
+        .in('channel_id', privateIds);
+
+      if (error || !data) return channels;
+
+      const byChannel = new Map<string, Set<string>>();
+      for (const row of data as Array<{ channel_id?: unknown; user_id?: unknown }>) {
+        if (!row.channel_id || !row.user_id) continue;
+        const chId = String(row.channel_id);
+        const set = byChannel.get(chId) ?? new Set<string>();
+        set.add(String(row.user_id));
+        byChannel.set(chId, set);
+      }
+
+      return channels.map((c) => {
+        if (!c.isPrivate) return c;
+        const relMembers = byChannel.get(c.id);
+        if (!relMembers || relMembers.size === 0) return c;
+        const merged = Array.from(new Set([...(c.memberIds ?? []), ...relMembers]));
+        return { ...c, memberIds: merged };
+      });
+    } catch {
+      return channels;
+    }
+  }
+
   async listChannels(
     workspaceId: string,
     userId?: string,
@@ -1691,13 +1734,15 @@ export class SupabaseChatRepository implements IChatRepository {
       .order('created_at', { ascending: true });
 
     if (error) mapSupabaseError(error, 'chat.listChannels');
-    return (data || [])
-      .map((r) => this.mapChannel(r))
-      .filter(
-        (c) =>
-          !c.isPrivate ||
-          (userId ? c.createdBy === userId || (c.memberIds?.includes(userId) ?? false) : false),
-      );
+    const mapped = await this.attachPrivateChannelMembers(
+      client,
+      (data || []).map((r) => this.mapChannel(r)),
+    );
+    return mapped.filter(
+      (c) =>
+        !c.isPrivate ||
+        (userId ? c.createdBy === userId || (c.memberIds?.includes(userId) ?? false) : false),
+    );
   }
 
   async getChannel(
@@ -1715,7 +1760,9 @@ export class SupabaseChatRepository implements IChatRepository {
       .maybeSingle();
 
     if (error) mapSupabaseError(error, 'chat.getChannel');
-    return data ? this.mapChannel(data) : null;
+    if (!data) return null;
+    const [enriched] = await this.attachPrivateChannelMembers(client, [this.mapChannel(data)]);
+    return enriched ?? null;
   }
 
   async findChannelByName(
@@ -1748,9 +1795,29 @@ export class SupabaseChatRepository implements IChatRepository {
     accessToken?: string,
   ): Promise<ChatChannelRecord> {
     const client = getScopedClient(accessToken);
-    const memberIds = input.isPrivate
-      ? Array.from(new Set([input.createdBy, ...(input.memberIds ?? [])])).filter(isUuid)
-      : [];
+    let memberIds: string[] = [];
+    if (input.isPrivate) {
+      const candidateIds = Array.from(
+        new Set([input.createdBy, ...(input.memberIds ?? [])]),
+      ).filter(isUuid);
+      memberIds = candidateIds;
+      try {
+        const { data: approvedMembers, error: memberErr } = await client
+          .from('workspace_members')
+          .select('user_id')
+          .eq('workspace_id', input.workspaceId)
+          .eq('status', 'approved')
+          .in('user_id', candidateIds);
+
+        if (!memberErr && Array.isArray(approvedMembers) && approvedMembers.length > 0) {
+          const allowedSet = new Set(approvedMembers.map((m) => String(m.user_id)));
+          memberIds = candidateIds.filter((uid) => uid === input.createdBy || allowedSet.has(uid));
+        }
+      } catch {
+        // Keep candidate UUIDs; database trigger trg_sync_chat_channel_members enforces membership.
+      }
+    }
+
     const { data, error } = await client
       .from('chat_channels')
       .insert({
@@ -2628,6 +2695,40 @@ export interface RepositoryOverrides {
   socialAccountRepo?: ISocialAccountRepository;
   analyticsRepo?: IAnalyticsRepository;
   creativeProjectRepo?: ICreativeProjectRepository;
+  twoFactorRepo?: ITwoFactorRepository;
+  accountDeletionRepo?: IAccountDeletionRepository;
+  authRevocationRepo?: IAuthSessionRevocationRepository;
+}
+
+export interface ITwoFactorRepository {
+  getByUserId(userId: string): Promise<TwoFactorRecord | null>;
+  getActiveByUserId(userId: string): Promise<TwoFactorRecord | null>;
+  saveRecord(record: TwoFactorRecord): Promise<TwoFactorRecord>;
+  consumeRecoveryCode(userId: string, code: string): Promise<boolean>;
+}
+
+export interface IAccountDeletionRepository {
+  findPendingByUserId(userId: string): Promise<AccountDeletionRequest | null>;
+  createPending(record: AccountDeletionRequest): Promise<AccountDeletionRequest>;
+  cancelPending(userId: string): Promise<AccountDeletionRequest | null>;
+}
+
+export interface IAuthSessionRevocationRepository {
+  getSessionEpoch(userId: string): Promise<number>;
+  bumpSessionEpoch(userId: string): Promise<number>;
+  isTokenRevoked(jti: string): Promise<boolean>;
+  revokeToken(params: {
+    jti: string;
+    userId?: string;
+    purpose: 'access' | 'refresh' | '2fa_challenge' | 'oauth_code';
+    expiresAtMs: number;
+  }): Promise<void>;
+  consumeOneTimeToken(params: {
+    jti: string;
+    userId?: string;
+    purpose: '2fa_challenge' | 'oauth_code';
+    expiresAtMs: number;
+  }): Promise<boolean>;
 }
 
 export class SupabaseCreativeProjectRepository implements ICreativeProjectRepository {
@@ -2837,8 +2938,372 @@ const supabaseWorkspaceRepo = new SupabaseWorkspaceRepository();
 const supabaseMediaRepo = new SupabaseMediaRepository();
 const supabaseChatRepo = new SupabaseChatRepository();
 const supabaseNotificationRepo = new SupabaseNotificationRepository();
+export function hashRecoveryCode(code: string): string {
+  return crypto.createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
+}
+
+export class SupabaseTwoFactorRepository implements ITwoFactorRepository {
+  private mapRow(row: Record<string, unknown>): TwoFactorRecord {
+    const encrypted = String(row.secret_encrypted);
+    const secret = encrypted.startsWith('v1:') ? tokenManager.decryptToken(encrypted) : encrypted;
+    return {
+      id: String(row.id),
+      userId: String(row.user_id),
+      secret,
+      recoveryCodes: [],
+      status: String(row.status) as TwoFactorStatus,
+      enabledAt: row.enabled_at ? String(row.enabled_at) : undefined,
+      disabledAt: row.disabled_at ? String(row.disabled_at) : undefined,
+      createdAt: String(row.created_at),
+    };
+  }
+
+  async getByUserId(userId: string): Promise<TwoFactorRecord | null> {
+    if (!isUuid(userId)) return null;
+    const admin = getSupabaseAdmin();
+    const { data, error } = await admin
+      .from('user_two_factor')
+      .select('id,user_id,secret_encrypted,status,enabled_at,disabled_at,created_at')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) mapSupabaseError(error, 'twoFactor.getByUserId');
+    return data ? this.mapRow(data) : null;
+  }
+
+  async getActiveByUserId(userId: string): Promise<TwoFactorRecord | null> {
+    const record = await this.getByUserId(userId);
+    if (!record || record.status === 'disabled') return null;
+    return record;
+  }
+
+  async saveRecord(record: TwoFactorRecord): Promise<TwoFactorRecord> {
+    const admin = getSupabaseAdmin();
+    const secretEncrypted = record.secret.startsWith('v1:')
+      ? record.secret
+      : tokenManager.encryptToken(record.secret);
+    const payload: Record<string, unknown> = {
+      id: record.id,
+      user_id: record.userId,
+      secret_encrypted: secretEncrypted,
+      status: record.status,
+      enabled_at: record.enabledAt ?? null,
+      disabled_at: record.disabledAt ?? null,
+    };
+    if (record.recoveryCodes.length > 0) {
+      payload.recovery_codes_hashes = record.recoveryCodes.map(hashRecoveryCode);
+    }
+
+    const { data, error } = await admin
+      .from('user_two_factor')
+      .upsert(payload, { onConflict: 'user_id' })
+      .select('id,user_id,secret_encrypted,status,enabled_at,disabled_at,created_at')
+      .single();
+
+    if (error) mapSupabaseError(error, 'twoFactor.saveRecord');
+    return {
+      ...this.mapRow(data),
+      recoveryCodes: record.recoveryCodes,
+    };
+  }
+
+  async consumeRecoveryCode(userId: string, code: string): Promise<boolean> {
+    if (!isUuid(userId)) return false;
+    const targetHash = hashRecoveryCode(code);
+    const admin = getSupabaseAdmin();
+    const { data, error } = await admin
+      .from('user_two_factor')
+      .select('recovery_codes_hashes,status')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) mapSupabaseError(error, 'twoFactor.consumeRecoveryCode.select');
+    if (!data || data.status !== 'enabled') return false;
+    const hashes = Array.isArray(data.recovery_codes_hashes)
+      ? (data.recovery_codes_hashes as unknown[]).map(String)
+      : [];
+    if (!hashes.includes(targetHash)) return false;
+
+    const remaining = hashes.filter((h) => h !== targetHash);
+    const { data: updated, error: updateErr } = await admin
+      .from('user_two_factor')
+      .update({ recovery_codes_hashes: remaining })
+      .eq('user_id', userId)
+      .eq('status', 'enabled')
+      .eq('recovery_codes_hashes', hashes)
+      .select('user_id');
+
+    if (updateErr) mapSupabaseError(updateErr, 'twoFactor.consumeRecoveryCode.update');
+    return Array.isArray(updated) && updated.length > 0;
+  }
+}
+
+export class InMemoryTwoFactorTestRepository implements ITwoFactorRepository {
+  async getByUserId(userId: string): Promise<TwoFactorRecord | null> {
+    return db.twoFactorRecords.find((r) => r.userId === userId) ?? null;
+  }
+
+  async getActiveByUserId(userId: string): Promise<TwoFactorRecord | null> {
+    return db.twoFactorRecords.find((r) => r.userId === userId && r.status !== 'disabled') ?? null;
+  }
+
+  async saveRecord(record: TwoFactorRecord): Promise<TwoFactorRecord> {
+    const idx = db.twoFactorRecords.findIndex((r) => r.userId === record.userId);
+    if (idx === -1) {
+      db.twoFactorRecords.push(record);
+    } else {
+      db.twoFactorRecords[idx] = record;
+    }
+    return record;
+  }
+
+  async consumeRecoveryCode(userId: string, code: string): Promise<boolean> {
+    const record = db.twoFactorRecords.find((r) => r.userId === userId && r.status === 'enabled');
+    if (!record) return false;
+    const normalized = code.trim().toUpperCase();
+    const idx = record.recoveryCodes.findIndex((c) => c.trim().toUpperCase() === normalized);
+    if (idx === -1) return false;
+    record.recoveryCodes.splice(idx, 1);
+    return true;
+  }
+}
+
+export class SupabaseAccountDeletionRepository implements IAccountDeletionRepository {
+  private mapRow(row: Record<string, unknown>): AccountDeletionRequest {
+    return {
+      id: String(row.id),
+      userId: String(row.user_id),
+      email: String(row.email),
+      reason: row.reason ? String(row.reason) : undefined,
+      status: String(row.status) as AccountDeletionRequest['status'],
+      scheduledAt: String(row.scheduled_at),
+      createdAt: String(row.created_at),
+      completedAt: row.completed_at ? String(row.completed_at) : undefined,
+      cancelledAt: row.cancelled_at ? String(row.cancelled_at) : undefined,
+    };
+  }
+
+  async findPendingByUserId(userId: string): Promise<AccountDeletionRequest | null> {
+    if (!isUuid(userId)) return null;
+    const admin = getSupabaseAdmin();
+    const { data, error } = await admin
+      .from('account_deletion_requests')
+      .select('id,user_id,email,reason,status,scheduled_at,completed_at,cancelled_at,created_at')
+      .eq('user_id', userId)
+      .eq('status', 'pending')
+      .maybeSingle();
+
+    if (error) mapSupabaseError(error, 'accountDeletion.findPending');
+    return data ? this.mapRow(data) : null;
+  }
+
+  async createPending(record: AccountDeletionRequest): Promise<AccountDeletionRequest> {
+    const admin = getSupabaseAdmin();
+    const { data, error } = await admin
+      .from('account_deletion_requests')
+      .insert({
+        id: record.id,
+        user_id: record.userId,
+        email: record.email,
+        reason: record.reason ?? null,
+        status: 'pending',
+        scheduled_at: record.scheduledAt,
+      })
+      .select('id,user_id,email,reason,status,scheduled_at,completed_at,cancelled_at,created_at')
+      .single();
+
+    if (error) mapSupabaseError(error, 'accountDeletion.createPending');
+    return this.mapRow(data);
+  }
+
+  async cancelPending(userId: string): Promise<AccountDeletionRequest | null> {
+    if (!isUuid(userId)) return null;
+    const admin = getSupabaseAdmin();
+    const cancelledAt = new Date().toISOString();
+    const { data, error } = await admin
+      .from('account_deletion_requests')
+      .update({ status: 'cancelled', cancelled_at: cancelledAt })
+      .eq('user_id', userId)
+      .eq('status', 'pending')
+      .select('id,user_id,email,reason,status,scheduled_at,completed_at,cancelled_at,created_at')
+      .maybeSingle();
+
+    if (error) mapSupabaseError(error, 'accountDeletion.cancelPending');
+    return data ? this.mapRow(data) : null;
+  }
+}
+
+export class InMemoryAccountDeletionTestRepository implements IAccountDeletionRepository {
+  async findPendingByUserId(userId: string): Promise<AccountDeletionRequest | null> {
+    return (
+      db.accountDeletionRequests.find((r) => r.userId === userId && r.status === 'pending') ?? null
+    );
+  }
+
+  async createPending(record: AccountDeletionRequest): Promise<AccountDeletionRequest> {
+    db.accountDeletionRequests.push(record);
+    return record;
+  }
+
+  async cancelPending(userId: string): Promise<AccountDeletionRequest | null> {
+    const record = db.accountDeletionRequests.find(
+      (r) => r.userId === userId && r.status === 'pending',
+    );
+    if (!record) return null;
+    record.status = 'cancelled';
+    record.cancelledAt = new Date().toISOString();
+    return record;
+  }
+}
+
+export class SupabaseAuthSessionRevocationRepository implements IAuthSessionRevocationRepository {
+  async getSessionEpoch(userId: string): Promise<number> {
+    if (!isUuid(userId)) return 1;
+    const admin = getSupabaseAdmin();
+    const { data, error } = await admin
+      .from('auth_session_epochs')
+      .select('session_epoch')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) mapSupabaseError(error, 'authRevocation.getSessionEpoch');
+    return data && typeof data.session_epoch === 'number' ? data.session_epoch : 1;
+  }
+
+  async bumpSessionEpoch(userId: string): Promise<number> {
+    if (!isUuid(userId)) return 1;
+    const admin = getSupabaseAdmin();
+    const current = await this.getSessionEpoch(userId);
+    const nextEpoch = current + 1;
+    const { error } = await admin
+      .from('auth_session_epochs')
+      .upsert(
+        {
+          user_id: userId,
+          session_epoch: nextEpoch,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' },
+      );
+
+    if (error) mapSupabaseError(error, 'authRevocation.bumpSessionEpoch');
+    return nextEpoch;
+  }
+
+  async isTokenRevoked(jti: string): Promise<boolean> {
+    if (!jti) return false;
+    const admin = getSupabaseAdmin();
+    const { data, error } = await admin
+      .from('revoked_auth_tokens')
+      .select('jti,expires_at')
+      .eq('jti', jti)
+      .maybeSingle();
+
+    if (error) mapSupabaseError(error, 'authRevocation.isTokenRevoked');
+    return Boolean(data);
+  }
+
+  async revokeToken(params: {
+    jti: string;
+    userId?: string;
+    purpose: 'access' | 'refresh' | '2fa_challenge' | 'oauth_code';
+    expiresAtMs: number;
+  }): Promise<void> {
+    const admin = getSupabaseAdmin();
+    const { error } = await admin.from('revoked_auth_tokens').upsert(
+      {
+        jti: params.jti,
+        user_id: params.userId && isUuid(params.userId) ? params.userId : null,
+        purpose: params.purpose,
+        expires_at: new Date(params.expiresAtMs).toISOString(),
+      },
+      { onConflict: 'jti', ignoreDuplicates: true },
+    );
+
+    if (error) mapSupabaseError(error, 'authRevocation.revokeToken');
+  }
+
+  async consumeOneTimeToken(params: {
+    jti: string;
+    userId?: string;
+    purpose: '2fa_challenge' | 'oauth_code';
+    expiresAtMs: number;
+  }): Promise<boolean> {
+    const admin = getSupabaseAdmin();
+    const { data, error } = await admin
+      .from('revoked_auth_tokens')
+      .insert({
+        jti: params.jti,
+        user_id: params.userId && isUuid(params.userId) ? params.userId : null,
+        purpose: params.purpose,
+        expires_at: new Date(params.expiresAtMs).toISOString(),
+      })
+      .select('jti');
+
+    if (error) {
+      if (error.code === '23505') return false;
+      mapSupabaseError(error, 'authRevocation.consumeOneTimeToken');
+    }
+    return Array.isArray(data) && data.length > 0;
+  }
+}
+
+export class InMemoryAuthSessionRevocationTestRepository
+  implements IAuthSessionRevocationRepository
+{
+  private epochs = new Map<string, number>();
+  private revokedJtis = new Map<string, number>();
+
+  private prune(): void {
+    const now = Date.now();
+    for (const [jti, exp] of this.revokedJtis.entries()) {
+      if (now > exp) this.revokedJtis.delete(jti);
+    }
+  }
+
+  async getSessionEpoch(userId: string): Promise<number> {
+    return this.epochs.get(userId) ?? 1;
+  }
+
+  async bumpSessionEpoch(userId: string): Promise<number> {
+    const next = (this.epochs.get(userId) ?? 1) + 1;
+    this.epochs.set(userId, next);
+    return next;
+  }
+
+  async isTokenRevoked(jti: string): Promise<boolean> {
+    this.prune();
+    return this.revokedJtis.has(jti);
+  }
+
+  async revokeToken(params: {
+    jti: string;
+    userId?: string;
+    purpose: 'access' | 'refresh' | '2fa_challenge' | 'oauth_code';
+    expiresAtMs: number;
+  }): Promise<void> {
+    this.prune();
+    this.revokedJtis.set(params.jti, params.expiresAtMs);
+  }
+
+  async consumeOneTimeToken(params: {
+    jti: string;
+    userId?: string;
+    purpose: '2fa_challenge' | 'oauth_code';
+    expiresAtMs: number;
+  }): Promise<boolean> {
+    this.prune();
+    if (this.revokedJtis.has(params.jti)) return false;
+    this.revokedJtis.set(params.jti, params.expiresAtMs);
+    return true;
+  }
+}
+
 const supabaseSocialAccountRepo = new SupabaseSocialAccountRepository();
 const supabaseAnalyticsRepo = new SupabaseAnalyticsRepository();
+const supabaseTwoFactorRepo = new SupabaseTwoFactorRepository();
+const supabaseAccountDeletionRepo = new SupabaseAccountDeletionRepository();
+const supabaseAuthRevocationRepo = new SupabaseAuthSessionRevocationRepository();
 
 const memoryPostRepo = new InMemoryPostTestRepository();
 const memoryInvitationRepo = new InMemoryInvitationTestRepository();
@@ -2847,6 +3312,9 @@ const memoryChatRepo = new InMemoryChatTestRepository();
 const memoryNotificationRepo = new InMemoryNotificationTestRepository();
 const memorySocialAccountRepo = new InMemorySocialAccountTestRepository();
 const memoryAnalyticsRepo = new InMemoryAnalyticsTestRepository();
+const memoryTwoFactorRepo = new InMemoryTwoFactorTestRepository();
+const memoryAccountDeletionRepo = new InMemoryAccountDeletionTestRepository();
+const memoryAuthRevocationRepo = new InMemoryAuthSessionRevocationTestRepository();
 
 let testOverrides: RepositoryOverrides | null = null;
 
@@ -2920,6 +3388,24 @@ export function getCreativeProjectRepository(): ICreativeProjectRepository {
   if (testOverrides?.creativeProjectRepo) return testOverrides.creativeProjectRepo;
   assertNotUnconfiguredProduction();
   return isSupabaseConfigured() ? supabaseCreativeProjectRepo : memoryCreativeProjectRepo;
+}
+
+export function getTwoFactorRepository(): ITwoFactorRepository {
+  if (testOverrides?.twoFactorRepo) return testOverrides.twoFactorRepo;
+  assertNotUnconfiguredProduction();
+  return isSupabaseConfigured() ? supabaseTwoFactorRepo : memoryTwoFactorRepo;
+}
+
+export function getAccountDeletionRepository(): IAccountDeletionRepository {
+  if (testOverrides?.accountDeletionRepo) return testOverrides.accountDeletionRepo;
+  assertNotUnconfiguredProduction();
+  return isSupabaseConfigured() ? supabaseAccountDeletionRepo : memoryAccountDeletionRepo;
+}
+
+export function getAuthSessionRevocationRepository(): IAuthSessionRevocationRepository {
+  if (testOverrides?.authRevocationRepo) return testOverrides.authRevocationRepo;
+  assertNotUnconfiguredProduction();
+  return isSupabaseConfigured() ? supabaseAuthRevocationRepo : memoryAuthRevocationRepo;
 }
 
 export async function resolveOwnedEntityWorkspaceId(

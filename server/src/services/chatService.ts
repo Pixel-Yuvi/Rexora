@@ -1,5 +1,6 @@
-import { ChatChannelRecord, ChatMessageRecord } from '../database/repository.js';
+import { ChatChannelRecord, ChatMessageRecord, db } from '../database/repository.js';
 import { getChatRepository } from '../database/persistentRepositories.js';
+import { isSupabaseConfigured } from '../config/env.js';
 import { realtimeService } from './realtimeService.js';
 import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/problemDetails.js';
 
@@ -37,6 +38,22 @@ export class ChatService {
       throw new BadRequestError(`Channel #${cleanName} already exists in this workspace.`);
     }
 
+    let filteredMemberIds = params.memberIds;
+    if ((params.isPrivate ?? false) && params.memberIds && !isSupabaseConfigured()) {
+      const approvedMembers = new Set(
+        db.members
+          .filter(
+            (m) =>
+              m.workspaceId === params.workspaceId &&
+              (m.status ?? 'approved') === 'approved',
+          )
+          .map((m) => m.userId),
+      );
+      filteredMemberIds = params.memberIds.filter(
+        (id) => id === params.createdBy || approvedMembers.has(id),
+      );
+    }
+
     return getChatRepository().createChannel(
       {
         workspaceId: params.workspaceId,
@@ -44,7 +61,7 @@ export class ChatService {
         name: cleanName,
         topic: params.topic,
         isPrivate: params.isPrivate ?? false,
-        memberIds: params.memberIds,
+        memberIds: filteredMemberIds,
       },
       params.accessToken,
     );
