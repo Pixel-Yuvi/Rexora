@@ -16,7 +16,7 @@ import {
 } from '../types/auth.js';
 import { env, isPersistentStoreRequired, isSupabaseConfigured } from '../config/env.js';
 import { getWorkspaceRepository } from '../database/persistentRepositories.js';
-import { getSupabaseForUser } from '../integrations/supabase.js';
+import { getSupabaseAdmin, getSupabaseForUser } from '../integrations/supabase.js';
 import {
   BadRequestError,
   ForbiddenError,
@@ -144,10 +144,26 @@ export class WorkspaceService {
     membership: ResolvedMembershipSummary | null;
   }> {
     if (this.useLiveSupabase(accessToken)) {
+      const configuredOwnerEmail = env.ADMIN_OWNER_EMAIL?.trim().toLowerCase();
+      const userEmail = user.email.trim().toLowerCase();
+
+      if (configuredOwnerEmail && userEmail === configuredOwnerEmail) {
+        const admin = getSupabaseAdmin();
+        const { data, error } = await admin.rpc('bootstrap_configured_owner', {
+          p_user_id: user.id,
+          p_owner_email: configuredOwnerEmail,
+        });
+        if (error) {
+          throw new BadRequestError(error.message);
+        }
+        return data as {
+          accessStatus: 'approved' | 'pending_approval' | 'rejected';
+          membership: ResolvedMembershipSummary | null;
+        };
+      }
+
       const client = getSupabaseForUser(accessToken!);
-      const { data, error } = await client.rpc('resolve_my_workspace_access', {
-        p_owner_email: env.ADMIN_OWNER_EMAIL ?? null,
-      });
+      const { data, error } = await client.rpc('resolve_my_workspace_access');
       if (error) {
         throw new BadRequestError(error.message);
       }

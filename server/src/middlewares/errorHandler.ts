@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { HttpError } from '../utils/problemDetails.js';
+import { SocialIntegrationError } from '../integrations/core/integrationErrors.js';
 import { logger } from '../utils/logger.js';
 
 export function errorHandler(
@@ -14,6 +15,20 @@ export function errorHandler(
   if (err instanceof HttpError) {
     res.setHeader('Content-Type', 'application/problem+json');
     res.status(err.status).json(err.toProblemDetails(instance));
+    return;
+  }
+
+  if (err instanceof SocialIntegrationError) {
+    res.setHeader('Content-Type', 'application/problem+json');
+    res.status(err.statusCode).json({
+      type: `https://api.rexora.io/errors/${err.statusCode}`,
+      title: err.statusCode === 501 ? 'Not Implemented' : 'Social Integration Error',
+      status: err.statusCode,
+      detail: err.message,
+      instance,
+      code: err.code,
+      timestamp: new Date().toISOString(),
+    });
     return;
   }
 

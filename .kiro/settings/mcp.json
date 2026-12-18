@@ -3,13 +3,22 @@
     "rag": {
       "command": "node",
       "args": [
-        "${workspaceFolder}/scripts/rag-mcp.mjs"
+        "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
       ],
       "disabled": false,
       "autoApprove": [
         "search_codebase",
         "repo_overview"
       ]
+    },
+    "agent-browser": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "agent-browser",
+        "mcp"
+      ],
+      "disabled": false
     },
     "gsd": {
       "command": "npx",
@@ -19,13 +28,25 @@
         "@opengsd/gsd-core@1.20.1",
         "gsd-mcp-server",
         "--no-prompts"
-      ]
+      ],
+      "disabled": false
     },
-    "headroom": {
-      "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.exe",
+    "context-mode": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\Yuvraj\\AppData\\Roaming\\npm\\node_modules\\context-mode\\server.mjs",
+        "--agent",
+        "kiro"
+      ],
+      "disabled": false
+    },
+    "engram": {
+      "command": "C:\\Users\\Yuvraj\\.local\\bin\\engram.exe",
       "args": [
         "mcp",
-        "serve"
+        "--tools=agent",
+        "--project",
+        "rexora"
       ],
       "disabled": false
     }

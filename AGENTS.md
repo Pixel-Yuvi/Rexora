@@ -59,7 +59,7 @@ The following 20 rules govern all Rexora engineering conversations, subagents, a
 - `supabase/`: Database definitions, RLS policies, and migration scripts.
 - `assets/branding/`: Brand marks, logos (`rexora-logo-universal.png`), and marketing visuals.
 - `planning/`: Spec memory, roadmaps, and the 16 Ground State Prompts.
-- `.agents/skills/`: a junction to the one user-wide skill store (`~/.agents/skills`). Skills are shared tooling; the repository tracks none of them. See [REXORA_SKILL_KNOWLEDGE_CONSOLIDATION.md](./REXORA_SKILL_KNOWLEDGE_CONSOLIDATION.md).
+- `.agents/skills/`: a directory junction to the single universal skill store (`~/.agents/skills`) shared by all agents. Skills are not tracked inside this repository.
 
 ---
 
@@ -172,7 +172,7 @@ Config files that hold `agent-browser` and `rag`:
 
 When you change a server, change it in all of them, or the agents use two versions. Old copies live in `~/.mcp-backups/`.
 
-**Check before you claim a server works.** `npm run mcp:probe` starts each stdio server, performs the handshake and lists its tools. `node scripts/mcp-probe.mjs gsd --schemas` prints the input schema of every tool. A config entry is not proof: on 2026-12-14 three entries pointed at programs that do not exist on this machine. Full result in [REXORA_MCP_AND_GSD_STATUS.md](./REXORA_MCP_AND_GSD_STATUS.md).
+**Check before you claim a server works.** `npm run mcp:probe` starts each stdio server, performs the handshake and lists its tools. `node scripts/mcp-probe.mjs gsd --schemas` prints the input schema of every tool. Full toolchain notes live in [docs/PROJECT_MEMORY_GUIDE.md](./docs/PROJECT_MEMORY_GUIDE.md).
 
 **Repair the configs:** `node scripts/mcp-config-fix.mjs` (dry run) and `--apply`. It drops an entry whose program is absent, replaces a `<user>` path placeholder, and pins or adds the `gsd` entry. The pinned version lives in that one file; change `GSD_VERSION` there to move every config together.
 
@@ -255,7 +255,7 @@ The full guide is [docs/toolchain/AGENT_FACTORY.md](./docs/toolchain/AGENT_FACTO
 
 ## 11. CEO / Worker Organisation (task queue)
 
-Every task bigger than one edit goes through the queue in `.org/`, so a handoff is a record and not a memory. The program enforces the rules; `REXORA_CEO_WORKER_ORCHESTRATION.md` explains them.
+Every task bigger than one edit goes through the queue in `.org/`, so a handoff is a record and not a memory. `scripts/org-core.mjs` enforces the rules (see [docs/PROJECT_MEMORY_GUIDE.md](./docs/PROJECT_MEMORY_GUIDE.md)).
 
 1. **Roles:** `ceo`, `cto`, `frontend`, `backend`, `database-security`, `creative-media`, `research-toolchain`, `qa`, `docs`.
 2. **Delegate first.**
@@ -287,7 +287,7 @@ Enforcement: the policy is written here, and the factory gate runs the real comm
 
 ## 13. Model routing and cost control
 
-`ai/model-routing.json` is the record, `scripts/model-routing.mjs` is the gate, and `REXORA_MODEL_ROUTING_GUIDE.md` explains both.
+`ai/model-routing.json` is the record and `scripts/model-routing.mjs` is the gate.
 
 1. Free providers are the default: `npm run models -- route implementation`.
 2. A paid provider is refused by code: `route()` throws `PAID_PROVIDER_BLOCKED` unless the caller passes `--allow-paid` or sets `REXORA_ALLOW_PAID=1`. Never route a free task to a paid model, and say so in the report when you opt in.
@@ -298,19 +298,7 @@ Enforcement: the policy is written here, and the factory gate runs the real comm
 
 ## 14. The operating system
 
-| Page                                         | Content                                                   |
-| :------------------------------------------- | :-------------------------------------------------------- |
-| `REXORA_COMPLETE_PROJECT_HISTORY.md`         | what happened, phase by phase                             |
-| `REXORA_AI_AGENT_INVENTORY.md`               | which agent is used, configured, available or unavailable |
-| `REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md`  | how to run every tool                                     |
-| `REXORA_MODEL_ROUTING_GUIDE.md`              | models, capabilities, cost gate                           |
-| `REXORA_RAG_ARCHITECTURE.md`                 | index, metadata, exclusions, maintenance                  |
-| `REXORA_CEO_WORKER_ORCHESTRATION.md`         | roles, lifecycle, concurrency                             |
-| `REXORA_AGENT_COMMUNICATION_PROTOCOL.md`     | delegation record, handoff record, review rules           |
-| `REXORA_SKILL_MCP_ROUTING_MATRIX.md`         | task → agent → skill → tool → verification                |
-| `REXORA_AGENT_AUTOMATION_SETUP.md`           | what was installed, and what needs a restart              |
-| `REXORA_ORCHESTRATION_PILOT_REPORT.md`       | the first task run through the queue                      |
-| `REXORA_AI_OPERATING_SYSTEM_VERIFICATION.md` | the 26 checks and their results                           |
+The consolidated project, AI OS, RAG, model-routing, and MCP operating reference lives in [docs/PROJECT_MEMORY_GUIDE.md](./docs/PROJECT_MEMORY_GUIDE.md).
 
 Check the system with `npm run ai-os:verify` and `npm run rag:verify`. Both exit 1 on a failure.
 
@@ -320,9 +308,7 @@ Check the system with `npm run ai-os:verify` and `npm run rag:verify`. Both exit
 
 `SOUL.md` is the shared standard: ten principles, the anti-hallucination list, the evidence
 words (`VERIFIED FACT`, `INFERENCE`, `PROPOSAL`, `UNVERIFIED`, `BLOCKED`) and the preflight /
-completion contract. `REXORA_MULTI_AGENT_OPERATING_STANDARD.md` maps that standard onto each
-role, and `REXORA_AGENT_INSTRUCTION_COMPATIBILITY.md` records which instruction mechanism each
-agent was verified to read on which version.
+completion contract.
 
 1. **Retrieve, read, plan, implement, test, review, integrate, report.** No step is optional for a
    substantial task, and no report claims a step that did not happen.
@@ -337,6 +323,4 @@ agent was verified to read on which version.
    The event history is `planning/ORCHESTRATION_LEDGER.md`. Both live in the main worktree, so a
    deleted worktree cannot take the record with it.
 5. **Measure retrieval, do not assume it.** `npm run rag:eval` scores a fixed question set
-   (recall@5, term coverage, abstain rate, false-answer rate) and writes
-   `ai/rag-eval-results.json`. The current numbers and the known misses are in
-   `REXORA_RAG_QUALITY_AND_SAFETY_REPORT.md`.
+   (recall@5, term coverage, abstain rate, false-answer rate) and writes `ai/rag-eval-results.json`.

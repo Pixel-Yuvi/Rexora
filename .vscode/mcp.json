@@ -4,7 +4,16 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "${workspaceFolder}/scripts/rag-mcp.mjs"
+        "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+      ]
+    },
+    "agent-browser": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "agent-browser",
+        "mcp"
       ]
     },
     "gsd": {
@@ -18,12 +27,23 @@
         "--no-prompts"
       ]
     },
-    "headroom": {
+    "context-mode": {
       "type": "stdio",
-      "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.exe",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\Yuvraj\\AppData\\Roaming\\npm\\node_modules\\context-mode\\server.mjs",
+        "--agent",
+        "vscode"
+      ]
+    },
+    "engram": {
+      "type": "stdio",
+      "command": "C:\\Users\\Yuvraj\\.local\\bin\\engram.exe",
       "args": [
         "mcp",
-        "serve"
+        "--tools=agent",
+        "--project",
+        "rexora"
       ]
     }
   }

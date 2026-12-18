@@ -235,6 +235,8 @@ export class InstagramConnector implements ISocialConnector {
     account: { platformAccountId: string; accessToken: string },
     options: AnalyticsQueryOptions,
   ): Promise<NormalizedMetrics> {
+    assertProviderTransport('instagram');
+
     if (!account.accessToken) {
       throw new SocialIntegrationError({
         message: 'Missing Instagram access token for analytics query',

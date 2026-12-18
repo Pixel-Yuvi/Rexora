@@ -41,6 +41,8 @@ export interface AuthSession {
   provider?: 'email' | 'google' | 'github';
   /** Set when the account has 2FA enabled; a TOTP challenge must be completed. */
   twoFactorRequired?: boolean;
+  /** Signed pending 2FA challenge token returned after verified primary authentication. */
+  twoFactorToken?: string;
 }
 
 export interface TwoFactorSetupResult {
@@ -83,6 +85,35 @@ let inMemoryRefreshPromise: Promise<AuthSession | null> | null = null;
 
 export function getInMemoryAccessToken(): string | null {
   return inMemoryAccessToken;
+}
+
+export function getCsrfToken(): string | null {
+  if (typeof document === 'undefined') return null;
+  for (const part of document.cookie.split(';')) {
+    const eqIndex = part.indexOf('=');
+    if (eqIndex <= 0) continue;
+    const name = part.slice(0, eqIndex).trim();
+    if (name === 'rexora_csrf_token') {
+      try {
+        return decodeURIComponent(part.slice(eqIndex + 1).trim());
+      } catch {
+        return part.slice(eqIndex + 1).trim();
+      }
+    }
+  }
+  return null;
+}
+
+function buildMutatingHeaders(includeBearer = true): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (includeBearer && inMemoryAccessToken) {
+    headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+  }
+  const csrfToken = getCsrfToken();
+  if (csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
+  }
+  return headers;
 }
 
 class AuthService {
@@ -230,13 +261,9 @@ class AuthService {
   }
 
   async updatePassword(password: string): Promise<{ message: string }> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (inMemoryAccessToken) {
-      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
-    }
     const res = await fetch(`${API_BASE}/auth/password-update`, {
       method: 'POST',
-      headers,
+      headers: buildMutatingHeaders(true),
       credentials: 'include',
       body: JSON.stringify({ password }),
     });
@@ -255,13 +282,9 @@ class AuthService {
     timezone?: string;
     preferredTheme?: 'dark' | 'light' | 'system';
   }): Promise<{ user: AuthUser }> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (inMemoryAccessToken) {
-      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
-    }
     const res = await fetch(`${API_BASE}/auth/profile`, {
       method: 'PATCH',
-      headers,
+      headers: buildMutatingHeaders(true),
       credentials: 'include',
       body: JSON.stringify(updates),
     });
@@ -296,7 +319,9 @@ class AuthService {
     }
 
     const data: AuthSession = await res.json();
-    this.persistSession(data);
+    if (!data.twoFactorRequired) {
+      this.persistSession(data);
+    }
     return data;
   }
 
@@ -314,7 +339,9 @@ class AuthService {
     }
 
     const data: AuthSession = await res.json();
-    this.persistSession(data);
+    if (!data.twoFactorRequired) {
+      this.persistSession(data);
+    }
     return data;
   }
 
@@ -324,7 +351,7 @@ class AuthService {
       try {
         const res = await fetch(`${API_BASE}/auth/refresh`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: buildMutatingHeaders(false),
           credentials: 'include',
           body: JSON.stringify({}),
         });
@@ -425,7 +452,7 @@ class AuthService {
   }
 
   async challengeTwoFactor(
-    email: string,
+    pendingToken: string,
     token: string,
     rememberMe = false,
   ): Promise<AuthSession> {
@@ -433,7 +460,7 @@ class AuthService {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ email, token, rememberMe }),
+      body: JSON.stringify({ pendingToken, token, rememberMe }),
     });
 
     if (!res.ok) {
@@ -447,13 +474,9 @@ class AuthService {
   }
 
   async setupTwoFactor(): Promise<TwoFactorSetupResult> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (inMemoryAccessToken) {
-      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
-    }
     const res = await fetch(`${API_BASE}/auth/2fa/setup`, {
       method: 'POST',
-      headers,
+      headers: buildMutatingHeaders(true),
       credentials: 'include',
     });
 
@@ -466,13 +489,9 @@ class AuthService {
   }
 
   async verifyTwoFactor(token: string): Promise<{ message: string }> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (inMemoryAccessToken) {
-      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
-    }
     const res = await fetch(`${API_BASE}/auth/2fa/verify`, {
       method: 'POST',
-      headers,
+      headers: buildMutatingHeaders(true),
       credentials: 'include',
       body: JSON.stringify({ token }),
     });
@@ -486,13 +505,9 @@ class AuthService {
   }
 
   async disableTwoFactor(token?: string): Promise<{ message: string }> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (inMemoryAccessToken) {
-      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
-    }
     const res = await fetch(`${API_BASE}/auth/2fa/disable`, {
       method: 'POST',
-      headers,
+      headers: buildMutatingHeaders(true),
       credentials: 'include',
       body: JSON.stringify({ token }),
     });
@@ -506,13 +521,9 @@ class AuthService {
   }
 
   async requestAccountDeletion(reason?: string): Promise<AccountDeletionRequest> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (inMemoryAccessToken) {
-      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
-    }
     const res = await fetch(`${API_BASE}/auth/account/delete`, {
       method: 'POST',
-      headers,
+      headers: buildMutatingHeaders(true),
       credentials: 'include',
       body: JSON.stringify({ reason }),
     });
@@ -526,13 +537,9 @@ class AuthService {
   }
 
   async cancelAccountDeletion(): Promise<{ message: string }> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (inMemoryAccessToken) {
-      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
-    }
     const res = await fetch(`${API_BASE}/auth/account/delete/cancel`, {
       method: 'POST',
-      headers,
+      headers: buildMutatingHeaders(true),
       credentials: 'include',
     });
 
@@ -553,10 +560,12 @@ class AuthService {
   }
 
   async signOut(): Promise<void> {
+    const headers = buildMutatingHeaders(false);
     this.clearClientState();
     try {
       await fetch(`${API_BASE}/auth/sign-out`, {
         method: 'POST',
+        headers,
         credentials: 'include',
       });
     } catch {

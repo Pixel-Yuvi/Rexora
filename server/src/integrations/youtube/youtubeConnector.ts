@@ -219,6 +219,8 @@ export class YouTubeConnector implements ISocialConnector {
     account: { platformAccountId: string; accessToken: string },
     options: AnalyticsQueryOptions,
   ): Promise<NormalizedMetrics> {
+    assertProviderTransport('youtube');
+
     if (!account.accessToken) {
       throw new SocialIntegrationError({
         message: 'Missing YouTube access token for analytics query',

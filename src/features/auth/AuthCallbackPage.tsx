@@ -12,9 +12,12 @@ import { OrbitalPulseBadge } from '@/lib/motion';
 export const AuthCallbackPage: React.FC = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { completeOAuthCode, completeSupabaseSession, updatePassword } = useAuth();
+  const { completeOAuthCode, completeSupabaseSession, challengeTwoFactor, updatePassword } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
+  const [twoFactorPendingToken, setTwoFactorPendingToken] = useState<string | null>(null);
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [verifyingTwoFactor, setVerifyingTwoFactor] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [recoveryDone, setRecoveryDone] = useState(false);
   const [updatingPassword, setUpdatingPassword] = useState(false);
@@ -41,6 +44,10 @@ export const AuthCallbackPage: React.FC = () => {
         try {
           window.history.replaceState(null, '', window.location.pathname);
           const session = await completeOAuthCode(authCode);
+          if (session.twoFactorRequired && session.twoFactorToken) {
+            setTwoFactorPendingToken(session.twoFactorToken);
+            return;
+          }
           if (session.accessStatus && session.accessStatus !== 'approved') {
             router.replace('/pending-approval');
           } else {
@@ -73,6 +80,13 @@ export const AuthCallbackPage: React.FC = () => {
       if (accessToken) {
         try {
           const session = await completeSupabaseSession(accessToken, refreshToken);
+          if (session.twoFactorRequired && session.twoFactorToken) {
+            setTwoFactorPendingToken(session.twoFactorToken);
+            if (flowType === 'recovery') {
+              setIsRecoveryMode(true);
+            }
+            return;
+          }
           const nextDest =
             session.accessStatus && session.accessStatus !== 'approved'
               ? '/pending-approval'
@@ -106,6 +120,33 @@ export const AuthCallbackPage: React.FC = () => {
     runCallback();
   }, [searchParams, completeOAuthCode, completeSupabaseSession, router]);
 
+  const handleTwoFactorSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!twoFactorPendingToken) {
+      setError('Two-factor challenge expired. Please sign in again.');
+      return;
+    }
+    setError(null);
+    setVerifyingTwoFactor(true);
+    try {
+      const session = await challengeTwoFactor(twoFactorPendingToken, twoFactorCode, false);
+      const nextDest =
+        session.accessStatus && session.accessStatus !== 'approved'
+          ? '/pending-approval'
+          : `/app/${session.membership?.workspaceSlug || 'summit-agency'}/overview`;
+      setTwoFactorPendingToken(null);
+      if (isRecoveryMode) {
+        setRedirectPath(nextDest);
+        return;
+      }
+      router.replace(nextDest);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Two-factor verification failed');
+    } finally {
+      setVerifyingTwoFactor(false);
+    }
+  };
+
   const handlePasswordResetSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -136,9 +177,11 @@ export const AuthCallbackPage: React.FC = () => {
             <span>
               {error
                 ? 'Authentication Error'
-                : isRecoveryMode
-                  ? 'Set New Password'
-                  : 'Verifying Identity & Access Gate'}
+                : twoFactorPendingToken
+                  ? 'Two-Factor Verification Required'
+                  : isRecoveryMode
+                    ? 'Set New Password'
+                    : 'Verifying Identity & Access Gate'}
             </span>
           </CardTitle>
         </CardHeader>
@@ -152,6 +195,22 @@ export const AuthCallbackPage: React.FC = () => {
                 Return to Sign In
               </Button>
             </>
+          ) : twoFactorPendingToken ? (
+            <form onSubmit={handleTwoFactorSubmit} className="space-y-3">
+              <p className="text-xs text-muted">
+                Enter the 6-digit code from your authenticator app or a single-use recovery code to finish signing in.
+              </p>
+              <Input
+                type="text"
+                value={twoFactorCode}
+                onChange={(e) => setTwoFactorCode(e.target.value)}
+                placeholder="6-digit TOTP or recovery code"
+                required
+              />
+              <Button type="submit" disabled={verifyingTwoFactor} className="w-full">
+                {verifyingTwoFactor ? 'Verifying...' : 'Verify & Continue'}
+              </Button>
+            </form>
           ) : isRecoveryMode ? (
             recoveryDone ? (
               <div className="p-3 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-mono flex items-center gap-2">

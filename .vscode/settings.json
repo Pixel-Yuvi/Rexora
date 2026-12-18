@@ -1,0 +1,17 @@
+{
+    "chat.mcp.discovery.enabled": {
+        "claude-desktop": true,
+        "copilot": true,
+        "windsurf": true,
+        "cursor-global": true,
+        "cursor-workspace": true
+    },
+    "chat.mcp.serverSampling": {
+        "Rexora/.mcp.json: agent-browser": {
+            "allowedModels": [
+                "copilot/auto",
+                "agent-host-copilotcli:auto"
+            ]
+        }
+    }
+}

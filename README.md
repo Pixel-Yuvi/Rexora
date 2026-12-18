@@ -52,7 +52,7 @@ Three states only. **Works** means I ran it here. **Not proven** means the code 
 | Not proven | YouTube, Instagram, Facebook connection. OAuth state, AES-256-GCM token storage and payload checks exist. | The HTTP call to the platform is not written. A publish returns `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` instead of a false success. |
 | Not there | TikTok, X, LinkedIn. Also: the 2FA and account-deletion records live in memory, and no job completes a scheduled deletion. | — |
 
-The long version, per screen and per endpoint, is in [`REXORA_PRODUCT_QUALITY_AUDIT.md`](REXORA_PRODUCT_QUALITY_AUDIT.md) and [`REXORA_BUG_FIX_TRACKER.md`](REXORA_BUG_FIX_TRACKER.md).
+Consolidated architecture, security, and agent status summary: [docs/PROJECT_MEMORY_GUIDE.md](docs/PROJECT_MEMORY_GUIDE.md).
 
 ## Screens
 
@@ -97,7 +97,7 @@ The tests are Jest and Playwright. Run them with `npm --prefix server test` and 
 
 <img src="docs/assets/branding/architecture.svg" alt="Diagram: the browser holds the Next.js screens, the clipper and the voice studio; one deployment runs the API, role checks and the publish queue; behind it sit Postgres, storage, the social platforms and an optional local model." width="100%" />
 
-One Netlify site serves everything. The App Router renders the screens and holds `/api/[[...slug]]`, which mounts the Express app through `serverless-http`. That means one build, one deploy and one set of environment variables. Postgres carries the tenant rules in row-level security, and the API checks the same rules again, because a database alone is a thin wall. Longer version: [ARCHITECTURE.md](ARCHITECTURE.md) and [DATA_FLOW.md](DATA_FLOW.md).
+One Netlify site serves everything. The App Router renders the screens and holds `/api/[[...slug]]`, which mounts the Express app through `serverless-http`. That means one build, one deploy and one set of environment variables. Postgres carries the tenant rules in row-level security, and the API checks the same rules again, because a database alone is a thin wall. Longer version: [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/PROJECT_MEMORY_GUIDE.md](docs/PROJECT_MEMORY_GUIDE.md).
 
 ## How this was built
 
@@ -134,10 +134,10 @@ In order, and only when it is real: the provider transport for one platform end 
 
 ## Documentation
 
-- **Using it:** [Getting started](docs/user/GETTING_STARTED.md), [appearance and themes](docs/user/APPEARANCE_AND_THEMES.md), [FAQ](FAQ.md), [account security](docs/user/ACCOUNT_SECURITY.md)
-- **Building on it:** [Architecture](ARCHITECTURE.md), [API reference](API_REFERENCE.md), [database schema](DATABASE_SCHEMA.md), [local development](LOCAL_DEVELOPMENT.md), [testing](TESTING_GUIDE.md)
-- **Trust:** [Security](SECURITY.md), [privacy draft](PRIVACY.md), [threat notes](SECURITY_POLICY.md), [asset licences](ASSET_LICENSES.md)
-- **History:** [changelog](CHANGELOG.md), [decision log](planning/DECISION_LOG.md), [execution tracker](planning/EXECUTION_TRACKER.md)
+- **Using it:** [Getting started](docs/user/GETTING_STARTED.md), [appearance and themes](docs/user/APPEARANCE_AND_THEMES.md), [account security](docs/user/ACCOUNT_SECURITY.md)
+- **Building on it:** [Overview & Agent Guide](docs/PROJECT_MEMORY_GUIDE.md), [Architecture](ARCHITECTURE.md), [API reference](API_REFERENCE.md), [database schema](DATABASE_SCHEMA.md), [local development](LOCAL_DEVELOPMENT.md), [testing](TESTING_GUIDE.md)
+- **Trust:** [Security](SECURITY.md), [privacy draft](PRIVACY.md), [asset licences](ASSET_LICENSES.md)
+- **History:** [decision log](planning/DECISION_LOG.md), [execution tracker](planning/EXECUTION_TRACKER.md)
 
 Everything else is indexed in [docs/INDEX.md](docs/INDEX.md).
 

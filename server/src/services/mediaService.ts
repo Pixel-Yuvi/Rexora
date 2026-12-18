@@ -46,7 +46,28 @@ export class MediaService {
       );
     }
 
-    const mediaType = supabaseStorage.validateFileParams(params.mimeType, params.fileSizeBytes);
+    const safeFolder = params.folderId
+      ? params.folderId.replace(/[^a-zA-Z0-9_-]/g, '') || 'root'
+      : 'root';
+    const pathFolder = params.storagePath.split('/')[2];
+    if (pathFolder !== safeFolder) {
+      throw new ForbiddenError(
+        'Storage path folder does not match the requested folder namespace.',
+      );
+    }
+
+    const declaredMime = params.mimeType.split(';')[0]!.trim().toLowerCase();
+    const verifiedObject = await supabaseStorage.verifyUploadedObject(params.storagePath);
+    const effectiveMime = verifiedObject ? verifiedObject.mimeType : params.mimeType;
+    const effectiveSize = verifiedObject ? verifiedObject.fileSizeBytes : params.fileSizeBytes;
+
+    if (verifiedObject && verifiedObject.mimeType !== declaredMime) {
+      throw new BadRequestError(
+        'Declared media MIME type does not match the uploaded storage object.',
+      );
+    }
+
+    const mediaType = supabaseStorage.validateFileParams(effectiveMime, effectiveSize);
     const publicUrl = supabaseStorage.getPublicUrl(params.storagePath);
 
     const created = await getMediaRepository().create(
@@ -56,8 +77,8 @@ export class MediaService {
         storagePath: params.storagePath,
         publicUrl,
         fileName: params.fileName,
-        mimeType: params.mimeType,
-        fileSizeBytes: params.fileSizeBytes,
+        mimeType: effectiveMime,
+        fileSizeBytes: effectiveSize,
         mediaType,
         uploaderId: params.uploaderId,
       },

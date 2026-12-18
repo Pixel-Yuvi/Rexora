@@ -59,6 +59,8 @@ Desktop.ini
 
 # Local agent + tooling state that must never be published
 # (only the shared MCP config under .kiro/settings is published)
+.serena/
+.hyperframes/
 .kiro/*
 !.kiro/settings/
 !.kiro/settings/mcp.json

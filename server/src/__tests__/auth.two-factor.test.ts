@@ -4,6 +4,7 @@ import { createApp } from '../app/createApp.js';
 import { env } from '../config/env.js';
 import { db } from '../database/repository.js';
 import { authService } from '../services/authService.js';
+import { authRateLimiter } from '../middlewares/rateLimiter.js';
 
 describe('Two-Factor Authentication API', () => {
   const app = createApp();
@@ -24,6 +25,9 @@ describe('Two-Factor Authentication API', () => {
 
   beforeEach(() => {
     db.twoFactorRecords = [];
+    authRateLimiter.resetKey('127.0.0.1');
+    authRateLimiter.resetKey('::ffff:127.0.0.1');
+    authRateLimiter.resetKey('::1');
   });
 
   describe('POST /api/v1/auth/2fa/setup', () => {
@@ -79,33 +83,73 @@ describe('Two-Factor Authentication API', () => {
         .send({ token: latestCode(ownerId) });
     }
 
-    it('sign-in returns twoFactorRequired when 2FA is enabled', async () => {
+    it('sign-in returns twoFactorRequired and a signed pendingToken when 2FA is enabled', async () => {
       await enableTwoFactor();
       const signIn = await request(app)
         .post('/api/v1/auth/sign-in')
         .send({ email: 'owner@example.com', password: 'password123' });
       expect(signIn.status).toBe(200);
       expect(signIn.body.twoFactorRequired).toBe(true);
+      expect(signIn.body.twoFactorToken).toBeTruthy();
       expect(signIn.body.accessToken).toBe('');
+      expect(signIn.headers['set-cookie']).toBeUndefined();
     });
 
-    it('POST /api/v1/auth/2fa/challenge completes sign-in with a valid code', async () => {
+    it('CRIT-02: rejects passwordless /2fa/challenge without a valid signed pendingToken', async () => {
       await enableTwoFactor();
       const res = await request(app)
         .post('/api/v1/auth/2fa/challenge')
         .send({ email: 'owner@example.com', token: latestCode(ownerId) });
+      expect(res.status).toBe(400);
+
+      const forgedRes = await request(app)
+        .post('/api/v1/auth/2fa/challenge')
+        .send({ pendingToken: ownerToken, token: latestCode(ownerId) });
+      expect(forgedRes.status).toBe(401);
+    });
+
+    it('POST /api/v1/auth/2fa/challenge completes sign-in with pendingToken and rejects replay', async () => {
+      await enableTwoFactor();
+      const signIn = await request(app)
+        .post('/api/v1/auth/sign-in')
+        .send({ email: 'owner@example.com', password: 'password123' });
+      const pendingToken = signIn.body.twoFactorToken as string;
+      const code = latestCode(ownerId);
+
+      const res = await request(app)
+        .post('/api/v1/auth/2fa/challenge')
+        .send({ pendingToken, token: code });
       expect(res.status).toBe(200);
       expect(res.body.accessToken).toBeDefined();
       expect(res.body.twoFactorRequired).toBeUndefined();
       expect(res.body.user.email).toBe('owner@example.com');
+
+      // Replaying the same pendingToken must be rejected
+      const replayRes = await request(app)
+        .post('/api/v1/auth/2fa/challenge')
+        .send({ pendingToken, token: code });
+      expect(replayRes.status).toBe(401);
     });
 
-    it('POST /api/v1/auth/2fa/challenge rejects a wrong code', async () => {
+    it('POST /api/v1/auth/2fa/challenge rejects a wrong code and locks challenge after repeated failures', async () => {
       await enableTwoFactor();
-      const res = await request(app)
+      const signIn = await request(app)
+        .post('/api/v1/auth/sign-in')
+        .send({ email: 'owner@example.com', password: 'password123' });
+      const pendingToken = signIn.body.twoFactorToken as string;
+
+      for (let i = 0; i < 5; i += 1) {
+        const badRes = await request(app)
+          .post('/api/v1/auth/2fa/challenge')
+          .send({ pendingToken, token: '123456' });
+        expect(badRes.status).toBe(401);
+      }
+
+      // Challenge is now revoked even if a valid TOTP code is subsequently presented
+      const lockedRes = await request(app)
         .post('/api/v1/auth/2fa/challenge')
-        .send({ email: 'owner@example.com', token: '123456' });
-      expect(res.status).toBe(401);
+        .send({ pendingToken, token: latestCode(ownerId) });
+      expect(lockedRes.status).toBe(401);
     });
 
     it('POST /api/v1/auth/2fa/disable without a code works in sandbox mode', async () => {
@@ -125,8 +169,12 @@ describe('Two-Factor Authentication API', () => {
 
       const tokens = await authService.signIn('owner@example.com', 'password123');
       expect(tokens.twoFactorRequired).toBe(true);
+      expect(tokens.twoFactorToken).toBeTruthy();
 
-      const completed = await authService.challengeTwoFactor(ownerId, latestCode(ownerId));
+      const completed = await authService.challengeTwoFactor(
+        tokens.twoFactorToken!,
+        latestCode(ownerId),
+      );
       expect(completed.accessToken).toBeTruthy();
       expect(completed.user.id).toBe(ownerId);
     });

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Phase A3 Security Headers Verification across SSR, Static & API Routes', () => {
-  const routes = ['/login', '/', '/rexora-promo.html'];
+  const routes = ['/login', '/', '/features', '/studio', '/security'];
 
   for (const route of routes) {
     test(`Enforces unified security headers on ${route}`, async ({ request }) => {

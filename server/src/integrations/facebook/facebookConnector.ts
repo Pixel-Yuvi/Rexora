@@ -169,6 +169,8 @@ export class FacebookConnector implements ISocialConnector {
     account: { platformAccountId: string; accessToken: string },
     options: AnalyticsQueryOptions,
   ): Promise<NormalizedMetrics> {
+    assertProviderTransport('facebook');
+
     if (!account.accessToken) {
       throw new SocialIntegrationError({
         message: 'Missing Facebook Page access token for insights query',

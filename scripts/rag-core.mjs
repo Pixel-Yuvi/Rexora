@@ -541,8 +541,7 @@ export function search(query, k = 8) {
 // --- retrieval quality signals ---------------------------------------------
 // These are plain counts, not a model judgement. Each one can be recomputed by
 // anyone from the returned chunks, so a reviewer can disagree with the verdict
-// and check the arithmetic. The thresholds were set from ai/rag-eval.json; the
-// measurement is in REXORA_RAG_QUALITY_AND_SAFETY_REPORT.md.
+// and check the arithmetic. The thresholds were set from ai/rag-eval.json.
 export const RETRIEVAL_THRESHOLDS = {
   minCoverage: 0.55,
   weakCoverage: 0.8,

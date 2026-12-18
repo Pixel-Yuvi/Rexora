@@ -49,7 +49,13 @@ export function createApp(): Express {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Workspace-ID', 'X-Correlation-ID'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-Workspace-ID',
+        'X-Correlation-ID',
+        'X-CSRF-Token',
+      ],
     }),
   );
 

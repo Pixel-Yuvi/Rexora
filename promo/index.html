@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<title>Rexora — One Studio. Zero Channel Chaos.</title>
+<style>
+@font-face{font-family:'R Anton';src:url('assets/fonts/Anton-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'R Jakarta';src:url('assets/fonts/PlusJakartaSans-Bold.ttf') format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:'R Inter';src:url('assets/fonts/Inter-Bold.ttf') format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:'R Mono';src:url('assets/fonts/JetBrainsMono-Bold.ttf') format('truetype');font-weight:700;font-display:block}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#000;color:#f8fafc;font-family:'R Jakarta',sans-serif;-webkit-font-smoothing:antialiased}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000}
+.clip{position:absolute;inset:0}
+
+/* ---------- shared background ---------- */
+#bg{position:absolute;inset:0;overflow:hidden}
+.glow{position:absolute;border-radius:50%;will-change:transform}
+.g1{width:1600px;height:1600px;left:-380px;top:-620px;background:radial-gradient(circle,rgba(16,185,129,.22),rgba(16,185,129,0) 62%)}
+.g2{width:1500px;height:1500px;right:-460px;bottom:-640px;background:radial-gradient(circle,rgba(220,38,38,.18),rgba(220,38,38,0) 62%)}
+.g3{width:1000px;height:1000px;left:50%;top:4%;background:radial-gradient(circle,rgba(20,184,166,.10),rgba(20,184,166,0) 65%)}
+.grid{position:absolute;inset:-120px;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:88px 88px;mask-image:radial-gradient(ellipse at 50% 46%,#000 0%,rgba(0,0,0,.55) 52%,transparent 76%);-webkit-mask-image:radial-gradient(ellipse at 50% 46%,#000 0%,rgba(0,0,0,.55) 52%,transparent 76%)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 38%,rgba(0,0,0,.78) 100%)}
+
+/* ---------- shared motion start states ---------- */
+.up{opacity:0;transform:translateY(46px)}
+.fade{opacity:0}
+.pop{opacity:0;transform:scale(.9)}
+.sl{opacity:0;transform:translateX(-56px)}
+.sr{opacity:0;transform:translateX(56px)}
+
+/* ---------- scene 1 : chaos ---------- */
+.s1-kicker{position:absolute;left:140px;top:286px;font-family:'R Mono';font-size:22px;letter-spacing:.30em;color:#94a3b8}
+.s1-title{position:absolute;left:136px;top:344px;margin:0;width:1040px;font-family:'R Anton';font-weight:400;font-size:140px;line-height:.94;letter-spacing:-.004em}
+.s1-title span{display:block}
+.s1-title .l2{color:#ef4444}
+.card{position:absolute;width:456px;border-radius:20px;background:linear-gradient(180deg,#0f1418,#07090b);border:1px solid rgba(255,255,255,.13);box-shadow:0 44px 110px rgba(0,0,0,.72);overflow:hidden;opacity:0;transform:rotate(var(--rot,0deg)) scale(.92)}
+.card-top{display:flex;align-items:center;gap:9px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.dot{width:11px;height:11px;border-radius:50%;display:block;flex:none}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.tab{margin-left:auto;font-family:'R Mono';font-size:13px;letter-spacing:.16em;color:#94a3b8}
+.card-body{padding:24px 22px 28px}
+.card-name{font-family:'R Jakarta';font-size:29px;color:#f8fafc;letter-spacing:-.01em;white-space:nowrap}
+.card-meta{margin-top:9px;font-size:16px;color:#94a3b8;letter-spacing:.01em}
+.card-msg{font-family:'R Jakarta';font-size:23px;color:#e2e8f0;line-height:1.4}
+.card-badge{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 14px;border-radius:999px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);font-family:'R Mono';font-size:13px;letter-spacing:.14em;color:#fca5a5}
+.c1{left:1146px;top:200px;--rot:-2.4deg}
+.c2{left:1248px;top:424px;--rot:1.8deg}
+.c3{left:1108px;top:664px;--rot:-1.2deg}
+.chaos{position:absolute;inset:0;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;opacity:0}
+.chaos-word{font-family:'R Anton';font-size:250px;line-height:.9;color:#ef4444;letter-spacing:-.01em;text-shadow:0 0 110px rgba(239,68,68,.5);opacity:0;transform:scale(1.24)}
+
+/* ---------- scene 2 : brand ---------- */
+.s2-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.s2-lockup{display:flex;align-items:center;gap:40px}
+.s2-icon{width:172px;height:172px;display:block}
+.s2-word{font-family:'R Anton';font-size:196px;line-height:1;letter-spacing:.008em}
+.s2-tag{margin-top:30px;font-family:'R Jakarta';font-size:46px;color:#cbd5e1;letter-spacing:-.01em}
+.s2-rule{margin-top:40px;width:132px;height:2px;background:#10b981;transform-origin:50% 50%}
+.s2-mini{margin-top:28px;font-family:'R Mono';font-size:19px;letter-spacing:.36em;color:#10b981}
+
+/* ---------- scene 3 : workspace beats ---------- */
+.frame{position:absolute;border-radius:20px;overflow:hidden;background:#0a0c0e;border:1px solid rgba(255,255,255,.14);box-shadow:0 50px 120px rgba(0,0,0,.7),0 0 0 1px rgba(16,185,129,.07)}
+.frame-bar{height:46px;display:flex;align-items:center;gap:9px;padding:0 18px;background:#0d1115;border-bottom:1px solid rgba(255,255,255,.07)}
+.frame-url{margin-left:14px;font-family:'R Mono';font-size:14px;color:#94a3b8;letter-spacing:.02em}
+.frame img{display:block;width:100%;height:auto}
+.f3{left:700px;top:170px;width:1080px}
+.beat{position:absolute;left:140px;top:300px;width:520px}
+.beat-kicker{font-family:'R Mono';font-size:18px;letter-spacing:.28em;color:#10b981}
+.beat-word{margin-top:24px;font-family:'R Anton';font-size:78px;line-height:.96;letter-spacing:.002em}
+.beat-sub{margin-top:26px;font-size:28px;line-height:1.38;color:#94a3b8}
+
+/* ---------- scene 4 : on-device tools ---------- */
+.s4-head{position:absolute;left:0;right:0;top:326px;text-align:center}
+.s4-title{font-family:'R Anton';font-size:130px;line-height:.94}
+.s4-title span{display:block}
+.s4-title .g{color:#34d399}
+.s4-sub{margin-top:30px;font-family:'R Mono';font-size:20px;letter-spacing:.30em;color:#94a3b8}
+.tool{position:absolute;top:300px;width:520px}
+.tool-l{left:140px}
+.tool-r{left:1260px}
+.tool-kicker{font-family:'R Mono';font-size:18px;letter-spacing:.28em;color:#34d399}
+.tool-title{margin-top:18px;font-family:'R Anton';font-size:86px;line-height:.94}
+.tool-title span{display:block}
+.tool-list{margin-top:32px;display:flex;flex-direction:column;gap:17px}
+.tool-item{display:flex;align-items:center;gap:16px;font-size:26px;color:#cbd5e1;letter-spacing:-.01em}
+.tick{width:28px;height:28px;flex:none;border-radius:50%;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.5);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:#34d399}
+.chip{display:flex;width:max-content;align-items:center;gap:10px;margin-top:32px;padding:12px 20px;border-radius:999px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.36);font-family:'R Mono';font-size:15px;letter-spacing:.18em;color:#34d399}
+.f4{left:720px;top:200px;width:1060px}
+.f4b{left:140px;top:200px;width:1060px}
+.wave{position:absolute;left:0;right:0;bottom:0;height:168px;display:flex;align-items:flex-end;gap:5px;padding:0 32px 26px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78));pointer-events:none}
+.wave i{flex:1;height:100%;border-radius:3px;transform-origin:50% 100%;transform:scaleY(var(--h,.4));background:linear-gradient(180deg,#6ee7b7,#10b981);opacity:.9}
+.rec{position:absolute;left:32px;bottom:196px;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;background:rgba(220,38,38,.16);border:1px solid rgba(220,38,38,.5);font-family:'R Mono';font-size:13px;letter-spacing:.16em;color:#fca5a5}
+.rec i{width:9px;height:9px;border-radius:50%;background:#ef4444;display:block}
+.stay{position:absolute;left:0;right:0;top:360px;text-align:center}
+.stay-title{font-family:'R Anton';font-size:112px;line-height:.96}
+.stay-title span{display:block}
+.stay-title .g{color:#34d399}
+.stay-chip{margin:44px auto 0;display:flex;width:max-content;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.38);font-family:'R Mono';font-size:17px;letter-spacing:.20em;color:#34d399}
+
+/* ---------- scene 5 : honest engineering ---------- */
+.mosaic{position:absolute;inset:-90px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:310px;gap:26px;opacity:0;transform:rotate(-7deg) scale(1.18)}
+.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:16px;filter:saturate(.8)}
+.mosaic .cell-fill{border-radius:16px;background:linear-gradient(135deg,#0f1418,#05070a)}
+.mosaic-cover{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.58) 0%,rgba(0,0,0,.86) 62%,#000 100%)}
+.stats{position:absolute;left:140px;right:140px;top:392px;display:flex;gap:34px}
+.stat{flex:1;padding:44px 38px 40px;border-radius:24px;background:linear-gradient(180deg,rgba(15,20,24,.94),rgba(7,9,11,.94));border:1px solid rgba(255,255,255,.12);box-shadow:0 44px 110px rgba(0,0,0,.66)}
+.stat-n{font-family:'R Anton';font-size:104px;line-height:.9;color:#34d399;letter-spacing:.01em}
+.stat-n.w{color:#f8fafc}
+.stat-l{margin-top:18px;font-family:'R Mono';font-size:18px;letter-spacing:.22em;color:#f8fafc}
+.stat-s{margin-top:20px;font-size:19px;line-height:1.5;color:#94a3b8}
+.term{position:absolute;left:410px;top:272px;width:1100px;border-radius:20px;overflow:hidden;background:#06080a;border:1px solid rgba(255,255,255,.15);box-shadow:0 54px 130px rgba(0,0,0,.78)}
+.term-bar{height:52px;display:flex;align-items:center;gap:9px;padding:0 18px;background:#0d1115;border-bottom:1px solid rgba(255,255,255,.08)}
+.term-name{margin-left:auto;font-family:'R Mono';font-size:13px;letter-spacing:.14em;color:#475569}
+.term-body{padding:36px 40px 42px;font-family:'R Mono';font-size:25px;line-height:1.75}
+.term-line{white-space:nowrap}
+.prompt{color:#34d399;margin-right:12px}
+.out{color:#f59e0b}
+.dim{color:#64748b;font-size:19px}
+.term-cap{position:absolute;left:0;right:0;top:712px;text-align:center;font-family:'R Jakarta';font-size:42px;line-height:1.3;color:#e2e8f0;letter-spacing:-.01em}
+.term-cap b{color:#f59e0b;font-weight:700}
+
+/* ---------- scene 6 : cta + outro ---------- */
+.browser{position:absolute;left:360px;top:242px;width:1200px;border-radius:22px;overflow:hidden;background:#0a0c0e;border:1px solid rgba(255,255,255,.15);box-shadow:0 60px 150px rgba(0,0,0,.74)}
+.browser-bar{height:66px;display:flex;align-items:center;gap:10px;padding:0 22px;background:#0d1115;border-bottom:1px solid rgba(255,255,255,.08)}
+.url-pill{margin-left:16px;flex:1;height:38px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;padding:0 18px;font-family:'R Mono';font-size:18px;color:#e2e8f0}
+#urlText span{opacity:0}
+.caret{width:2px;height:21px;background:#34d399;margin-left:3px}
+.browser-body{height:326px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(ellipse at 50% 40%,rgba(16,185,129,.12),rgba(0,0,0,0) 72%)}
+.browser-title{font-family:'R Anton';font-size:104px;line-height:1;letter-spacing:.01em}
+.browser-chip{display:flex;width:max-content;align-items:center;gap:12px;padding:12px 22px;border-radius:999px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.36);font-family:'R Mono';font-size:16px;letter-spacing:.18em;color:#34d399}
+.end-inner{position:absolute;inset:0}
+.end-icon{position:absolute;left:895px;top:150px;width:130px;height:130px;display:block}
+.end-1{position:absolute;left:0;right:0;top:318px;text-align:center;font-family:'R Anton';font-size:150px;line-height:.9;letter-spacing:.01em}
+.end-2{position:absolute;left:0;right:0;top:474px;text-align:center;font-family:'R Anton';font-size:108px;line-height:.95;color:#34d399}
+.end-3{position:absolute;left:0;right:0;top:600px;text-align:center;font-family:'R Anton';font-size:108px;line-height:.95;color:#DC2626}
+.end-line{position:absolute;left:900px;top:760px;width:120px;height:2px;background:rgba(255,255,255,.22);transform-origin:50% 50%}
+.end-url{position:absolute;left:0;right:0;top:800px;text-align:center;font-family:'R Mono';font-size:30px;letter-spacing:.06em;color:#e2e8f0}
+.end-gh{position:absolute;left:0;right:0;top:852px;text-align:center;font-family:'R Mono';font-size:20px;letter-spacing:.06em;color:#64748b}
+.end-lic{position:absolute;left:0;right:0;top:896px;text-align:center;font-family:'R Mono';font-size:15px;letter-spacing:.10em;color:#334155}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="rexora-promo" data-width="1920" data-height="1080" data-duration="56" data-fps="30">
+  <div id="bg" data-layout-allow-overflow>
+    <div class="glow g1" data-layout-allow-overflow></div>
+    <div class="glow g2" data-layout-allow-overflow></div>
+    <div class="glow g3" data-layout-allow-overflow></div>
+    <div class="grid" data-layout-allow-overflow></div>
+    <div class="vig"></div>
+  </div>
+  <!-- ============ S1 · CHAOS 0.00 – 9.25 ============ -->
+  <section id="s1" class="clip" data-start="0" data-duration="9.25" data-track-index="1">
+    <div class="s1-kicker">SMALL TEAMS &middot; TOO MANY TABS</div>
+    <h1 class="s1-title">
+      <span class="l1 up">YOUR CONTENT</span>
+      <span class="l2 up">IS EVERYWHERE.</span>
+    </h1>
+
+    <div class="card c1">
+      <div class="card-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="tab">TAB 03</span></div>
+      <div class="card-body">
+        <div class="card-name">Caption_v3.docx</div>
+        <div class="card-meta">edited 4 days ago &middot; 6 comments</div>
+      </div>
+    </div>
+
+    <div class="card c2">
+      <div class="card-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="tab">TAB 07</span></div>
+      <div class="card-body">
+        <div class="card-name">final_FINAL_v2.mp4</div>
+        <div class="card-meta">Downloads &rsaquo; exports &rsaquo; 2026-11</div>
+      </div>
+    </div>
+
+    <div class="card c3">
+      <div class="card-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="tab"># approvals</span></div>
+      <div class="card-body">
+        <div class="card-msg">&ldquo;can someone approve this?&rdquo;</div>
+        <div class="card-meta">&ldquo;which thread?&rdquo; &middot; yesterday</div>
+        <div class="card-badge">12 UNREAD</div>
+      </div>
+    </div>
+
+    <div class="chaos" data-layout-allow-overlap>
+      <div class="chaos-word">IT&rsquo;S CHAOS.</div>
+    </div>
+  </section>
+
+  <!-- ============ S2 · BRAND 9.25 – 13.75 ============ -->
+  <section id="s2" class="clip" data-start="9.25" data-duration="4.5" data-track-index="1">
+    <div class="s2-wrap">
+      <div class="s2-lockup">
+        <img class="s2-icon pop" src="assets/img/brand/rexora-icon.svg" alt="">
+        <div class="s2-word pop">REXORA</div>
+      </div>
+      <div class="s2-tag up">A social media workspace for small teams.</div>
+      <div class="s2-rule fade"></div>
+      <div class="s2-mini fade">PLAN &middot; ADAPT &middot; APPROVE &middot; MEASURE</div>
+    </div>
+  </section>
+
+  <!-- ============ S3a · PLAN 13.75 – 15.90 ============ -->
+  <section id="s3a" class="clip" data-start="13.75" data-duration="2.15" data-track-index="1">
+    <div class="beat">
+      <div class="beat-kicker up">01 &nbsp;/&nbsp; PLAN</div>
+      <div class="beat-word up">ONE CALENDAR.</div>
+      <div class="beat-sub up">Every post, every channel.</div>
+    </div>
+    <div class="frame f3 sr">
+      <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="frame-url">rexora-app.netlify.app/calendar</span></div>
+      <img src="assets/img/shots/calendar.webp" alt="">
+    </div>
+  </section>
+
+  <!-- ============ S3b · ADAPT 15.90 – 17.85 ============ -->
+  <section id="s3b" class="clip" data-start="15.90" data-duration="1.95" data-track-index="1">
+    <div class="beat">
+      <div class="beat-kicker up">02 &nbsp;/&nbsp; ADAPT</div>
+      <div class="beat-word up">PER-CHANNEL CAPTIONS.</div>
+      <div class="beat-sub up">Adapt per channel.</div>
+    </div>
+    <div class="frame f3 sr">
+      <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="frame-url">rexora-app.netlify.app/posts</span></div>
+      <img src="assets/img/shots/studio.webp" alt="">
+    </div>
+  </section>
+
+  <!-- ============ S3c · APPROVE 17.85 – 19.95 ============ -->
+  <section id="s3c" class="clip" data-start="17.85" data-duration="2.10" data-track-index="1">
+    <div class="beat">
+      <div class="beat-kicker up">03 &nbsp;/&nbsp; APPROVE</div>
+      <div class="beat-word up">REAL APPROVALS.</div>
+      <div class="beat-sub up">Drafts, feedback, sign-off.</div>
+    </div>
+    <div class="frame f3 sr">
+      <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="frame-url">rexora-app.netlify.app/approvals</span></div>
+      <img src="assets/img/shots/approvals.webp" alt="">
+    </div>
+  </section>
+
+  <!-- ============ S3d · MEASURE 19.95 – 22.50 ============ -->
+  <section id="s3d" class="clip" data-start="19.95" data-duration="2.55" data-track-index="1">
+    <div class="beat">
+      <div class="beat-kicker up">04 &nbsp;/&nbsp; MEASURE</div>
+      <div class="beat-word up">ONE ANALYTICS VIEW.</div>
+      <div class="beat-sub up">Reach, engagement and growth together.</div>
+    </div>
+    <div class="frame f3 sr">
+      <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="frame-url">rexora-app.netlify.app/analytics</span></div>
+      <img src="assets/img/shots/analytics.webp" alt="">
+    </div>
+  </section>
+
+  <!-- ============ S4a · TOOLS HEADER 22.50 – 24.65 ============ -->
+  <section id="s4a" class="clip" data-start="22.50" data-duration="2.15" data-track-index="1">
+    <div class="s4-head">
+      <div class="s4-title"><span class="up">TWO TOOLS.</span><span class="up g">FULLY ON-DEVICE.</span></div>
+      <div class="s4-sub fade">NO UPLOADS &middot; NO CLOUD &middot; NO WAITING</div>
+    </div>
+  </section>
+
+  <!-- ============ S4b · VIDEO CLIPPER 24.65 – 29.50 ============ -->
+  <section id="s4b" class="clip" data-start="24.65" data-duration="4.85" data-track-index="1">
+    <div class="tool tool-l">
+      <div class="tool-kicker sl">TOOL 01 &nbsp;/&nbsp; IN YOUR BROWSER</div>
+      <div class="tool-title sl"><span>VIDEO</span><span>CLIPPER</span></div>
+      <div class="tool-list">
+        <div class="tool-item sl"><span class="tick">&#10003;</span>Trim, split and reorder clips</div>
+        <div class="tool-item sl"><span class="tick">&#10003;</span>Six framing presets &mdash; 9:16, 1:1, 16:9</div>
+        <div class="tool-item sl"><span class="tick">&#10003;</span>Subtitle styles, burned in</div>
+        <div class="tool-item sl"><span class="tick">&#10003;</span>Export H.264 / AAC MP4</div>
+      </div>
+      <div class="chip sl">0 UPLOADS &middot; 0 WAITING</div>
+    </div>
+    <div class="frame f4 sr">
+      <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="frame-url">rexora-app.netlify.app/clipper-studio</span></div>
+      <img src="assets/img/shots/clipper-studio.webp" alt="">
+    </div>
+  </section>
+
+  <!-- ============ S4c · VOICE STUDIO 29.50 – 34.00 ============ -->
+  <section id="s4c" class="clip" data-start="29.50" data-duration="4.50" data-track-index="1">
+    <div class="frame f4b sl">
+      <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="frame-url">rexora-app.netlify.app/voice-studio</span></div>
+      <img src="assets/img/shots/voice-studio.webp" alt="">
+      <div class="wave"></div>
+      <div class="rec"><i></i>REC 00:07</div>
+    </div>
+    <div class="tool tool-r">
+      <div class="tool-kicker sr">TOOL 02 &nbsp;/&nbsp; IN YOUR BROWSER</div>
+      <div class="tool-title sr"><span>VOICE</span><span>STUDIO</span></div>
+      <div class="tool-list">
+        <div class="tool-item sr"><span class="tick">&#10003;</span>Multi-track recording</div>
+        <div class="tool-item sr"><span class="tick">&#10003;</span>One-click silence removal</div>
+        <div class="tool-item sr"><span class="tick">&#10003;</span>Six voice presets</div>
+        <div class="tool-item sr"><span class="tick">&#10003;</span>Export 16-bit PCM WAV</div>
+      </div>
+      <div class="chip sr">RAW AUDIO STAYS LOCAL</div>
+    </div>
+  </section>
+
+  <!-- ============ S4d · STAYS LOCAL 34.00 – 36.65 ============ -->
+  <section id="s4d" class="clip" data-start="34.00" data-duration="2.65" data-track-index="1">
+    <div class="stay">
+      <div class="stay-title"><span class="up">YOUR RAW FOOTAGE</span><span class="up g">NEVER LEAVES YOUR LAPTOP.</span></div>
+      <div class="stay-chip fade">STAYS ON YOUR DEVICE &middot; NO CLOUD UPLOAD</div>
+    </div>
+  </section>
+
+  <!-- ============ S5a · HONEST STATS 36.65 – 41.60 ============ -->
+  <section id="s5a" class="clip" data-start="36.65" data-duration="4.95" data-track-index="1">
+    <div class="mosaic">
+      <img src="assets/img/shots/overview.webp" alt="">
+      <img src="assets/img/shots/posts.webp" alt="">
+      <img src="assets/img/shots/media.webp" alt="">
+      <img src="assets/img/shots/team.webp" alt="">
+      <img src="assets/img/shots/chat.webp" alt="">
+      <img src="assets/img/shots/accounts.webp" alt="">
+      <img src="assets/img/shots/reports.webp" alt="">
+      <img src="assets/img/shots/settings.webp" alt="">
+      <img src="assets/img/shots/notifications.webp" alt="">
+      <img src="assets/img/shots/creative-studio.webp" alt="">
+      <img src="assets/img/shots/login.webp" alt="">
+      <div class="cell-fill"></div>
+    </div>
+    <div class="mosaic-cover"></div>
+    <div class="stats">
+      <div class="stat up">
+        <div class="stat-n">18</div>
+        <div class="stat-l">WORKING SCREENS</div>
+        <div class="stat-s">Overview, calendar, posts, approvals, analytics, studio, team, chat and more.</div>
+      </div>
+      <div class="stat up">
+        <div class="stat-n w">REAL</div>
+        <div class="stat-l">TESTS</div>
+        <div class="stat-s">Jest unit suites plus Playwright end-to-end runs in CI.</div>
+      </div>
+      <div class="stat up">
+        <div class="stat-n">HONEST</div>
+        <div class="stat-l">STATUS LABELS</div>
+        <div class="stat-s">What works is marked working. What is not, is not.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ S5b · NOTHING FAKED 41.60 – 45.10 ============ -->
+  <section id="s5b" class="clip" data-start="41.60" data-duration="3.50" data-track-index="1">
+    <div class="term up">
+      <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-name">PUBLISH RESPONSE</span></div>
+      <div class="term-body">
+        <div class="term-line"><span class="prompt">POST</span>/api/posts/:id/publish</div>
+        <div class="term-line out">&rarr; 501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED</div>
+        <div class="term-line dim">connector not proven &middot; no false success returned</div>
+      </div>
+    </div>
+    <div class="term-cap up">Publishing connectors aren&rsquo;t proven yet &mdash; <b>nothing is faked.</b></div>
+  </section>
+
+  <!-- ============ S6a · LIVE DEMO 45.10 – 49.25 ============ -->
+  <section id="s6a" class="clip" data-start="45.10" data-duration="4.15" data-track-index="1">
+    <div class="browser up">
+      <div class="browser-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <div class="url-pill"><span id="urlText"></span><i class="caret"></i></div>
+      </div>
+      <div class="browser-body">
+        <div class="browser-title pop">LIVE DEMO</div>
+        <div class="browser-chip pop">RUNNING ON SAMPLE DATA</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ S6b · OUTRO 49.25 – 56.00 ============ -->
+  <section id="s6b" class="clip" data-start="49.25" data-duration="6.75" data-track-index="1">
+    <div class="end-inner">
+      <img class="end-icon pop" src="assets/img/brand/rexora-mark.svg" alt="">
+      <div class="end-1 pop">REXORA.</div>
+      <div class="end-2 pop">One studio.</div>
+      <div class="end-3 pop">Zero channel chaos.</div>
+      <div class="end-line"></div>
+      <div class="end-url fade">rexora-app.netlify.app</div>
+      <div class="end-gh fade">github.com/Pixel-Yuvi/Rexora</div>
+      <div class="end-lic fade">SOURCE-PUBLIC &middot; PROPRIETARY LICENCE</div>
+    </div>
+  </section>
+
+  <!-- SCENES -->
+  <!-- ============ AUDIO ============ -->
+  <audio id="audio-track-20" src="assets/audio/vo.wav" data-start="1.0" data-duration="52.401792" data-track-index="20" data-volume="1"></audio>
+  <audio id="audio-track-21" src="assets/audio/ambient-bed.wav" data-start="0" data-duration="56" data-track-index="21" data-volume="0.9"></audio>
+
+  <audio id="audio-track-30" src="assets/audio/sfx/whoosh-short.mp3" data-start="0.05" data-duration="0.57" data-track-index="30" data-volume="0.45"></audio>
+  <audio id="audio-track-31" src="assets/audio/sfx/impact-bass-1.mp3" data-start="0.15" data-duration="1.40" data-track-index="31" data-volume="0.22"></audio>
+  <audio id="audio-track-32" src="assets/audio/sfx/pop.mp3" data-start="2.82" data-duration="0.72" data-track-index="32" data-volume="0.50"></audio>
+  <audio id="audio-track-33" src="assets/audio/sfx/click-soft.mp3" data-start="4.51" data-duration="0.37" data-track-index="33" data-volume="0.70"></audio>
+  <audio id="audio-track-34" src="assets/audio/sfx/pop.mp3" data-start="6.37" data-duration="0.72" data-track-index="34" data-volume="0.50"></audio>
+  <audio id="audio-track-35" src="assets/audio/sfx/impact-bass-1.mp3" data-start="8.15" data-duration="1.80" data-track-index="35" data-volume="0.38"></audio>
+  <audio id="audio-track-36" src="assets/audio/sfx/glitch-1.mp3" data-start="8.15" data-duration="1.10" data-track-index="36" data-volume="0.42"></audio>
+  <audio id="audio-track-37" src="assets/audio/sfx/whoosh-cinematic.mp3" data-start="9.25" data-duration="1.30" data-track-index="37" data-volume="0.34"></audio>
+  <audio id="audio-track-38" src="assets/audio/sfx/impact-bass-2.mp3" data-start="9.25" data-duration="1.60" data-track-index="38" data-volume="0.26"></audio>
+  <audio id="audio-track-39" src="assets/audio/sfx/chime.mp3" data-start="10.60" data-duration="2.20" data-track-index="39" data-volume="0.68"></audio>
+  <audio id="audio-track-40" src="assets/audio/sfx/click-soft.mp3" data-start="13.75" data-duration="0.37" data-track-index="40" data-volume="0.50"></audio>
+  <audio id="audio-track-41" src="assets/audio/sfx/click-soft.mp3" data-start="15.90" data-duration="0.37" data-track-index="41" data-volume="0.50"></audio>
+  <audio id="audio-track-42" src="assets/audio/sfx/click-soft.mp3" data-start="17.85" data-duration="0.37" data-track-index="42" data-volume="0.50"></audio>
+  <audio id="audio-track-43" src="assets/audio/sfx/click-soft.mp3" data-start="19.95" data-duration="0.37" data-track-index="43" data-volume="0.50"></audio>
+  <audio id="audio-track-44" src="assets/audio/sfx/whoosh.mp3" data-start="22.50" data-duration="0.57" data-track-index="44" data-volume="0.42"></audio>
+  <audio id="audio-track-45" src="assets/audio/sfx/whoosh.mp3" data-start="24.65" data-duration="0.57" data-track-index="45" data-volume="0.38"></audio>
+  <audio id="audio-track-46" src="assets/audio/sfx/whoosh.mp3" data-start="29.50" data-duration="0.57" data-track-index="46" data-volume="0.38"></audio>
+  <audio id="audio-track-47" src="assets/audio/sfx/whoosh.mp3" data-start="34.00" data-duration="0.57" data-track-index="47" data-volume="0.38"></audio>
+  <audio id="audio-track-48" src="assets/audio/sfx/whoosh.mp3" data-start="36.65" data-duration="0.57" data-track-index="48" data-volume="0.42"></audio>
+  <audio id="audio-track-49" src="assets/audio/sfx/pop.mp3" data-start="36.65" data-duration="0.72" data-track-index="49" data-volume="0.45"></audio>
+  <audio id="audio-track-50" src="assets/audio/sfx/error.mp3" data-start="41.60" data-duration="1.00" data-track-index="50" data-volume="0.50"></audio>
+  <audio id="audio-track-51" src="assets/audio/sfx/ping.mp3" data-start="42.60" data-duration="1.32" data-track-index="51" data-volume="0.65"></audio>
+  <audio id="audio-track-52" src="assets/audio/sfx/riser.mp3" data-start="45.10" data-duration="4.10" data-track-index="52" data-volume="0.20"></audio>
+  <audio id="audio-track-53" src="assets/audio/sfx/impact-bass-1.mp3" data-start="49.42" data-duration="1.60" data-track-index="53" data-volume="0.34"></audio>
+  <audio id="audio-track-54" src="assets/audio/sfx/pop.mp3" data-start="50.52" data-duration="0.72" data-track-index="54" data-volume="0.45"></audio>
+  <audio id="audio-track-55" src="assets/audio/sfx/pop.mp3" data-start="51.79" data-duration="0.72" data-track-index="55" data-volume="0.45"></audio>
+  <audio id="audio-track-56" src="assets/audio/sfx/chime.mp3" data-start="53.20" data-duration="2.50" data-track-index="56" data-volume="0.55"></audio>
+</div>
+<script src="assets/vendor/gsap.min.js"></script>
+<script>
+(function () {
+  var tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['rexora-promo'] = tl;
+
+  /* typed URL — split into characters, revealed on the timeline */
+  var urlEl = document.getElementById('urlText');
+  'rexora-app.netlify.app'.split('').forEach(function (ch) {
+    var s = document.createElement('span');
+    s.textContent = ch;
+    urlEl.appendChild(s);
+  });
+
+  /* waveform bars */
+  var wave = document.querySelector('.wave');
+  for (var i = 0; i < 34; i++) {
+    var bar = document.createElement('i');
+    bar.style.setProperty('--h', (0.16 + 0.78 * Math.abs(Math.sin(i * 1.37 + 0.6))).toFixed(3));
+    wave.appendChild(bar);
+  }
+
+  function show(target, t, vars) {
+    var v = { opacity: 1, y: 0, x: 0, scale: 1, duration: 0.55, ease: 'power3.out' };
+    if (vars) { for (var k in vars) { v[k] = vars[k]; } }
+    return tl.to(target, v, t);
+  }
+
+  /* ---------------- background drift ---------------- */
+  tl.to('.g1', { x: 120, y: 90, duration: 56, ease: 'none' }, 0);
+  tl.to('.g2', { x: -150, y: -100, duration: 56, ease: 'none' }, 0);
+  tl.to('.grid', { y: -44, duration: 56, ease: 'none' }, 0);
+  tl.to('.g3', { scale: 1.16, duration: 28, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0);
+
+  /* ---------------- S1 · chaos 0 – 9.25 ---------------- */
+  show('.s1-title .l1', 0.12, { duration: 0.62, ease: 'power4.out' });
+  show('.s1-title .l2', 0.34, { duration: 0.62, ease: 'power4.out' });
+  show('.c1', 2.82, { duration: 0.66, ease: 'back.out(1.5)' });
+  show('.c2', 4.51, { duration: 0.66, ease: 'back.out(1.5)' });
+  show('.c3', 6.37, { duration: 0.66, ease: 'back.out(1.5)' });
+  tl.to('.chaos', { opacity: 1, duration: 0.16, ease: 'none' }, 8.15);
+  show('.chaos-word', 8.22, { duration: 0.34, ease: 'power4.out' });
+  tl.to('.chaos-word', { x: 9, duration: 0.05 }, 8.58)
+    .to('.chaos-word', { x: -8, duration: 0.05 }, 8.64)
+    .to('.chaos-word', { x: 6, duration: 0.05 }, 8.70)
+    .to('.chaos-word', { x: -4, duration: 0.05 }, 8.76)
+    .to('.chaos-word', { x: 0, duration: 0.08 }, 8.84);
+
+  /* ---------------- S2 · brand 9.25 – 13.75 ---------------- */
+  show('.s2-icon', 9.43, { duration: 0.52, ease: 'back.out(2)' });
+  show('.s2-word', 9.52, { duration: 0.62, ease: 'power4.out' });
+  show('.s2-tag', 10.78, { duration: 0.58 });
+  tl.fromTo('.s2-rule', { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: 'power2.inOut' }, 11.18);
+  show('.s2-mini', 11.40, { duration: 0.5 });
+
+  /* ---------------- S3 · workspace beats ---------------- */
+  function beat(sel, t, push) {
+    show(sel + ' .frame', t + 0.02, { duration: 0.62, ease: 'power3.out' });
+    show(sel + ' .beat-kicker', t + 0.06, { duration: 0.42 });
+    show(sel + ' .beat-word', t + 0.14, { duration: 0.52, ease: 'power4.out' });
+    show(sel + ' .beat-sub', t + 0.30, { duration: 0.48 });
+    tl.to(sel + ' .frame img', { scale: push, duration: 2.0, ease: 'none' }, t + 0.10);
+  }
+  beat('#s3a', 13.75, 1.05);
+  beat('#s3b', 15.90, 1.05);
+  beat('#s3c', 17.85, 1.05);
+  beat('#s3d', 19.95, 1.05);
+
+  /* ---------------- S4a · tools header 22.5 – 24.65 ---------------- */
+  show('.s4-title span:nth-child(1)', 22.50, { duration: 0.5, ease: 'power4.out' });
+  show('.s4-title span:nth-child(2)', 22.64, { duration: 0.5, ease: 'power4.out' });
+  show('.s4-sub', 23.00, { duration: 0.5 });
+
+  /* ---------------- S4b · video clipper 24.65 – 29.5 ---------------- */
+  show('#s4b .frame', 24.67, { duration: 0.64, ease: 'power3.out' });
+  show('#s4b .tool-kicker', 24.75, { duration: 0.44 });
+  show('#s4b .tool-title', 24.85, { duration: 0.54, ease: 'power4.out' });
+  show('#s4b .tool-item:nth-child(1)', 25.10, { duration: 0.44 });
+  show('#s4b .tool-item:nth-child(2)', 25.22, { duration: 0.44 });
+  show('#s4b .tool-item:nth-child(3)', 25.34, { duration: 0.44 });
+  show('#s4b .tool-item:nth-child(4)', 25.46, { duration: 0.44 });
+  show('#s4b .chip', 25.70, { duration: 0.46 });
+  tl.to('#s4b .frame img', { scale: 1.06, duration: 4.6, ease: 'none' }, 24.75);
+
+  /* ---------------- S4c · voice studio 29.5 – 34 ---------------- */
+  show('#s4c .frame', 29.52, { duration: 0.64, ease: 'power3.out' });
+  show('#s4c .tool-kicker', 29.60, { duration: 0.44 });
+  show('#s4c .tool-title', 29.70, { duration: 0.54, ease: 'power4.out' });
+  show('#s4c .tool-item:nth-child(1)', 29.95, { duration: 0.44 });
+  show('#s4c .tool-item:nth-child(2)', 30.07, { duration: 0.44 });
+  show('#s4c .tool-item:nth-child(3)', 30.19, { duration: 0.44 });
+  show('#s4c .tool-item:nth-child(4)', 30.31, { duration: 0.44 });
+  show('#s4c .chip', 30.55, { duration: 0.46 });
+  tl.to('.wave i', {
+    scaleY: function (idx) { return 0.26 + 0.68 * Math.abs(Math.sin(idx * 2.11 + 1.2)); },
+    duration: 0.16, repeat: 7, yoyo: true, ease: 'sine.inOut',
+    stagger: { each: 0.02, from: 'center' }
+  }, 29.95);
+  tl.to('.rec', { opacity: 0.45, duration: 0.55, repeat: 5, yoyo: true, ease: 'sine.inOut' }, 30.1);
+
+  /* ---------------- S4d · stays local 34 – 36.65 ---------------- */
+  show('.stay-title span:nth-child(1)', 34.04, { duration: 0.5, ease: 'power4.out' });
+  show('.stay-title span:nth-child(2)', 34.18, { duration: 0.52, ease: 'power4.out' });
+  show('.stay-chip', 34.52, { duration: 0.5 });
+
+  /* ---------------- S5a · stats 36.65 – 41.6 ---------------- */
+  tl.to('.mosaic', { opacity: 0.30, duration: 0.7, ease: 'none' }, 36.66);
+  tl.to('.mosaic', { y: -34, duration: 4.9, ease: 'none' }, 36.66);
+  show('.stats .stat:nth-child(1)', 36.84, { duration: 0.6 });
+  show('.stats .stat:nth-child(2)', 36.96, { duration: 0.6 });
+  show('.stats .stat:nth-child(3)', 37.08, { duration: 0.6 });
+
+  /* ---------------- S5b · nothing faked 41.6 – 45.1 ---------------- */
+  show('.term', 41.62, { duration: 0.55, ease: 'power3.out' });
+  show('.term-cap', 42.05, { duration: 0.55 });
+  tl.to('.term', { scale: 1.005, duration: 3.2, ease: 'none' }, 41.7);
+
+  /* ---------------- S6a · live demo 45.1 – 49.25 ---------------- */
+  show('.browser', 45.12, { duration: 0.6, ease: 'power3.out' });
+  tl.to('#urlText span', { opacity: 1, duration: 0.01, stagger: 0.045, ease: 'none' }, 45.55);
+  tl.to('.caret', { opacity: 0, duration: 0.34, repeat: 3, yoyo: true, ease: 'none' }, 45.5);
+  show('.browser-title', 46.95, { duration: 0.52, ease: 'back.out(1.6)' });
+  show('.browser-chip', 47.20, { duration: 0.48 });
+  tl.to('.browser', { opacity: 0, duration: 0.26, ease: 'power2.in' }, 49.0);
+
+  /* ---------------- S6b · outro 49.25 – 56 ---------------- */
+  show('.end-icon', 49.42, { duration: 0.5, ease: 'back.out(2)' });
+  show('.end-1', 49.55, { duration: 0.52, ease: 'back.out(1.6)' });
+  show('.end-2', 50.52, { duration: 0.52, ease: 'back.out(1.6)' });
+  show('.end-3', 51.79, { duration: 0.52, ease: 'back.out(1.6)' });
+  tl.fromTo('.end-line', { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: 'power2.inOut' }, 52.45);
+  show('.end-url', 52.70, { duration: 0.5 });
+  show('.end-gh', 53.05, { duration: 0.5 });
+  show('.end-lic', 53.35, { duration: 0.5 });
+  tl.to('.end-inner', { opacity: 0, duration: 0.45, ease: 'power2.in' }, 55.50);
+})();
+</script>
+</body>
+</html>

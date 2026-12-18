@@ -8,7 +8,6 @@ const WORKSPACE_SHORTCUTS = [
   ['analytics', 'analytics'],
   ['accounts', 'accounts'],
   ['content', 'studio'],
-  ['studio', 'studio'],
   ['posts', 'posts'],
   ['calendar', 'calendar'],
   ['media', 'media'],

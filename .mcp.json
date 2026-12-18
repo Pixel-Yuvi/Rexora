@@ -1,18 +1,18 @@
 {
   "mcpServers": {
+    "rag": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+      ],
+      "type": "stdio"
+    },
     "agent-browser": {
       "command": "cmd",
       "args": [
         "/c",
         "agent-browser",
         "mcp"
-      ],
-      "type": "stdio"
-    },
-    "rag": {
-      "command": "node",
-      "args": [
-        "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
       ],
       "type": "stdio"
     },
@@ -24,13 +24,25 @@
         "@opengsd/gsd-core@1.20.1",
         "gsd-mcp-server",
         "--no-prompts"
-      ]
+      ],
+      "type": "stdio"
     },
-    "headroom": {
-      "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.exe",
+    "context-mode": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\Yuvraj\\AppData\\Roaming\\npm\\node_modules\\context-mode\\server.mjs",
+        "--agent",
+        "codex"
+      ],
+      "type": "stdio"
+    },
+    "engram": {
+      "command": "C:\\Users\\Yuvraj\\.local\\bin\\engram.exe",
       "args": [
         "mcp",
-        "serve"
+        "--tools=agent",
+        "--project",
+        "rexora"
       ],
       "type": "stdio"
     }

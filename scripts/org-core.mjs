@@ -23,7 +23,34 @@ import {
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname, resolve } from 'node:path';
+import { homedir } from 'node:os';
 import { ROOT, ensureFresh, indexStats } from './rag-core.mjs';
+
+function syncEngramMemory(event, task, detail = '') {
+  if (process.env.REXORA_ENGRAM_SYNC === '0' || process.env.REXORA_ORG_DIR) return;
+  const engramBin = join(homedir(), '.local', 'bin', process.platform === 'win32' ? 'engram.exe' : 'engram');
+  if (!existsSync(engramBin)) return;
+  const title = `Org ${event}: ${task.id} (${task.assignedAgent || task.status})`;
+  const body = [
+    `Request: ${task.request}`,
+    `Status: ${task.status}`,
+    task.writeScope?.length ? `Scope: ${task.writeScope.join(', ')}` : '',
+    task.handoff?.filesChanged?.length ? `Files: ${task.handoff.filesChanged.join(', ')}` : '',
+    task.handoff?.testResults ? `Tests: ${task.handoff.testResults}` : '',
+    detail ? `Detail: ${detail}` : '',
+  ]
+    .filter(Boolean)
+    .join(' | ');
+  try {
+    spawnSync(engramBin, ['save', title, body, '--type', 'learning', '--project', 'rexora'], {
+      timeout: 3000,
+      stdio: 'ignore',
+      env: { ...process.env, ENGRAM_NO_UPDATE_CHECK: '1' },
+    });
+  } catch {
+    // Fail-open: never block orchestration queue if Engram save fails
+  }
+}
 
 // The queue and the ledger must outlive a temporary worktree. A linked worktree
 // has its own root, so a path built from ROOT would point inside the worktree and
@@ -383,6 +410,7 @@ export function handoff(id, report = {}) {
     evidence: `${filesChanged.length} file(s); tests: ${task.handoff.testResults || 'none reported'}`,
     status: task.status,
   });
+  syncEngramMemory('handoff', task, task.handoff.implemented);
   return task;
 }
 
@@ -473,6 +501,7 @@ export function review(id, { by, verdict, notes = '', evidence = '' } = {}) {
     evidence: `${approved}${notes ? `: ${notes}` : ''}${evidence ? ` | ${evidence}` : ''}`,
     status: task.status,
   });
+  syncEngramMemory('review', task, `${approved}${notes ? `: ${notes}` : ''}`);
   return task;
 }
 
@@ -490,6 +519,7 @@ export function integrate(id, { by = 'ceo', note = '' } = {}) {
   task.history.push({ at: task.updatedAt, event: 'integrate', agent: who, status: 'done' });
   saveTask(task);
   logEvent({ event: 'integrate', taskId: task.id, agent: who, evidence: note || 'merged', status: 'done' });
+  syncEngramMemory('integrate', task, note || 'integrated');
   return task;
 }
 

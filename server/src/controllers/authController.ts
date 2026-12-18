@@ -8,8 +8,9 @@ import {
   REFRESH_COOKIE_NAME,
   extractBearerOrCookieToken,
   extractCookieValue,
+  verifyAccessToken,
 } from '../middlewares/authMiddleware.js';
-import { getSupabaseAdmin, getSupabaseAnon } from '../integrations/supabase.js';
+import { getSupabaseAdmin } from '../integrations/supabase.js';
 import { BadRequestError, UnauthorizedError } from '../utils/problemDetails.js';
 
 function computeTokenMaxAgeMs(token: string, fallbackSeconds = 3600): number {
@@ -145,11 +146,8 @@ export async function challengeTwoFactor(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { email, token, rememberMe } = req.body;
-    // Re-resolve the user by credentials to keep the challenge stateless (no partial session).
-    const user = await authService.getUserByEmail(email);
-    if (!user) throw new UnauthorizedError('Invalid email or password credentials provided');
-    const result = await authService.challengeTwoFactor(user.id, token, rememberMe);
+    const { pendingToken, token, rememberMe } = req.body;
+    const result = await authService.challengeTwoFactor(pendingToken, token, rememberMe);
     const access = await workspaceService.resolveUserAccess(result.user, result.accessToken);
     setAuthCookies(res, result.accessToken, result.refreshToken, result.expiresIn);
     res.status(200).json(stripRefreshTokenForCookieResponse({ ...result, ...access }));
@@ -205,11 +203,13 @@ export async function refreshAuthSession(
 export async function signOut(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const token = extractBearerOrCookieToken(req);
+    const refreshToken = extractCookieValue(req.headers.cookie, REFRESH_COOKIE_NAME);
+    await authService.revokeSessionOnSignOut(token, refreshToken);
     if (token && isSupabaseConfigured()) {
       try {
         await getSupabaseAdmin().auth.admin.signOut(token);
       } catch {
-        // Non-fatal: still clear HTTP-only session cookies
+        // Non-fatal: still clear HTTP-only session cookies and local revocation state
       }
     }
     clearAuthCookies(res);
@@ -260,7 +260,13 @@ export async function updatePassword(
   try {
     if (!req.user) throw new UnauthorizedError();
     const { password } = req.body;
-    const result = await authService.updatePassword(req.user.id, password);
+    const refreshToken = extractCookieValue(req.headers.cookie, REFRESH_COOKIE_NAME);
+    const result = await authService.updatePassword(
+      req.user.id,
+      password,
+      req.accessToken,
+      refreshToken,
+    );
     res.status(200).json(result);
   } catch (err) {
     next(err);
@@ -341,7 +347,17 @@ export async function exchangeOAuthCode(
 ): Promise<void> {
   try {
     const { authCode } = req.body;
-    const result = authService.exchangeOAuthCode(authCode);
+    const result = await authService.exchangeOAuthCode(authCode);
+    if (result.twoFactorRequired) {
+      res.status(200).json(
+        stripRefreshTokenForCookieResponse({
+          ...result,
+          accessStatus: 'approved',
+          membership: null,
+        }),
+      );
+      return;
+    }
     const access = await workspaceService.resolveUserAccess(result.user, result.accessToken);
     setAuthCookies(res, result.accessToken, result.refreshToken, result.expiresIn);
     res.status(200).json(stripRefreshTokenForCookieResponse({ ...result, ...access }));
@@ -358,6 +374,24 @@ export async function verifySupabaseSession(
   try {
     const { accessToken, refreshToken } = req.body;
     const user = await authService.resolveExternalBearerToken(accessToken);
+    if (await authService.hasEnabledTwoFactor(user.id)) {
+      const twoFactorToken = authService.issueTwoFactorChallengeToken(user, false, {
+        accessToken,
+        refreshToken,
+        expiresIn: 3600,
+      });
+      res.status(200).json({
+        accessToken: '',
+        expiresIn: 0,
+        user,
+        twoFactorRequired: true,
+        twoFactorToken,
+        message: 'Two-factor authentication code required to continue.',
+        accessStatus: 'approved',
+        membership: null,
+      });
+      return;
+    }
     const access = await workspaceService.resolveUserAccess(user, accessToken);
     setAuthCookies(res, accessToken, refreshToken, 3600);
     res.status(200).json({
@@ -384,67 +418,12 @@ export async function getAuthSession(req: Request, res: Response): Promise<void>
 
   if (token) {
     try {
-      let resolvedUser: Awaited<ReturnType<typeof authService.getUserById>> = null;
-      let resolvedEmail = '';
-      let sub = '';
-
-      try {
-        const decoded = jwt.verify(token, env.SUPABASE_JWT_SECRET, { algorithms: ['HS256'] }) as {
-          sub?: string;
-          email?: string;
-          user_metadata?: {
-            full_name?: string;
-            name?: string;
-            avatar_url?: string;
-            picture?: string;
-          };
-          app_metadata?: { provider?: string };
-        };
-        if (decoded?.sub) {
-          sub = decoded.sub;
-          resolvedEmail = (decoded.email || '').toLowerCase();
-          resolvedUser = (await authService.getUserById(decoded.sub, token)) || {
-            id: decoded.sub,
-            email: resolvedEmail,
-            fullName:
-              decoded.user_metadata?.full_name ||
-              decoded.user_metadata?.name ||
-              resolvedEmail.split('@')[0] ||
-              'Rexora User',
-            avatarUrl: decoded.user_metadata?.avatar_url || decoded.user_metadata?.picture,
-            provider:
-              decoded.app_metadata?.provider === 'google' ||
-              decoded.app_metadata?.provider === 'github'
-                ? decoded.app_metadata.provider
-                : 'email',
-          };
-        }
-      } catch {
-        if (isSupabaseConfigured()) {
-          const supabase = getSupabaseAnon();
-          const { data } = await supabase.auth.getUser(token);
-          if (data?.user) {
-            sub = data.user.id;
-            resolvedEmail = (data.user.email || '').toLowerCase();
-            resolvedUser = (await authService.getUserById(sub, token)) || {
-              id: sub,
-              email: resolvedEmail,
-              fullName:
-                (data.user.user_metadata?.full_name as string | undefined) ||
-                resolvedEmail.split('@')[0] ||
-                'Rexora User',
-              avatarUrl: data.user.user_metadata?.avatar_url as string | undefined,
-              provider: 'email',
-            };
-          }
-        }
-      }
-
-      if (resolvedUser && sub) {
-        const access = await workspaceService.resolveUserAccess(resolvedUser, token);
-        res.status(200).json({ authenticated: true, user: resolvedUser, ...access });
-        return;
-      }
+      const verifiedUser = await verifyAccessToken(token);
+      const storedUser = await authService.getUserById(verifiedUser.id, token);
+      const resolvedUser = storedUser || verifiedUser;
+      const access = await workspaceService.resolveUserAccess(resolvedUser, token);
+      res.status(200).json({ authenticated: true, user: resolvedUser, ...access });
+      return;
     } catch {
       // fall through to refresh attempt
     }

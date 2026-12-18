@@ -21,7 +21,7 @@ import type {
   ChatChannel,
   ChatMessage,
 } from '@/mocks';
-import { API_BASE, authService, getInMemoryAccessToken } from '@/services/auth';
+import { API_BASE, authService, getCsrfToken, getInMemoryAccessToken } from '@/services/auth';
 
 interface BackendPostRecord {
   id: string;
@@ -52,11 +52,15 @@ const VALID_UUID_REGEX =
 
 function getAuthHeaders(workspaceId?: string): Record<string, string> {
   const token = getInMemoryAccessToken();
+  const csrfToken = getCsrfToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
+  }
+  if (csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
   }
   if (workspaceId) {
     headers['X-Workspace-ID'] = workspaceId;

@@ -1,3 +1,5 @@
+process.env.REXORA_ALLOW_SIMULATED_PROVIDER = 'true';
+
 import { analyticsAggregator } from '../services/analyticsAggregator.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { db } from '../database/repository.js';

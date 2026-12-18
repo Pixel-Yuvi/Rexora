@@ -445,8 +445,7 @@ function security(args) {
         'docs/security/',
         'docs/audits/',
         'SECURITY.md',
-        'SECURITY_POLICY.md',
-        'REXORA_PUBLIC_RELEASE_SECURITY_REPORT.md',
+        'docs/PROJECT_MEMORY_GUIDE.md',
         'ACCEPTABLE_USE_POLICY.md',
       ],
     },
@@ -461,7 +460,7 @@ function tests(args) {
   const k = Math.min(Math.max(Number(args?.k) || 6, 1), 25);
   const query = str(args?.query).trim() || 'test report suite passed';
   const rows = searchFiltered(query, k, {
-    prefix: ['e2e/', 'server/src/__tests__/', 'docs/reports/', 'REXORA_VERIFICATION_REPORT.md', 'TESTING_GUIDE.md'],
+    prefix: ['e2e/', 'server/src/__tests__/', 'docs/reports/', 'docs/PROJECT_MEMORY_GUIDE.md', 'TESTING_GUIDE.md'],
   });
   if (rows.length > 0) return render(rows);
   return render(searchFiltered(query, k, { category: 'test' }), 'No test evidence matched.');
@@ -472,7 +471,7 @@ function previousWork(args) {
     defaultK: 6,
     filters: {
       prefix: [
-        'REXORA_',
+        'docs/PROJECT_MEMORY_GUIDE.md',
         'PHANTOM_',
         'AI_USAGE_',
         'AUTHORS.md',

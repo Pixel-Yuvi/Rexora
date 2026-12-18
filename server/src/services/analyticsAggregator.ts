@@ -6,6 +6,7 @@ import {
 } from '../database/persistentRepositories.js';
 import { isPersistentStoreRequired } from '../config/env.js';
 import { connectorRegistry } from '../integrations/core/connectorRegistry.js';
+import { SocialIntegrationError } from '../integrations/core/integrationErrors.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { SocialPlatform } from '../integrations/core/providerInterface.js';
 import { logger } from '../utils/logger.js';
@@ -32,7 +33,9 @@ export class AnalyticsAggregator {
     const accounts = await getSocialAccountRepository().listActiveByWorkspace(workspaceId);
     const analyticsRepo = getAnalyticsRepository();
 
+    let syncedAccounts = 0;
     let totalImpressions = 0;
+    let notImplementedError: SocialIntegrationError | null = null;
     const now = new Date();
     const startDate = new Date(now.getTime() - 30 * 86400000).toISOString().split('T')[0];
     const endDate = now.toISOString().split('T')[0];
@@ -48,6 +51,7 @@ export class AnalyticsAggregator {
         );
 
         totalImpressions += metrics.impressions;
+        syncedAccounts += 1;
 
         await analyticsRepo.replaceDailyAccountMetric({
           workspaceId,
@@ -64,6 +68,9 @@ export class AnalyticsAggregator {
           recordedAt: new Date().toISOString(),
         });
       } catch (err) {
+        if (err instanceof SocialIntegrationError && err.statusCode === 501) {
+          notImplementedError = err;
+        }
         logger.warn('Failed to sync metrics for social account', {
           accountId: account.id,
           platform: account.platform,
@@ -72,10 +79,14 @@ export class AnalyticsAggregator {
       }
     }
 
+    if (syncedAccounts === 0 && notImplementedError) {
+      throw notImplementedError;
+    }
+
     await this.generateDailySnapshot(workspaceId);
 
     return {
-      syncedAccounts: accounts.length,
+      syncedAccounts,
       totalImpressions,
     };
   }
