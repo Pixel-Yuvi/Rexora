@@ -16,6 +16,7 @@ Read it before you change code.
 - **No claim without evidence.** A task is done only when the checks below pass after your last edit, and you have seen the output.
 - **Never hide a failure.** Report what failed. Do not skip, weaken or delete a test to get a green result.
 - **No fake success.** Do not report an integration, a provider or an API as working until a test proves it. The social connectors throw `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` on purpose; keep that behaviour.
+- **ECC is mandatory.** The ECC skill collection is installed in `~/.agents/skills` and visible as `.agents/skills`. Consult `ecc-guide`, load the matching ECC `SKILL.md` before editing, and name the ECC skills in your handoff. See [`AGENT_SKILL_POLICY.md`](../AGENT_SKILL_POLICY.md).
 - **No secrets in Git.** Use `.env.example` for names and empty values only.
 - **Small, named commits.** Use `feat(scope): ...`, `fix(scope): ...`, `docs(scope): ...`.
 

@@ -30,7 +30,7 @@ Core skill location: `.agents/skills/gravitas/SKILL.md` (diagnostic script: `.ag
 The following 20 rules govern all Rexora engineering conversations, subagents, and development phases. They are permanently active across the entire project lifecycle:
 
 1. **GSD Core Governance:** GSD Core governs every major development milestone. Every task must follow the mandatory lifecycle: DISCUSS → PLAN → EXECUTE → VERIFY → SHIP.
-2. **Skill Intelligence:** Always load and consult relevant specialist skills before beginning domain-specific engineering. Never improvise architectural patterns when an established skill exists.
+2. **Skill Intelligence (ECC Mandatory):** Always load and consult relevant specialist skills before beginning domain-specific engineering. The ECC collection in `~/.agents/skills` is the mandatory first stop: consult `ecc-guide`, then load the matching ECC `SKILL.md` before editing. Never improvise architectural patterns when an established skill exists. See [AGENT_SKILL_POLICY.md](./AGENT_SKILL_POLICY.md).
 3. **Independent Code Review:** Use CodeRabbit CLI for independent code reviews on all meaningful pull requests and feature milestones. When service or auth is unavailable, deploy independent reviewer subagents and static analyzers as an uncompromised fallback.
 4. **Bounded Ralph Loops:** Use bounded Ralph-style iterative loops for testable bug fixes and refinements. Never exceed 4–5 iterations, and enforce explicit stopping criteria.
 5. **Independent Subagent Personas:** Deploy fresh-context specialist subagents (`code-reviewer`, `frontend-reviewer`, `security-reviewer`, `qa-reviewer`, `architecture-reviewer`) to evaluate deliverables without context bias.
@@ -67,6 +67,7 @@ The following 20 rules govern all Rexora engineering conversations, subagents, a
 
 When executing tasks, activate skills progressively as defined in [AGENT_SKILL_POLICY.md](./AGENT_SKILL_POLICY.md):
 
+- **Every Task (ECC Mandatory):** Consult `ecc-guide`, load the matching ECC `SKILL.md`, and name the ECC skill(s) used in every handoff. A handoff without them is incomplete. See [AGENT_SKILL_POLICY.md](./AGENT_SKILL_POLICY.md).
 - **UI Design Tasks:** Query `ui-ux-pro-max` via `.agents/skills/ui-ux-pro-max/scripts/search.py` for design systems and tokens.
 - **UI Review Tasks:** Audit output against `web-design-guidelines` and `accessibility`.
 - **Motion Tasks:** Verify spring curves and timings against `review-animations`.
@@ -77,8 +78,9 @@ When executing tasks, activate skills progressively as defined in [AGENT_SKILL_P
 ### 3.1 One skill store, every agent
 
 Every skill lives once, in `~/.agents/skills`. Each agent location is one directory junction to it:
-`~/.claude/skills`, `~/.config/opencode/skills`, `~/.gemini/skills`, `~/.kiro/skills` and
-`<repo>/.agents/skills`. Do not install a skill into one agent's folder, and do not copy a skill
+`~/.claude/skills`, `~/.config/opencode/skills`, `~/.gemini/skills`, `~/.kiro/skills`,
+`~/.codex/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.freebuff/skills`,
+`~/.kilo/skills`, and `<repo>/.agents/skills`. Do not install a skill into one agent's folder, and do not copy a skill
 into the repository.
 
 1. Run `npm run skills:consolidate` to see the plan and `npm run skills:consolidate:apply` to merge
