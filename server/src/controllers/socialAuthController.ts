@@ -1,7 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { socialAccountService } from '../services/socialAccountService.js';
-import { SocialPlatform } from '../integrations/core/providerInterface.js';
+import {
+  ALL_SOCIAL_PLATFORMS,
+  SocialPlatform,
+} from '../integrations/core/providerInterface.js';
 import { BadRequestError } from '../utils/problemDetails.js';
 import { getWorkspaceId } from '../utils/workspaceHelper.js';
 
@@ -15,12 +18,21 @@ export const callbackQuerySchema = z.object({
 });
 
 export class SocialAuthController {
+  public listPlatforms(_req: Request, res: Response, next: NextFunction): void {
+    try {
+      const platforms = socialAccountService.listPlatformStatus();
+      res.status(200).json({ data: platforms });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   public async connect(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const platform = req.params.platform as SocialPlatform;
-      if (!['youtube', 'instagram', 'facebook'].includes(platform)) {
+      if (!ALL_SOCIAL_PLATFORMS.includes(platform)) {
         throw new BadRequestError(
-          `Unsupported platform: ${platform}. Allowed: youtube, instagram, facebook`,
+          `Unsupported platform: ${platform}. Allowed: ${ALL_SOCIAL_PLATFORMS.join(', ')}`,
         );
       }
 

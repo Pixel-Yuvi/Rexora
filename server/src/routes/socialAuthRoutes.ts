@@ -19,6 +19,11 @@ router.get('/auth/social/:platform/callback', (req, res, next) =>
   socialAuthController.callback(req, res, next),
 );
 
+// Public/authenticated platform capability & readiness discovery (no secrets exposed)
+router.get('/social/platforms', (req, res, next) =>
+  socialAuthController.listPlatforms(req, res, next),
+);
+
 // Account Management Routes: Workspace authenticated
 router.get(
   '/social/accounts',

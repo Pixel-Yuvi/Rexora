@@ -4,7 +4,11 @@ import { allowedOrigins, isPersistentStoreRequired } from '../config/env.js';
 import { connectorRegistry } from '../integrations/core/connectorRegistry.js';
 import { tokenManager } from '../integrations/core/tokenManager.js';
 import { oauthManager } from '../integrations/core/oauthManager.js';
-import { SocialPlatform } from '../integrations/core/providerInterface.js';
+import {
+  ALL_SOCIAL_PLATFORMS,
+  PLATFORM_CAPABILITY_MATRIX,
+  SocialPlatform,
+} from '../integrations/core/providerInterface.js';
 import {
   NotFoundError,
   BadRequestError,
@@ -29,30 +33,76 @@ function assertRedirectUriAllowed(redirectUri: string): void {
   }
 }
 
+const PLATFORM_ENV_MAP: Record<SocialPlatform, { required: string[]; configured: () => boolean }> = {
+  youtube: {
+    required: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
+    configured: () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+  },
+  instagram: {
+    required: ['META_APP_ID', 'META_APP_SECRET'],
+    configured: () =>
+      Boolean(
+        (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID) &&
+          (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET),
+      ),
+  },
+  facebook: {
+    required: ['META_APP_ID', 'META_APP_SECRET'],
+    configured: () =>
+      Boolean(
+        (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID) &&
+          (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET),
+      ),
+  },
+  tiktok: {
+    required: ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET'],
+    configured: () => Boolean(process.env.TIKTOK_CLIENT_KEY && process.env.TIKTOK_CLIENT_SECRET),
+  },
+  x: {
+    required: ['X_CLIENT_ID', 'X_CLIENT_SECRET'],
+    configured: () => Boolean(process.env.X_CLIENT_ID && process.env.X_CLIENT_SECRET),
+  },
+  linkedin: {
+    required: ['LINKEDIN_CLIENT_ID', 'LINKEDIN_CLIENT_SECRET'],
+    configured: () =>
+      Boolean(process.env.LINKEDIN_CLIENT_ID && process.env.LINKEDIN_CLIENT_SECRET),
+  },
+  twitch: {
+    required: ['TWITCH_CLIENT_ID', 'TWITCH_CLIENT_SECRET'],
+    configured: () => Boolean(process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET),
+  },
+};
+
 function assertProviderOAuthConfigured(platform: SocialPlatform): void {
   if (!isPersistentStoreRequired() || process.env.NODE_ENV === 'test') {
     return;
   }
-  if (platform === 'youtube') {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-      throw new ServiceUnavailableError(
-        'YouTube OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET environment variables on the backend.',
-      );
-    }
-    return;
-  }
-  const hasMeta = Boolean(
-    (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID) &&
-    (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET),
-  );
-  if (!hasMeta) {
+  const spec = PLATFORM_ENV_MAP[platform];
+  if (!spec.configured()) {
     throw new ServiceUnavailableError(
-      `${platform} OAuth requires META_APP_ID/META_APP_SECRET (or FACEBOOK_APP_ID/FACEBOOK_APP_SECRET) configured on the backend.`,
+      `${platform} OAuth requires ${spec.required.join(' and ')} configured on the backend.`,
     );
   }
 }
 
 export class SocialAccountService {
+  public listPlatformStatus() {
+    const simulated = process.env.REXORA_ALLOW_SIMULATED_PROVIDER === 'true';
+    return ALL_SOCIAL_PLATFORMS.map((platform) => {
+      const envSpec = PLATFORM_ENV_MAP[platform];
+      const oauthConfigured = envSpec.configured();
+      return {
+        platform,
+        connectorRegistered: true,
+        oauthConfigured,
+        transportImplemented: false,
+        simulatedModeEnabled: simulated,
+        requiredEnvVars: envSpec.required,
+        capabilities: PLATFORM_CAPABILITY_MATRIX[platform],
+      };
+    });
+  }
+
   public initiateOAuth(params: {
     workspaceId: string;
     platform: SocialPlatform;
@@ -86,19 +136,15 @@ export class SocialAccountService {
     expectedPlatform?: SocialPlatform;
   }): Promise<SocialAccountRecord> {
     const statePayload = oauthManager.verifyState(params.state);
-    if (
-      statePayload.platform !== 'youtube' &&
-      statePayload.platform !== 'instagram' &&
-      statePayload.platform !== 'facebook'
-    ) {
+    if (!ALL_SOCIAL_PLATFORMS.includes(statePayload.platform as SocialPlatform)) {
       throw new BadRequestError(`Unsupported social channel platform '${statePayload.platform}'.`);
     }
-    if (params.expectedPlatform && params.expectedPlatform !== statePayload.platform) {
+    const platform = statePayload.platform as SocialPlatform;
+    if (params.expectedPlatform && params.expectedPlatform !== platform) {
       throw new BadRequestError(
-        `OAuth callback platform '${params.expectedPlatform}' does not match signed state platform '${statePayload.platform}'.`,
+        `OAuth callback platform '${params.expectedPlatform}' does not match signed state platform '${platform}'.`,
       );
     }
-    const platform: SocialPlatform = statePayload.platform;
     assertProviderOAuthConfigured(platform);
     const connector = connectorRegistry.get(platform);
 

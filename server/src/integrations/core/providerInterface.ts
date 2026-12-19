@@ -1,4 +1,21 @@
-export type SocialPlatform = 'youtube' | 'instagram' | 'facebook';
+export type SocialPlatform =
+  | 'youtube'
+  | 'instagram'
+  | 'facebook'
+  | 'tiktok'
+  | 'x'
+  | 'linkedin'
+  | 'twitch';
+
+export const ALL_SOCIAL_PLATFORMS: readonly SocialPlatform[] = [
+  'youtube',
+  'instagram',
+  'facebook',
+  'tiktok',
+  'x',
+  'linkedin',
+  'twitch',
+] as const;
 
 export type PlatformAccountType = 'channel' | 'business' | 'creator' | 'page';
 
@@ -73,6 +90,74 @@ export const PLATFORM_CAPABILITY_MATRIX: Record<SocialPlatform, PlatformCapabili
     maxVideoSizeBytes: 1024 * 1024 * 1024, // 1 GB
     maxImageSizeBytes: 10 * 1024 * 1024, // 10 MB
     allowedAspectRatios: ['16:9', '9:16', '1:1', '4:5'],
+  },
+  tiktok: {
+    supportsText: false,
+    supportsImage: true, // Photo carousels supported via Content Posting API
+    supportsVideo: true,
+    supportsReels: true,
+    supportsShorts: false,
+    supportsCarousels: true,
+    supportsDirectPublish: true,
+    supportsScheduledPublish: true,
+    supportsAnalytics: true,
+    maxCaptionLength: 2200,
+    maxMediaCount: 35,
+    maxVideoDurationSeconds: 600, // 10 minutes
+    maxVideoSizeBytes: 4 * 1024 * 1024 * 1024, // 4 GB
+    maxImageSizeBytes: 20 * 1024 * 1024, // 20 MB
+    allowedAspectRatios: ['9:16', '1:1', '16:9'],
+  },
+  x: {
+    supportsText: true,
+    supportsImage: true,
+    supportsVideo: true,
+    supportsReels: false,
+    supportsShorts: false,
+    supportsCarousels: false,
+    supportsDirectPublish: true,
+    supportsScheduledPublish: true,
+    supportsAnalytics: true,
+    maxCaptionLength: 280,
+    maxMediaCount: 4,
+    maxVideoDurationSeconds: 140,
+    maxVideoSizeBytes: 512 * 1024 * 1024, // 512 MB
+    maxImageSizeBytes: 5 * 1024 * 1024, // 5 MB
+    allowedAspectRatios: ['16:9', '1:1', '9:16', '4:5'],
+  },
+  linkedin: {
+    supportsText: true,
+    supportsImage: true,
+    supportsVideo: true,
+    supportsReels: false,
+    supportsShorts: false,
+    supportsCarousels: true,
+    supportsDirectPublish: true,
+    supportsScheduledPublish: true,
+    supportsAnalytics: true,
+    maxCaptionLength: 3000,
+    maxMediaCount: 9,
+    maxVideoDurationSeconds: 600, // 10 minutes
+    maxVideoSizeBytes: 5 * 1024 * 1024 * 1024, // 5 GB
+    maxImageSizeBytes: 8 * 1024 * 1024, // 8 MB
+    allowedAspectRatios: ['16:9', '1:1', '4:5', '9:16'],
+  },
+  twitch: {
+    supportsText: false,
+    supportsImage: false,
+    supportsVideo: true,
+    supportsReels: false,
+    supportsShorts: true,
+    supportsCarousels: false,
+    supportsDirectPublish: false, // Clips/stream metadata via Helix API
+    supportsScheduledPublish: true, // Stream schedule segments
+    supportsAnalytics: true,
+    maxCaptionLength: 140, // Stream title limit
+    maxMediaCount: 1,
+    maxVideoDurationSeconds: 3600,
+    maxVideoSizeBytes: 1024 * 1024 * 1024,
+    maxImageSizeBytes: 0,
+    allowedAspectRatios: ['16:9', '9:16'],
   },
 };
 
