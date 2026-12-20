@@ -102,12 +102,22 @@ export function isSupabaseConfigured(): boolean {
 }
 
 export function isPersistentStoreRequired(): boolean {
-  return isSupabaseConfigured() || env.NODE_ENV === 'production' || process.env.NETLIFY === 'true';
+  return (
+    isSupabaseConfigured() ||
+    env.NODE_ENV === 'production' ||
+    process.env.NETLIFY === 'true' ||
+    process.env.VERCEL === '1'
+  );
 }
 
-const dynamicNetlifyOrigins = [
+const dynamicPlatformOrigins = [
   process.env.URL,
   process.env.DEPLOY_PRIME_URL,
+  process.env.APP_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined,
   env.PUBLIC_APP_URL,
 ].filter((origin): origin is string => Boolean(origin));
 
@@ -116,6 +126,6 @@ export const allowedOrigins = Array.from(
     ...env.CORS_ORIGIN.split(',')
       .map((o) => o.trim())
       .filter(Boolean),
-    ...dynamicNetlifyOrigins,
+    ...dynamicPlatformOrigins,
   ]),
 );

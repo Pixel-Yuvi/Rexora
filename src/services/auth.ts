@@ -77,7 +77,10 @@ export interface AuthProvidersStatus {
   };
 }
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '/api/v1';
+export const API_BASE =
+  typeof window === 'undefined' && process.env.SERVER_URL
+    ? new URL('api/v1', process.env.SERVER_URL).toString().replace(/\/+$/, '')
+    : process.env.NEXT_PUBLIC_API_BASE_URL || '/api/v1';
 
 // In-memory token holder (never persisted to localStorage; HTTP-only cookies handle persistence across reloads)
 let inMemoryAccessToken: string | null = null;
