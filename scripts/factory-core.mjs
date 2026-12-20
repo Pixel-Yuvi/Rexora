@@ -20,8 +20,10 @@ import {
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { join, relative, sep } from 'node:path';
-import { ROOT, ensureFresh } from './rag-core.mjs';
+import { join, relative, sep, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const FACTORY_DIR = join(ROOT, '.factory');
 const CLAIMS_DIR = join(FACTORY_DIR, 'claims');
@@ -79,10 +81,6 @@ const CHECKS = {
   lint: () => runCommand('npm', ['run', 'lint'], 240000),
   tests: () => runCommand('npm', ['run', 'test:server'], 420000),
   build: () => runCommand('npm', ['run', 'build'], 600000),
-  rag: () => {
-    const built = ensureFresh({ force: true });
-    return { ok: true, ms: built.ms, tail: `index: ${built.files} files, ${built.chunks} chunks` };
-  },
   scripts: runScriptSyntax,
 };
 
@@ -246,7 +244,6 @@ export function verifyClaim({ id, by, full = false, checks, notes = '' } = {}) {
 
   const wanted = full ? parseChecks([...(checks ? parseChecks(checks) : claim.checks), 'build']) : parseChecks(checks || claim.checks);
 
-  const index = ensureFresh({ force: true });
   const results = runChecks(wanted);
   const now = fileSnapshot(claim.files.map((file) => file.path));
   const drift = claim.files
@@ -264,7 +261,6 @@ export function verifyClaim({ id, by, full = false, checks, notes = '' } = {}) {
     drift,
     missing,
     notes: String(notes || '').trim(),
-    index: { files: index.files, chunks: index.chunks },
   };
   claim.verdicts.push(verdict);
   const gate = evaluate(claim);

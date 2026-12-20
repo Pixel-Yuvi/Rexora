@@ -51,8 +51,6 @@ Desktop.ini
 
 .netlify/
 
-# Local RAG index, rebuilt with `npm run rag:index`
-.rag/
 
 # CEO / worker queue state (the tracked record is planning/ORCHESTRATION_LEDGER.md)
 .org/

@@ -30,7 +30,7 @@ The owner confirmed public visibility is intentional. This work keeps the reposi
 | E4 | Owner name and email inside demo and test data that ships to browsers | `AuthProvider.tsx`, `authService.ts`, tests, mocks | Medium | Neutral demo identity (`owner@example.com`, `Demo Owner`) |
 | E5 | Live Supabase project reference used as a runtime fallback | `next.config.mjs` + 14 docs | Medium | Removed from the build; docs use `your-project-ref` |
 | E6 | Netlify site ID and deploy IDs in reports | 15 docs | Informational | Replaced. Netlify itself injects the site ID into the public page HTML, so this was never a secret |
-| E7 | Internal operations detail (subagent IDs, task IDs, deploy logs, token file paths) | `docs/toolchain/`, `docs/reports/milestones/` | Medium | Sanitised |
+| E7 | Internal operations detail (subagent IDs, task IDs, deploy logs, token file paths) | `docs/toolchain/`, `docs/reports/` | Medium | Sanitised |
 | E8 | Competitor UI screenshots and scraped research with unclear rights | `design/references/`, `research/`, `design/screenshots/` | Medium | Untracked from Git, kept on disk, recorded in `ASSET_LICENSES.md` |
 | E9 | Two other people's personal Gmail addresses in demo data | `src/mocks/team.ts` | Medium | Replaced with `teammate.*@example.com` |
 

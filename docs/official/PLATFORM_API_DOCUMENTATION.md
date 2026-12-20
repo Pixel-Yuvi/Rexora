@@ -103,4 +103,4 @@ Checked on 2026-12-11 against the official documentation linked below.
 
 ## How to prove an integration works
 
-See [`SOCIAL_ACCOUNT_TESTING_REPORT.md`](../../SOCIAL_ACCOUNT_TESTING_REPORT.md) for the exact procedure, including the evidence to capture for each provider.
+Test each provider with a real account and capture the evidence for each step.

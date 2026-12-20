@@ -80,4 +80,4 @@ Each of these is tracked in [Roadmap](../../ROADMAP.md).
 
 ## 8. Privacy
 
-How data is handled: [Privacy Policy](../../PRIVACY.md). What leaves your device: [Data Flow](../../DATA_FLOW.md).
+How data is handled: [Privacy Policy](../../PRIVACY.md). How data moves through Rexora: [Architecture](../../ARCHITECTURE.md).

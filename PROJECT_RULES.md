@@ -64,13 +64,13 @@
 
 These rules are the standard for every future Rexora change. `REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md` gives the commands.
 
-1. **Retrieve before you change.** Use the local `rag` server (`search_project_knowledge`, `get_source_context`, and the focused tools) before a substantive edit, and list the sources in the handoff. The index is keyword based and local; it ranks words, not meaning, so open the file it names.
+1. **Read before you change.** Use fast file search (editor search or `rg`) before a substantive edit, read the target files, callers and tests, and list the files you read in the handoff.
 2. **One task, one owner, one write scope.** Record the task with `npm run org -- delegate`. Two active tasks from different agents may not share a path. A worker that needs another area asks for a child task with `org_request_help`.
 3. **A handoff is structured.** Investigated, implemented, files, sources, skills, tools, tests and exact results. "Done, tests pass" is not a handoff.
 4. **No self-approval.** A review must come from a different agent, and the factory gate must be run by a different agent name than the one that submitted the claim.
 5. **Free models by default.** `scripts/model-routing.mjs` refuses a paid provider unless the caller opts in with `--allow-paid`, and refuses a capability the record does not mark `verified`. Never send a secret or customer text to a gateway.
-6. **No secrets in the index.** The denylist in `scripts/rag-core.mjs` blocks `.env` files, key files, tokens and secret-shaped text. Do not weaken it. Do not paste a secret into a task, a handoff or a report.
+6. **No secrets in notes.** Do not paste a secret into a task, a handoff or a report.
 7. **Report what you did not check.** An unverified item goes in `remainingIssues`, and the CEO repeats it in the final report.
-8. **No new tool without a probe.** A new MCP server, skill or model is "configured" until a probe result is recorded. `npm run rag:verify` and `npm run models -- doctor` are the checks.
+8. **No new tool without a probe.** A new MCP server, skill or model is "configured" until a probe result is recorded. `npm run mcp:probe` and `npm run models -- doctor` are the checks.
 
-What is enforced by code: write-scope conflicts, self-review, the paid gate, the secret denylist, and the factory checks. What is policy: reading RAG first, and asking for a review before a merge. Say which one you mean.
+What is enforced by code: write-scope conflicts, self-review, the paid gate, and the factory checks. What is policy: reading the target files first, and asking for a review before a merge. Say which one you mean.

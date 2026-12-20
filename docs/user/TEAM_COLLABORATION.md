@@ -12,7 +12,7 @@
 | Analyst | Strategist, reporting | No | No | No |
 | Viewer | Client, stakeholder | No | No | No |
 
-Full matrix: [Roles and permissions](../../RBAC_AND_PERMISSIONS.md).
+Full matrix: [Workspaces and roles](../../ARCHITECTURE.md#3-workspaces-and-roles).
 
 ## 2. Invite someone
 

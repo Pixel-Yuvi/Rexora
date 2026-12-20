@@ -42,21 +42,15 @@ const CANONICAL = process.env.REXORA_SKILL_HOME || path.join(home, '.agents', 's
 const STORES = [
   { id: 'canonical', label: 'User-wide shared store (~/.agents/skills)', dir: CANONICAL },
   {
-    id: 'claude',
-    label: 'Claude Code / Freebuff user skills (~/.claude/skills)',
-    dir: path.join(home, '.claude', 'skills'),
-  },
-  {
     id: 'opencode',
     label: 'OpenCode global skills (~/.config/opencode/skills)',
     dir: path.join(home, '.config', 'opencode', 'skills'),
   },
   {
     id: 'gemini',
-    label: 'Gemini CLI / Antigravity skills (~/.gemini/skills)',
+    label: 'Antigravity skills (~/.gemini/skills)',
     dir: path.join(home, '.gemini', 'skills'),
   },
-  { id: 'kiro', label: 'Kiro skills (~/.kiro/skills)', dir: path.join(home, '.kiro', 'skills') },
   {
     id: 'project',
     label: 'Project store (<repo>/.agents/skills)',

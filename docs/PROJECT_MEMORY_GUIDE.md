@@ -46,8 +46,8 @@
 - **One Universal Skills Store:** `C:\Users\Yuvraj\.agents\skills\`
   - All CLI/IDE agents (`Claude Code`, `Gemini / Antigravity`, `OpenCode`, `Codex`, `Cursor`, `Kiro`, `Copilot`, `Freebuff`, and repo `.agents/skills`) resolve to this single store via directory junctions.
   - `.agents/skills.json` and `.agents/plugins.json` are intentionally empty so agents never load duplicate local clones.
-- **Unified MCP Servers:** `rag`, `agent-browser`, `gsd` (`@opengsd/gsd-core@1.20.1`), `context-mode`, `engram`.
+- **Unified MCP Servers:** `agent-browser`, `gsd` (`@opengsd/gsd-core@1.20.1`), `context-mode`, `engram`.
 - **Verification commands:**
   - Client: `npm run typecheck`, `npm run lint`, `npx next build`
   - Server: `npm --prefix server run typecheck`, `npm --prefix server run build`, `npm --prefix server test`
-  - Agent OS: `npm run rag:refresh`, `npm run mcp:probe`, `npm run ai-os:verify`
+  - Agent OS: `npm run mcp:probe`, `npm run ai-os:verify`

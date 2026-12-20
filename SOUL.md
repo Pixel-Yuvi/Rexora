@@ -83,7 +83,7 @@ Every important technical claim carries:
 | Lines | `:41-58` |
 | Commit | `15db432` |
 | Evidence | `npm --prefix server test` → `17 suites, 114 tests pass` |
-| Retrieval source | `search_project_knowledge("write scope")` → `scripts/org-core.mjs:120-160` |
+| Search source | `rg "write scope"` → `scripts/org-core.mjs:120-160` |
 | Status | `VERIFIED` / `INFERENCE` / `PROPOSAL` / `UNVERIFIED` / `BLOCKED` |
 
 Use these words with these meanings:
@@ -106,12 +106,11 @@ the convenient one. Example:
 
 1. Read the task and restate it in one sentence.
 2. Identify the repository, the branch and the current commit (`git rev-parse --short HEAD`).
-3. Retrieve project knowledge with the `rag` server (`search_project_knowledge`,
-   `get_source_context`) and list what came back.
-4. Open the real files the retrieval named. Never edit from a chunk alone.
+3. Search the repository with fast file search (`rg` or editor search) and list the matches.
+4. Open the real files the search named. Never edit from a snippet alone.
 5. Load the applicable skill (`.agents/skills/<name>/SKILL.md`).
 6. Name the MCP tools you will use.
-7. Read the decisions that already cover this area (`search_decisions`) and the known
+7. Read the decisions that already cover this area (`planning/DECISION_LOG.md`) and the known
    defects (`REXORA_BUG_FIX_TRACKER.md`).
 8. Declare the write scope: the exact paths you will change.
 9. Write the acceptance criteria: what will be true when this is correct.
@@ -126,7 +125,7 @@ the convenient one. Example:
 - Every file changed, with paths.
 - The skills used.
 - The MCP tools used, and what each returned.
-- The RAG sources retrieved (path:line).
+- The files read (path:line).
 - The model used, when it can be verified.
 - Every command that ran.
 - The exact result of each command.

@@ -7,7 +7,7 @@
  * and it names the exact failure when it does not.
  *
  * Usage:
- *   node scripts/mcp-probe.mjs rag
+ *   node scripts/mcp-probe.mjs agent-browser
  *   node scripts/mcp-probe.mjs gsd
  *   node scripts/mcp-probe.mjs --command "npx -y -p @opengsd/gsd-core@1.20.1 gsd-mcp-server --no-prompts"
  *   node scripts/mcp-probe.mjs gsd --call gsd_status --args '{}'
@@ -23,7 +23,6 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const args = process.argv.slice(2);
 
 const KNOWN = {
-  rag: { command: 'node', args: [path.join(projectRoot, 'scripts', 'rag-mcp.mjs')] },
   gsd: {
     command: 'npx',
     args: ['-y', '-p', '@opengsd/gsd-core@1.20.1', 'gsd-mcp-server', '--no-prompts'],
@@ -210,7 +209,7 @@ async function main() {
 
   const targets = args.includes('--all')
     ? Object.keys(KNOWN)
-    : [args.find((a) => !a.startsWith('--')) || 'rag'];
+    : [args.find((a) => !a.startsWith('--')) || 'agent-browser'];
 
   let failed = 0;
   for (const name of targets) {

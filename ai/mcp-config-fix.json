@@ -2,174 +2,102 @@
   "gsdVersion": "1.20.1",
   "dropped": [
     {
-      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.mcp.json",
-      "key": "mcpServers",
-      "server": "ai-council",
-      "reason": "Our Free Model MCP server file is absent",
-      "previous": {
-        "command": "node",
-        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
-        "env": {
-          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
-        }
-      }
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.cursor\\mcp.json",
-      "key": "mcpServers",
-      "server": "ai-council",
-      "reason": "Our Free Model MCP server file is absent",
-      "previous": {
-        "command": "node",
-        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
-        "env": {
-          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
-        }
-      }
-    },
-    {
       "file": "C:\\Users\\Yuvraj\\.agents\\mcp.json",
       "key": "mcpServers",
-      "server": "ai-council",
-      "reason": "Our Free Model MCP server file is absent",
+      "server": "rag",
+      "reason": "RAG removed permanently; use built-in file search (rg / code_search)",
       "previous": {
         "command": "node",
-        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
-        "env": {
-          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
-        }
-      }
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\.agents\\mcp.json",
-      "key": "mcpServers",
-      "server": "headroom",
-      "reason": "the headroom program is not installed",
-      "previous": {
-        "type": "stdio",
-        "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.EXE",
-        "args": ["freebuff-keychain:<redacted>", "freebuff-keychain:<redacted>"],
-        "env": {}
-      }
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\.cursor\\mcp.json",
-      "key": "mcpServers",
-      "server": "ai-council",
-      "reason": "Our Free Model MCP server file is absent",
-      "previous": {
-        "command": "node",
-        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
-        "env": {
-          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
-        }
-      }
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\.copilot\\mcp-config.json",
-      "key": "mcpServers",
-      "server": "ai-council",
-      "reason": "Our Free Model MCP server file is absent",
-      "previous": {
-        "command": "node",
-        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
-        "env": {
-          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
-        }
-      }
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\.config\\kilo\\kilo.json",
-      "key": "mcpServers",
-      "server": "ai-council",
-      "reason": "Our Free Model MCP server file is absent",
-      "previous": {
-        "command": "node",
-        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
-        "env": {
-          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
-        }
+        "args": [
+          "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+        ],
+        "type": "stdio"
       }
     },
     {
       "file": "C:\\Users\\Yuvraj\\.config\\opencode\\opencode.json",
-      "key": "mcpServers",
-      "server": "ai-council",
-      "reason": "Our Free Model MCP server file is absent",
+      "key": "mcp",
+      "server": "rag",
+      "reason": "RAG removed permanently; use built-in file search (rg / code_search)",
       "previous": {
-        "command": "node",
-        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
-        "env": {
-          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
-        }
+        "command": [
+          "node",
+          "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+        ],
+        "type": "local",
+        "enabled": true
       }
     },
     {
       "file": "C:\\Users\\Yuvraj\\.gemini\\config\\mcp_config.json",
       "key": "mcpServers",
-      "server": "ai-council",
-      "reason": "Our Free Model MCP server file is absent",
+      "server": "rag",
+      "reason": "RAG removed permanently; use built-in file search (rg / code_search)",
       "previous": {
         "command": "node",
-        "args": ["C:\\Users\\Yuvraj\\.our-free-model\\mcp-council\\server.mjs"],
-        "env": {
-          "OFM_BASE_URL": "http://127.0.0.1:18900/v1"
-        }
+        "args": [
+          "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+        ],
+        "type": "stdio"
       }
     },
     {
-      "file": "C:\\Users\\Yuvraj\\.claude.json",
+      "file": "C:\\Users\\Yuvraj\\.gemini\\antigravity\\mcp_config.json",
       "key": "mcpServers",
-      "server": "headroom",
-      "reason": "the headroom program is not installed",
+      "server": "rag",
+      "reason": "RAG removed permanently; use built-in file search (rg / code_search)",
       "previous": {
-        "type": "stdio",
-        "command": "C:\\Users\\Yuvraj\\.local\\bin\\headroom.EXE",
-        "args": ["mcp", "serve"],
-        "env": {}
+        "command": "node",
+        "args": [
+          "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+        ],
+        "type": "stdio"
       }
-    }
-  ],
-  "pinned": [
-    {
-      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.mcp.json",
-      "key": "mcpServers",
-      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.cursor\\mcp.json",
-      "key": "mcpServers",
-      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.vscode\\mcp.json",
-      "key": "servers",
-      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.kiro\\settings\\mcp.json",
-      "key": "mcpServers",
-      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.kilo\\kilo.json",
-      "key": "mcp",
-      "from": null
-    },
-    {
-      "file": "C:\\Users\\Yuvraj\\.config\\opencode\\opencode.json",
-      "key": "mcp",
-      "from": null
     },
     {
       "file": "C:\\Users\\Yuvraj\\.freebuff\\mcp.json",
       "key": "servers",
-      "from": ["-y", "-p", "@opengsd/gsd-core", "gsd-mcp-server", "--no-prompts"]
+      "server": "rag",
+      "reason": "RAG removed permanently; use built-in file search (rg / code_search)",
+      "previous": {
+        "type": "stdio",
+        "command": "node",
+        "args": [
+          "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+        ]
+      }
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.agents\\mcp_config.json",
+      "key": "mcpServers",
+      "server": "rag",
+      "reason": "RAG removed permanently; use built-in file search (rg / code_search)",
+      "previous": {
+        "command": "node",
+        "args": [
+          "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+        ],
+        "type": "stdio"
+      }
+    },
+    {
+      "file": "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\.agents\\plugins\\rexora-engineering\\mcp_config.json",
+      "key": "mcpServers",
+      "server": "rag",
+      "reason": "RAG removed permanently; use built-in file search (rg / code_search)",
+      "previous": {
+        "command": "node",
+        "args": [
+          "C:\\Users\\Yuvraj\\Desktop\\Project\\Rexora\\scripts\\rag-mcp.mjs"
+        ],
+        "type": "stdio"
+      }
     }
   ],
+  "pinned": [],
   "placeholderFixes": [],
   "gsdAdded": [],
   "skipped": [],
   "errors": [],
-  "backupDir": "C:\\Users\\Yuvraj\\.mcp-backups\\mcp-fix-2026-12-14T05-17-02-854Z"
+  "backupDir": "C:\\Users\\Yuvraj\\.mcp-backups\\mcp-fix-2026-12-19T18-33-37-304Z"
 }

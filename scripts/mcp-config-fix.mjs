@@ -30,10 +30,15 @@ const GSD_ARGS = ['-y', '-p', `@opengsd/gsd-core@${GSD_VERSION}`, 'gsd-mcp-serve
 const GSD_SERVER = { command: 'npx', args: GSD_ARGS };
 
 /**
- * A server stays in the config only while its program exists.
- * When it returns, restore the entry from the backup this script writes.
+ * Servers that are not canonical (rag, headroom, ai-council, github-readonly) are
+ * dropped unconditionally; they are not restored when their program returns.
  */
 const DEAD_SERVERS = [
+  {
+    name: 'rag',
+    program: path.join(projectRoot, 'scripts', 'rag-mcp.mjs'),
+    reason: 'RAG removed permanently; use built-in file search (rg / code_search)',
+  },
   {
     name: 'ai-council',
     program: path.join(home, '.our-free-model', 'mcp-council', 'server.mjs'),
@@ -42,29 +47,14 @@ const DEAD_SERVERS = [
   {
     name: 'headroom',
     program: path.join(home, '.local', 'bin', 'headroom.EXE'),
-    reason: 'the headroom program is not installed',
+    reason: 'headroom is redundant with context-mode and is removed unconditionally',
   },
 ];
 
-/** Every config that holds a server block, with the name of each block. */
+/** Every config that holds a server block, with the name of each block.
+ * Only the kept agents are listed: OpenCode, Google Antigravity and Freebuff. */
 const CONFIGS = [
-  { file: path.join(projectRoot, '.mcp.json'), keys: ['mcpServers'], gsd: true },
-  { file: path.join(projectRoot, '.cursor', 'mcp.json'), keys: ['mcpServers'], gsd: true },
-  { file: path.join(projectRoot, '.vscode', 'mcp.json'), keys: ['servers'], gsd: true },
-  {
-    file: path.join(projectRoot, '.kiro', 'settings', 'mcp.json'),
-    keys: ['mcpServers'],
-    gsd: true,
-  },
-  { file: path.join(projectRoot, '.kilo', 'kilo.json'), keys: ['mcp'], gsd: true },
   { file: path.join(home, '.agents', 'mcp.json'), keys: ['mcpServers'], gsd: false },
-  { file: path.join(home, '.cursor', 'mcp.json'), keys: ['mcpServers'], gsd: false },
-  { file: path.join(home, '.copilot', 'mcp-config.json'), keys: ['mcpServers'], gsd: false },
-  {
-    file: path.join(home, '.config', 'kilo', 'kilo.json'),
-    keys: ['mcpServers', 'mcp'],
-    gsd: false,
-  },
   {
     file: path.join(home, '.config', 'opencode', 'opencode.json'),
     keys: ['mcpServers', 'mcp'],
@@ -75,8 +65,18 @@ const CONFIGS = [
     keys: ['mcpServers'],
     gsd: false,
   },
-  { file: path.join(home, '.claude.json'), keys: ['mcpServers'], gsd: false },
+  {
+    file: path.join(home, '.gemini', 'antigravity', 'mcp_config.json'),
+    keys: ['mcpServers'],
+    gsd: false,
+  },
   { file: path.join(home, '.freebuff', 'mcp.json'), keys: ['servers'], gsd: false },
+  { file: path.join(projectRoot, '.agents', 'mcp_config.json'), keys: ['mcpServers'], gsd: true },
+  {
+    file: path.join(projectRoot, '.agents', 'plugins', 'rexora-engineering', 'mcp_config.json'),
+    keys: ['mcpServers'],
+    gsd: true,
+  },
 ];
 
 const backupDir = path.join(
@@ -149,13 +149,9 @@ for (const config of CONFIGS) {
     const block = data[key];
     if (!block || typeof block !== 'object' || Array.isArray(block)) continue;
 
-    // 1. Drop a server whose program is missing.
+    // 1. Drop a server that is not canonical (headroom, ai-council, ...).
     for (const dead of DEAD_SERVERS) {
       if (!block[dead.name]) continue;
-      if (fs.existsSync(dead.program)) {
-        report.skipped.push({ file: config.file, reason: `${dead.name}: program exists again` });
-        continue;
-      }
       const previous = block[dead.name];
       delete block[dead.name];
       changed = true;
@@ -216,7 +212,7 @@ for (const config of CONFIGS) {
 
 console.log(`apply: ${APPLY}`);
 console.log(`gsd version: ${GSD_VERSION}`);
-console.log(`entries dropped (program missing): ${report.dropped.length}`);
+console.log(`entries dropped: ${report.dropped.length}`);
 for (const item of report.dropped)
   console.log(`  ${item.file} [${item.key}] ${item.server} — ${item.reason}`);
 console.log(`gsd entries pinned: ${report.pinned.length}`);

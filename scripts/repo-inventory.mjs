@@ -16,7 +16,7 @@ import { join, dirname, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SKIP_ALWAYS = new Set(['.git', 'node_modules', '.next', '.rag', '.factory', '.org', 'test-results']);
+const SKIP_ALWAYS = new Set(['.git', 'node_modules', '.next', '.factory', '.org', 'test-results']);
 const HASH_LIMIT = 2 * 1024 * 1024; // hash files up to 2 MB for duplicate detection
 
 function git(args) {
