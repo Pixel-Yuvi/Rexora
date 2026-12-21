@@ -10,7 +10,7 @@
  * configured. Use --command to probe a custom stdio server.
  *
  * Usage:
- *   node scripts/mcp-probe.mjs --all
+ *   node scripts/mcp-probe.mjs
  *   node scripts/mcp-probe.mjs --command "<command> <args>"
  */
 
@@ -21,17 +21,6 @@ import { fileURLToPath } from 'node:url';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-
-// No MCP servers are kept. Probe a custom command with --command "...".
-const KNOWN = {};
-
-function pick(name) {
-  if (!KNOWN[name]) {
-    console.error(`Unknown server "${name}". Known: ${Object.keys(KNOWN).join(', ')}`);
-    process.exit(2);
-  }
-  return KNOWN[name];
-}
 
 function probe(server, { timeoutMs = 60000, call } = {}) {
   return new Promise((resolve) => {
@@ -172,42 +161,22 @@ function human(result) {
 }
 
 async function main() {
+  const commandIndex = args.indexOf('--command');
+  if (commandIndex < 0) {
+    console.log('No MCP servers are configured.');
+    return;
+  }
+
   const callIndex = args.indexOf('--call');
   const call =
     callIndex >= 0
       ? { name: args[callIndex + 1], args: JSON.parse(args[args.indexOf('--args') + 1] || '{}') }
       : undefined;
-  const commandIndex = args.indexOf('--command');
-  const wantSchemas = args.includes('--schemas');
-
-  if (commandIndex >= 0) {
-    const parts = args[commandIndex + 1].split(' ');
-    const result = await probe({ command: parts[0], args: parts.slice(1) }, { call });
-    result.wantSchemas = wantSchemas;
-    console.log(human(result));
-    process.exitCode = result.ok ? 0 : 1;
-    return;
-  }
-
-  const targets = args.includes('--all')
-    ? Object.keys(KNOWN)
-    : [args.find((a) => !a.startsWith('--'))].filter(Boolean);
-
-  if (targets.length === 0) {
-    console.log('No MCP servers are configured.');
-    return;
-  }
-
-  let failed = 0;
-  for (const name of targets) {
-    const server = pick(name);
-    const result = await probe(server, { call });
-    result.wantSchemas = wantSchemas;
-    console.log(`${name}: ${human(result)}`);
-    if (!result.ok) failed += 1;
-    console.log('');
-  }
-  process.exitCode = failed ? 1 : 0;
+  const parts = args[commandIndex + 1].split(' ');
+  const result = await probe({ command: parts[0], args: parts.slice(1) }, { call });
+  result.wantSchemas = args.includes('--schemas');
+  console.log(human(result));
+  process.exitCode = result.ok ? 0 : 1;
 }
 
 main();

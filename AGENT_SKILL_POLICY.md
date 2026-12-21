@@ -53,5 +53,5 @@ Skills that the policy previously routed to but that are not installed (`ui-ux-p
 - `npm run skills:consolidate` — store and junction audit.
 - `npm run ai-os:verify` — workforce and model routing checks.
 - `npm run agents:sync:check` — kept-agent MCP config audit (all configs must be empty).
-- `data: npm run mcp:probe` — reports that no MCP servers are configured.
+- `npm run mcp:probe` — reports that no MCP servers are configured.
 - `node scripts/agents-sync.mjs --compact` — compact the local agent session stores into `planning/AGENT_CONTEXT_COMPACT.md`.

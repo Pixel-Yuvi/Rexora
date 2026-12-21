@@ -19,9 +19,6 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const home = os.homedir();
 const APPLY = process.argv.includes('--apply');
 
-/** Servers that are kept. Empty: all AI MCP servers were removed. */
-const KEPT_SERVERS = [];
-
 /** Every config that holds a server block, with the name of each block.
  * Only the kept agents are listed: OpenCode, Google Antigravity and Freebuff. */
 const CONFIGS = [
@@ -68,7 +65,6 @@ for (const config of CONFIGS) {
     continue;
   }
 
-  const before = JSON.stringify(data);
   let changed = false;
 
   for (const key of config.keys) {
@@ -76,7 +72,6 @@ for (const config of CONFIGS) {
     if (!block || typeof block !== 'object' || Array.isArray(block)) continue;
 
     for (const name of Object.keys(block)) {
-      if (KEPT_SERVERS.includes(name)) continue;
       const previous = block[name];
       delete block[name];
       changed = true;
@@ -90,7 +85,7 @@ for (const config of CONFIGS) {
     }
   }
 
-  if (!changed || JSON.stringify(data) === before) continue;
+  if (!changed) continue;
 
   if (APPLY) {
     try {
@@ -104,7 +99,6 @@ for (const config of CONFIGS) {
 }
 
 console.log(`apply: ${APPLY}`);
-console.log(`kept servers: ${KEPT_SERVERS.length}`);
 console.log(`entries dropped: ${report.dropped.length}`);
 for (const item of report.dropped)
   console.log(`  ${item.file} [${item.key}] ${item.server} — ${item.reason}`);

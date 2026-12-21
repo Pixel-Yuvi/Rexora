@@ -94,9 +94,8 @@ Do not install a skill into one agent's folder, and do not copy a skill into the
 ## 4. Subagent Dispatch Rules
 
 1. GSD subagents were removed. Work uses only the kept agents (OpenCode, Google Antigravity, Freebuff) with the shared skills.
-2. When creating Cloud Firestore security rules (if any), handle them with a fresh reviewer session.
-3. Never use `send_message` to communicate with the human user; output visible text directly.
-4. Maintain clean workspace isolation when branching work.
+2. Never use `send_message` to communicate with the human user; output visible text directly.
+3. Maintain clean workspace isolation when branching work.
 
 ---
 
@@ -110,9 +109,8 @@ Only **OpenCode**, **Google Antigravity**, and **Freebuff** are kept agents on t
 
 ---
 
-## 6. AI Council & Optional Local Endpoints
+## 6. Optional Local Endpoints
 
-- All AI tools and MCP servers except the kept agents were removed: `agent-browser`, `gsd`, `context-mode`, `engram`, `ai-council`, `headroom`, `github-readonly`, `rag`, `rtk`, `context7`, and `serena`. None are configured.
 - `server/src/services/aiAssistantService.ts` runs `/api/v1/ai/free-agent` with deterministic offline fallback (`free_agent_fallback`) unless opt-in local endpoints are explicitly configured in `server/.env`. Unconfigured production builds never call `127.0.0.1`.
 
 ---
@@ -238,7 +236,7 @@ Enforcement: the policy is written here, and the factory gate runs the real comm
 
 ## 14. The operating system
 
-The consolidated project, AI OS, model-routing, and MCP operating reference lives in [docs/PROJECT_MEMORY_GUIDE.md](./PROJECT_MEMORY_GUIDE.md).
+The consolidated project, AI OS, and model-routing operating reference lives in [docs/PROJECT_MEMORY_GUIDE.md](./PROJECT_MEMORY_GUIDE.md).
 
 Check the system with `npm run ai-os:verify`. It exits 1 on a failure.
 

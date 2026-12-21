@@ -21,23 +21,6 @@ import { DatabaseSync } from 'node:sqlite';
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOME = os.homedir();
 
-/** The canonical MCP server set. Empty: no MCP servers are kept. */
-const CANONICAL = [];
-/** Servers that must not appear in any kept-agent config. */
-const NON_CANONICAL = [
-  'agent-browser',
-  'gsd',
-  'context-mode',
-  'engram',
-  'headroom',
-  'ai-council',
-  'github-readonly',
-  'rag',
-  'rtk',
-  'context7',
-  'serena',
-];
-
 /** Kept-agent configs: OpenCode, Google Antigravity and Freebuff. */
 const CONFIGS = [
   { file: path.join(HOME, '.agents', 'mcp.json'), container: 'mcpServers' },
@@ -71,14 +54,8 @@ function checkConfig(config) {
   if (!block || typeof block !== 'object' || Array.isArray(block)) {
     return { ok: false, problems: [`no ${config.container} object in ${config.file}`] };
   }
-  for (const name of NON_CANONICAL) {
-    if (Object.prototype.hasOwnProperty.call(block, name)) problems.push(`non-canonical server ${name}`);
-  }
-  const names = Object.keys(block).sort();
-  const expected = [...CANONICAL].sort();
-  if (JSON.stringify(names) !== JSON.stringify(expected)) {
-    problems.push(`server set ${names.join(',')} != ${expected.join(',')}`);
-  }
+  const names = Object.keys(block);
+  if (names.length > 0) problems.push(`unexpected server(s): ${names.join(', ')}`);
   return { ok: problems.length === 0, problems };
 }
 
@@ -154,8 +131,8 @@ function compact() {
 }
 
 function main() {
-  const runCheck = doCheck || (!doCompact && !doJson && args.length === 0);
-  const runCompact = doCompact || (!doCheck && !doJson && args.length === 0);
+  const runCheck = !doCompact;
+  const runCompact = !doCheck && !doJson;
   if (runCheck) {
     const rows = checkAll();
     if (doJson) console.log(JSON.stringify(rows));
