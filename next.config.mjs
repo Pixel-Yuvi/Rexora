@@ -76,7 +76,7 @@ const nextConfig = {
   ],
   outputFileTracingRoot: path.resolve(__dirname),
   outputFileTracingIncludes: {
-    '/api/[[...slug]]': ['./server/dist/**/*', './server/node_modules/**/*'],
+    '/api/**': ['./server/dist/**/*', './server/node_modules/**/*'],
   },
   images: {
     unoptimized: true,
