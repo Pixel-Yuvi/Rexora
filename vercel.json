@@ -16,9 +16,8 @@
     },
     "server": {
       "root": "server",
-      "runtime": "node",
-      "entrypoint": "dist/server.js",
-      "buildCommand": "npm run build",
+      "framework": "express",
+      "entrypoint": "src/server.ts",
       "bindings": [
         {
           "type": "service",
