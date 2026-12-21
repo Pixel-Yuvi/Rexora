@@ -64,23 +64,23 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-background/85 px-4 md:px-6 backdrop-blur-md transition-colors">
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-3 border-b border-border/80 bg-background/80 px-4 md:px-6 backdrop-blur-xl transition-colors">
         {/* Left Section: Workspace Switcher + Breadcrumbs */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <WorkspaceSwitcher />
-          <div className="hidden sm:block h-4 w-px bg-border" />
-          <div className="hidden xl:block">
+          <div className="hidden sm:block h-4 w-px shrink-0 bg-border" />
+          <div className="hidden xl:block min-w-0 max-w-[240px] truncate">
             <Breadcrumbs />
           </div>
         </div>
 
         {/* Center: Command Palette Trigger & Realtime Presence */}
-        <div className="hidden lg:flex items-center gap-3 min-w-0">
+        <div className="hidden lg:flex shrink-0 items-center gap-3">
           <button
             onClick={() => setCommandOpen(true)}
             aria-label="Search everything"
             aria-keyshortcuts="Control+K Meta+K"
-            className="flex h-9 w-44 xl:w-52 items-center justify-between rounded-lg border border-border bg-surface px-3 text-xs text-muted hover:border-primary/40 hover:bg-surface-elevated transition-colors whitespace-nowrap"
+            className="flex h-9 w-48 xl:w-56 items-center justify-between rounded-full border border-border/80 bg-surface/80 px-3.5 text-xs text-muted hover:border-primary/40 hover:bg-surface-elevated transition-all whitespace-nowrap"
           >
             <span className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" />

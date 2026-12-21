@@ -849,33 +849,51 @@ html[data-leoi-power='on'] .mkt-cta::before { animation-duration: 2.4s; opacity:
   to { background-position: 200% 50%; }
 }
 
+@keyframes leoi-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+
 .leoi-fab {
-  animation: leoi-breathe 3.6s ease-in-out infinite;
+  animation: leoi-breathe 4.2s ease-in-out infinite;
 }
 .leoi-orb-ring {
-  background: conic-gradient(from 0deg, transparent, #a855f7, #f0abfc, #7c3aed, transparent 70%);
-  animation: leoi-spin 5.2s linear infinite;
+  background: conic-gradient(
+    from 140deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(167, 139, 250, 0.55),
+    rgba(56, 189, 248, 0.35),
+    rgba(196, 181, 253, 0.4),
+    rgba(255, 255, 255, 0.08)
+  );
+  animation: leoi-spin 10s linear infinite;
 }
 .leoi-orb {
-  background: radial-gradient(circle at 32% 28%, #fae8ff 0%, #d8b4fe 16%, #9333ea 44%, #4c1d95 70%, #09040f 100%);
+  background: radial-gradient(circle at 32% 24%, #27223a 0%, #151221 48%, #09080e 100%);
   box-shadow:
-    inset -5px -7px 12px rgba(0, 0, 0, 0.65),
-    inset 4px 4px 10px rgba(245, 208, 254, 0.3);
+    inset 0 1px 2px rgba(255, 255, 255, 0.22),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.72),
+    0 12px 28px -8px rgba(109, 40, 217, 0.45);
+}
+.leoi-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: leoi-blink 5.5s ease-in-out infinite;
 }
 .leoi-panel {
-  animation: leoi-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: leoi-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
   transform-origin: 100% 100%;
 }
 .leoi-msg {
-  animation: leoi-msg-in 0.22s ease-out both;
+  animation: leoi-msg-in 0.2s ease-out both;
 }
 .leoi-title {
-  background-image: linear-gradient(100deg, #f5d0fe, #c084fc 30%, #ffffff 50%, #a78bfa 70%, #f5d0fe);
+  background-image: linear-gradient(100deg, #f5f3ff 0%, #c4b5fd 35%, #a5f3fc 65%, #f5f3ff 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: leoi-shimmer 6s linear infinite;
+  animation: leoi-shimmer 7s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -890,6 +908,7 @@ html[data-leoi-power='on'] .mkt-cta::before { animation-duration: 2.4s; opacity:
   .mkt-pill-dot,
   .leoi-fab,
   .leoi-orb-ring,
+  .leoi-eye,
   .leoi-panel,
   .leoi-msg,
   .leoi-title {

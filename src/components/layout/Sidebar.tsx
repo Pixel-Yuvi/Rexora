@@ -328,9 +328,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
                   <Link
                     href={item.href}
                     className={cn(
-                      'group flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors duration-150',
+                      'group flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-150',
                       isActive
-                        ? 'bg-surface-active text-foreground font-semibold border border-border'
+                        ? 'bg-primary/[0.12] text-foreground font-semibold border border-primary/30 shadow-[0_6px_20px_-10px_rgba(16,185,129,0.5)]'
                         : 'text-muted hover:bg-surface-elevated/80 hover:text-foreground border border-transparent',
                       isCollapsed && 'justify-center px-0',
                     )}

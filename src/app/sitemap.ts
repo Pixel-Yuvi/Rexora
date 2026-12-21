@@ -15,6 +15,8 @@ const PUBLIC_PATHS: Array<{
   { path: '/', changeFrequency: 'weekly', priority: 1 },
   { path: '/features', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/studio', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/workflows', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/channels', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/pricing', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/security', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/privacy', changeFrequency: 'yearly', priority: 0.3 },

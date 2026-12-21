@@ -2,13 +2,25 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, ArrowUpRight, Sparkles, X } from 'lucide-react';
+import {
+  ArrowUp,
+  Check,
+  Copy,
+  Film,
+  Hash,
+  RotateCcw,
+  Sparkles,
+  Wand2,
+  X,
+  Zap,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type Message = {
   id: number;
   role: 'leoi' | 'user';
   text: string;
+  copyText?: string;
 };
 
 type AppView = {
@@ -25,6 +37,7 @@ type MarketingRoute = {
 
 type Reply = {
   text: string;
+  copyText?: string;
   navigate?: { href: string; label: string };
   power?: 'on' | 'off';
 };
@@ -33,7 +46,7 @@ const APP_VIEWS: AppView[] = [
   {
     view: 'calendar',
     label: 'Calendar',
-    keywords: ['calendar', 'plan my week', 'schedule', 'publishing queue', 'queue', 'this week'],
+    keywords: ['calendar', 'plan my week', 'schedule', 'publishing queue', 'queue', 'grid', 'heatmap'],
   },
   {
     view: 'creative-studio',
@@ -50,7 +63,6 @@ const APP_VIEWS: AppView[] = [
       'captions',
       'subtitles',
       'vertical video',
-      'remix',
       'render',
     ],
   },
@@ -67,7 +79,7 @@ const APP_VIEWS: AppView[] = [
   {
     view: 'accounts',
     label: 'Accounts',
-    keywords: ['accounts', 'connect account', 'connected accounts', 'channels', 'integrations', 'social accounts'],
+    keywords: ['accounts', 'connect account', 'connected accounts', 'integrations', 'social accounts'],
   },
   {
     view: 'media',
@@ -82,7 +94,7 @@ const APP_VIEWS: AppView[] = [
   {
     view: 'studio',
     label: 'Content Studio',
-    keywords: ['content studio', 'create content', 'new content'],
+    keywords: ['content studio', 'create content', 'new content', 'remixer'],
   },
   {
     view: 'overview',
@@ -110,6 +122,11 @@ const APP_VIEWS: AppView[] = [
     keywords: ['team', 'members', 'roles'],
   },
   {
+    view: 'chat',
+    label: 'Team Chat',
+    keywords: ['team chat', 'chat'],
+  },
+  {
     view: 'settings',
     label: 'Settings',
     keywords: ['settings', 'preferences'],
@@ -123,34 +140,34 @@ const APP_VIEWS: AppView[] = [
 
 const MARKETING_ROUTES: MarketingRoute[] = [
   {
+    href: '/workflows',
+    label: 'Workflows & Automation',
+    keywords: ['workflows', 'automation', 'remix', 'workflow'],
+  },
+  {
+    href: '/channels',
+    label: 'Channels Hub',
+    keywords: ['channels hub', 'channels', 'platforms', 'supported platforms'],
+  },
+  {
     href: '/pricing',
     label: 'Pricing',
     keywords: ['pricing', 'price', 'plans', 'cost', 'how much', 'tiers'],
   },
   {
     href: '/features',
-    label: 'Platform features',
-    keywords: ['features', 'platform', 'what is rexora', 'how it works', 'product tour', 'capabilities'],
+    label: 'Platform',
+    keywords: ['features', 'platform', 'what is rexora', 'how it works', 'product tour'],
   },
   {
     href: '/studio',
-    label: 'Creative Studio',
-    keywords: ['studio', 'creative studio', 'video studio', 'voice studio', 'voice', 'caption styling'],
+    label: 'Creative Studio showcase',
+    keywords: ['studio', 'creative studio', 'video studio', 'voice studio', 'voice'],
   },
   {
     href: '/security',
     label: 'Security',
     keywords: ['security', 'compliance', 'rls', 'data protection', 'is it secure'],
-  },
-  {
-    href: '/privacy',
-    label: 'Privacy policy',
-    keywords: ['privacy', 'privacy policy'],
-  },
-  {
-    href: '/terms',
-    label: 'Terms of service',
-    keywords: ['terms', 'terms of service', 'legal'],
   },
   {
     href: '/login',
@@ -171,6 +188,16 @@ const MARKETING_ROUTES: MarketingRoute[] = [
 
 const DEFAULT_SLUG = 'summit-agency';
 
+const HASHTAG_PACKS: Record<string, string> = {
+  launch: '#ProductLaunch #BuildInPublic #NewFeature #CreatorTools #SaaS #StartupLaunch #Rexora',
+  saas: '#SaaS #IndieHackers #GrowthMarketing #SocialMediaOps #ContentStrategy #Productivity #WebDev',
+  reels: '#Reels #Shorts #ShortFormVideo #VideoEditing #ContentCreator #VerticalVideo #ViralHooks',
+  bts: '#BehindTheScenes #MakerLife #StudioSetup #CreativeProcess #Workflow #BuildLog #DesignSystem',
+};
+
+const HELP_TEXT =
+  'Everything runs cleanly on-device — zero API or server required.\n\nTry:\n• "open workflows" · "open channels" · "clip a video" · "plan my week"\n• "hashtags saas" (launch / saas / reels / bts)\n• "hooks <topic>"\n• "thread: <long text>"\n• "check browser" · "power up"';
+
 function normalize(raw: string): string {
   return raw
     .toLowerCase()
@@ -187,27 +214,101 @@ function matchesAny(query: string, keywords: string[]): boolean {
   });
 }
 
-const HELP_TEXT =
-  'I can open any Rexora page, jump into a sandbox workspace task, or switch the page energy. Try “open pricing”, “clip a video”, “plan my week”, “connect accounts”, or “power up”. Everything runs on this device — no API and no server.';
+function splitLocalThread(raw: string): string[] {
+  const words = raw.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const limit = 270;
+  const chunks: string[] = [];
+  let current = '';
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= limit) {
+      current = candidate;
+    } else {
+      if (current) chunks.push(current);
+      current = word.length > limit ? word.slice(0, limit) : word;
+    }
+  }
+  if (current) chunks.push(current);
+  const total = chunks.length;
+  return chunks.map((chunk, idx) => `${idx + 1}/${total} ${chunk}`);
+}
 
-const LEOI_MARK_PATHS = [
-  'M110 200 C75 80 150 20 150 20 C150 20 180 95 270 125 L700 125 L560 265 L330 265 C230 265 170 225 110 200 Z',
-  'M525 20 C525 20 565 85 615 115 L545 115 C505 85 485 20 525 20 Z',
-  'M365 285 L145 535 L25 535 L255 285 Z',
-  'M405 285 L765 285 L465 585 L705 825 L505 825 L305 625 L425 505 L385 465 L295 555 L175 435 L405 285 Z',
-  'M325 585 L495 755 L695 755 L515 575 Z',
-];
+function buildHooks(topic: string): string[] {
+  const clean = topic.trim() || 'your next launch';
+  return [
+    `Stop scrolling — here is the fastest way to level up ${clean}.`,
+    `Most teams overcomplicate ${clean}. Use these 3 steps instead:`,
+    `What nobody tells you about ${clean} (and how to fix it today):`,
+  ];
+}
 
-/** Rexora horned-R mark, recoloured for Leoi's purple orb. */
-const LeoiMark: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 800 800" fill="none" aria-hidden="true" className={className}>
-    <g fill="currentColor">
-      {LEOI_MARK_PATHS.map((d) => (
-        <path key={d.slice(0, 12)} d={d} />
-      ))}
-    </g>
+function runBrowserCheck(powerOn: boolean): string {
+  if (typeof window === 'undefined') return 'Browser diagnostics are only available in the tab.';
+  const w = window as unknown as {
+    VideoEncoder?: unknown;
+    AudioContext?: unknown;
+    webkitAudioContext?: unknown;
+    SpeechRecognition?: unknown;
+    webkitSpeechRecognition?: unknown;
+  };
+  const webCodecs = w.VideoEncoder ? 'Ready' : 'Unavailable';
+  const webAudio = w.AudioContext || w.webkitAudioContext ? 'Ready' : 'Unavailable';
+  const speech = w.SpeechRecognition || w.webkitSpeechRecognition ? 'Ready' : 'Unavailable';
+  const viewport = `${window.innerWidth}×${window.innerHeight}`;
+  return `On-device check:\n• WebCodecs MP4: ${webCodecs}\n• Web Audio API: ${webAudio}\n• Voice dictation: ${speech}\n• Viewport: ${viewport}\n• Aura mode: ${powerOn ? 'Overdrive' : 'Fluent'}`;
+}
+
+/**
+ * Cute comfy AI firefly-companion mascot for Leoi (no aggressive logos).
+ * Soft rounded obsidian capsule silhouette with blinking pastel-cyan/violet eyes
+ * and a tiny four-point Firefly spark above.
+ */
+const LeoiMascot: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
+    <defs>
+      <linearGradient id="leoi-face-grad" x1="8" y1="12" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#DDD6FE" />
+        <stop offset="55%" stopColor="#A78BFA" />
+        <stop offset="100%" stopColor="#7C3AED" />
+      </linearGradient>
+      <linearGradient id="leoi-spark-grad" x1="20" y1="2" x2="28" y2="12" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#E0F2FE" />
+        <stop offset="100%" stopColor="#C4B5FD" />
+      </linearGradient>
+    </defs>
+
+    {/* Tiny floating Firefly spark */}
+    <path
+      d="M24 2.5C24.55 6.1 25.4 6.95 29 7.5C25.4 8.05 24.55 8.9 24 12.5C23.45 8.9 22.6 8.05 19 7.5C22.6 6.95 23.45 6.1 24 2.5Z"
+      fill="url(#leoi-spark-grad)"
+    />
+
+    {/* Soft rounded ear puffs */}
+    <circle cx="9.5" cy="27" r="4" fill="#8B5CF6" fillOpacity="0.65" />
+    <circle cx="38.5" cy="27" r="4" fill="#8B5CF6" fillOpacity="0.65" />
+
+    {/* Plump rounded buddy head */}
+    <rect x="8.5" y="14" width="31" height="25" rx="12.5" fill="url(#leoi-face-grad)" />
+
+    {/* Cozy obsidian visor */}
+    <rect x="12.5" y="18.5" width="23" height="15.5" rx="7.75" fill="#0B0914" />
+
+    {/* Cute blinking glowing eyes */}
+    <rect className="leoi-eye" x="17.2" y="23.4" width="3.6" height="5.4" rx="1.8" fill="#E0F2FE" />
+    <rect className="leoi-eye" x="27.2" y="23.4" width="3.6" height="5.4" rx="1.8" fill="#E0F2FE" />
+
+    {/* Tiny soft blush cheeks */}
+    <circle cx="15.4" cy="29.6" r="1.35" fill="#F0ABFC" fillOpacity="0.45" />
+    <circle cx="32.6" cy="29.6" r="1.35" fill="#F0ABFC" fillOpacity="0.45" />
   </svg>
 );
+
+const INITIAL_MESSAGE: Message = {
+  id: 0,
+  role: 'leoi',
+  text: "Hey! I'm Leoi — your calm, zero-API Rexora companion. Navigate anywhere, generate hooks/hashtags, split X threads, or toggle page aura right here.",
+};
 
 export const LeoiBot: React.FC = () => {
   const router = useRouter();
@@ -215,13 +316,8 @@ export const LeoiBot: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [power, setPower] = useState(false);
-  const [messages, setMessages] = useState<Message[]>(() => [
-    {
-      id: 0,
-      role: 'leoi',
-      text: "Hi, I'm Leoi — Rexora's on-device guide. I run entirely in this tab: no API, no server, no account. Ask me to open a page, launch a workspace task, or say “power up”.",
-    },
-  ]);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
 
   const nextId = useRef(1);
   const navTimer = useRef<number | null>(null);
@@ -236,6 +332,7 @@ export const LeoiBot: React.FC = () => {
 
   const inApp = Boolean(workspaceSlug);
   const isAppArea = pathname.startsWith('/app') || pathname.startsWith('/demo');
+  const isFresh = messages.length <= 1;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -276,89 +373,97 @@ export const LeoiBot: React.FC = () => {
   const resolveAppHref = (view: string): string => {
     const slug = workspaceSlug || DEFAULT_SLUG;
     const direct = `/app/${slug}/${view}`;
-    // Marketing visitors enter through /demo so the sandbox session flag is set.
     return inApp ? direct : `/demo?next=${encodeURIComponent(direct)}`;
   };
 
   const decide = (raw: string): Reply => {
     const query = normalize(raw);
-    if (!query) {
-      return { text: 'Say what you need and I will route it locally.' };
-    }
+    if (!query) return { text: 'Type a command or tap any quick tile above.' };
 
-    // 1. Page energy controls.
+    // 1. Page aura toggle
     if (
-      /(^|\s)(power up|power on|activate power|activate powers|overdrive|max power|maximum power|supercharge|super charge|turbo|energize)(\s|$)/.test(
+      /(^|\s)(power up|power on|activate power|overdrive|max power|supercharge|turbo|energize)(\s|$)/.test(
         query,
       )
     ) {
-      if (power) {
-        return {
-          text: 'Power mode is already running at full heat. Say “power down” to return to cruise.',
-        };
-      }
-      return {
-        power: 'on',
-        text: 'Power mode engaged — the aurora, orbit ring, card energy and CTA pulse are running hot. Say “power down” to calm it.',
-      };
-    }
-    if (
-      /(^|\s)(power down|power off|turn off power|turn the power off|deactivate power|deactivate|calm down|calm|normal mode|chill|relax)(\s|$)/.test(
-        query,
-      )
-    ) {
-      if (!power) {
-        return { text: 'Power mode is already off. Say “power up” when you want the extra energy layer.' };
-      }
-      return { power: 'off', text: 'Power mode off — back to the steady cruise layer.' };
-    }
-    if (/(^|\s)power(\s|$)/.test(query) && /(toggle|switch|change)/.test(query)) {
       return power
-        ? { power: 'off', text: 'Power mode off — back to the steady cruise layer.' }
+        ? { text: 'Overdrive aura is already glowing. Say "power down" anytime.' }
         : {
             power: 'on',
-            text: 'Power mode engaged — the aurora, orbit ring, card energy and CTA pulse are running hot.',
+            text: 'Overdrive aura engaged — ambient glow, motion pulses, and holographic cards are dialed up.',
           };
     }
+    if (/(^|\s)(power down|power off|calm down|calm|normal mode|chill|relax)(\s|$)/.test(query)) {
+      return !power
+        ? { text: 'Already in calm mode. Say "power up" whenever you want extra glow.' }
+        : { power: 'off', text: 'Switched back to calm mode.' };
+    }
 
-    // 2. Identity, help and small talk.
-    if (/(^|\s)(help|what can you do|commands|how do i use you|what are you|who are you)(\s|$)/.test(query)) {
+    // 2. Help
+    if (/(^|\s)(help|commands|what can you do|who are you|what are you)(\s|$)/.test(query)) {
       return { text: HELP_TEXT };
     }
-    if (/^(hi|hello|hey|yo|sup|good morning|good afternoon|good evening)(\s|$)/.test(query)) {
+
+    // 3. Zero-API creator tasks
+    const trimmed = raw.trim();
+    if (/^thread\s*[:-]\s*/i.test(trimmed)) {
+      const body = trimmed.replace(/^thread\s*[:-]\s*/i, '').trim();
+      const tweets = splitLocalThread(body);
+      if (!tweets.length) {
+        return { text: 'Paste text after "thread:" — e.g. thread: Your long draft here.' };
+      }
+      const out = tweets.join('\n\n');
+      return { text: `Split into ${tweets.length} post(s):\n\n${out}`, copyText: out };
+    }
+    if (/(^|\s)(hashtags?|tags?)(\s|$)/.test(query)) {
+      const key = Object.keys(HASHTAG_PACKS).find((k) => query.includes(k)) || 'launch';
+      const tags = HASHTAG_PACKS[key]!;
       return {
-        text: "Hey — Leoi here, running on-device. Want the tour, a workspace task, or should I power up the page?",
+        text: `${key.toUpperCase()} pack:\n${tags}\n\nTry: hashtags saas, reels, or bts.`,
+        copyText: tags,
       };
     }
-    if (/(^|\s)(thanks|thank you|nice|great|cool|awesome)(\s|$)/.test(query)) {
-      return { text: 'Anytime. Ask for another page or task whenever you are ready.' };
+    if (/^(hooks?|ideas?)\b/i.test(trimmed)) {
+      const topic = trimmed.replace(/^(hooks?|ideas?)\s*[:-]?\s*/i, '').trim();
+      const hooks = buildHooks(topic);
+      const out = hooks.map((h, i) => `${i + 1}. ${h}`).join('\n');
+      return { text: `3 hooks${topic ? ` for "${topic}"` : ''}:\n\n${out}`, copyText: out };
+    }
+    if (/(^|\s)(check browser|check device|browser check|diagnostics?|status)(\s|$)/.test(query)) {
+      return { text: runBrowserCheck(power) };
     }
 
-    // 3. Workspace task takers (sandbox deep links).
+    if (/^(hi|hello|hey|yo|sup)(\s|$)/.test(query)) {
+      return {
+        text: "Hey! Ready when you are — open a page, clip a reel, grab hashtags, or switch on Overdrive aura.",
+      };
+    }
+
+    // 4. Workspace routes
     for (const view of APP_VIEWS) {
       if (matchesAny(query, view.keywords)) {
         const href = resolveAppHref(view.view);
         return {
           navigate: { href, label: view.label },
           text: inApp
-            ? `Opening ${view.label} in this workspace.`
-            : `Opening ${view.label} in the sandbox workspace — no account needed.`,
+            ? `Switching to ${view.label}.`
+            : `Opening ${view.label} in your sandbox workspace.`,
         };
       }
     }
 
-    // 4. Marketing pages.
+    // 5. Marketing routes
     for (const route of MARKETING_ROUTES) {
       if (matchesAny(query, route.keywords)) {
         return {
           navigate: { href: route.href, label: route.label },
-          text: `Opening ${route.label}.`,
+          text: `Navigating to ${route.label}.`,
         };
       }
     }
 
     return {
-      text: 'I only make local moves, so I did not guess. Try “open pricing”, “clip a video”, “plan my week”, or “power up”. Nothing was sent anywhere.',
+      text: 'Zero external calls made. Try "open studio", "open workflows", "hashtags saas", "hooks launch", or "check browser".',
     };
   };
 
@@ -368,13 +473,16 @@ export const LeoiBot: React.FC = () => {
 
     const reply = decide(text);
     const userMessage: Message = { id: nextId.current++, role: 'user', text };
-    const botMessage: Message = { id: nextId.current++, role: 'leoi', text: reply.text };
+    const botMessage: Message = {
+      id: nextId.current++,
+      role: 'leoi',
+      text: reply.text,
+      ...(reply.copyText ? { copyText: reply.copyText } : {}),
+    };
     setMessages((prev) => [...prev, userMessage, botMessage]);
     setInput('');
 
-    if (reply.power) {
-      setPower(reply.power === 'on');
-    }
+    if (reply.power) setPower(reply.power === 'on');
 
     if (reply.navigate) {
       if (navTimer.current !== null) window.clearTimeout(navTimer.current);
@@ -382,23 +490,35 @@ export const LeoiBot: React.FC = () => {
       navTimer.current = window.setTimeout(() => {
         setOpen(false);
         router.push(target);
-      }, 420);
+      }, 320);
     }
   };
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    run(input);
+  const handleCopy = (id: number, text: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(text);
+    }
+    setCopiedId(id);
+    window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1500);
   };
 
-  const toggleOpen = () => setOpen((prev) => !prev);
+  const launchCards = [
+    { label: 'Clip Studio', prompt: 'clip a video', icon: Film, hint: 'WebCodecs 9:16 cuts' },
+    { label: 'Post Hooks', prompt: 'hooks launch', icon: Wand2, hint: '3 viral openers' },
+    { label: 'Hashtag Pack', prompt: 'hashtags reels', icon: Hash, hint: 'Ready to copy' },
+    {
+      label: power ? 'Calm Mode' : 'Overdrive Aura',
+      prompt: power ? 'power down' : 'power up',
+      icon: Zap,
+      hint: power ? 'Return to subtle' : 'Boost ambient glow',
+    },
+  ];
 
-  const quickActions = [
-    { label: 'Open demo', prompt: 'open demo' },
-    { label: 'Clip a video', prompt: 'clip a video' },
-    { label: 'Plan my week', prompt: 'plan my week' },
-    { label: 'Analytics', prompt: 'open analytics' },
-    { label: power ? 'Power down' : 'Power up', prompt: power ? 'power down' : 'power up' },
+  const compactChips = [
+    { label: 'Demo', prompt: 'open demo' },
+    { label: 'Workflows', prompt: 'open workflows' },
+    { label: 'Channels', prompt: 'open channels' },
+    { label: 'Check', prompt: 'check browser' },
   ];
 
   return (
@@ -413,30 +533,39 @@ export const LeoiBot: React.FC = () => {
           id="leoi-panel"
           role="dialog"
           aria-modal="false"
-          aria-label="Leoi, on-device assistant"
-          className="leoi-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(540px,calc(100dvh-11.5rem))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-fuchsia-400/25 bg-[#0A0612]/[0.97] text-left shadow-[0_30px_90px_-20px_rgba(124,58,237,0.6),0_0_0_1px_rgba(168,85,247,0.08)] backdrop-blur-xl"
+          aria-label="Leoi assistant"
+          className="leoi-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(530px,calc(100dvh-11rem))] w-[min(372px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[26px] border border-white/[0.11] bg-[#09090F]/[0.96] text-left shadow-[0_30px_90px_-18px_rgba(15,10,36,0.9),0_0_40px_-14px_rgba(139,92,246,0.35)] backdrop-blur-2xl"
         >
-          {/* Header */}
-          <div className="relative flex items-center gap-3 border-b border-fuchsia-400/15 bg-gradient-to-r from-[#1A0B2E] via-[#120822] to-[#09040F] px-4 py-3.5">
-            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center">
-              <span className="leoi-orb-ring absolute inset-0 rounded-full opacity-80" aria-hidden="true" />
-              <span className="leoi-orb relative flex h-[34px] w-[34px] items-center justify-center rounded-full text-fuchsia-50">
-                <LeoiMark className="h-5 w-5 drop-shadow-[0_0_6px_rgba(240,171,252,0.65)]" />
-              </span>
+          {/* Firefly-Grok Frosted Header */}
+          <div className="relative flex items-center gap-3 border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_top_left,rgba(139,92,246,0.18),rgba(12,11,20,0.95)_70%)] px-4 py-3.5">
+            <span className="leoi-orb relative flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/[0.14]">
+              <LeoiMascot className="h-7 w-7" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="leoi-title font-heading text-[15px] font-semibold tracking-[-0.01em]">
+                <span className="leoi-title font-heading text-[15px] font-semibold tracking-[-0.015em]">
                   Leoi
                 </span>
-                <span className="rounded-full border border-fuchsia-400/30 bg-fuchsia-500/[0.12] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-fuchsia-200">
+                <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/25 bg-violet-500/[0.12] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-violet-200">
+                  <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
                   Local
                 </span>
               </div>
-              <p className="mt-0.5 truncate font-mono text-[10px] text-[#B9A8CF]">
-                Rexora guide · on-device · no API
+              <p className="mt-0.5 truncate text-[11px] text-[#9A95B0]">
+                On-device assistant · zero API needed
               </p>
             </div>
+            {messages.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setMessages([INITIAL_MESSAGE])}
+                aria-label="Reset Leoi conversation"
+                title="Clear chat"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#ACA6C4] transition-colors hover:border-white/20 hover:text-white focus:outline-none"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -444,104 +573,154 @@ export const LeoiBot: React.FC = () => {
                 fabRef.current?.focus();
               }}
               aria-label="Close Leoi assistant"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 text-[#D8C9EA] transition-colors hover:border-fuchsia-400/40 hover:bg-white/[0.06] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#ACA6C4] transition-colors hover:border-white/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Conversation */}
+          {/* Conversation / Grok-Style Launch Cards */}
           <div
             ref={logRef}
             role="log"
             aria-live="polite"
             aria-relevant="additions"
             aria-label="Conversation with Leoi"
-            className="flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3.5"
+            className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
           >
             {messages.map((message) => (
               <div
                 key={message.id}
-                className={cn('leoi-msg flex', message.role === 'user' ? 'justify-end' : 'justify-start')}
+                className={cn(
+                  'leoi-msg flex',
+                  message.role === 'user' ? 'justify-end' : 'justify-start',
+                )}
               >
-                <p
+                <div
                   className={cn(
-                    'max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed',
-                    message.role === 'user'
-                      ? 'rounded-br-md bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-[0_8px_24px_-10px_rgba(192,38,211,0.75)]'
-                      : 'rounded-bl-md border border-white/[0.08] bg-white/[0.045] text-[#E4DBF0]',
+                    'flex max-w-[88%] flex-col gap-1',
+                    message.role === 'user' ? 'items-end' : 'items-start',
                   )}
                 >
-                  {message.text}
-                </p>
+                  <p
+                    className={cn(
+                      'whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed',
+                      message.role === 'user'
+                        ? 'rounded-br-sm border border-violet-400/30 bg-gradient-to-br from-[#2B204A] to-[#1D1535] text-[#F5F3FF] shadow-[0_8px_24px_-12px_rgba(124,58,237,0.7)]'
+                        : 'rounded-bl-sm border border-white/[0.07] bg-white/[0.035] text-[#E6E2F3]',
+                    )}
+                  >
+                    {message.text}
+                  </p>
+                  {message.copyText && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(message.id, message.copyText!)}
+                      className="inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-violet-200 transition-colors hover:border-violet-400/40 hover:bg-violet-500/[0.14]"
+                    >
+                      {copiedId === message.id ? (
+                        <>
+                          <Check className="h-2.5 w-2.5 text-emerald-300" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-2.5 w-2.5" />
+                          Copy
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
+
+            {isFresh && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {launchCards.map((card) => {
+                  const Icon = card.icon;
+                  return (
+                    <button
+                      key={card.label}
+                      type="button"
+                      onClick={() => run(card.prompt)}
+                      className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3 text-left transition-all hover:-translate-y-px hover:border-violet-400/35 hover:bg-violet-500/[0.08]"
+                    >
+                      <Icon className="h-4 w-4 text-violet-300 transition-transform group-hover:scale-110" />
+                      <p className="mt-2 text-xs font-semibold text-[#F4F2FA]">{card.label}</p>
+                      <p className="mt-0.5 text-[10px] text-[#8E88A6]">{card.hint}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Quick powers */}
-          <div className="flex gap-1.5 overflow-x-auto border-t border-white/[0.06] px-3.5 py-2.5">
-            {quickActions.map((action) => (
+          {/* Compact Nav Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto border-t border-white/[0.06] px-4 py-2">
+            {compactChips.map((chip) => (
               <button
-                key={action.label}
+                key={chip.label}
                 type="button"
-                onClick={() => run(action.prompt)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-fuchsia-400/25 bg-fuchsia-500/[0.08] px-2.5 py-1 text-[11px] font-medium text-fuchsia-100 transition-colors hover:border-fuchsia-300/50 hover:bg-fuchsia-500/[0.16] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400"
+                onClick={() => run(chip.prompt)}
+                className="shrink-0 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-[#CEC9E0] transition-colors hover:border-violet-400/35 hover:bg-violet-500/[0.12] hover:text-white"
               >
-                <Sparkles className="h-3 w-3 text-fuchsia-300" aria-hidden="true" />
-                {action.label}
+                {chip.label}
               </button>
             ))}
           </div>
 
-          {/* Composer */}
-          <form onSubmit={onSubmit} className="border-t border-white/[0.06] bg-black/30 px-3.5 pb-3 pt-3">
-            <div className="flex items-center gap-2">
+          {/* Firefly Pill Composer */}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              run(input);
+            }}
+            className="border-t border-white/[0.06] bg-black/35 px-3.5 pb-3.5 pt-3"
+          >
+            <div className="flex items-center gap-2 rounded-2xl border border-white/[0.1] bg-[#12101B] p-1.5 transition-colors focus-within:border-violet-400/45">
               <input
                 ref={inputRef}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder="Ask Leoi to open a page or run a task…"
+                placeholder="Ask Leoi: open page, hooks, thread: ..."
                 aria-label="Message Leoi"
                 autoComplete="off"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0E0818] px-3 text-[12.5px] text-[#F2ECFA] placeholder:text-[#7E6C96] focus:border-fuchsia-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/50"
+                className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-[12.5px] text-[#F5F3FF] placeholder:text-[#78728F] focus:outline-none"
               />
               <button
                 type="submit"
                 aria-label="Send to Leoi"
                 disabled={!input.trim()}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-indigo-500 text-[#09080E] transition-all hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 disabled:cursor-not-allowed disabled:opacity-35"
               >
-                <ArrowRight className="h-4 w-4" />
+                <ArrowUp className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-2 text-center font-mono text-[9.5px] leading-relaxed text-[#8A78A3]">
-              Leoi runs 100% on this device. No API, no account, no network calls.
-            </p>
           </form>
         </section>
       )}
 
-      {/* Launcher */}
+      {/* Sleek Grok/Firefly Launcher Pill */}
       <button
         ref={fabRef}
         type="button"
-        onClick={toggleOpen}
+        onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Close Leoi assistant' : 'Open Leoi assistant'}
         aria-expanded={open}
         aria-controls="leoi-panel"
-        className="leoi-fab group relative inline-flex h-14 w-14 items-center justify-center rounded-full transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090C]"
+        className="leoi-fab group relative inline-flex h-12 items-center gap-2 rounded-full border border-white/[0.14] bg-[#0B0A12]/90 pl-1.5 pr-3.5 shadow-[0_14px_40px_-10px_rgba(109,40,217,0.55)] backdrop-blur-xl transition-all hover:scale-[1.03] hover:border-violet-400/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090C]"
       >
-        <span className="leoi-orb-ring absolute inset-0 rounded-full opacity-70 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-        <span className="leoi-orb absolute inset-[3px] flex items-center justify-center rounded-full text-fuchsia-50">
+        <span className="leoi-orb-ring pointer-events-none absolute -inset-px rounded-full opacity-45 transition-opacity group-hover:opacity-80" aria-hidden="true" />
+        <span className="leoi-orb relative flex h-9 w-9 items-center justify-center rounded-full">
           {open ? (
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4 text-violet-100" aria-hidden="true" />
           ) : (
-            <LeoiMark className="h-6 w-6 drop-shadow-[0_0_8px_rgba(240,171,252,0.7)]" />
+            <LeoiMascot className="h-7 w-7" />
           )}
         </span>
-        <span className="pointer-events-none absolute right-full mr-2.5 hidden whitespace-nowrap rounded-lg border border-fuchsia-400/25 bg-[#0A0612]/95 px-2.5 py-1.5 text-[11px] font-medium text-fuchsia-100 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
-          Ask Leoi
-          <ArrowUpRight className="ml-1 inline h-3 w-3 text-fuchsia-300" aria-hidden="true" />
+        <span className="relative text-xs font-semibold tracking-tight text-[#F5F3FF]">
+          {open ? 'Close' : 'Leoi'}
         </span>
       </button>
     </div>

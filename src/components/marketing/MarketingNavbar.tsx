@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils';
 const NAV_LINKS = [
   { href: '/features', label: 'Platform' },
   { href: '/studio', label: 'Studio' },
+  { href: '/workflows', label: 'Workflows' },
+  { href: '/channels', label: 'Channels' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/security', label: 'Security' },
 ];
@@ -55,7 +57,7 @@ export const MarketingNavbar: React.FC = () => {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-0.5 rounded-full border border-white/[0.08] bg-white/[0.02] p-1 md:flex">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
@@ -64,9 +66,9 @@ export const MarketingNavbar: React.FC = () => {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors',
+                  'whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors',
                   active
-                    ? 'bg-white/[0.06] text-[#F2F5F7]'
+                    ? 'bg-gradient-to-r from-violet-500/20 to-emerald-400/15 text-[#F2F5F7] ring-1 ring-white/[0.12]'
                     : 'text-[#98A2B3] hover:bg-white/[0.04] hover:text-[#F2F5F7]',
                 )}
               >
@@ -76,18 +78,18 @@ export const MarketingNavbar: React.FC = () => {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden shrink-0 items-center gap-2 md:flex">
           <Link
             href="/login"
-            className="rounded-lg px-3.5 py-2 text-[13.5px] font-medium text-[#C4CBD6] transition-colors hover:text-white"
+            className="whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium text-[#C4CBD6] transition-colors hover:text-white"
           >
             Sign in
           </Link>
           <Link
             href="/demo"
-            className="group inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-[13.5px] font-semibold text-[#04120C] transition-colors hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090C]"
+            className="mkt-power-btn group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 px-4 py-2 text-[13px] font-semibold text-[#04120C] shadow-[0_8px_28px_-10px_rgba(52,211,153,0.6)] transition-transform hover:-translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
           >
-            Open live demo
+            Open demo
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>

@@ -182,7 +182,7 @@ export const OverviewPage: React.FC = () => {
       <section
         data-anime-stagger
         aria-label="Workspace Key Metrics"
-        className="rounded-xl border border-border bg-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border"
+        className="rounded-2xl border border-border/90 bg-surface/90 backdrop-blur-md shadow-[0_18px_50px_-24px_rgba(0,0,0,0.65)] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border/80"
       >
         <div className="p-4 sm:p-5 space-y-1">
           <div className="text-xs text-muted font-medium">Total Net Reach</div>
