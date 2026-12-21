@@ -6,7 +6,7 @@ This is the short version of what Rexora is and how the code is organised. It is
 
 Rexora is a workspace for small teams who publish on social media. It holds the calendar, the composer, the media library, the approvals, the reports and the chat in one place. Two tools run inside the browser: a video clipper and a voice studio. Their source files never leave the device.
 
-It is built by one person, in public, with help from local automation. It is proprietary: the source is readable, but no copy or redistribution rights are granted. The licence is at the bottom of [README.md](README.md#licence).
+It is built by one person, in public, with help from local automation. It is proprietary: the source is readable, but no copy or redistribution rights are granted. The licence is at the bottom of [README.md](../../../README.md#licence).
 
 ## Who it is for
 
@@ -38,15 +38,15 @@ Solo creators and small agencies that publish on more than one channel and need 
 
 ## Current state, in one paragraph
 
-The interface, the API, the schema and the local studio tools are built and tested: 112 server tests in 17 suites, 9 browser specs, a clean typecheck and a clean build. The parts that talk to the outside world are not: the three social connectors stop before the HTTP call, sign-in needs a Supabase project, and the 2FA and account-deletion records are still in memory. Everything unproven is listed in [REXORA_BUG_FIX_TRACKER.md](REXORA_BUG_FIX_TRACKER.md) and [ROADMAP.md](ROADMAP.md).
+The interface, the API, the schema and the local studio tools are built and tested: 112 server tests in 17 suites, 9 browser specs, a clean typecheck and a clean build. The parts that talk to the outside world are not: the three social connectors stop before the HTTP call, sign-in needs a Supabase project, and the 2FA and account-deletion records are still in memory. Everything unproven is listed in [planning/EXECUTION_TRACKER.md](../../../planning/EXECUTION_TRACKER.md) and [ROADMAP.md](../../../ROADMAP.md).
 
 ## Reading order for a new contributor
 
-1. [README.md](README.md), then [ARCHITECTURE.md](ARCHITECTURE.md).
-2. [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) to get it running.
-3. [CONTRIBUTING.md](CONTRIBUTING.md) for the rules and the checks.
-4. [planning/DECISION_LOG.md](planning/DECISION_LOG.md) to see why things are the way they are.
+1. [README.md](../../../README.md), then [ARCHITECTURE.md](../../../ARCHITECTURE.md).
+2. [LOCAL_DEVELOPMENT.md](../../../LOCAL_DEVELOPMENT.md) to get it running.
+3. [CONTRIBUTING.md](../../../CONTRIBUTING.md) for the rules and the checks.
+4. [planning/DECISION_LOG.md](../../../planning/DECISION_LOG.md) to see why things are the way they are.
 
 ## History
 
-51 commits between 2026-11-09 and 2026-12-12. The phases, the mistakes and the fixes are in [CHANGELOG.md](CHANGELOG.md) and in section 13 of [planning/EXECUTION_TRACKER.md](planning/EXECUTION_TRACKER.md).
+51 commits between 2026-11-09 and 2026-12-12. The phases, the mistakes and the fixes are in section 13 of [planning/EXECUTION_TRACKER.md](../../../planning/EXECUTION_TRACKER.md).

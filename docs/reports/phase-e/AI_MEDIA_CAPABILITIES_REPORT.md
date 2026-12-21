@@ -2,8 +2,8 @@
 
 **Status:** **VERIFIED WORKING** (Server Jest integration tests & Desktop/Mobile Playwright AI Creation tests passing)  
 **Primary Modules:**  
-- Backend: [aiAssistantService.ts](server/src/services/aiAssistantService.ts), [aiAssistantController.ts](server/src/controllers/aiAssistantController.ts), [aiRoutes.ts](server/src/routes/aiRoutes.ts)  
-- Frontend: [AiCreationPanel.tsx](src/features/creative/AiCreationPanel.tsx)
+- Backend: [aiAssistantService.ts](../../../server/src/services/aiAssistantService.ts), [aiAssistantController.ts](../../../server/src/controllers/aiAssistantController.ts), [aiRoutes.ts](../../../server/src/routes/aiRoutes.ts)  
+- Frontend: [AiCreationPanel.tsx](../../../src/features/creative/AiCreationPanel.tsx)
 
 ---
 

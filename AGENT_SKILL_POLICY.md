@@ -1,14 +1,12 @@
 # REXORA Agent Skill Policy
 
 **Status:** canonical for skill activation. `AGENTS.md` is the technical rulebook; this file is the skill-specific source of truth.
-**Updated:** 2026-12-19
+**Updated:** 2026-12-21
 
 ## 1. One store, every agent
 
-Every skill lives once in `~/.agents/skills`. Each agent location is one directory junction to it:
-`~/.claude/skills`, `~/.config/opencode/skills`, `~/.gemini/skills`, `~/.kiro/skills`,
-`~/.codex/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.freebuff/skills`,
-`~/.kilo/skills`, and `<repo>/.agents/skills`.
+Every skill lives once in `~/.agents/skills`. Each kept-agent location is one directory junction to it:
+`~/.config/opencode/skills`, `~/.gemini/skills`, `~/.freebuff/skills`, and `<repo>/.agents/skills`.
 
 - Do not install a skill into one agent's folder.
 - Do not copy a skill into the repository.
@@ -17,8 +15,7 @@ Every skill lives once in `~/.agents/skills`. Each agent location is one directo
 
 ## 2. Kept agents
 
-Only OpenCode, Google Antigravity and Freebuff are kept agents. MCP server configs for the other
-agents (Claude Code, Cursor, Copilot, Kilo, Windsurf, Codex, VS Code, Kiro) were removed.
+Only OpenCode, Google Antigravity and Freebuff are kept agents. Other AI agents, tools, CLIs and MCP servers were removed from this PC and project.
 
 ## 3. ECC collection — mandatory first stop
 
@@ -44,7 +41,7 @@ Routing uses the skills that exist in the canonical store:
 - **Database & RLS:** `postgres-patterns`, `database-migrations`.
 - **API:** `api-design`, `fastapi-patterns`.
 - **Security:** `security-review`, `agent-security-hardening`.
-- **Testing:** `agent-browser` (MCP mode `cmd /c agent-browser mcp`), `test-driven-development`.
+- **Testing:** Playwright (`npx playwright test`), `test-driven-development`.
 - **ECC routing:** `ecc-guide`; **ECC setup:** `configure-ecc`; **ECC workflows:** `ecc-recipes`.
 
 Skills that the policy previously routed to but that are not installed (`ui-ux-pro-max`,
@@ -54,7 +51,7 @@ Skills that the policy previously routed to but that are not installed (`ui-ux-p
 ## 5. Verification
 
 - `npm run skills:consolidate` — store and junction audit.
-- `npm run mcp:probe` — all configured MCP servers.
 - `npm run ai-os:verify` — workforce and model routing checks.
-- `npm run agents:sync:check` — kept-agent MCP config audit.
+- `npm run agents:sync:check` — kept-agent MCP config audit (all configs must be empty).
+- `data: npm run mcp:probe` — reports that no MCP servers are configured.
 - `node scripts/agents-sync.mjs --compact` — compact the local agent session stores into `planning/AGENT_CONTEXT_COMPACT.md`.

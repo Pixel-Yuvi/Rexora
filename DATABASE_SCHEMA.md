@@ -60,7 +60,7 @@ erDiagram
 
 ## Before you apply a migration
 
-Migrations `008` to `011` exist on disk and are **not confirmed applied** to the deployed project. Read [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) first, and take a backup.
+Migrations `008` to `011` exist on disk and are **not confirmed applied** to the deployed project. Read [`ENVIRONMENT.md`](docs/integrations/ENVIRONMENT.md) first, and take a backup.
 
 ## What I have not proven
 

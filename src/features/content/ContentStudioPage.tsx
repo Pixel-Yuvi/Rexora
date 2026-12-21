@@ -26,6 +26,7 @@ import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 import { DevicePreviewSimulator } from '@/components/composer/DevicePreviewSimulator';
 import { StudioAssistantPanel } from '@/components/composer/StudioAssistantPanel';
 import { MediaPickerModal } from '@/components/media/MediaPickerModal';
+import { ContentRemixerPanel } from './ContentRemixerPanel';
 import type { SocialPlatform } from '@/types/channels';
 import type { MediaAsset } from '@/mocks';
 
@@ -660,6 +661,33 @@ export const ContentStudioPage: React.FC = () => {
               />
             </CardContent>
           </Card>
+
+          {/* Deterministic Client-Side Multi-Platform Remixer & Hashtag Vault */}
+          <ContentRemixerPanel
+            currentCaption={activeEditorText}
+            selectedPlatforms={selectedPlatforms}
+            onApplyCaption={(nextText) => {
+              setActiveEditorText(nextText);
+              addToast({
+                type: 'success',
+                title: 'Remixed Copy Applied',
+                message: 'Updated editor copy from Content Remixer.',
+              });
+            }}
+            onApplyPlatformOverride={(platform, nextText) => {
+              setPlatformOverrides((prev) => ({
+                ...prev,
+                [platform]: { ...prev[platform], customCaption: nextText },
+              }));
+              setEditorTab(platform);
+              setActivePreviewPlatform(platform);
+              addToast({
+                type: 'success',
+                title: `${platform.toUpperCase()} Override Updated`,
+                message: `Applied remixed copy to the ${platform} variation tab.`,
+              });
+            }}
+          />
 
           {/* Media Attachment Card */}
           <Card>

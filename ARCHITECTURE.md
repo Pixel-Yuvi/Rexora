@@ -4,7 +4,7 @@
 
 I drew this page from the source, not from a plan. Every diagram below matches code that is in the repository today. Where something is missing, I say so.
 
-The deeper notes are in [`docs/architecture/`](docs/architecture/). Flows and privacy are in [`DATA_FLOW.md`](DATA_FLOW.md).
+The deeper notes are in [`docs/architecture/`](docs/architecture/). Flows and privacy are in [`PRIVACY.md`](PRIVACY.md).
 
 <br clear="right" />
 
@@ -104,7 +104,7 @@ flowchart LR
 | View analytics | yes | yes | yes | yes | yes |
 | Comment | yes | yes | yes | yes | yes |
 
-The longer version, with how each rule is enforced: [`RBAC_AND_PERMISSIONS.md`](RBAC_AND_PERMISSIONS.md).
+The rules are enforced by `rbacGuard` in `server/src/middlewares/rbacGuard.ts` and by row-level security in `supabase/migrations/`. See [`SECURITY.md`](SECURITY.md).
 
 ## 4. Database shape
 

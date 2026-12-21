@@ -21,7 +21,7 @@
 | Control ID | ASVS Requirement Description | Status | Evidence & Implementation Reference |
 | :---: | :--- | :---: | :--- |
 | **V1.1.1** | Secure Software Development Lifecycle (SSDLC) in use. | **VERIFIED** | Enforced by GSD Core v1.20.1, 20 Permanent Engineering Rules in `AGENTS.md`, and strict static analysis gates. |
-| **V1.1.2** | Documented threat model covering all assets and interfaces. | **VERIFIED** | Documented in `SECURITY_POLICY.md` Section 2 and `OAUTH_SECURITY.md` Section 1. |
+| **V1.1.2** | Documented threat model covering all assets and interfaces. | **VERIFIED** | Documented in `SECURITY.md` and `OAUTH_SECURITY.md` Section 1. |
 | **V1.2.1** | Multi-tenant isolation verified at all architectural tiers. | **VERIFIED** | Enforced via mandatory `workspace_id` scoping in Express middleware (`workspaceHelper.ts`), `requireRole` guards, and PostgreSQL RLS on all 21 tables. |
 | **V1.4.1** | Least-privilege access enforced across system components. | **VERIFIED** | RBAC matrix (Owner, Admin, Editor, Analyst, Viewer). DB access restricted: client anon/auth roles denied access to `encrypted_social_tokens`. |
 | **V1.14.1**| Centralized input validation and canonicalization architecture. | **VERIFIED** | Generic Zod pipeline `validateRequest` validating `req.body`, `req.query`, and `req.params` against strict schemas before controller execution. |

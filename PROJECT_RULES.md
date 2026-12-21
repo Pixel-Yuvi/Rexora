@@ -1,8 +1,7 @@
 # REXORA — Project Rules & Engineering Standards
 
 **Project:** REXORA  
-**Engine:** GSD Core v1.20.1  
-**Runtime:** Google Antigravity 2.0  
+**Runtime:** OpenCode, Google Antigravity, Freebuff  
 **Enforcement:** Mandatory for All Commits and Prompts
 
 ---
@@ -55,22 +54,24 @@
    - `test:` Unit, integration, or E2E tests
    - `refactor:` Code reorganization without functional changes
    - `chore:` Dependency or build tool configuration
-2. **Branch Strategy:** Work executes on `main` or task-specific GSD branches (`gsd/phase-...`).
+2. **Branch Strategy:** Work executes on `main` or task-specific branches (`task/...`).
 3. **Verification Command Verification:** Every stage requires automated command execution (e.g. `npm test`, `npm run lint`, `npx playwright test`). Output must be documented in verification logs.
 
 ---
 
 ## 4. AI Workflow Rules
 
-These rules are the standard for every future Rexora change. `REXORA_TOOL_SKILL_MCP_OPERATING_MANUAL.md` gives the commands.
+These rules are the standard for every future Rexora change. `docs/AGENT_REFERENCE.md` gives the commands.
+
+The org queue (`npm run org`), factory gate (`npm run factory`) and model routing (`npm run models`) are CLI-only tools. They have no MCP server and no RAG index.
 
 1. **Read before you change.** Use fast file search (editor search or `rg`) before a substantive edit, read the target files, callers and tests, and list the files you read in the handoff.
-2. **One task, one owner, one write scope.** Record the task with `npm run org -- delegate`. Two active tasks from different agents may not share a path. A worker that needs another area asks for a child task with `org_request_help`.
+2. **One task, one owner, one write scope.** Record the task with `npm run org -- delegate`. Two active tasks from different agents may not share a path. A worker that needs another area asks for a child task with `npm run org -- request-help <task-id> --from <agent> --to <agent> --request "<what>"`.
 3. **A handoff is structured.** Investigated, implemented, files, sources, skills, tools, tests and exact results. "Done, tests pass" is not a handoff.
 4. **No self-approval.** A review must come from a different agent, and the factory gate must be run by a different agent name than the one that submitted the claim.
 5. **Free models by default.** `scripts/model-routing.mjs` refuses a paid provider unless the caller opts in with `--allow-paid`, and refuses a capability the record does not mark `verified`. Never send a secret or customer text to a gateway.
 6. **No secrets in notes.** Do not paste a secret into a task, a handoff or a report.
 7. **Report what you did not check.** An unverified item goes in `remainingIssues`, and the CEO repeats it in the final report.
-8. **No new tool without a probe.** A new MCP server, skill or model is "configured" until a probe result is recorded. `npm run mcp:probe` and `npm run models -- doctor` are the checks.
+8. **No new tool without a probe.** A new model is "configured" until a probe result is recorded. `npm run models -- doctor` is the check. No MCP servers are configured; `npm run mcp:probe` reports that none are set.
 
 What is enforced by code: write-scope conflicts, self-review, the paid gate, and the factory checks. What is policy: reading the target files first, and asking for a review before a merge. Say which one you mean.

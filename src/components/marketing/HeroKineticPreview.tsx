@@ -5,19 +5,23 @@ import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
+  BarChart3,
+  CalendarDays,
   CheckCircle2,
+  CheckSquare,
   Film,
   Layers,
+  LayoutDashboard,
   Pause,
   Play,
-  ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-interface BeatItem {
+interface StageItem {
   id: string;
   index: string;
   label: string;
+  urlPath: string;
   title: string;
   summary: string;
   route: string;
@@ -28,69 +32,128 @@ interface BeatItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const FIRST_BEAT: BeatItem = {
-  id: 'studio',
-  index: '01',
-  label: 'Content Studio',
-  title: 'Compose once. Sculpt for every channel.',
-  summary:
-    'Author per-channel captions, attach reusable media assets, and move campaigns through role-gated approvals before they ever hit a queue.',
-  route: '/features',
-  routeLabel: 'Explore Platform',
-  image: '/assets/promo/05-content-studio.png',
-  imageAlt: 'Rexora Content Studio interface with channel overrides and caption composer',
-  metrics: [
-    { label: 'Workflow', value: 'Draft → Review → Queue' },
-    { label: 'Isolation', value: 'Workspace RBAC' },
-    { label: 'Timezone', value: 'Asia/Kolkata & Global' },
-  ],
-  icon: Layers,
-};
-
-const BEATS: BeatItem[] = [
-  FIRST_BEAT,
+const STAGES: StageItem[] = [
+  {
+    id: 'overview',
+    index: '01',
+    label: 'Overview',
+    urlPath: '/summit-agency/overview',
+    title: 'Every workspace pulse in one glance.',
+    summary:
+      'Track scheduled queues, team approvals, account health, and recent publishing activity without switching tabs or losing context.',
+    route: '/app/summit-agency/overview',
+    routeLabel: 'Open Overview',
+    image: '/assets/marketing/overview-desktop.webp',
+    imageAlt: 'Rexora Workspace Overview dashboard showing KPIs, queue status, and activity',
+    metrics: [
+      { label: 'Scope', value: 'Multi-Workspace' },
+      { label: 'Views', value: '18 Dedicated Routes' },
+      { label: 'Roles', value: '5 RBAC Levels' },
+    ],
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'studio',
+    index: '02',
+    label: 'Content Studio',
+    urlPath: '/summit-agency/studio',
+    title: 'Write once. Tailor for every channel.',
+    summary:
+      'Draft posts with platform-specific overrides, reusable media attachments, hashtag vaults, and one-click X/LinkedIn/IG/Shorts remixing.',
+    route: '/app/summit-agency/studio',
+    routeLabel: 'Open Content Studio',
+    image: '/assets/marketing/studio-desktop.webp',
+    imageAlt: 'Rexora Content Studio post composer with per-channel overrides',
+    metrics: [
+      { label: 'Platforms', value: 'YT · IG · FB · TT · X · LI · TW' },
+      { label: 'Remixer', value: 'Thread & Hook Splits' },
+      { label: 'Imports', value: 'RFC-4180 Bulk CSV' },
+    ],
+    icon: Layers,
+  },
+  {
+    id: 'calendar',
+    index: '03',
+    label: 'Calendar',
+    urlPath: '/summit-agency/calendar',
+    title: 'Plan queues visually across timezones.',
+    summary:
+      'Reschedule campaigns cleanly, preview your Instagram 3x3 grid before publishing, and spot open Asia/Kolkata posting windows.',
+    route: '/app/summit-agency/calendar',
+    routeLabel: 'Open Calendar',
+    image: '/assets/marketing/calendar-desktop.webp',
+    imageAlt: 'Rexora Publishing Calendar with scheduled multi-channel queue',
+    metrics: [
+      { label: 'Grid View', value: '3×3 Visual Feed Preview' },
+      { label: 'Auto-Slot', value: 'Conflict-Free Scheduling' },
+      { label: 'Timezone', value: 'Asia/Kolkata & Global' },
+    ],
+    icon: CalendarDays,
+  },
   {
     id: 'clipper',
-    index: '02',
-    label: 'Creative Studio',
-    title: 'Cinema-grade cuts right in your browser.',
+    index: '04',
+    label: 'Auto-Clipper',
+    urlPath: '/summit-agency/creative-studio',
+    title: 'Browser-native reels, captions & WAV audio.',
     summary:
-      'Decode, trim, add kinetic subtitles, and export crisp vertical 9:16 reels via hardware-accelerated WebCodecs and mp4-muxer.',
-    route: '/studio',
-    routeLabel: 'Explore Creative Studio',
-    image: '/assets/promo/19-creative-studio-clipper.png',
-    imageAlt: 'Rexora Creative Studio browser-native video clipper timeline',
+      'Cut 16:9 videos into 9:16 Reels or Shorts, style word-chasing captions, export SRT/VTT/ASS, and master voiceovers right in your tab.',
+    route: '/app/summit-agency/creative-studio',
+    routeLabel: 'Launch Creative Studio',
+    image: '/assets/marketing/creative-studio-desktop.webp',
+    imageAlt: 'Rexora Creative Studio browser-native video clipper and timeline editor',
     metrics: [
       { label: 'Engine', value: 'WebCodecs + mp4-muxer' },
-      { label: 'Formats', value: '16:9 · 9:16 · 1:1' },
-      { label: 'Audio', value: 'Voice Studio + WAV' },
+      { label: 'Captions', value: 'Karaoke ASS / SRT / VTT' },
+      { label: 'Privacy', value: 'Local In-Tab Processing' },
     ],
     icon: Film,
   },
   {
-    id: 'security',
-    index: '03',
-    label: 'Trust & Analytics',
-    title: 'Sovereign isolation. Honest metrics.',
+    id: 'approvals',
+    index: '05',
+    label: 'Approvals',
+    urlPath: '/summit-agency/approvals',
+    title: 'Ship campaigns with client sign-off.',
     summary:
-      'PostgreSQL Row-Level Security, AES-256-GCM token envelopes, signed 2FA challenges, and explicit provenance separating demo data from live syncs.',
-    route: '/security',
-    routeLabel: 'Read Security Architecture',
-    image: '/assets/promo/03-analytics.png',
+      'Route drafts through structured editorial review queues with revision notes and role checks before anything reaches a publishing slot.',
+    route: '/app/summit-agency/approvals',
+    routeLabel: 'Open Approvals',
+    image: '/assets/marketing/approvals-desktop.webp',
+    imageAlt: 'Rexora Editorial Approvals queue with review actions',
+    metrics: [
+      { label: 'States', value: 'Draft → Review → Approved' },
+      { label: 'Security', value: 'Tenant-Isolated RLS' },
+      { label: 'Audit', value: 'Full Activity History' },
+    ],
+    icon: CheckSquare,
+  },
+  {
+    id: 'analytics',
+    index: '06',
+    label: 'Analytics',
+    urlPath: '/summit-agency/analytics',
+    title: 'Honest reporting. Zero mystery numbers.',
+    summary:
+      'Inspect channel trends, publishing velocity, and exportable reports with clear badges distinguishing sandbox demos from live syncs.',
+    route: '/app/summit-agency/analytics',
+    routeLabel: 'Open Analytics',
+    image: '/assets/marketing/analytics-desktop.webp',
     imageAlt: 'Rexora Analytics dashboard with multi-platform trend charts',
     metrics: [
-      { label: 'Vault', value: 'AES-256-GCM Envelopes' },
-      { label: 'Auth', value: 'TOTP 2FA + CSRF' },
-      { label: 'Contracts', value: 'RFC 7807 Problem JSON' },
+      { label: 'Provenance', value: 'Sandbox vs Live Labels' },
+      { label: 'Exports', value: 'Reports & CSV Ready' },
+      { label: 'Auth Guard', value: 'Honest HTTP 501 Fail' },
     ],
-    icon: ShieldCheck,
+    icon: BarChart3,
   },
 ];
 
-const CYCLE_MS = 6500;
+const FIRST_STAGE: StageItem = STAGES[0]!;
+const CYCLE_MS = 6000;
 
 export const HeroKineticPreview: React.FC = () => {
-  const [activeId, setActiveId] = useState<string>(FIRST_BEAT.id);
+  const [activeId, setActiveId] = useState<string>(FIRST_STAGE.id);
   const [autoPlay, setAutoPlay] = useState<boolean>(true);
   const prefersReduced = useReducedMotion();
 
@@ -98,60 +161,60 @@ export const HeroKineticPreview: React.FC = () => {
     if (!autoPlay || prefersReduced) return;
     const timer = window.setInterval(() => {
       setActiveId((prev) => {
-        const idx = BEATS.findIndex((b) => b.id === prev);
-        const next = BEATS[(idx + 1) % BEATS.length];
-        return next ? next.id : FIRST_BEAT.id;
+        const idx = STAGES.findIndex((b) => b.id === prev);
+        const next = STAGES[(idx + 1) % STAGES.length];
+        return next ? next.id : FIRST_STAGE.id;
       });
     }, CYCLE_MS);
     return () => window.clearInterval(timer);
   }, [autoPlay, prefersReduced]);
 
-  const active: BeatItem = BEATS.find((b) => b.id === activeId) ?? FIRST_BEAT;
+  const active: StageItem = STAGES.find((b) => b.id === activeId) ?? FIRST_STAGE;
   const Icon = active.icon;
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-[#d4af6e]/22 bg-[#0a0b0e]/92 p-5 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.88)] backdrop-blur-2xl sm:p-8">
+    <div className="relative overflow-hidden rounded-[28px] border border-[#d4af6e]/25 bg-[#090a0d]/95 p-4 shadow-[0_32px_90px_-30px_rgba(0,0,0,0.92)] backdrop-blur-2xl sm:p-7">
       <div
         aria-hidden="true"
         className="luxury-hairline pointer-events-none absolute inset-x-14 top-0 h-px"
       />
 
-      {/* Top Stage Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+      {/* Module Tab Rail */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
         <div
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-1.5"
           role="tablist"
-          aria-label="Product capability chapters"
+          aria-label="Interactive product walkthrough"
         >
-          {BEATS.map((beat) => {
-            const selected = beat.id === active.id;
+          {STAGES.map((stage) => {
+            const selected = stage.id === active.id;
             return (
               <button
-                key={beat.id}
+                key={stage.id}
                 type="button"
                 role="tab"
                 aria-selected={selected}
                 onClick={() => {
-                  setActiveId(beat.id);
+                  setActiveId(stage.id);
                   setAutoPlay(false);
                 }}
                 className={cn(
-                  'relative rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors',
+                  'relative rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors sm:text-[11px]',
                   selected ? 'text-[#f5f2ea]' : 'text-[#8e877a] hover:text-[#cfc8b8]',
                 )}
               >
                 {selected && (
                   <motion.span
                     layoutId="hero-stage-tab"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-full border border-[#d4af6e]/40 bg-[#d4af6e]/12"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full border border-[#d4af6e]/40 bg-[#d4af6e]/14"
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-2">
+                <span className="relative z-10 flex items-center gap-1.5">
                   <span className={selected ? 'text-[#e7cfa0]' : 'text-[#6e685d]'}>
-                    {beat.index}
+                    {stage.index}
                   </span>
-                  <span>{beat.label}</span>
+                  <span>{stage.label}</span>
                 </span>
               </button>
             );
@@ -161,7 +224,7 @@ export const HeroKineticPreview: React.FC = () => {
         <button
           type="button"
           onClick={() => setAutoPlay((p) => !p)}
-          aria-label={autoPlay ? 'Pause stage rotation' : 'Resume stage rotation'}
+          aria-label={autoPlay ? 'Pause product tour' : 'Resume product tour'}
           className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#cfc8b8] transition-colors hover:border-[#d4af6e]/35 hover:text-[#f5f2ea]"
         >
           {autoPlay ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
@@ -169,7 +232,7 @@ export const HeroKineticPreview: React.FC = () => {
         </button>
       </div>
 
-      {/* Animated Auto-Advance Hairline */}
+      {/* Auto-advance progress line */}
       {autoPlay && !prefersReduced && (
         <div className="h-[1px] w-full overflow-hidden bg-white/[0.04]">
           <motion.div
@@ -182,39 +245,37 @@ export const HeroKineticPreview: React.FC = () => {
         </div>
       )}
 
-      {/* Stage Content */}
-      <div className="mt-7">
+      {/* Stage Body */}
+      <div className="mt-6">
         <AnimatePresence mode="wait">
           <motion.div
             key={active.id}
-            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? undefined : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center"
+            exit={prefersReduced ? undefined : { opacity: 0, y: -10 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-center"
           >
-            <div className="lg:col-span-5">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#d4af6e]/30 bg-[#d4af6e]/10 text-[#e7cfa0]">
+            <div className="lg:col-span-4">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[#d4af6e]/30 bg-[#d4af6e]/10 text-[#e7cfa0]">
                 <Icon className="h-5 w-5" />
               </span>
-              <h2 className="mt-5 font-heading text-2xl font-bold tracking-[-0.02em] text-[#f5f2ea] sm:text-3xl">
+              <h3 className="mt-4 font-heading text-2xl font-bold tracking-[-0.02em] text-[#f5f2ea]">
                 {active.title}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#b9b2a4] sm:text-base">
-                {active.summary}
-              </p>
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#b2aa9c]">{active.summary}</p>
 
-              <div className="mt-6 space-y-2.5">
+              <div className="mt-5 space-y-2">
                 {active.metrics.map((m) => (
                   <div
                     key={m.label}
-                    className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2"
                   >
                     <span className="flex items-center gap-2 text-xs text-[#9e978a]">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#34d399]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#34d399]" />
                       {m.label}
                     </span>
-                    <span className="font-mono text-[11px] font-medium text-[#f5f2ea]">
+                    <span className="text-right font-mono text-[10px] font-medium text-[#f5f2ea]">
                       {m.value}
                     </span>
                   </div>
@@ -223,20 +284,36 @@ export const HeroKineticPreview: React.FC = () => {
 
               <Link
                 href={active.route}
-                className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#e7cfa0] transition-colors hover:text-[#f5e6c4]"
+                className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#e7cfa0] transition-colors hover:text-[#f5e6c4]"
               >
                 {active.routeLabel}
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-2xl border border-[#d4af6e]/20 bg-black shadow-2xl">
-                <img
-                  src={active.image}
-                  alt={active.imageAlt}
-                  className="aspect-video w-full object-cover object-top"
-                />
+            {/* macOS Product Window Chrome */}
+            <div className="lg:col-span-8">
+              <div className="overflow-hidden rounded-2xl border border-[#d4af6e]/22 bg-[#050608] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.95)]">
+                <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0e1015] px-4 py-2.5">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
+                  </div>
+                  <div className="truncate rounded-md border border-white/[0.06] bg-black/40 px-3 py-0.5 font-mono text-[10px] text-[#9e978a]">
+                    app.rexora.studio{active.urlPath}
+                  </div>
+                  <span className="hidden rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#6ee7b7] sm:inline-flex">
+                    Live Build
+                  </span>
+                </div>
+                <div className="aspect-[16/10] w-full overflow-hidden bg-black">
+                  <img
+                    src={active.image}
+                    alt={active.imageAlt}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
               </div>
             </div>
           </motion.div>

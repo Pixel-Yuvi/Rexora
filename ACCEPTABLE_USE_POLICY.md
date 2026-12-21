@@ -56,7 +56,7 @@ Severe abuse may skip straight to step 3.
 
 ## 7. Reporting abuse
 
-Report abuse through the repository issue tracker for public matters, or privately for anything sensitive. See [SUPPORT.md](SUPPORT.md).
+Report public abuse through [Issues](https://github.com/Pixel-Yuvi/Rexora/issues/new/choose). Report sensitive abuse through [private vulnerability reporting](https://github.com/Pixel-Yuvi/Rexora/security/advisories/new).
 
 ## 8. Changes
 

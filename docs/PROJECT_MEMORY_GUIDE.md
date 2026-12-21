@@ -43,11 +43,12 @@
 
 ## 4. Universal Agent OS, Skills & MCP Workflow
 
+- **Kept agents:** OpenCode, Google Antigravity and Freebuff. Other AI agents, tools, CLIs and MCP servers were removed from this PC and project.
 - **One Universal Skills Store:** `C:\Users\Yuvraj\.agents\skills\`
-  - All CLI/IDE agents (`Claude Code`, `Gemini / Antigravity`, `OpenCode`, `Codex`, `Cursor`, `Kiro`, `Copilot`, `Freebuff`, and repo `.agents/skills`) resolve to this single store via directory junctions.
-  - `.agents/skills.json` and `.agents/plugins.json` are intentionally empty so agents never load duplicate local clones.
-- **Unified MCP Servers:** `agent-browser`, `gsd` (`@opengsd/gsd-core@1.20.1`), `context-mode`, `engram`.
+  - The kept agents (`~/.config/opencode/skills`, `~/.gemini/skills`, `~/.freebuff/skills`) and repo `.agents/skills` resolve to this single store via directory junctions.
+- **MCP Servers:** none are configured. All kept-agent MCP configs are empty.
+- **CLI-only agent tools:** org queue (`npm run org`), factory gate (`npm run factory:submit`, `factory:verify`, `factory:status`), and model routing (`npm run models`). They have no MCP server and no RAG index. Use fast file search (editor search, `code_search`) instead of RAG.
 - **Verification commands:**
   - Client: `npm run typecheck`, `npm run lint`, `npx next build`
   - Server: `npm --prefix server run typecheck`, `npm --prefix server run build`, `npm --prefix server test`
-  - Agent OS: `npm run mcp:probe`, `npm run ai-os:verify`
+  - Agent OS: `npm run ai-os:verify`, `npm run agents:sync:check`

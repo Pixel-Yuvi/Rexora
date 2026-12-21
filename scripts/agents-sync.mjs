@@ -9,6 +9,7 @@
  *   node scripts/agents-sync.mjs --json    # machine-readable output
  *
  * The kept agents are OpenCode, Google Antigravity and Freebuff.
+ * No MCP servers are kept; every kept-agent config must have an empty server block.
  */
 
 import fs from 'node:fs';
@@ -20,10 +21,22 @@ import { DatabaseSync } from 'node:sqlite';
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOME = os.homedir();
 
-/** The canonical MCP server set. */
-const CANONICAL = ['agent-browser', 'gsd', 'context-mode', 'engram'];
+/** The canonical MCP server set. Empty: no MCP servers are kept. */
+const CANONICAL = [];
 /** Servers that must not appear in any kept-agent config. */
-const NON_CANONICAL = ['headroom', 'ai-council', 'github-readonly', 'rag'];
+const NON_CANONICAL = [
+  'agent-browser',
+  'gsd',
+  'context-mode',
+  'engram',
+  'headroom',
+  'ai-council',
+  'github-readonly',
+  'rag',
+  'rtk',
+  'context7',
+  'serena',
+];
 
 /** Kept-agent configs: OpenCode, Google Antigravity and Freebuff. */
 const CONFIGS = [
@@ -32,11 +45,6 @@ const CONFIGS = [
   { file: path.join(HOME, '.gemini', 'config', 'mcp_config.json'), container: 'mcpServers' },
   { file: path.join(HOME, '.gemini', 'antigravity', 'mcp_config.json'), container: 'mcpServers' },
   { file: path.join(HOME, '.freebuff', 'mcp.json'), container: 'servers' },
-  { file: path.join(projectRoot, '.agents', 'mcp_config.json'), container: 'mcpServers' },
-  {
-    file: path.join(projectRoot, '.agents', 'plugins', 'rexora-engineering', 'mcp_config.json'),
-    container: 'mcpServers',
-  },
 ];
 
 const args = process.argv.slice(2);
@@ -46,14 +54,6 @@ const doJson = args.includes('--json');
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-}
-
-function entryHasGsdPin(entry) {
-  if (!entry || typeof entry !== 'object') return false;
-  let argsList = [];
-  if (Array.isArray(entry.command)) argsList = entry.command;
-  else if (Array.isArray(entry.args)) argsList = entry.args;
-  return argsList.includes('--no-prompts') && argsList.includes('@opengsd/gsd-core@1.20.1');
 }
 
 function checkConfig(config) {
@@ -78,9 +78,6 @@ function checkConfig(config) {
   const expected = [...CANONICAL].sort();
   if (JSON.stringify(names) !== JSON.stringify(expected)) {
     problems.push(`server set ${names.join(',')} != ${expected.join(',')}`);
-  }
-  if (!entryHasGsdPin(block.gsd)) {
-    problems.push('gsd is not pinned to @opengsd/gsd-core@1.20.1 with --no-prompts');
   }
   return { ok: problems.length === 0, problems };
 }

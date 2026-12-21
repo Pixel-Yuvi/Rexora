@@ -13,7 +13,21 @@ import { Modal } from '@/components/ui/modal';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import type { SocialPlatform } from '@/types/channels';
-import { CheckCircle2, RefreshCw, Plus, Unplug, KeyRound, ShieldCheck } from 'lucide-react';
+import {
+  OAuthSetupChecklist,
+  PLATFORM_REGISTRY,
+  getPlatformMeta,
+  type ExtendedSocialPlatform,
+} from './OAuthSetupChecklist';
+import {
+  CheckCircle2,
+  RefreshCw,
+  Plus,
+  Unplug,
+  KeyRound,
+  ShieldCheck,
+  Zap,
+} from 'lucide-react';
 
 export const AccountsPage: React.FC = () => {
   const {
@@ -30,7 +44,7 @@ export const AccountsPage: React.FC = () => {
 
   const [isSyncing, setIsSyncing] = useState<string | null>(null);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
-  const [connectPlatform, setConnectPlatform] = useState<SocialPlatform>('instagram');
+  const [connectPlatform, setConnectPlatform] = useState<ExtendedSocialPlatform>('instagram');
   const [connectHandle, setConnectHandle] = useState('');
   const [connectName, setConnectName] = useState('');
   const [isOAuthStep, setIsOAuthStep] = useState(false);
@@ -44,13 +58,15 @@ export const AccountsPage: React.FC = () => {
       await syncChannel(id);
       addToast({
         type: 'success',
-        title: 'Channel Synchronized',
-        message: `Successfully verified OAuth token and synced status for ${handle}.`,
+        title: isAuthenticated ? 'Channel Record Checked' : 'Sandbox State Refreshed',
+        message: isAuthenticated
+          ? `Checked stored connection record for ${handle}.`
+          : `Updated simulated status locally for ${handle}. No live OAuth request was made.`,
       });
     } catch (err) {
       addToast({
         type: 'error',
-        title: 'Sync Failed',
+        title: isAuthenticated ? 'Check Failed' : 'Sandbox Refresh Failed',
         message: err instanceof Error ? err.message : `Unable to refresh token for ${handle}.`,
       });
     } finally {
@@ -75,15 +91,16 @@ export const AccountsPage: React.FC = () => {
     }
   };
 
-  const handleLiveOAuthStart = async (platform: SocialPlatform) => {
+  const handleLiveOAuthStart = async (platform: ExtendedSocialPlatform) => {
     setIsConnectingLive(true);
     try {
-      const { authorizationUrl } = await initiateOAuthConnect(platform);
+      // Server connectorRegistry supports all 7 platforms; client SocialPlatform type narrows to 3 today.
+      const { authorizationUrl } = await initiateOAuthConnect(platform as SocialPlatform);
       window.location.href = authorizationUrl;
     } catch (err) {
       addToast({
         type: 'error',
-        title: `${platform.toUpperCase()} OAuth Unavailable`,
+        title: `${getPlatformMeta(platform).label} OAuth Unavailable`,
         message:
           err instanceof Error
             ? err.message
@@ -107,15 +124,49 @@ export const AccountsPage: React.FC = () => {
   };
 
   const handleCompleteOAuth = () => {
-    connectChannelDemo(connectPlatform, connectHandle, connectName);
+    // demo-store accepts any platform string cleanly; client SocialPlatform narrows to 3 today.
+    connectChannelDemo(connectPlatform as SocialPlatform, connectHandle, connectName);
     setIsOAuthStep(false);
     setConnectModalOpen(false);
     setConnectHandle('');
     setConnectName('');
     addToast({
       type: 'success',
-      title: 'Account Connected (Demo)',
-      message: `Successfully connected ${connectPlatform.toUpperCase()} account ${connectHandle}.`,
+      title: 'SANDBOX Account Connected (Demo)',
+      message: `Added simulated ${getPlatformMeta(connectPlatform).label} account ${connectHandle}. No live OAuth login occurred.`,
+    });
+  };
+
+  const handleSandboxQuickConnect = (platform: ExtendedSocialPlatform) => {
+    if (isAuthenticated) {
+      addToast({
+        type: 'info',
+        title: 'Demo Mode Only',
+        message:
+          'Sandbox quick-connect only runs in the demo workspace. Use OAuth 2.0 or see the setup checklist below.',
+      });
+      return;
+    }
+    const meta = PLATFORM_REGISTRY.find((item) => item.id === platform);
+    if (!meta) return;
+
+    const alreadyActive = channels.some(
+      (chan) => (chan.platform as string) === platform && chan.status !== 'disconnected',
+    );
+    if (alreadyActive) {
+      addToast({
+        type: 'info',
+        title: `${meta.label} Already Added (SANDBOX)`,
+        message: `A simulated ${meta.label} account is already in this workspace. Use the modal to add a custom handle.`,
+      });
+      return;
+    }
+
+    connectChannelDemo(meta.id as SocialPlatform, meta.sandboxHandle, meta.sandboxDisplayName);
+    addToast({
+      type: 'success',
+      title: `${meta.label} Connected (SANDBOX / DEMO)`,
+      message: `Added ${meta.sandboxHandle} locally for testing. Never treated as a live OAuth login.`,
     });
   };
 
@@ -155,13 +206,74 @@ export const AccountsPage: React.FC = () => {
           tone="info"
           compact
           icon={ShieldCheck}
-          title="OAuth 2.0 Simulated Sandboxing Active"
+          title="SANDBOX / DEMO Simulation Active (No Live OAuth)"
         >
-          YouTube Data API v3, Instagram Graph API, and Facebook Pages token operations run in
-          sandbox simulation so you can test expiry warnings and publishing safeguards without live
-          credentials.
+          YouTube, Instagram, Facebook, TikTok, X, LinkedIn, and Twitch run in local sandbox mode so
+          you can test workflows and expiry warnings without live credentials or passwords.
         </InlineBanner>
       )}
+
+      {/* 1-Click All-7-Platform Sandbox Quick-Connect Bar */}
+      <Card className="border-border bg-surface">
+        <CardHeader className="py-3 px-4 border-b border-border/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Zap className="w-4 h-4 text-primary shrink-0" />
+              <CardTitle className="text-sm font-semibold">
+                1-Click Sandbox Quick-Connect
+              </CardTitle>
+              <Badge variant="outline" className="border-primary/40 text-primary text-[10px] py-0">
+                SANDBOX / DEMO
+              </Badge>
+            </div>
+            <p className="text-[11px] font-mono text-muted">
+              {isAuthenticated
+                ? 'Disabled in authenticated workspaces — see OAuth checklist below'
+                : 'Test all 7 platforms instantly without credentials'}
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent className="p-3.5">
+          <div className="flex flex-wrap gap-2">
+            {PLATFORM_REGISTRY.map((meta) => {
+              const hasSandbox =
+                !isAuthenticated &&
+                channels.some(
+                  (chan) => (chan.platform as string) === meta.id && chan.status !== 'disconnected',
+                );
+              return (
+                <button
+                  key={meta.id}
+                  type="button"
+                  disabled={isAuthenticated}
+                  onClick={() => handleSandboxQuickConnect(meta.id)}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${
+                    isAuthenticated
+                      ? 'border-border/60 bg-surface-elevated/40 text-muted/60 cursor-not-allowed'
+                      : hasSandbox
+                        ? 'border-primary/45 bg-primary/10 text-foreground hover:border-primary'
+                        : 'border-border bg-surface-elevated text-foreground hover:border-primary/60 hover:bg-primary/5'
+                  }`}
+                >
+                  <span className="w-5 h-5 rounded-md bg-background/80 border border-border flex items-center justify-center font-mono text-[9px] font-bold text-primary">
+                    {meta.shortCode}
+                  </span>
+                  <span>{meta.label}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded font-mono text-[9px] uppercase ${
+                      hasSandbox
+                        ? 'bg-primary/20 text-primary font-semibold'
+                        : 'bg-background/60 text-muted'
+                    }`}
+                  >
+                    {hasSandbox ? 'SANDBOX ON' : 'DEMO'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
 
       {error && (
         <div className="p-3 rounded-xl border border-danger/40 bg-danger/10 text-xs text-danger font-mono">
@@ -176,7 +288,7 @@ export const AccountsPage: React.FC = () => {
       ) : channels.length === 0 ? (
         <EmptyState
           title="No social accounts connected yet"
-          description="Connect YouTube, Instagram, or Facebook via OAuth 2.0 to schedule and monitor real posts."
+          description="Use 1-Click Sandbox Quick-Connect above for demo testing, or review the OAuth setup checklist for all 7 platforms."
           action={
             <Button size="sm" onClick={() => setConnectModalOpen(true)} className="gap-1.5">
               <Plus className="h-3.5 w-3.5" />
@@ -187,12 +299,19 @@ export const AccountsPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {channels.map((chan) => {
-            const platformLabel =
-              chan.platform === 'youtube'
-                ? 'YOUTUBE'
-                : chan.platform === 'instagram'
-                  ? 'INSTAGRAM'
-                  : 'FACEBOOK';
+            const { label: platformLabel, shortCode: platformCode } = getPlatformMeta(
+              chan.platform,
+            );
+            const isSandbox = !isAuthenticated;
+            const statusLabel = isSandbox
+              ? chan.status === 'disconnected'
+                ? 'Sandbox Off'
+                : chan.status === 'expiring_soon'
+                  ? 'Sandbox Expiring'
+                  : 'SANDBOX'
+              : chan.status === 'active'
+                ? 'Stored OAuth'
+                : undefined;
 
             return (
               <Card
@@ -216,7 +335,7 @@ export const AccountsPage: React.FC = () => {
                         />
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-primary/15 border border-border flex items-center justify-center text-xs font-bold text-primary shrink-0">
-                          {platformLabel.slice(0, 2)}
+                          {platformCode}
                         </div>
                       )}
                       <div className="min-w-0">
@@ -229,10 +348,7 @@ export const AccountsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <StatusIndicator
-                      status={chan.status}
-                      label={!isAuthenticated ? 'Simulated' : undefined}
-                    />
+                    <StatusIndicator status={chan.status} label={statusLabel} />
                   </div>
 
                   <div className="grid grid-cols-2 pt-2 border-t border-border/50 divide-x divide-border/50 text-xs font-mono">
@@ -281,9 +397,12 @@ export const AccountsPage: React.FC = () => {
                   </div>
 
                   <div className="text-[10px] text-muted font-mono flex items-center justify-between pt-2 border-t border-border/40">
-                    <span>Last synced: {new Date(chan.lastSyncedAt).toLocaleTimeString()}</span>
-                    <span className="text-primary font-semibold">
-                      {isAuthenticated ? 'LIVE OAUTH' : 'DEMO OK'}
+                    <span>
+                      {isSandbox ? 'Demo updated:' : 'Record checked:'}{' '}
+                      {new Date(chan.lastSyncedAt).toLocaleTimeString()}
+                    </span>
+                    <span className={isSandbox ? 'text-warning font-semibold' : 'text-primary font-semibold'}>
+                      {isSandbox ? 'SANDBOX / DEMO' : 'OAUTH RECORD'}
                     </span>
                   </div>
 
@@ -298,7 +417,7 @@ export const AccountsPage: React.FC = () => {
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${isSyncing === chan.id ? 'animate-spin text-primary' : ''}`}
                       />
-                      Sync
+                      {isSandbox ? 'Refresh Demo' : 'Check Record'}
                     </Button>
 
                     {chan.status === 'disconnected' ? (
@@ -328,6 +447,8 @@ export const AccountsPage: React.FC = () => {
         </div>
       )}
 
+      <OAuthSetupChecklist />
+
       <Modal
         open={connectModalOpen}
         onClose={() => {
@@ -346,19 +467,20 @@ export const AccountsPage: React.FC = () => {
         {isAuthenticated ? (
           <div className="space-y-4">
             <p className="text-xs text-muted">
-              Select a social provider to authorize via OAuth 2.0 + PKCE. Encrypted tokens are
-              stored in Supabase Vault tables.
+              Select a provider to initiate OAuth 2.0 + PKCE. Backend connectors currently enforce
+              the 501 transport guard until live provider HTTP transport is configured.
             </p>
-            <div className="grid grid-cols-3 gap-2">
-              {(['youtube', 'instagram', 'facebook'] as SocialPlatform[]).map((p) => (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {PLATFORM_REGISTRY.map((meta) => (
                 <button
-                  key={p}
+                  key={meta.id}
                   type="button"
                   disabled={isConnectingLive}
-                  onClick={() => void handleLiveOAuthStart(p)}
-                  className="py-3 px-2 rounded-xl border border-border bg-surface hover:border-primary text-xs font-semibold capitalize transition-all"
+                  onClick={() => void handleLiveOAuthStart(meta.id)}
+                  className="py-2.5 px-2 rounded-xl border border-border bg-surface hover:border-primary text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
                 >
-                  {p}
+                  <span className="font-mono text-[9px] text-primary">{meta.shortCode}</span>
+                  <span>{meta.label}</span>
                 </button>
               ))}
             </div>
@@ -377,19 +499,20 @@ export const AccountsPage: React.FC = () => {
 
             <div>
               <label className="text-xs font-medium text-muted block mb-1">Network Platform</label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['instagram', 'youtube', 'facebook'] as SocialPlatform[]).map((p) => (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {PLATFORM_REGISTRY.map((meta) => (
                   <button
-                    key={p}
+                    key={meta.id}
                     type="button"
-                    onClick={() => setConnectPlatform(p)}
-                    className={`py-2 rounded-xl border text-xs font-semibold capitalize transition-all ${
-                      connectPlatform === p
+                    onClick={() => setConnectPlatform(meta.id)}
+                    className={`py-2 px-2 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                      connectPlatform === meta.id
                         ? 'bg-primary/10 border-primary text-primary shadow-xs'
                         : 'bg-surface border-border text-muted hover:text-foreground'
                     }`}
                   >
-                    {p}
+                    <span className="font-mono text-[9px]">{meta.shortCode}</span>
+                    <span>{meta.label}</span>
                   </button>
                 ))}
               </div>

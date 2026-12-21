@@ -90,7 +90,7 @@ Full text is maintained at [`ACCEPTABLE_USE_POLICY.md`](ACCEPTABLE_USE_POLICY.md
 
 ## 6. Account deletion policy
 
-Full text is maintained at [`ACCOUNT_DELETION_POLICY.md`](ACCOUNT_DELETION_POLICY.md). Current state: deleting a workspace you own, leaving a workspace, disconnecting a social account, and deleting a post/media asset are all available today. Deleting your whole account and all data is **not self-service yet** — it needs an operator (open an issue or use the private contact in [`SUPPORT.md`](SUPPORT.md)).
+Full text is maintained at [`ACCOUNT_DELETION_POLICY.md`](ACCOUNT_DELETION_POLICY.md). Current state: deleting a workspace you own, leaving a workspace, disconnecting a social account, and deleting a post/media asset are all available today. Deleting your whole account and all data is **not self-service yet** — it needs an operator (open an issue at [Issues](https://github.com/Pixel-Yuvi/Rexora/issues/new/choose)).
 
 When deletion is carried out: profile, owned workspaces (with cascading rows), posts, media records/objects, social tokens, your chat messages, and activity log are deleted. Content already published to YouTube/Instagram/Facebook is NOT deleted (remove it at the platform), and records the operator must keep by law are retained (`[OWNER TO SPECIFY — LEGAL REVIEW REQUIRED]`). There is no published completion time; the process is manual today. A self-service deletion endpoint with export is on [`ROADMAP.md`](ROADMAP.md).
 
@@ -112,7 +112,7 @@ Full list with purposes is at [`THIRD_PARTY_PROCESSORS.md`](THIRD_PARTY_PROCESSO
 
 ## 9. Security & vulnerability reporting
 
-Security practices are documented at [`SECURITY.md`](SECURITY.md), [`SECURITY_POLICY.md`](SECURITY_POLICY.md), and [`docs/security/`](./docs/security/). Report security problems through the repository's private channel or the process in [`SECURITY.md`](SECURITY.md) — never through a public issue. See [`SUPPORT.md`](SUPPORT.md) for general support.
+Security practices are documented at [`SECURITY.md`](SECURITY.md) and [`docs/security/`](./docs/security/). Report security problems through the process in [`SECURITY.md`](SECURITY.md) — never through a public issue. For general support, use [Issues](https://github.com/Pixel-Yuvi/Rexora/issues/new/choose).
 
 ---
 
@@ -130,7 +130,7 @@ Runtime dependencies are permissive (MIT, Apache-2.0, ISC). Fonts are SIL OFL 1.
 |---------|---------|
 | Privacy questions | `[TO BE COMPLETED BY OWNER — LEGAL REVIEW REQUIRED]` |
 | Security problems | [`SECURITY.md`](SECURITY.md) |
-| General support / account deletion requests | [`SUPPORT.md`](SUPPORT.md) |
+| General support / account deletion requests | [Issues](https://github.com/Pixel-Yuvi/Rexora/issues/new/choose) |
 | Abuse reporting | [`ACCEPTABLE_USE_POLICY.md`](ACCEPTABLE_USE_POLICY.md) §7 |
 
 ---

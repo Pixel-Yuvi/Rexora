@@ -56,4 +56,4 @@ Until these exist, no retention period is promised to a user.
 
 ## 8. Requests
 
-To ask for deletion before these jobs exist, contact the operator through [SUPPORT.md](SUPPORT.md). See also [ACCOUNT_DELETION_POLICY.md](ACCOUNT_DELETION_POLICY.md).
+To ask for deletion before these jobs exist, contact the operator through [Issues](https://github.com/Pixel-Yuvi/Rexora/issues/new/choose). See also [ACCOUNT_DELETION_POLICY.md](ACCOUNT_DELETION_POLICY.md).

@@ -2,7 +2,7 @@
 
 **Verification Timestamp:** 2026-12-07T06:30:22Z (`12:00 IST`)  
 **Repository:** `C:\Users\<user>\Desktop\Project\Rexora` (`main`, HEAD `b12c4f8`)  
-**Scope:** Fresh post-final-edit verification across backend TypeScript, Jest integration/unit suites (including [`phaseB.persistence.test.ts`](server/src/__tests__/phaseB.persistence.test.ts)), root TypeScript, ESLint, production Next.js + Express build, Playwright E2E vertical slice and security suites, Gravitas diagnostic check, and dependency vulnerability baseline.  
+**Scope:** Fresh post-final-edit verification across backend TypeScript, Jest integration/unit suites (including [`phaseB.persistence.test.ts`](../../../server/src/__tests__/phaseB.persistence.test.ts)), root TypeScript, ESLint, production Next.js + Express build, Playwright E2E vertical slice and security suites, Gravitas diagnostic check, and dependency vulnerability baseline.  
 **Production Deployment / Remote DB Mutation:** **NOT EXECUTED** (Withheld per Phase B boundaries).
 
 ---

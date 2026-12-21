@@ -18,7 +18,7 @@ Being clear about this matters more than looking complete.
 
 ## 2. How to request account deletion
 
-1. Open an issue asking for deletion, or use the private contact in [SUPPORT.md](SUPPORT.md).
+1. Open an issue asking for deletion at [Issues](https://github.com/Pixel-Yuvi/Rexora/issues/new/choose).
 2. The operator confirms your identity through the email on the account.
 3. The operator removes the profile row and every workspace row that belongs to you alone.
 

@@ -18,7 +18,6 @@
     "test:all": "npm run test:server && npm run test:e2e",
     "start:backend": "node server/dist/server.js",
     "start:frontend": "next start -p 5173",
-    "council": "node scripts/ai-council.mjs",
     "repo:inventory": "node scripts/repo-inventory.mjs",
     "org": "node scripts/org.mjs",
     "org:dashboard": "node scripts/org.mjs dashboard",
@@ -33,8 +32,7 @@
     "mcp:probe": "node scripts/mcp-probe.mjs --all",
     "mcp:fix": "node scripts/mcp-config-fix.mjs",
     "agents:sync": "node scripts/agents-sync.mjs",
-    "agents:sync:check": "node scripts/agents-sync.mjs --check",
-    "gsd:mcp": "node scripts/gsd-mcp-run.mjs --plan"
+    "agents:sync:check": "node scripts/agents-sync.mjs --check"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.16.10",

@@ -99,6 +99,7 @@ export const AiCreationPanel: React.FC<AiCreationPanelProps> = ({
   } | null>(null);
 
   const [isDictating, setIsDictating] = useState<boolean>(false);
+  const [dictationLang, setDictationLang] = useState<string>('en-US');
   const [dictationError, setDictationError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const transcriptFileRef = useRef<HTMLInputElement | null>(null);
@@ -147,7 +148,7 @@ export const AiCreationPanel: React.FC<AiCreationPanelProps> = ({
     const rec = new Ctor();
     rec.continuous = true;
     rec.interimResults = false;
-    rec.lang = 'en-US';
+    rec.lang = dictationLang;
     rec.onresult = (ev) => {
       let appended = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -278,7 +279,7 @@ export const AiCreationPanel: React.FC<AiCreationPanelProps> = ({
         } else if (task === 'translate_transcript') {
           out = cleaned;
           items = [
-            `Sign in with Our Free Model or explicit Beichen opt-in to run live ${targetLanguage} translation.`,
+            `Sign in with a configured AI provider endpoint in server/.env to run live ${targetLanguage} translation.`,
           ];
         } else if (task === 'voiceover_script') {
           out = `[00:00 HOOK]\n${(sentences[0] || cleaned).slice(0, 90)}\n\n[00:05 BODY]\n${cleaned}\n\n[OUTRO CTA]\nCreated in Rexora Creative Studio.`;
@@ -370,7 +371,21 @@ export const AiCreationPanel: React.FC<AiCreationPanelProps> = ({
               </div>
             )}
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Dictation language"
+                value={dictationLang}
+                onChange={(e) => setDictationLang(e.target.value)}
+                disabled={isDictating}
+                className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              >
+                <option value="en-US">English (US)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="hi-IN">Hindi (IN)</option>
+                <option value="es-ES">Spanish</option>
+                <option value="fr-FR">French</option>
+                <option value="de-DE">German</option>
+              </select>
               <Button
                 type="button"
                 size="sm"

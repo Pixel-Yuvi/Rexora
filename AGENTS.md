@@ -15,14 +15,14 @@ Shared skills live once in `C:\Users\Yuvraj\.agents\skills`. Kept agents link to
 ## Non-negotiable rules
 - Read the target file, callers, and tests before editing.
 - Stay in scope. Never commit another agent's uncommitted work.
-- Use fast file search (editor search, `rg`, or `code_search`) before a broad read.
-- Use `agent-browser` for browser checks. Do not add another browser server.
-- Use Context7 CLI for current library docs (`npx ctx7@latest library ...`, then `docs ...`).
+- Use fast file search (editor search or `code_search`) before a broad read.
+- Use Playwright (`npx playwright test`) for browser checks.
 - Verify after the final edit: `npm run typecheck`, `npm run lint`, `npm --prefix server test`, `npm run build` as needed.
 - Report exact results and anything not checked. Use `VERIFIED FACT`, `INFERENCE`, `PROPOSAL`, `UNVERIFIED`, `BLOCKED`.
 - Never commit secrets or `.env` values. Preserve attribution and the PHANTOM baseline.
 - Do not push, deploy, or change production infrastructure without explicit permission.
 - One task, one worktree, one branch. Two agents never edit the same tree.
+- No MCP servers are configured. Do not add or reinstall removed AI tools.
 - Update `planning/EXECUTION_TRACKER.md`, `EXECUTION_STATUS.md`, and `planning/DECISION_LOG.md` after verified milestones.
 
 ## Repo map
@@ -31,7 +31,7 @@ Shared skills live once in `C:\Users\Yuvraj\.agents\skills`. Kept agents link to
 - `supabase/` — migrations and RLS policies.
 - `docs/` — architecture and guides.
 - `planning/` — plans and decisions.
-- `.agents/` — shared skills junction, GSD agents, and Antigravity config.
+- `.agents/` — workspace rules and the shared skills junction.
 - `.opencode/` — OpenCode project config.
 - `.freebuff/` — Freebuff project config.
 
@@ -40,5 +40,6 @@ Shared skills live once in `C:\Users\Yuvraj\.agents\skills`. Kept agents link to
 - `npm run agents:sync:check` after changes to the kept-agent MCP configs.
 - `npm run factory:submit`, then a different agent runs `npm run factory:verify` for substantial changes.
 - `npm run org -- dashboard` shows task owners and write scopes.
+- Org, factory and model routing are CLI-only: `npm run org`, `npm run factory`, `npm run models`. They have no MCP server and no RAG index.
 
 If a detail is missing here, read `docs/AGENT_REFERENCE.md`. Do not guess.

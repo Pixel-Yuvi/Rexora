@@ -1,8 +1,7 @@
 # REXORA — Agent Operational Guidelines & System Instructions
 
-**Target Audience:** Google Antigravity 2.0 Agents & GSD Subagents  
+**Target Audience:** OpenCode, Google Antigravity, and Freebuff agents  
 **Project:** REXORA  
-**Engine:** GSD Core v1.20.1  
 **Reliability Runtime:** GRAVITAS (`https://github.com/udaysharmadev/Gravitas`) — Mandatory Golden Rule  
 **Operating System:** Windows
 **Shared engineering standard:** [SOUL.md](../SOUL.md) — identity, anti-hallucination rules, evidence words and the preflight / completion contract. Read it with this file; it applies to every agent.
@@ -18,7 +17,7 @@ Before modifying files or claiming completion in any Rexora task:
 2. **Stay in Declared Scope:** Keep writes strictly inside the authorized write scope.
 3. **Completion Needs Fresh Evidence:** A criterion is only complete when real validators (`tsc`, `eslint`, tests, Playwright, `doctor.py`, live HTTP checks) pass _after_ the final relevant edit and the exact output was observed in the current session.
 4. **Never Exact-Retry a Failure:** Change diagnosis, context, or strategy before retrying a failed command.
-5. **Preserve Constraints & Attribution:** Inspect open-source licenses (`OPEN_SOURCE_LICENSE_AUDIT.md`) before reusing code; preserve attribution notices.
+5. **Preserve Constraints & Attribution:** Inspect open-source licenses ([docs/security/OPEN_SOURCE_LICENSE_AUDIT.md](./security/OPEN_SOURCE_LICENSE_AUDIT.md)) before reusing code; preserve attribution notices.
 6. **Transparent Verification Reporting:** Explicitly mark anything unverified or blocked rather than extrapolating or repeating stale reports.
 
 Core skill location: `.agents/skills/gravitas/SKILL.md` (diagnostic script: `.agents/skills/gravitas/scripts/doctor.py`).
@@ -29,11 +28,11 @@ Core skill location: `.agents/skills/gravitas/SKILL.md` (diagnostic script: `.ag
 
 The following 20 rules govern all Rexora engineering conversations, subagents, and development phases. They are permanently active across the entire project lifecycle:
 
-1. **GSD Core Governance:** GSD Core governs every major development milestone. Every task must follow the mandatory lifecycle: DISCUSS → PLAN → EXECUTE → VERIFY → SHIP.
+1. **Spec-Driven Workflow:** Every task follows the mandatory lifecycle: PLAN → EXECUTE → VERIFY → SHIP, recorded in `planning/`.
 2. **Skill Intelligence (ECC Mandatory):** Always load and consult relevant specialist skills before beginning domain-specific engineering. The ECC collection in `~/.agents/skills` is the mandatory first stop: consult `ecc-guide`, then load the matching ECC `SKILL.md` before editing. Never improvise architectural patterns when an established skill exists. See [AGENT_SKILL_POLICY.md](../AGENT_SKILL_POLICY.md).
-3. **Independent Code Review:** Use CodeRabbit CLI for independent code reviews on all meaningful pull requests and feature milestones. When service or auth is unavailable, deploy independent reviewer subagents and static analyzers as an uncompromised fallback.
-4. **Bounded Ralph Loops:** Use bounded Ralph-style iterative loops for testable bug fixes and refinements. Never exceed 4–5 iterations, and enforce explicit stopping criteria.
-5. **Independent Subagent Personas:** Deploy fresh-context specialist subagents (`code-reviewer`, `frontend-reviewer`, `security-reviewer`, `qa-reviewer`, `architecture-reviewer`) to evaluate deliverables without context bias.
+3. **Independent Code Review:** Use a fresh reviewer session, static analyzers, or a second kept agent for independent code reviews on meaningful changes.
+4. **Bounded Iterative Loops:** Use bounded iterative loops for testable bug fixes and refinements. Never exceed 4–5 iterations, and enforce explicit stopping criteria.
+5. **Fresh-Context Review:** Review deliverables in a fresh session without context bias when possible.
 6. **Strict Static Analysis:** Run TypeScript typechecking (`tsc --noEmit` / `tsc -b`) and ESLint (`--max-warnings 0`) after every code modification. Zero compiler warnings or errors permitted in production trees.
 7. **Comprehensive Unit Testing:** Maintain automated unit tests for all business logic, data transformers, date-time calculations (`Asia/Kolkata`), state machines, and permission checkers.
 8. **Integration & API Testing:** Validate end-to-end API flows, database queries, and storage adapters with reproducible integration tests before promoting features.
@@ -41,7 +40,7 @@ The following 20 rules govern all Rexora engineering conversations, subagents, a
 10. **Real Visual Verification:** Verify actual rendered layouts against official design references (`01-primary-dark-dashboard.png` and `02-aniq-dashboard-composite.png`).
 11. **Diff Inspection:** Always inspect `git status` and `git diff` before staging and committing. Never commit untracked debug artifacts, temporary scripts, or extraneous files.
 12. **Atomic Git Checkpoints:** Create structured, conventional Git commits after verified milestones (e.g. `feat(scope): ...`, `fix(scope): ...`, `docs(scope): ...`).
-13. **Living Documentation:** Update `planning/EXECUTION_TRACKER.md`, `EXECUTION_STATUS.md`, and relevant architecture documents immediately after milestone completion.
+13. **Living Documentation:** Update `planning/EXECUTION_TRACKER.md`, `planning/DECISION_LOG.md`, and relevant architecture documents immediately after milestone completion.
 14. **Architectural Decision Logging:** Record all non-trivial technical, architectural, and security decisions in `planning/DECISION_LOG.md` using ADR formatting.
 15. **Dependency Integrity:** Inspect, audit, and verify external dependencies, licenses, and security vulnerability advisories before introducing new packages.
 16. **Credential & Secret Protection:** Never commit API keys, service role tokens, client secrets, or private environment variables to Git. Use `.env.example` templates and local environment files.
@@ -54,12 +53,13 @@ The following 20 rules govern all Rexora engineering conversations, subagents, a
 
 ## 2. Directory Layout & File Roles
 
-- `client/`: Single Page Application (React 19 + TypeScript + Vite + Tailwind CSS).
+- `src/`: Next.js 15 App Router frontend (React 19 + TypeScript + Tailwind CSS).
 - `server/`: REST API server (Node.js + Express + TypeScript).
 - `supabase/`: Database definitions, RLS policies, and migration scripts.
-- `assets/branding/`: Brand marks, logos (`rexora-logo-universal.png`), and marketing visuals.
-- `planning/`: Spec memory, roadmaps, and the 16 Ground State Prompts.
-- `.agents/skills/`: a directory junction to the single universal skill store (`~/.agents/skills`) shared by all agents. Skills are not tracked inside this repository.
+- `public/`: Static branding assets and marketing media.
+- `planning/`: Spec memory, roadmaps, and execution records.
+- `.agents/skills/`: a directory junction to the single universal skill store (`~/.agents/skills`) shared by all kept agents. Skills are not tracked inside this repository.
+- `.agents/rules/`: workspace rule files.
 
 ---
 
@@ -68,20 +68,19 @@ The following 20 rules govern all Rexora engineering conversations, subagents, a
 When executing tasks, activate skills progressively as defined in [AGENT_SKILL_POLICY.md](../AGENT_SKILL_POLICY.md):
 
 - **Every Task (ECC Mandatory):** Consult `ecc-guide`, load the matching ECC `SKILL.md`, and name the ECC skill(s) used in every handoff. A handoff without them is incomplete. See [AGENT_SKILL_POLICY.md](../AGENT_SKILL_POLICY.md).
-- **UI Design Tasks:** Query `ui-ux-pro-max` via `.agents/skills/ui-ux-pro-max/scripts/search.py` for design systems and tokens.
-- **UI Review Tasks:** Audit output against `web-design-guidelines` and `accessibility`.
-- **Motion Tasks:** Verify spring curves and timings against `review-animations`.
-- **Database & RLS Tasks:** Enforce rules from `supabase-postgres-best-practices` and `postgresql-table-design`.
-- **API Endpoints:** Apply contracts from `api-and-interface-design` and security boundaries from `security-and-hardening`.
-- **Testing:** Automate browser verification using `agent-browser` (native Rust CLI; MCP mode `cmd /c agent-browser mcp`).
+- **UI Design Tasks:** `design-md`, `impeccable`, `openui`.
+- **UI Review Tasks:** `web-design-guidelines` and `accessibility`.
+- **Motion Tasks:** `motion-designer`, `motion-foundations`, `motion-patterns`.
+- **Database & RLS Tasks:** `postgres-patterns`, `database-migrations`.
+- **API Endpoints:** `api-design`, `fastapi-patterns`.
+- **Security:** `security-review`, `agent-security-hardening`.
+- **Testing:** Playwright (`npx playwright test`), `test-driven-development`.
 
 ### 3.1 One skill store, every agent
 
-Every skill lives once, in `~/.agents/skills`. Each agent location is one directory junction to it:
-`~/.claude/skills`, `~/.config/opencode/skills`, `~/.gemini/skills`, `~/.kiro/skills`,
-`~/.codex/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.freebuff/skills`,
-`~/.kilo/skills`, and `<repo>/.agents/skills`. Do not install a skill into one agent's folder, and do not copy a skill
-into the repository.
+Every skill lives once, in `~/.agents/skills`. Each kept-agent location is one directory junction to it:
+`~/.config/opencode/skills`, `~/.gemini/skills`, `~/.freebuff/skills`, and `<repo>/.agents/skills`.
+Do not install a skill into one agent's folder, and do not copy a skill into the repository.
 
 1. Run `npm run skills:consolidate` to see the plan and `npm run skills:consolidate:apply` to merge
    a new store and refresh the junctions. Both are safe to re-run.
@@ -94,32 +93,27 @@ into the repository.
 
 ## 4. Subagent Dispatch Rules
 
-1. Use designated GSD subagents where appropriate (`gsd-project-researcher`, `gsd-roadmapper`, `gsd-planner`, `gsd-executor`, `gsd-verifier`).
-2. When creating Cloud Firestore security rules (if any), delegate strictly to `firestore-rules-author`.
+1. GSD subagents were removed. Work uses only the kept agents (OpenCode, Google Antigravity, Freebuff) with the shared skills.
+2. When creating Cloud Firestore security rules (if any), handle them with a fresh reviewer session.
 3. Never use `send_message` to communicate with the human user; output visible text directly.
-4. Maintain clean workspace isolation when branching subagents.
+4. Maintain clean workspace isolation when branching work.
 
 ---
 
-## 5. Cross-Agent & Cross-Device Reference Ecosystem (`reference-downloads/`)
+## 5. Cross-Agent Entrypoints
 
-To make downloaded skills, plugins, and reference repositories usable across **any AI coding agent** (Google Antigravity 2.0, Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Windsurf) and **across devices** (Windows, macOS, Linux):
+Only **OpenCode**, **Google Antigravity**, and **Freebuff** are kept agents on this machine:
 
-1. **Workspace Auto-Discovery:** `.agents/skills.json` and `.agents/plugins.json` register workspace-relative skill and plugin paths inside `reference-downloads/` for Antigravity 2.0 without duplicating files.
-2. **Root Agent Entrypoints:** [GEMINI.md](../GEMINI.md) and `CLAUDE.md` chain into this `AGENTS.md` so Gemini CLI, Antigravity 2.0, and Claude Code load the same operational rules and skill pointers automatically.
-3. **Cross-Device Global Bootstrap:** On any new device, run `scripts/setup-agents.ps1` (Windows) or `scripts/setup-agents.sh` (macOS/Linux) to register these skills and plugins globally for Antigravity (`~/.gemini/config/`), Claude Code (`~/.claude/skills/`), Codex (`~/.codex/skills/`), Cursor (`~/.cursor/skills/`), and generic `.agents` (`~/.agents/skills/`).
+1. **Shared core rules:** `C:\Users\Yuvraj\.agent-shared\AGENT_CORE.md` (single source for global rules, budget, checkpoints, and quota stops).
+2. **Root Agent Entrypoints:** [AGENTS.md](../AGENTS.md) and [GEMINI.md](../GEMINI.md) chain into `AGENT_CORE.md` and [SOUL.md](../SOUL.md).
+3. **Config verification:** `npm run agents:sync:check` validates the 5 kept-agent MCP configs (`~/.agents/mcp.json`, `~/.config/opencode/opencode.json`, `~/.gemini/config/mcp_config.json`, `~/.gemini/antigravity/mcp_config.json`, `~/.freebuff/mcp.json`). Each must keep an empty server block.
 
 ---
 
-## 6. AI Council, Our Free Model (OFM) & Multi-Agent Parallel Counselling
+## 6. AI Council & Optional Local Endpoints
 
-Rexora includes workspace-level MCP wiring (`.mcp.json` and `.cursor/mcp.json`) plus a CLI runner ([scripts/ai-council.mjs](../scripts/ai-council.mjs)) connecting **Our Free Model** (`http://127.0.0.1:18900/v1`, `26` models) and **OpenCode CLI** alongside Antigravity subagents:
-
-- **MCP Tools (`ai-council`):** `ofm_list_models`, `ofm_subagent`, `ai_council_parallel`, and `opencode_subagent` (no API keys committed; reads `OFM_API_KEY` or `~/.our-free-model/settings.json` dynamically).
-- **CLI Usage inside Rexora:**
-  - `npm run council -- "Review Phase C media persistence architecture"`
-  - `node scripts/ai-council.mjs --opencode "Inspect server/src/routes/mediaRoutes.ts"`
-- **Local Dev Backend Opt-in (`server/src/services/aiAssistantService.ts`):** When `OFM_BASE_URL` and `OFM_API_KEY` are explicitly configured in local `server/.env`, `/api/v1/ai/free-agent` tries local OFM (`ofm_local_live`) before falling back to Kilo's anonymous gateway (`kilo_free_live`) and offline heuristics (`free_agent_fallback`). Unconfigured production builds never call `127.0.0.1`.
+- All AI tools and MCP servers except the kept agents were removed: `agent-browser`, `gsd`, `context-mode`, `engram`, `ai-council`, `headroom`, `github-readonly`, `rag`, `rtk`, `context7`, and `serena`. None are configured.
+- `server/src/services/aiAssistantService.ts` runs `/api/v1/ai/free-agent` with deterministic offline fallback (`free_agent_fallback`) unless opt-in local endpoints are explicitly configured in `server/.env`. Unconfigured production builds never call `127.0.0.1`.
 
 ---
 
@@ -151,51 +145,21 @@ git log --oneline origin/main..HEAD   # nothing means you are in sync
 
 ## 8. Shared MCP Servers
 
-Every agent on this machine uses the same servers, set once in each tool's own config file. Do not add a second browser server.
+No MCP servers are configured for the kept agents. All former AI MCP servers (`agent-browser`, `gsd`, `context-mode`, `engram`, `headroom`, `ai-council`, `github-readonly`, `rag`) were removed from this PC and project.
 
-| Server          | What it does                                                                                                                                                                 | Start command                                                    |
-| :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| `agent-browser` | Native Rust browser CLI. Opens pages, reads the accessibility tree, clicks, types, takes screenshots. The browser check for every UI task.                                   | `cmd /c agent-browser mcp`                                       |
-| `gsd`           | GSD state and commands: `gsd_read_state`, `gsd_write_state`, `gsd_invoke_command` (14 command families). Pinned to `1.20.1`, the same version as `.agents/gsd-core/VERSION`. | `npx -y -p @opengsd/gsd-core@1.20.1 gsd-mcp-server --no-prompts` |
-| `headroom`      | On-demand context compression: `headroom_compress`, `headroom_retrieve`, `headroom_stats`. Measured 2026-12-14: JSON shrinks about 23%, plain text and file lists shrink 0%. Each call took about 12 s.                  | `C:\Users\Yuvraj\.local\bin\headroom.exe mcp serve`              |
+Kept-agent MCP configs checked by `npm run agents:sync:check` (each must keep an empty server block):
 
-`ai-council` is **not configured** on this machine. Its program is absent: `~/.our-free-model/mcp-council/server.mjs` (Our Free Model is not installed, port `18900` closed). A dead entry makes every agent wait on a server that cannot start, so it was removed from all configs on 2026-12-14. The old entry is in `~/.mcp-backups/mcp-fix-2026-12-14T05-17-02-854Z/`.
+- Machine: `~/.agents/mcp.json`, `~/.config/opencode/opencode.json`, `~/.gemini/config/mcp_config.json`, `~/.gemini/antigravity/mcp_config.json`, `~/.freebuff/mcp.json`
 
-- To bring `ai-council` back: restore the Our Free Model folder, then run `node scripts/mcp-config-fix.mjs` — it re-adds no server by itself, so copy the `ai-council` block from the backup, or add it by hand to `.mcp.json` and `~/.agents/mcp.json`.
-- Headroom policy, from the measured results: call it for a large JSON payload (a package lock or a big API response). Do not call it for logs, file lists or Markdown replies — they measured 0% and each call costs about 2 s. Retrieve the original only when a specific detail is missing.
-- `headroom` came back on 2026-12-14 with `uv tool install --python 3.13 "headroom-ai[mcp]"` (version 0.46.0, program at `~/.local/bin/headroom.exe`). `headroom mcp install --force` registered it for Antigravity, Claude Code, Codex, Grok and OpenCode; the block was added by hand to the project configs, `~/.agents/mcp.json`, `~/.freebuff/mcp.json` and `~/.cursor/mcp.json`. `npm run mcp:probe` reports 3 tools. Measure it with `node scripts/headroom-trial.mjs [file]`.
-- `node scripts/mcp-config-fix.mjs` (dry run) and `--apply` now do three jobs: drop an entry whose program is missing, fix a `<user>` placeholder, and pin or add the `gsd` entry.
-
-Config files that hold `agent-browser`:
-
-- Project: `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.kiro/settings/mcp.json` and `.kilo/kilo.json`
-- Machine: `~/.copilot/mcp-config.json`, `~/.config/kilo/kilo.json`, `~/.config/opencode/opencode.json`, `~/.agents/mcp.json`, `~/.freebuff/mcp.json`, `~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `~/.claude.json`, `~/.codex/config.toml` and `~/.codeium/windsurf/mcp_config.json`
-
-When you change a server, change it in all of them, or the agents use two versions. Old copies live in `~/.mcp-backups/`.
-
-**Check before you claim a server works.** `npm run mcp:probe` starts each stdio server, performs the handshake and lists its tools. `node scripts/mcp-probe.mjs gsd --schemas` prints the input schema of every tool. Full toolchain notes live in [docs/PROJECT_MEMORY_GUIDE.md](./PROJECT_MEMORY_GUIDE.md).
-
-**Repair the configs:** `node scripts/mcp-config-fix.mjs` (dry run) and `--apply`. It drops an entry whose program is absent, replaces a `<user>` path placeholder, and pins or adds the `gsd` entry. The pinned version lives in that one file; change `GSD_VERSION` there to move every config together.
-
-**Run GSD MCP calls:** `npm run gsd:mcp` reads `.planning/STATE.md` and `.planning/ROADMAP.md`, proves `gsd_write_state` on a scratch file and asks one command family. Use `node scripts/gsd-mcp-run.mjs --family <name> <subcommand>` for another family.
-
-History: `craft-anything` was removed on 2026-12-12; its program was already gone. It was replaced by `agent-browser`, a Rust binary with a command line and an MCP mode.
+**Check:** `npm run mcp:probe` reports that no MCP servers are configured. **Repair:** `node scripts/mcp-config-fix.mjs` (dry run) and `--apply` drops any non-kept server entry and backs up each changed file. Full toolchain notes live in [docs/PROJECT_MEMORY_GUIDE.md](./PROJECT_MEMORY_GUIDE.md).
 
 ---
 
 ## 9. Fast Search Before You Edit (every agent, every task)
 
-Use fast file search before you read or change code you do not know. Prefer editor search, `rg`, or `code_search` over a separate index. Open the files found by a search before editing, and list the files you read in the handoff.
+Use fast file search before you read or change code you do not know. Prefer editor search or `code_search` (`rg` when installed) over a separate index. Open the files found by a search before editing, and list the files you read in the handoff.
 
-The browser CLI serves its own guide, so it never goes stale:
-
-```bash
-agent-browser skills list
-agent-browser skills get core
-agent-browser skills get dogfood
-```
-
-Skill files that point at it: `.agents/skills/agent-browser/SKILL.md`, `~/.agents/skills/agent-browser/SKILL.md`, `~/.claude/skills/agent-browser/SKILL.md`.
+Use Playwright (`npx playwright test`) for browser checks.
 
 ---
 
@@ -203,13 +167,15 @@ Skill files that point at it: `.agents/skills/agent-browser/SKILL.md`, `~/.agent
 
 Every agent runs the same gate: one agent does the work, a different agent re-runs the checks, and the gate approves the work only when two distinct agents agree. This is the "factory" loop. It is a program, not a promise: `scripts/factory-core.mjs` runs the checks and writes the verdict.
 
+This is a CLI-only tool with `npm run factory:*`. It has no MCP server and no RAG index.
+
 1. **Do the work.** Write the small change first, then submit it.
 
    ```bash
    npm run factory:submit -- --agent <your-name> --task "short task" --summary "what you changed and what you did not check"
    ```
 
-   The claim stores every changed path with a SHA-256 hash, the base commit, and the checks to run (`typecheck`, `lint`, `tests`; add `build` with `--full`, or pick with `--checks`). MCP form: `factory_submit`.
+   The claim stores every changed path with a SHA-256 hash, the base commit, and the checks to run (`typecheck`, `lint`, `tests`; add `build` with `--full`, or pick with `--checks`). Run it from the CLI only; there is no MCP form.
 
 2. **Get a second agent to verify.**
 
@@ -217,7 +183,7 @@ Every agent runs the same gate: one agent does the work, a different agent re-ru
    npm run factory:verify -- <claim-id> --by <other-agent>
    ```
 
-   The verifier re-runs the checks on the current tree, compares the file hashes, and records a verdict. MCP form: `factory_verify`.
+   The verifier re-runs the checks on the current tree, compares the file hashes, and records a verdict. Run it from the CLI only; there is no MCP form.
 
 3. **The gate decides by itself.**
    - Two different agents approve, with no failure: `approved`.
@@ -228,13 +194,13 @@ Every agent runs the same gate: one agent does the work, a different agent re-ru
 
 5. **Read the history.** `npm run factory:status` lists open claims. `planning/FACTORY_LEDGER.md` holds every submit, verdict and gate line. `.factory/` is a local cache and Git ignores it.
 
-The full guide is `docs/toolchain/AGENT_FACTORY.md`.
+See also `docs/PROJECT_MEMORY_GUIDE.md` for the wider workflow.
 
 ---
 
 ## 11. CEO / Worker Organisation (task queue)
 
-Every task bigger than one edit goes through the queue in `.org/`, so a handoff is a record and not a memory. `scripts/org-core.mjs` enforces the rules (see [docs/PROJECT_MEMORY_GUIDE.md](./PROJECT_MEMORY_GUIDE.md)).
+Every task bigger than one edit goes through the queue in `.org/`, so a handoff is a record and not a memory. `scripts/org-core.mjs` enforces the rules (see [docs/PROJECT_MEMORY_GUIDE.md](./PROJECT_MEMORY_GUIDE.md)). This is a CLI-only tool with `npm run org -- ...`. It has no MCP server and no RAG index.
 
 1. **Roles:** `ceo`, `cto`, `frontend`, `backend`, `database-security`, `creative-media`, `research-toolchain`, `qa`, `docs`.
 2. **Delegate first.**
@@ -244,8 +210,8 @@ Every task bigger than one edit goes through the queue in `.org/`, so a handoff 
      --scope server/src/routes --accept "empty body returns 400" --verify "npm --prefix server test"
    ```
 
-3. **Then start, hand off, review, integrate:** `org -- assign`, `org -- start`, `org -- handoff`, `org -- review --by <other-agent>`, `org -- integrate`. MCP form: `org_delegate`, `org_assign`, `org_start`, `org_handoff`, `org_request_help`, `org_review`, `org_integrate`, `org_status`, `org_dashboard`.
-4. **Write scope is the limit.** Two active tasks from different agents may not overlap, and a handoff that names a file outside its scope is refused. A worker that needs another area asks for a child task with `org_request_help` instead of editing it.
+3. **Then start, hand off, review, integrate:** `npm run org -- assign`, `start`, `handoff`, `request-help`, `review --by <other-agent>`, `integrate`, `list`, `show`, `export`.
+4. **Write scope is the limit.** Two active tasks from different agents may not overlap, and a handoff that names a file outside its scope is refused. A worker that needs another area asks for a child task with `npm run org -- request-help <task-id> --from <agent> --to <agent> --request "<what>"` instead of editing it.
 5. **No self-approval.** A worker cannot review its own handoff, and only an approved task can be integrated.
 6. **Read the dashboard** before you start: `npm run org -- dashboard`.
 
@@ -261,7 +227,7 @@ Enforcement: the policy is written here, and the factory gate runs the real comm
 
 ## 13. Model routing and cost control
 
-`ai/model-routing.json` is the record and `scripts/model-routing.mjs` is the gate.
+`ai/model-routing.json` is the record and `scripts/model-routing.mjs` is the gate. This is a CLI-only tool with `npm run models -- ...`. It has no MCP server and no RAG index.
 
 1. Free providers are the default: `npm run models -- route implementation`.
 2. A paid provider is refused by code: `route()` throws `PAID_PROVIDER_BLOCKED` unless the caller passes `--allow-paid` or sets `REXORA_ALLOW_PAID=1`. Never route a free task to a paid model, and say so in the report when you opt in.

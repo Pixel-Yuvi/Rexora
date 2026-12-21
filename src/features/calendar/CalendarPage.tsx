@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
 import { useAnimeStagger } from '@/lib/motion';
 import type { SocialPlatform } from '@/types/channels';
+import { CalendarInsightsStrip } from './CalendarInsightsStrip';
 import { ChevronLeft, ChevronRight, Plus, Clock, Eye } from 'lucide-react';
 
 const DAYS_OF_WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -337,6 +338,18 @@ export const CalendarPage: React.FC = () => {
           </span>
         </div>
       </div>
+
+      {/* Collapsible 3x3 Visual Feed Preview & 7x24 IST Queue Heatmap */}
+      <CalendarInsightsStrip
+        posts={posts}
+        onInspectPost={openDrawer}
+        onScheduleAtTime={(timeHHMM) => {
+          setQuickTime(timeHHMM);
+          setQuickDate(selectedDateStr);
+          setQuickCaption('');
+          setQuickCreateOpen(true);
+        }}
+      />
 
       {/* 1. MONTH VIEW */}
       {viewMode === 'month' && (

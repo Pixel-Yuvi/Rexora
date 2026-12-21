@@ -2,12 +2,8 @@
 /**
  * Repair the MCP configs on this machine.
  *
- * Three jobs:
- *   1. Drop an entry whose program is not on this machine, so no agent waits on
- *      a server that cannot start. The old entry is backed up first.
- *   2. Replace `C:\Users\<user>\...` placeholders that point at no real folder.
- *   3. Pin the `gsd` server to one version and add it where it is missing, so
- *      every agent runs the same GSD core as the repository.
+ * No MCP servers are kept. This script drops every server entry from the
+ * kept-agent configs and backs up each changed file first.
  *
  * Usage:
  *   node scripts/mcp-config-fix.mjs           # plan only
@@ -23,60 +19,17 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const home = os.homedir();
 const APPLY = process.argv.includes('--apply');
 
-/** One version for the MCP entry and for `.agents/gsd-core/VERSION`. */
-const GSD_VERSION = '1.20.1';
-const GSD_ARGS = ['-y', '-p', `@opengsd/gsd-core@${GSD_VERSION}`, 'gsd-mcp-server', '--no-prompts'];
-
-const GSD_SERVER = { command: 'npx', args: GSD_ARGS };
-
-/**
- * Servers that are not canonical (rag, headroom, ai-council, github-readonly) are
- * dropped unconditionally; they are not restored when their program returns.
- */
-const DEAD_SERVERS = [
-  {
-    name: 'rag',
-    program: path.join(projectRoot, 'scripts', 'rag-mcp.mjs'),
-    reason: 'RAG removed permanently; use built-in file search (rg / code_search)',
-  },
-  {
-    name: 'ai-council',
-    program: path.join(home, '.our-free-model', 'mcp-council', 'server.mjs'),
-    reason: 'Our Free Model MCP server file is absent',
-  },
-  {
-    name: 'headroom',
-    program: path.join(home, '.local', 'bin', 'headroom.EXE'),
-    reason: 'headroom is redundant with context-mode and is removed unconditionally',
-  },
-];
+/** Servers that are kept. Empty: all AI MCP servers were removed. */
+const KEPT_SERVERS = [];
 
 /** Every config that holds a server block, with the name of each block.
  * Only the kept agents are listed: OpenCode, Google Antigravity and Freebuff. */
 const CONFIGS = [
-  { file: path.join(home, '.agents', 'mcp.json'), keys: ['mcpServers'], gsd: false },
-  {
-    file: path.join(home, '.config', 'opencode', 'opencode.json'),
-    keys: ['mcpServers', 'mcp'],
-    gsd: false,
-  },
-  {
-    file: path.join(home, '.gemini', 'config', 'mcp_config.json'),
-    keys: ['mcpServers'],
-    gsd: false,
-  },
-  {
-    file: path.join(home, '.gemini', 'antigravity', 'mcp_config.json'),
-    keys: ['mcpServers'],
-    gsd: false,
-  },
-  { file: path.join(home, '.freebuff', 'mcp.json'), keys: ['servers'], gsd: false },
-  { file: path.join(projectRoot, '.agents', 'mcp_config.json'), keys: ['mcpServers'], gsd: true },
-  {
-    file: path.join(projectRoot, '.agents', 'plugins', 'rexora-engineering', 'mcp_config.json'),
-    keys: ['mcpServers'],
-    gsd: true,
-  },
+  { file: path.join(home, '.agents', 'mcp.json'), keys: ['mcpServers'] },
+  { file: path.join(home, '.config', 'opencode', 'opencode.json'), keys: ['mcpServers', 'mcp'] },
+  { file: path.join(home, '.gemini', 'config', 'mcp_config.json'), keys: ['mcpServers'] },
+  { file: path.join(home, '.gemini', 'antigravity', 'mcp_config.json'), keys: ['mcpServers'] },
+  { file: path.join(home, '.freebuff', 'mcp.json'), keys: ['servers'] },
 ];
 
 const backupDir = path.join(
@@ -84,16 +37,8 @@ const backupDir = path.join(
   '.mcp-backups',
   `mcp-fix-${new Date().toISOString().replace(/[:.]/g, '-')}`,
 );
-const report = {
-  dropped: [],
-  pinned: [],
-  placeholderFixes: [],
-  gsdAdded: [],
-  skipped: [],
-  errors: [],
-};
+const report = { dropped: [], skipped: [], errors: [] };
 
-const realHome = home.replace(/\\/g, '\\\\');
 const flatName = (file) => path.relative(home, file).replace(/[\\/:]/g, '_') || 'file.json';
 
 /** The report is a record, not a key store: never copy a keychain reference into it. */
@@ -106,25 +51,6 @@ const redact = (value) => {
     ? value.replace(/freebuff-keychain:[0-9a-f-]+/g, 'freebuff-keychain:<redacted>')
     : value;
 };
-
-/** Keep the client's own entry shape: a local array command or a stdio command. */
-function shapeEntry(previous, args, command = 'npx') {
-  if (previous && Array.isArray(previous.command)) {
-    return {
-      ...previous,
-      type: previous.type || 'local',
-      command: [command, ...args],
-      enabled: true,
-    };
-  }
-  if (previous && previous.type === 'stdio') {
-    return { ...previous, type: 'stdio', command, args };
-  }
-  if (previous && previous.enabled !== undefined) {
-    return { ...previous, command, args, enabled: true };
-  }
-  return { command, args };
-}
 
 for (const config of CONFIGS) {
   if (!fs.existsSync(config.file)) {
@@ -149,55 +75,22 @@ for (const config of CONFIGS) {
     const block = data[key];
     if (!block || typeof block !== 'object' || Array.isArray(block)) continue;
 
-    // 1. Drop a server that is not canonical (headroom, ai-council, ...).
-    for (const dead of DEAD_SERVERS) {
-      if (!block[dead.name]) continue;
-      const previous = block[dead.name];
-      delete block[dead.name];
+    for (const name of Object.keys(block)) {
+      if (KEPT_SERVERS.includes(name)) continue;
+      const previous = block[name];
+      delete block[name];
       changed = true;
       report.dropped.push({
         file: config.file,
         key,
-        server: dead.name,
-        reason: dead.reason,
+        server: name,
+        reason: 'removed AI tool; no MCP servers are kept',
         previous: redact(previous),
       });
     }
-
-    // 2. One GSD version everywhere.
-    if (block.gsd) {
-      const current = JSON.stringify(block.gsd);
-      const next = shapeEntry(block.gsd, GSD_ARGS);
-      if (current !== JSON.stringify(next)) {
-        block.gsd = next;
-        changed = true;
-        report.pinned.push({ file: config.file, key, from: JSON.parse(current).args || null });
-      }
-    } else if (config.gsd) {
-      block.gsd =
-        key === 'servers'
-          ? { type: 'stdio', command: 'npx', args: GSD_ARGS }
-          : key === 'mcp'
-            ? { type: 'local', command: ['npx', ...GSD_ARGS], enabled: true }
-            : { ...GSD_SERVER };
-      changed = true;
-      report.gsdAdded.push({ file: config.file, key });
-    }
   }
 
-  // 3. The `<user>` placeholder in any path.
-  if (raw.includes('<user>')) {
-    data = JSON.parse(
-      JSON.stringify(data)
-        .split('C:\\\\Users\\\\<user>\\\\')
-        .join(`C:\\\\Users\\\\${path.basename(home)}\\`),
-    );
-    changed = true;
-    report.placeholderFixes.push({ file: config.file, replacedWith: realHome });
-  }
-
-  if (!changed) continue;
-  if (JSON.stringify(data) === before && !raw.includes('<user>')) continue;
+  if (!changed || JSON.stringify(data) === before) continue;
 
   if (APPLY) {
     try {
@@ -211,16 +104,10 @@ for (const config of CONFIGS) {
 }
 
 console.log(`apply: ${APPLY}`);
-console.log(`gsd version: ${GSD_VERSION}`);
+console.log(`kept servers: ${KEPT_SERVERS.length}`);
 console.log(`entries dropped: ${report.dropped.length}`);
 for (const item of report.dropped)
   console.log(`  ${item.file} [${item.key}] ${item.server} — ${item.reason}`);
-console.log(`gsd entries pinned: ${report.pinned.length}`);
-for (const item of report.pinned) console.log(`  ${item.file} [${item.key}]`);
-console.log(`gsd entries added: ${report.gsdAdded.length}`);
-for (const item of report.gsdAdded) console.log(`  ${item.file} [${item.key}]`);
-console.log(`placeholder fixes: ${report.placeholderFixes.length}`);
-for (const item of report.placeholderFixes) console.log(`  ${item.file}`);
 console.log(`skipped: ${report.skipped.length}`);
 for (const item of report.skipped) console.log(`  ${item.file}: ${item.reason}`);
 if (report.errors.length) {
@@ -235,6 +122,6 @@ if (APPLY) {
   fs.mkdirSync(path.join(projectRoot, 'ai'), { recursive: true });
   fs.writeFileSync(
     path.join(projectRoot, 'ai', 'mcp-config-fix.json'),
-    JSON.stringify({ gsdVersion: GSD_VERSION, ...report }, null, 2) + '\n',
+    JSON.stringify(report, null, 2) + '\n',
   );
 }

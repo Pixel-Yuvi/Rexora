@@ -43,7 +43,7 @@ Five roles: **owner**, **admin**, **editor**, **analyst**, **viewer**. Each role
 1. In Express, by `rbacGuard`, against `workspace_members`.
 2. In PostgreSQL, by row-level security policies.
 
-The second check is what stops a leaked client token from reaching another workspace. See [`RBAC_AND_PERMISSIONS.md`](RBAC_AND_PERMISSIONS.md).
+The second check is what stops a leaked client token from reaching another workspace. See [`ARCHITECTURE.md`](ARCHITECTURE.md) and `server/src/middlewares/rbacGuard.ts`.
 
 ### Social tokens
 
@@ -69,7 +69,7 @@ The second check is what stops a leaked client token from reaching another works
 
 ### Media stays local
 
-The Video Clipper and Voice Studio run in the browser. Your video and microphone audio are read with WebCodecs and the Web Audio API, and are not uploaded. Only a file you choose to save to the Media Library leaves the device. See [`DATA_FLOW.md`](DATA_FLOW.md).
+The Video Clipper and Voice Studio run in the browser. Your video and microphone audio are read with WebCodecs and the Web Audio API, and are not uploaded. Only a file you choose to save to the Media Library leaves the device. See [`PRIVACY.md`](PRIVACY.md).
 
 ### HTTP headers
 
@@ -96,4 +96,4 @@ On dependency advisories: the `zod` advisory GHSA-mrhx-c7xc-m3w5 is closed by th
 
 ## Privacy
 
-What Rexora collects and where it goes: [`PRIVACY.md`](PRIVACY.md) and [`DATA_FLOW.md`](DATA_FLOW.md).
+What Rexora collects and where it goes: [`PRIVACY.md`](PRIVACY.md).

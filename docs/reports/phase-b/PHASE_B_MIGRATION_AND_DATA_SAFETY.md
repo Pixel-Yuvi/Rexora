@@ -11,7 +11,7 @@
 | Data Classification | Source / Storage Location | Production Behavior |
 | :--- | :--- | :--- |
 | **Interactive Demo Fixtures** | `src/mocks/*` + `localStorage.rexora_demo_store_v1` + `sessionStorage.rexora_sandbox_active` | Strictly scoped to `authMode === 'demo_sandbox'`. **Never auto-imported** into authenticated Supabase accounts or Postgres tables. |
-| **Unit / Test Fixtures** | [`server/src/database/repository.ts`](server/src/database/repository.ts) + `authService` `TEST_SANDBOX_HASH` | Enabled **only** when `NODE_ENV === 'test'` and `!isSupabaseConfigured()`, or explicit `setRepositoryOverrides(...)` test DI. Zero hardcoded `'password123'` credentials exist in runtime non-test mode. |
+| **Unit / Test Fixtures** | [`server/src/database/repository.ts`](../../../server/src/database/repository.ts) + `authService` `TEST_SANDBOX_HASH` | Enabled **only** when `NODE_ENV === 'test'` and `!isSupabaseConfigured()`, or explicit `setRepositoryOverrides(...)` test DI. Zero hardcoded `'password123'` credentials exist in runtime non-test mode. |
 | **Authenticated User Identity** | Supabase Auth (`auth.users`) + HTTP-only cookies (`rexora_sb_access_token`, `rexora_sb_refresh_token`) | Synced on login/signup/OAuth via `trg_on_auth_user_created` & `profileRepo.upsertProfile` -> `public.profiles`. |
 | **Real Workspace & Post Data** | PostgreSQL tables `public.workspaces`, `workspace_members`, `workspace_settings`, `workspace_invitations`, `posts`, `post_targets` | Accessed exclusively through verified session/JWT + Postgres RLS (`getSupabaseForUser`) and service-role admin helpers only for system/atomic RPCs. Production fails closed (`503`) if Supabase credentials are missing. |
 
@@ -20,7 +20,7 @@
 ## 2. Additive SQL Migration Summary (Local Staging Ready)
 
 New migration created on disk (not yet applied remotely):
-- [`supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql`](supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql)
+- [`supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql`](../../../supabase/migrations/20261206000008_phase_b_rls_and_persistence_hardening.sql)
   - Adds optional `ui_preferences JSONB DEFAULT '{}'::jsonb` on `public.profiles`.
   - Adds partial index `idx_workspace_members_approved_lookup` for fast approved-membership RLS lookups.
   - Reconciles `SET search_path = ''` and `REVOKE ALL FROM PUBLIC, anon` across trigger/scheduler helpers (`handle_updated_at`, `handle_workspace_settings_defaults`, `claim_next_scheduled_posts`).

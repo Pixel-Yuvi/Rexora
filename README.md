@@ -35,7 +35,7 @@ cp .env.example .env.local && cp server/.env.example server/.env && npm run dev
 
 Open <http://localhost:5173>. With empty environment values the app opens the demo workspace and marks it as sample data in the top bar. You need no database, no account and no keys to look around.
 
-The hosted demo is the same build: <https://rexora-app.netlify.app>. Sign-in, uploads and publishing need a Supabase project and provider apps. The steps are in [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
+The hosted demo is the same build: <https://rexora-app.netlify.app>. Sign-in, uploads and publishing need a Supabase project and provider apps. The steps are in [docs/integrations/ENVIRONMENT.md](docs/integrations/ENVIRONMENT.md).
 
 ## What is real
 

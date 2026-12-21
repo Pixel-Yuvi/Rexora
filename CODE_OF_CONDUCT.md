@@ -27,7 +27,7 @@ This applies to issues, pull requests, discussions, commit messages, and any spa
 
 ## Reporting
 
-Report a problem privately through the repository's [private vulnerability reporting](https://github.com/Pixel-Yuvi/Rexora/security/advisories/new) form, or write to the address listed in [SUPPORT.md](SUPPORT.md). Do not open a public issue about a person.
+Report a problem privately through the repository's [private vulnerability reporting](https://github.com/Pixel-Yuvi/Rexora/security/advisories/new) form. Do not open a public issue about a person.
 
 Reports are read by the maintainer only. The reporter's identity stays private.
 

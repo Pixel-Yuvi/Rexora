@@ -6,12 +6,12 @@
  * optionally calls one tool. This is the check behind "the MCP server works",
  * and it names the exact failure when it does not.
  *
+ * No MCP servers are kept. With no arguments this reports that none are
+ * configured. Use --command to probe a custom stdio server.
+ *
  * Usage:
- *   node scripts/mcp-probe.mjs agent-browser
- *   node scripts/mcp-probe.mjs gsd
- *   node scripts/mcp-probe.mjs --command "npx -y -p @opengsd/gsd-core@1.20.1 gsd-mcp-server --no-prompts"
- *   node scripts/mcp-probe.mjs gsd --call gsd_status --args '{}'
  *   node scripts/mcp-probe.mjs --all
+ *   node scripts/mcp-probe.mjs --command "<command> <args>"
  */
 
 import { spawn } from 'node:child_process';
@@ -22,26 +22,8 @@ import { fileURLToPath } from 'node:url';
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 
-const KNOWN = {
-  gsd: {
-    command: 'npx',
-    args: ['-y', '-p', '@opengsd/gsd-core@1.20.1', 'gsd-mcp-server', '--no-prompts'],
-  },
-  'agent-browser': { command: 'cmd', args: ['/c', 'agent-browser', 'mcp'] },
-  'context-mode': {
-    command: 'node',
-    args: [
-      path.join(process.env.APPDATA || '', 'npm', 'node_modules', 'context-mode', 'server.mjs'),
-      '--agent',
-      'codex',
-    ],
-  },
-  engram: {
-    command: path.join(process.env.USERPROFILE || '', '.local', 'bin', 'engram.exe'),
-    args: ['mcp', '--tools=agent', '--project', 'rexora'],
-  },
-};
-// `ai-council` is not probed: its program is absent, so it is not configured anywhere.
+// No MCP servers are kept. Probe a custom command with --command "...".
+const KNOWN = {};
 
 function pick(name) {
   if (!KNOWN[name]) {
@@ -209,7 +191,12 @@ async function main() {
 
   const targets = args.includes('--all')
     ? Object.keys(KNOWN)
-    : [args.find((a) => !a.startsWith('--')) || 'agent-browser'];
+    : [args.find((a) => !a.startsWith('--'))].filter(Boolean);
+
+  if (targets.length === 0) {
+    console.log('No MCP servers are configured.');
+    return;
+  }
 
   let failed = 0;
   for (const name of targets) {

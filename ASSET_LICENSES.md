@@ -81,4 +81,4 @@ None of these may be reused in public documentation.
 
 ## 7. Reporting a problem
 
-If you believe an asset here infringes your rights, open an issue or email the address in [`SUPPORT.md`](SUPPORT.md). The asset will be removed while the claim is checked.
+If you believe an asset here infringes your rights, open an issue at [Issues](https://github.com/Pixel-Yuvi/Rexora/issues/new/choose). The asset will be removed while the claim is checked.

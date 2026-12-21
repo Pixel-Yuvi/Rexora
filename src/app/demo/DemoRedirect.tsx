@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
 const DEFAULT_TARGET = '/app/summit-agency/overview';
@@ -19,7 +19,6 @@ function safeTarget(raw: string | null): string {
  * workspace without any backend session.
  */
 export function DemoRedirect() {
-  const router = useRouter();
   const params = useSearchParams();
   const [target] = useState(() => safeTarget(params.get('next')));
   const [failed, setFailed] = useState(false);
@@ -27,11 +26,15 @@ export function DemoRedirect() {
   useEffect(() => {
     try {
       window.sessionStorage.setItem('rexora_sandbox_active', '1');
-      router.replace(target);
+      // Full document navigation so AuthProvider re-bootstraps and reads the
+      // sandbox flag before any protected layout mounts. A client-side
+      // router.replace can race the in-flight session bootstrap from /demo,
+      // which then overwrites demo_sandbox with unauthenticated -> /login.
+      window.location.replace(target);
     } catch {
       setFailed(true);
     }
-  }, [router, target]);
+  }, [target]);
 
   return (
     <main className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
