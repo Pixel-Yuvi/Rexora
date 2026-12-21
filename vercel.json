@@ -17,15 +17,7 @@
     "server": {
       "root": "server",
       "framework": "express",
-      "entrypoint": "src/server.ts",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "app",
-          "format": "url",
-          "env": "APP_URL"
-        }
-      ]
+      "entrypoint": "src/server.ts"
     }
   },
   "rewrites": [
