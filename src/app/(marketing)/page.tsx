@@ -3,413 +3,670 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
-  Calendar,
-  CheckCircle2,
-  Film,
+  Check,
+  Clapperboard,
+  FileCheck2,
   Layers,
   Lock,
+  Mic,
+  Scissors,
   ShieldCheck,
   Sparkles,
   Users,
+  X,
 } from 'lucide-react';
-import {
-  EditorialReveal,
-  HeadlineMaskReveal,
-  KineticMarquee,
-  SpecularSpotlightCard,
-} from '@/components/marketing/LuxuryMotionPrimitives';
-import { ShowcaseReelFrame } from '@/components/marketing/ShowcaseReelFrame';
-import { HeroKineticPreview } from '@/components/marketing/HeroKineticPreview';
 
 export const metadata: Metadata = {
-  title: 'Rexora — Sovereign Social Operations & Creative Studio',
+  title: 'Rexora — One workspace for the whole social week',
   description:
-    'Luxury-grade multi-workspace social media management, role-gated approvals, scheduling, and browser-native WebCodecs video studio.',
+    'Plan, approve and schedule across seven channels, and clip vertical video with captions in your browser. No render farm, no disconnected tools.',
 };
 
-const MARQUEE_ITEMS = [
-  'Content Studio',
-  'WebCodecs Clipper',
-  'Voice Studio WAV',
-  'Multi-Workspace RBAC',
-  'PostgreSQL RLS',
-  'AES-256-GCM Vault',
-  'TOTP Two-Factor',
-  'Timezone-Safe Queues',
-  'RFC 7807 Contracts',
+const CHANNELS = [
+  'YouTube',
+  'Instagram',
+  'Facebook',
+  'TikTok',
+  'X',
+  'LinkedIn',
+  'Twitch',
 ];
 
-const PAGE_DIRECTORY = [
+const WEEK_CARDS = [
   {
-    href: '/features',
-    index: '01',
-    badge: 'Platform',
-    title: 'Multi-Workspace Operations',
-    description:
-      'Content Studio, Publishing Calendar, Media Library, Team RBAC, and Approvals—each built with workspace isolation.',
-    icon: Layers,
+    src: '/assets/marketing/posts-desktop.webp',
+    alt: 'Rexora posts repository showing scheduled, pending review and published posts',
+    tag: 'Posts',
+    title: 'Every post has one status',
+    copy: 'Drafts, pending review, scheduled, published and failed — filterable in one view.',
+    className: 'lg:col-span-7',
   },
   {
-    href: '/studio',
-    index: '02',
-    badge: 'Creative Studio',
-    title: 'WebCodecs & Motion Engine',
-    description:
-      'Browser-native video clipping, kinetic captions, aspect-ratio framing, and MP4 muxing with zero cloud render lock-in.',
-    icon: Film,
+    src: '/assets/marketing/calendar-desktop.webp',
+    alt: 'Rexora content calendar with scheduled posts on a monthly grid',
+    tag: 'Calendar',
+    title: 'Schedule at a glance',
+    copy: 'Month and queue views, with channel filters and time slots that respect the workspace timezone.',
+    className: 'lg:col-span-5',
   },
   {
-    href: '/pricing',
-    index: '03',
-    badge: 'Pricing',
-    title: 'Transparent Workspace Tiers',
-    description:
-      'Explore the free Sandbox Workspace, scale to Agency Teams, or deploy self-hosted with your own Supabase & OAuth keys.',
+    src: '/assets/marketing/reports-desktop.webp',
+    alt: 'Rexora reports view with exportable client summaries',
+    tag: 'Reports',
+    title: 'Client-ready summaries',
+    copy: 'Sandbox sample data and live synced channels are always labelled apart.',
+    className: 'lg:col-span-4',
+  },
+  {
+    src: '/assets/marketing/approvals-desktop.webp',
+    alt: 'Rexora approvals queue for reviewing posts before publishing',
+    tag: 'Approvals',
+    title: 'Nothing ships unreviewed',
+    copy: 'Editors submit, owners or admins approve or send back with a reason.',
+    className: 'lg:col-span-4',
+  },
+  {
+    src: '/assets/marketing/accounts-desktop.webp',
+    alt: 'Rexora connected accounts page for seven social platforms',
+    tag: 'Channels',
+    title: 'Connect seven platforms',
+    copy: 'Official OAuth per platform, plus a clearly labelled sandbox quick-connect for testing.',
+    className: 'lg:col-span-4',
+  },
+];
+
+const STUDIO_FEATURES = [
+  {
+    icon: Scissors,
+    title: 'Clip without uploading',
+    copy: 'Trim 16:9 footage into vertical cuts with the browser-native WebCodecs pipeline.',
+  },
+  {
+    icon: Clapperboard,
+    title: 'Caption styles that ship',
+    copy: 'Seven styled caption presets, top/center/bottom placement, casing rules and SRT/VTT/ASS export.',
+  },
+  {
+    icon: Mic,
+    title: 'Voice Studio',
+    copy: 'Record or synthesize narration and fold it into the clip audio track before export.',
+  },
+  {
     icon: Sparkles,
+    title: 'Nothing faked',
+    copy: 'When a local model or codec is unavailable, the studio says so instead of returning a broken file.',
+  },
+];
+
+const COMPARE_COLS = ['Rexora', 'Scheduler only', 'Video editor only', 'Spreadsheet + DMs'];
+
+const COMPARE_ROWS: Array<{ label: string; values: [boolean | string, boolean | string, boolean | string, boolean | string] }> = [
+  { label: 'Schedule across 7 channels', values: [true, true, false, false] },
+  { label: 'Clip vertical video in the same workspace', values: [true, false, true, false] },
+  { label: 'Approval queue before publish', values: [true, 'Partial', false, false] },
+  { label: 'Per-client workspace isolation & RBAC', values: [true, 'Partial', false, false] },
+  { label: 'Local-first, no upload for clipping', values: [true, false, 'Partial', 'Sometimes'] },
+];
+
+const FAQS = [
+  {
+    q: 'Do I need to upload videos to a server to clip them?',
+    a: 'No. The Creative Studio uses browser codecs (WebCodecs) and local timeline segments to produce vertical cuts and captions on your device. If your browser lacks a required codec, you get an explicit error rather than a silent failure.',
   },
   {
+    q: 'Can Rexora publish to every channel immediately after I connect?',
+    a: 'Publishing calls go through each platform’s official API and require your own developer app credentials. Platforms such as YouTube, Instagram, Facebook and TikTok also review apps before granting public posting permissions, so a newly created app may stay in test mode until that review completes.',
+  },
+  {
+    q: 'What is the sandbox workspace?',
+    a: 'It is an isolated, sample-data workspace that opens from the demo link without sign-up. It exercises every screen, but every sample record is labelled and never mixed with live channel data.',
+  },
+  {
+    q: 'Can I self-host Rexora?',
+    a: 'Yes. Rexora ships as a Next.js app plus an Express API with Supabase PostgreSQL migrations, row-level security and an encrypted token vault. You can point it at your own Supabase project and OAuth credentials.',
+  },
+];
+
+const TIERS = [
+  {
+    name: 'Sandbox',
+    price: '$0',
+    note: 'forever',
+    copy: 'Walk the full workspace with clearly labelled sample data.',
+    cta: 'Open live demo',
+    href: '/demo',
+    features: ['All workspace views', 'WebCodecs clipper preview', 'Interactive calendar & approvals', 'Isolated sample data'],
+  },
+  {
+    name: 'Agency Team',
+    price: '$49',
+    note: 'per workspace / mo · $39 annual',
+    copy: 'For studios running approvals, roles and multiple clients.',
+    cta: 'Sign in to configure',
+    href: '/login',
+    featured: true,
+    features: ['Multiple isolated client workspaces', 'Owner, Admin, Editor, Analyst & Viewer roles', 'TOTP 2FA & HttpOnly sessions', 'Workspace media namespaces', 'RFC 7807 API errors'],
+  },
+  {
+    name: 'Self-Hosted',
+    price: 'Custom',
+    note: 'your infrastructure',
+    copy: 'Deploy on your own Supabase and Express stack.',
+    cta: 'Read security specs',
     href: '/security',
-    index: '04',
-    badge: 'Security',
-    title: 'Hardened by Architecture',
-    description:
-      'PostgreSQL RLS, AES-256-GCM token encryption, TOTP 2FA, CSRF double-submit guards, and honest provider boundaries.',
-    icon: Lock,
+    features: ['PostgreSQL row-level security', 'Your own Google / Meta OAuth keys', 'AES-256-GCM encrypted token vault', 'Optional local model routing'],
   },
 ];
 
-const SHOWCASE_FRAMES = [
-  {
-    src: '/assets/promo/05-content-studio.png',
-    tag: 'Studio',
-    title: 'Content Studio & Overrides',
-    caption: 'Platform-specific captions, media attachments, and draft routing.',
-    span: 'lg:col-span-7',
-  },
-  {
-    src: '/assets/promo/19-creative-studio-clipper.png',
-    tag: 'Clipper',
-    title: 'WebCodecs Auto-Clipper',
-    caption: 'Client-side video trimming and 9:16 vertical reel framing.',
-    span: 'lg:col-span-5',
-  },
-  {
-    src: '/assets/promo/20-voice-studio-waveform.png',
-    tag: 'Audio',
-    title: 'Voice Studio Waveform',
-    caption: 'Silence removal, audio filters, and 16-bit PCM WAV export in-tab.',
-    span: 'lg:col-span-5',
-  },
-  {
-    src: '/assets/promo/03-analytics.png',
-    tag: 'Insights',
-    title: 'Provenance-Aware Analytics',
-    caption: 'Explicitly separates sandbox demo series from live synced metrics.',
-    span: 'lg:col-span-7',
-  },
-];
-
-const CHANNEL_MATRIX = [
-  { name: 'YouTube & Shorts', state: 'Connector & PKCE Ready', ready: true },
-  { name: 'Instagram Reels', state: 'Connector & PKCE Ready', ready: true },
-  { name: 'Facebook Pages', state: 'Connector & PKCE Ready', ready: true },
-  { name: 'TikTok', state: 'Connector & PKCE Ready', ready: true },
-  { name: 'X (Twitter)', state: 'Connector & PKCE Ready', ready: true },
-  { name: 'LinkedIn', state: 'Connector & PKCE Ready', ready: true },
-  { name: 'Twitch', state: 'Connector & OAuth Ready', ready: true },
-];
+function StatusCell({ value }: { value: boolean | string }) {
+  if (value === true) {
+    return (
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/[0.15] text-emerald-400">
+        <Check className="h-3.5 w-3.5" aria-label="Yes" />
+      </span>
+    );
+  }
+  if (value === false) {
+    return (
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.04] text-[#5B6573]">
+        <X className="h-3.5 w-3.5" aria-label="No" />
+      </span>
+    );
+  }
+  return <span className="font-mono text-[11px] uppercase tracking-wider text-[#98A2B3]">{value}</span>;
+}
 
 export default function MarketingHomePage() {
   return (
-    <div>
-      {/* Editorial Kinetic Hero */}
-      <section className="relative mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pb-24 lg:pt-20">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#d4af6e]/30 bg-[#d4af6e]/10 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#e7cfa0]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399]" />
-              Sovereign Studio · Multi-Page Architecture
+    <div className="overflow-x-clip">
+      {/* ── Hero ─────────────────────────────────────────────────────────── */}
+      <section className="relative mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-8 lg:pb-28 lg:pt-24">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="mkt-reveal lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.07] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-200">
+              <span className="mkt-pill-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Social ops + local video studio
             </div>
 
-            <HeadlineMaskReveal
-              className="mt-6"
-              lines={[
-                { text: 'Command every' },
-                { text: 'channel with' },
-                { text: 'quiet precision.', accent: true },
-              ]}
-            />
+            <h1 className="mt-6 font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-[#F2F5F7] sm:text-6xl lg:text-[4.15rem]">
+              One workspace for the whole{' '}
+              <span className="mkt-energy-text bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-300 bg-clip-text text-transparent">
+                social week.
+              </span>
+            </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#b6afa0] sm:text-lg">
-              Rexora pairs agency-grade approvals, multi-workspace isolation, and a browser-native
-              WebCodecs production studio inside a cohesive, distraction-free architecture.
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#A7B0BD] sm:text-lg">
+              Write, clip vertical video, caption it, get it approved and schedule it across seven
+              channels — without stitching together a scheduler, an editor and a shared drive.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
-                href="/app/summit-agency/overview"
-                className="luxury-gold-btn rexora-sheen inline-flex items-center gap-2.5 rounded-xl px-6 py-3.5 text-sm font-semibold text-[#0b0a08] transition-transform duration-200 hover:-translate-y-[1px]"
+                href="/demo"
+                className="mkt-power-btn group inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-[#04120C] shadow-[0_10px_40px_-12px_rgba(16,185,129,0.65)] transition-all hover:-translate-y-px hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090C]"
               >
-                Open Demo Workspace
-                <ArrowRight className="h-4 w-4" />
+                Open live demo
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href="/studio"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#d4af6e]/28 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-[#f5f2ea] backdrop-blur-md transition-all hover:border-[#d4af6e]/55 hover:bg-[#d4af6e]/10"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-[#F2F5F7] transition-colors hover:border-white/25 hover:bg-white/[0.06]"
               >
                 Explore Creative Studio
-                <ArrowUpRight className="h-4 w-4 text-[#e7cfa0]" />
+                <ArrowUpRight className="h-4 w-4 text-emerald-300" />
               </Link>
             </div>
 
-            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-2 border-t border-white/[0.08] pt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#8e877a]">
-              <span>18 Workspace Views</span>
-              <span>5 RBAC Roles</span>
-              <span>Zero GPL Cloud Lock-In</span>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <ShowcaseReelFrame
-              src="/rexora-promo.mp4"
-              poster="/assets/promo/01-dark-overview.png"
-              label="Rexora Signature Reel"
-              badge="1080p MP4"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Infinite Luxury Capability Ticker */}
-      <KineticMarquee items={MARQUEE_ITEMS} />
-
-      {/* Interactive 3-Beat Stage Preview */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-        <EditorialReveal>
-          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#e7cfa0]">
-                Interactive Showcase
-              </p>
-              <h2 className="mt-2 font-heading text-3xl font-bold tracking-[-0.025em] text-[#f5f2ea] sm:text-4xl">
-                Three disciplines. One coherent standard.
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm text-[#9e978a]">
-              Step through the real product stages powering creation, video exports, and
-              multi-tenant trust.
-            </p>
-          </div>
-          <HeroKineticPreview />
-        </EditorialReveal>
-      </section>
-
-      {/* Asymmetric Real Product Gallery */}
-      <section className="border-y border-white/[0.07] bg-[#08090c]/60">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <EditorialReveal>
-            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#e7cfa0]">
-              Verified Product Surfaces
-            </p>
-            <h2 className="mt-2 max-w-2xl font-heading text-3xl font-bold tracking-[-0.025em] text-[#f5f2ea] sm:text-4xl">
-              Crafted interfaces, captured directly from the build.
-            </h2>
-          </EditorialReveal>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {SHOWCASE_FRAMES.map((frame, idx) => (
-              <EditorialReveal key={frame.src} delay={idx * 0.08} className={frame.span}>
-                <SpecularSpotlightCard className="h-full">
-                  <div className="aspect-[16/10] overflow-hidden border-b border-white/[0.07] bg-black">
-                    <img
-                      src={frame.src}
-                      alt={frame.title}
-                      className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="flex items-start justify-between gap-4 p-6">
-                    <div>
-                      <h3 className="font-heading text-xl font-semibold text-[#f5f2ea]">
-                        {frame.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm text-[#9e978a]">{frame.caption}</p>
-                    </div>
-                    <span className="shrink-0 rounded-full border border-[#d4af6e]/25 bg-[#d4af6e]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#e7cfa0]">
-                      {frame.tag}
-                    </span>
-                  </div>
-                </SpecularSpotlightCard>
-              </EditorialReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Dedicated Multi-Page Directory */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-        <EditorialReveal>
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#e7cfa0]">
-                Dedicated Pages
-              </p>
-              <h2 className="mt-2 font-heading text-3xl font-bold tracking-[-0.025em] text-[#f5f2ea] sm:text-4xl">
-                Every workflow owns its canvas.
-              </h2>
-            </div>
-            <p className="max-w-md text-sm text-[#9e978a]">
-              Navigate cleanly across focused pages instead of digging through a crowded single
-              dashboard shell.
-            </p>
-          </div>
-        </EditorialReveal>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {PAGE_DIRECTORY.map((card, idx) => {
-            const Icon = card.icon;
-            return (
-              <EditorialReveal key={card.href} delay={idx * 0.07}>
-                <Link href={card.href} className="block h-full">
-                  <SpecularSpotlightCard className="h-full p-8 transition-transform duration-300 hover:-translate-y-1">
-                    <div className="flex h-full flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#d4af6e]/25 bg-[#d4af6e]/10 text-[#e7cfa0]">
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <span className="font-mono text-xs tracking-[0.22em] text-[#8e877a]">
-                            {card.index} / {card.badge.toUpperCase()}
-                          </span>
-                        </div>
-                        <h3 className="mt-7 font-heading text-2xl font-bold text-[#f5f2ea]">
-                          {card.title}
-                        </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[#a8a194]">
-                          {card.description}
-                        </p>
-                      </div>
-                      <div className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#e7cfa0]">
-                        Open {card.badge}
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1.5" />
-                      </div>
-                    </div>
-                  </SpecularSpotlightCard>
-                </Link>
-              </EditorialReveal>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Channel Matrix & Trust Strip */}
-      <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-        <EditorialReveal>
-          <SpecularSpotlightCard className="p-8 sm:p-10">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#e7cfa0]">
-                  Integration Matrix
-                </p>
-                <h2 className="mt-2 font-heading text-2xl font-bold text-[#f5f2ea] sm:text-3xl">
-                  Honest platform availability
-                </h2>
-              </div>
-              <p className="max-w-sm text-xs leading-relaxed text-[#9e978a]">
-                Unconfigured provider transports fail with explicit HTTP 501 responses rather than
-                fabricating live connections or metrics.
-              </p>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {CHANNEL_MATRIX.map((ch) => (
-                <div
-                  key={ch.name}
-                  className="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3.5"
-                >
-                  <span className="text-sm font-medium text-[#f5f2ea]">{ch.name}</span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-                      ch.ready
-                        ? 'border border-[#34d399]/30 bg-[#34d399]/10 text-[#6ee7b7]'
-                        : 'border border-white/10 bg-white/[0.04] text-[#8e877a]'
-                    }`}
-                  >
-                    {ch.ready ? 'Connector Ready' : 'Planned'}
-                  </span>
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-white/[0.08] pt-6">
+              {[
+                { value: '7', label: 'Channels' },
+                { value: '0', label: 'Uploads to clip' },
+                { value: '5', label: 'Team roles' },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <dt className="sr-only">{stat.label}</dt>
+                  <dd className="font-heading text-2xl font-semibold text-[#F2F5F7]">{stat.value}</dd>
+                  <dd className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7C8798]">
+                    {stat.label}
+                  </dd>
                 </div>
               ))}
-            </div>
-          </SpecularSpotlightCard>
-        </EditorialReveal>
+            </dl>
+          </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {[
-            {
-              icon: Calendar,
-              title: 'Timezone-Safe Queues',
-              body: 'Asia/Kolkata and global timezone scheduling with repeatable retry and recovery states.',
-            },
-            {
-              icon: Users,
-              title: 'Role-Gated Approvals',
-              body: 'Owner, admin, editor, analyst, and viewer roles keep client campaigns isolated.',
-            },
-            {
-              icon: ShieldCheck,
-              title: 'Verified Integrity',
-              body: 'Demo sandbox metrics remain visibly labelled and separated from live production.',
-            },
-          ].map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <EditorialReveal key={item.title} delay={idx * 0.08}>
-                <div className="h-full rounded-3xl border border-white/[0.08] bg-[#0a0b0e]/85 p-7">
-                  <Icon className="h-5 w-5 text-[#e7cfa0]" />
-                  <h3 className="mt-4 font-heading text-lg font-semibold text-[#f5f2ea]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#9e978a]">{item.body}</p>
+          {/* Product proof */}
+          <div className="relative lg:col-span-6">
+            <div className="mkt-orbit pointer-events-none absolute -inset-10 -z-10 rounded-full" aria-hidden="true" />
+            <div className="absolute -inset-8 -z-10 rounded-[40px] bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.18),transparent_65%)] blur-2xl" />
+            <div className="mkt-holo overflow-hidden rounded-2xl border border-white/10 bg-[#0C0F14] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
+              <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0E1218] px-4 py-2.5">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]/80" />
                 </div>
-              </EditorialReveal>
-            );
-          })}
+                <span className="rounded-md border border-white/[0.06] bg-black/40 px-3 py-0.5 font-mono text-[10px] text-[#8A94A3]">
+                  app.rexora.studio / summit-agency / overview
+                </span>
+                <span className="hidden rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-emerald-300 sm:inline-flex">
+                  Sandbox
+                </span>
+              </div>
+              <div className="aspect-[16/10] overflow-hidden bg-black">
+                <img
+                  src="/assets/marketing/overview-desktop.webp"
+                  alt="Rexora workspace overview showing reach, engagement and queued dispatches"
+                  className="h-full w-full object-cover object-top"
+                  width={1440}
+                  height={900}
+                />
+              </div>
+            </div>
+
+            <div className="absolute -bottom-6 left-4 hidden w-[230px] rounded-xl border border-white/10 bg-[#0C0F14]/95 p-3.5 shadow-2xl backdrop-blur-md sm:block">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#7C8798]">
+                  Creative Studio
+                </span>
+                <span className="rounded-full bg-emerald-400/[0.15] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
+                  WebCodecs
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-[#C4CBD6]">
+                Vertical clip rendered on-device — nothing left your browser.
+              </p>
+              <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/[0.08]">
+                <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-300" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Channel strip ────────────────────────────────────────────────── */}
+      <section aria-label="Supported channels" className="border-y border-white/[0.07] bg-[#0A0C10]/70">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-5 sm:px-6 lg:px-8">
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#6E7A8A]">
+            Connectors built for
+          </span>
+          {CHANNELS.map((c) => (
+            <span key={c} className="text-sm font-medium text-[#A7B0BD]">
+              {c}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Week surface (bento) ─────────────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="max-w-2xl">
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+            One surface
+          </p>
+          <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-[2.75rem] sm:leading-[1.1]">
+            Plan, review and publish without tab-hopping.
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-[#98A2B3]">
+            Every screen below is a real view from the working app — not a concept mockup.
+          </p>
         </div>
 
-        {/* Closing Signature CTA */}
-        <EditorialReveal className="mt-14">
-          <div className="relative overflow-hidden rounded-[32px] border border-[#d4af6e]/35 bg-[radial-gradient(ellipse_at_top_left,rgba(212,175,114,0.18),rgba(12,12,15,0.96)_60%)] p-9 sm:p-12">
-            <div
-              aria-hidden="true"
-              className="luxury-hairline pointer-events-none absolute inset-x-12 top-0 h-px"
-            />
-            <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#e7cfa0]">
-                  <CheckCircle2 className="h-4 w-4 text-[#34d399]" />
-                  Ready to explore
-                </div>
-                <h2 className="mt-3 max-w-2xl font-heading text-3xl font-bold tracking-[-0.025em] text-[#f5f2ea] sm:text-4xl">
-                  Experience the full Rexora workspace in seconds.
-                </h2>
+        <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {WEEK_CARDS.map((card) => (
+            <article
+              key={card.tag}
+              className={`mkt-holo mkt-reveal group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0C0F14] transition-colors hover:border-white/[0.16] ${card.className}`}
+            >
+              <div className="flex items-center justify-between px-5 pt-5">
+                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-emerald-300">
+                  {card.tag}
+                </span>
+                <span className="font-mono text-[10px] text-[#5B6573]">live build</span>
               </div>
-              <div className="flex flex-wrap gap-3">
+              <div className="mt-4 px-5">
+                <h3 className="font-heading text-lg font-semibold tracking-[-0.01em] text-[#F2F5F7]">
+                  {card.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#98A2B3]">{card.copy}</p>
+              </div>
+              <div className="mt-5 overflow-hidden border-t border-white/[0.06] bg-[#080A0E]">
+                <img
+                  src={card.src}
+                  alt={card.alt}
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.015]"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Creative Studio ──────────────────────────────────────────────── */}
+      <section className="border-y border-white/[0.07] bg-[#0A0C10]">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+                Creative Studio
+              </p>
+              <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-[2.75rem] sm:leading-[1.1]">
+                Short-form production, inside the same tab.
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-[#98A2B3]">
+                Turn a long recording into vertical cuts, style the captions, add a voice track and
+                export — while your media stays on your machine.
+              </p>
+
+              <ul className="mt-8 space-y-5">
+                {STUDIO_FEATURES.map((f) => (
+                  <li key={f.title} className="flex gap-3.5">
+                    <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
+                      <f.icon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-[#F2F5F7]">{f.title}</p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-[#98A2B3]">{f.copy}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href="/studio"
+                className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-emerald-300 hover:text-emerald-200"
+              >
+                Tour the studio
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0C0F14] sm:col-span-2">
+                  <img
+                    src="/assets/marketing/creative-studio-desktop.webp"
+                    alt="Rexora Creative Studio showing video clipper timeline and caption styling controls"
+                    loading="lazy"
+                    className="w-full object-cover"
+                  />
+                </div>
+                <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0C0F14]">
+                  <img
+                    src="/assets/marketing/voice-studio-desktop.webp"
+                    alt="Rexora Voice Studio narration controls"
+                    loading="lazy"
+                    className="aspect-[16/10] w-full object-cover object-top"
+                  />
+                </div>
+                <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0C0F14]">
+                  <img
+                    src="/assets/marketing/media-desktop.webp"
+                    alt="Rexora media library with uploaded assets"
+                    loading="lazy"
+                    className="aspect-[16/10] w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Governance light band ───────────────────────────────────────── */}
+      <section className="bg-[#F4F6F4] text-[#0B0F0D]">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-700">
+                Governance
+              </p>
+              <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] sm:text-[2.75rem] sm:leading-[1.08]">
+                Built for teams that answer to clients.
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-[#3D4A44]">
+                Separate workspaces per client, explicit roles, and an approval gate between an
+                editor and the publish button.
+              </p>
+
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {[
+                  { icon: Users, title: 'Five roles', copy: 'Owner, Admin, Editor, Analyst, Viewer.' },
+                  { icon: FileCheck2, title: 'Approval gate', copy: 'Approve or return with a reason.' },
+                  { icon: Lock, title: 'Row-level security', copy: 'PostgreSQL RLS on every tenant table.' },
+                  { icon: ShieldCheck, title: 'Encrypted vault', copy: 'AES-256-GCM for provider tokens.' },
+                ].map((item) => (
+                  <div key={item.title} className="rounded-xl border border-[#0B0F0D]/10 bg-white p-4">
+                    <item.icon className="h-4 w-4 text-emerald-700" />
+                    <p className="mt-2 text-sm font-semibold">{item.title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#5A665F]">{item.copy}</p>
+                  </div>
+                ))}
+              </div>
+
+              <Link
+                href="/security"
+                className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"
+              >
+                Read the security model
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="overflow-hidden rounded-2xl border border-[#0B0F0D]/10 bg-white shadow-[0_30px_80px_-30px_rgba(11,15,13,0.35)]">
+                <div className="flex items-center gap-2 border-b border-[#0B0F0D]/[0.07] px-4 py-2.5">
+                  <span className="h-2 w-2 rounded-full bg-[#0B0F0D]/[0.15]" />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5A665F]">
+                    approvals queue
+                  </span>
+                </div>
+                <img
+                  src="/assets/marketing/approvals-desktop.webp"
+                  alt="Rexora approvals queue in light surroundings"
+                  loading="lazy"
+                  className="w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Comparison ──────────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+              Why one tool
+            </p>
+            <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-[2.75rem] sm:leading-[1.1]">
+              Replace the stack, not just one tab.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[#98A2B3]">
+              Most teams run a scheduler, a separate editor and a spreadsheet for approvals. Rexora
+              collapses those into one workspace with one approval history.
+            </p>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#0C0F14]">
+              <table className="w-full min-w-[560px] text-left text-sm">
+                <caption className="sr-only">
+                  Capability comparison between Rexora and single-purpose tools
+                </caption>
+                <thead>
+                  <tr className="border-b border-white/[0.08]">
+                    <th scope="col" className="px-5 py-4 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#7C8798]">
+                      Capability
+                    </th>
+                    {COMPARE_COLS.map((col, i) => (
+                      <th
+                        key={col}
+                        scope="col"
+                        className={`px-3 py-4 text-center font-mono text-[10px] font-medium uppercase tracking-[0.14em] ${
+                          i === 0 ? 'text-emerald-300' : 'text-[#7C8798]'
+                        }`}
+                      >
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {COMPARE_ROWS.map((row) => (
+                    <tr key={row.label} className="transition-colors hover:bg-white/[0.02]">
+                      <th scope="row" className="px-5 py-4 font-medium text-[#D7DDE5]">
+                        {row.label}
+                      </th>
+                      {row.values.map((v, i) => (
+                        <td key={i} className="px-3 py-4 text-center">
+                          <StatusCell value={v} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-xs text-[#6E7A8A]">
+              General comparison of tool categories, not a claim about any specific product.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Pricing teaser ──────────────────────────────────────────────── */}
+      <section className="border-y border-white/[0.07] bg-[#0A0C10]">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+              Pricing
+            </p>
+            <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-[2.75rem] sm:leading-[1.1]">
+              Start free. Pay when clients arrive.
+            </h2>
+            <p className="mt-4 text-base text-[#98A2B3]">
+              Every tier uses the same workspace. Higher tiers add isolation, roles and
+              self-hosting.
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {TIERS.map((tier) => (
+              <div
+                key={tier.name}
+                className={`flex flex-col rounded-2xl border p-7 ${
+                  tier.featured
+                    ? 'border-emerald-400/40 bg-[#0D1512] shadow-[0_30px_90px_-30px_rgba(16,185,129,0.45)]'
+                    : 'border-white/[0.08] bg-[#0C0F14]'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-heading text-lg font-semibold text-[#F2F5F7]">{tier.name}</h3>
+                  {tier.featured && (
+                    <span className="rounded-full bg-emerald-400/[0.15] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-emerald-300">
+                      Most chosen
+                    </span>
+                  )}
+                </div>
+                <div className="mt-5 flex items-baseline gap-2">
+                  <span className="font-heading text-4xl font-semibold tracking-tight text-[#F2F5F7]">
+                    {tier.price}
+                  </span>
+                  <span className="text-xs text-[#7C8798]">{tier.note}</span>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#98A2B3]">{tier.copy}</p>
+                <ul className="mt-6 flex-1 space-y-2.5 border-t border-white/[0.07] pt-5 text-sm text-[#D7DDE5]">
+                  {tier.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
                 <Link
-                  href="/login"
-                  className="rounded-xl border border-[#d4af6e]/30 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-[#f5f2ea] transition-colors hover:bg-[#d4af6e]/12"
+                  href={tier.href}
+                  className={`mt-7 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors ${
+                    tier.featured
+                      ? 'bg-emerald-500 text-[#04120C] hover:bg-emerald-400'
+                      : 'border border-white/[0.12] bg-white/[0.03] text-[#F2F5F7] hover:border-white/25 hover:bg-white/[0.06]'
+                  }`}
                 >
-                  Sign In
-                </Link>
-                <Link
-                  href="/app/summit-agency/overview"
-                  className="luxury-gold-btn rexora-sheen inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold text-[#0b0a08] transition-transform duration-200 hover:-translate-y-[1px]"
-                >
-                  Enter Workspace
+                  {tier.cta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-            </div>
+            ))}
           </div>
-        </EditorialReveal>
+
+          <div className="mt-6 text-center">
+            <Link href="/pricing" className="text-sm font-medium text-emerald-300 hover:text-emerald-200">
+              See the full comparison table →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ─────────────────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+              Straight answers
+            </p>
+            <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-4xl">
+              What Rexora does — and doesn’t — do.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#98A2B3]">
+              We label limits instead of hiding them. If a capability needs your credentials or a
+              platform review, the product tells you.
+            </p>
+          </div>
+          <div className="lg:col-span-8">
+            <dl className="divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-[#0C0F14]">
+              {FAQS.map((item) => (
+                <div key={item.q} className="px-6 py-5">
+                  <dt className="text-sm font-semibold text-[#F2F5F7]">{item.q}</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-[#98A2B3]">{item.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Final CTA ───────────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+        <div className="mkt-cta relative overflow-hidden rounded-3xl border border-emerald-400/20 bg-gradient-to-br from-[#0D1512] via-[#0A1220] to-[#0C0F14] px-6 py-14 text-center sm:px-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[560px] -translate-x-1/2 rounded-full bg-emerald-400/[0.15] blur-3xl"
+          />
+          <Layers className="mx-auto h-6 w-6 text-emerald-300" />
+          <h2 className="relative mt-4 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-4xl">
+            Open the workspace. Click around.
+          </h2>
+          <p className="relative mx-auto mt-3 max-w-xl text-base text-[#A7B0BD]">
+            The live demo loads a full sandbox workspace with sample data. No account, no card, no
+            email.
+          </p>
+          <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/demo"
+              className="mkt-power-btn inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-[#04120C] transition-colors hover:bg-emerald-400"
+            >
+              Open live demo
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-[#F2F5F7] transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+            >
+              Sign in to a workspace
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

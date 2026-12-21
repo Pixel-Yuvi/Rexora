@@ -22,6 +22,47 @@ const WORKSPACE_SHORTCUTS = [
   ['creative-studio', 'creative-studio'],
 ];
 
+const isDev = process.env.NODE_ENV === 'development';
+
+// Next.js dev mode (webpack HMR / react-refresh) evaluates modules via eval();
+// production builds do not, so 'unsafe-eval' is only allowed in development.
+// Model-download hosts are allowed for on-device browser ASR/TTS (Whisper/Kokoro).
+function buildContentSecurityPolicy() {
+  const scriptSrc = [
+    "'self'",
+    "'unsafe-inline'",
+    "'wasm-unsafe-eval'",
+    ...(isDev ? ["'unsafe-eval'"] : []),
+    'blob:',
+  ].join(' ');
+  const connectSrc = [
+    "'self'",
+    'data:',
+    'blob:',
+    'https://*.supabase.co',
+    'wss://*.supabase.co',
+    'https://*.googleapis.com',
+    'https://graph.facebook.com',
+    'https://huggingface.co',
+    'https://*.hf.co',
+    'https://cdn.jsdelivr.net',
+    'https://cdnjs.cloudflare.com',
+  ].join(' ');
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    "worker-src 'self' blob:",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: https: blob:",
+    "media-src 'self' data: https: blob:",
+    `connect-src ${connectSrc}`,
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+  ].join('; ') + ';';
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -59,8 +100,7 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; media-src 'self' data: https: blob:; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://graph.facebook.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self';",
+            value: buildContentSecurityPolicy(),
           },
         ],
       },

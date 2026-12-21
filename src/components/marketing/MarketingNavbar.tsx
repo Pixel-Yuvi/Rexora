@@ -1,173 +1,141 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const NAV_LINKS = [
-  { href: '/', label: 'Home' },
   { href: '/features', label: 'Platform' },
-  { href: '/studio', label: 'Creative Studio' },
+  { href: '/studio', label: 'Studio' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/security', label: 'Security' },
 ];
 
 export const MarketingNavbar: React.FC = () => {
   const pathname = usePathname() || '/';
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
 
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    setScrolled(latest > 24);
-  });
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 transition-all duration-300',
-        scrolled ? 'pt-3 px-3 sm:px-6' : 'pt-0 px-0',
+        'sticky top-0 z-50 border-b transition-colors duration-200',
+        scrolled
+          ? 'border-white/[0.08] bg-[#08090C]/[0.88] backdrop-blur-xl'
+          : 'border-transparent bg-[#08090C]/60 backdrop-blur-md',
       )}
     >
-      <div
-        className={cn(
-          'mx-auto flex max-w-7xl items-center justify-between transition-all duration-300',
-          scrolled
-            ? 'h-14 rounded-2xl border border-[#d4af6e]/25 bg-[#090a0d]/88 px-4 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:px-5'
-            : 'h-18 border-b border-white/[0.07] bg-[#060607]/70 px-4 py-3.5 backdrop-blur-xl sm:px-6 lg:px-8',
-        )}
-      >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 rounded-lg text-[#f5f2ea] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af6e]"
+          className="flex shrink-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
-          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-[#d4af6e]/35 bg-[#0e0f13] p-1.5 shadow-[0_0_20px_-6px_rgba(212,175,114,0.45)] transition-transform duration-300 group-hover:scale-105">
-            <img
-              src="/assets/branding/rexora-mark.svg"
-              alt="Rexora mark"
-              className="h-full w-full object-contain"
-            />
-          </span>
-          <span className="font-heading text-lg font-bold tracking-[-0.02em] text-[#f5f2ea]">
+          <img
+            src="/assets/branding/rexora-mark.svg"
+            alt=""
+            className="h-8 w-8 rounded-lg"
+            width={32}
+            height={32}
+          />
+          <span className="font-heading text-[17px] font-semibold tracking-[-0.02em] text-[#F2F5F7]">
             Rexora
-          </span>
-          <span className="hidden items-center rounded-full border border-[#d4af6e]/30 bg-[#d4af6e]/10 px-2 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.22em] text-[#e7cfa0] sm:inline-flex">
-            Studio
           </span>
         </Link>
 
-        <nav
-          aria-label="Primary"
-          className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.025] p-1 md:flex"
-        >
+        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((item) => {
-            const active =
-              item.href === '/'
-                ? pathname === '/'
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-                  active ? 'text-[#f5f2ea]' : 'text-[#9e978a] hover:text-[#f5f2ea]',
+                  'rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors',
+                  active
+                    ? 'bg-white/[0.06] text-[#F2F5F7]'
+                    : 'text-[#98A2B3] hover:bg-white/[0.04] hover:text-[#F2F5F7]',
                 )}
               >
-                {active && (
-                  <motion.span
-                    layoutId="marketing-nav-pill"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-full border border-[#d4af6e]/35 bg-gradient-to-b from-[#d4af6e]/20 to-[#d4af6e]/5"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
+                {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           <Link
             href="/login"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-[#cfc8b8] transition-colors hover:text-[#f5f2ea]"
+            className="rounded-lg px-3.5 py-2 text-[13.5px] font-medium text-[#C4CBD6] transition-colors hover:text-white"
           >
             Sign in
           </Link>
           <Link
-            href="/app/summit-agency/overview"
-            className="luxury-gold-btn rexora-sheen inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-[#0b0a08] transition-transform duration-200 hover:-translate-y-[1px]"
+            href="/demo"
+            className="group inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-[13.5px] font-semibold text-[#04120C] transition-colors hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090C]"
           >
-            Launch Workspace
-            <ArrowRight className="h-4 w-4" />
+            Open live demo
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
 
         <button
           type="button"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#d4af6e]/25 bg-[#0e0f13] text-[#f5f2ea] md:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="marketing-mobile-nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-[#F2F5F7] md:hidden"
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-3 mt-2 rounded-2xl border border-[#d4af6e]/25 bg-[#090a0d]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden"
-          >
-            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-              {NAV_LINKS.map((item) => {
-                const active =
-                  item.href === '/'
-                    ? pathname === '/'
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      'rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
-                      active
-                        ? 'border border-[#d4af6e]/30 bg-[#d4af6e]/12 text-[#f5f2ea]'
-                        : 'text-[#9e978a] hover:bg-white/[0.04] hover:text-[#f5f2ea]',
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-              <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-xl border border-white/15 px-3 py-2.5 text-center text-sm font-medium text-[#f5f2ea]"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/app/summit-agency/overview"
-                  onClick={() => setMobileOpen(false)}
-                  className="luxury-gold-btn rounded-xl px-3 py-2.5 text-center text-sm font-semibold text-[#0b0a08]"
-                >
-                  Launch Workspace
-                </Link>
-              </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div
+          id="marketing-mobile-nav"
+          className="border-t border-white/[0.08] bg-[#08090C] px-4 pb-5 pt-2 md:hidden"
+        >
+          <nav aria-label="Mobile" className="flex flex-col">
+            {[{ href: '/', label: 'Home' }, ...NAV_LINKS].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-lg px-3 py-3 text-sm font-medium text-[#C4CBD6] hover:bg-white/[0.05] hover:text-white"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-3 flex flex-col gap-2">
+            <Link
+              href="/login"
+              className="rounded-lg border border-white/10 px-4 py-2.5 text-center text-sm font-medium text-[#F2F5F7]"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/demo"
+              className="rounded-lg bg-emerald-500 px-4 py-2.5 text-center text-sm font-semibold text-[#04120C]"
+            >
+              Open live demo
+            </Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

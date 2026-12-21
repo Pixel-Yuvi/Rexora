@@ -601,3 +601,316 @@
     transparent 100%
   );
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Marketing power-up layer + Leoi on-device guide
+   CSS-only, progressive-enhancement safe, and disabled under
+   prefers-reduced-motion. No external endpoints or runtime libraries.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@keyframes mkt-orbit-spin {
+  to { rotate: 360deg; }
+}
+@keyframes mkt-aurora-spin {
+  0% { rotate: 0deg; opacity: 0.34; }
+  50% { opacity: 0.52; }
+  100% { rotate: 360deg; opacity: 0.34; }
+}
+@keyframes mkt-energy-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes mkt-rise-in {
+  from { opacity: 0; translate: 0 26px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes mkt-ember-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  10% { opacity: 0.85; }
+  80% { opacity: 0.45; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 24px), -105vh, 0) scale(1.2); }
+}
+@keyframes mkt-btn-sheen {
+  0%, 62% { transform: translateX(-160%) skewX(-18deg); }
+  100% { transform: translateX(420%) skewX(-18deg); }
+}
+@keyframes mkt-holo-scan {
+  0% { transform: translateY(-130%); opacity: 0; }
+  18% { opacity: 0.75; }
+  100% { transform: translateY(900%); opacity: 0; }
+}
+@keyframes mkt-scroll-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes mkt-cta-pulse {
+  0%, 100% { opacity: 0.45; transform: translate(-50%, 0) scale(1); }
+  50% { opacity: 0.85; transform: translate(-50%, 0) scale(1.18); }
+}
+@keyframes mkt-pill-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+}
+
+.mkt-scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 65;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #10b981, #22d3ee 35%, #a855f7 70%, #f472b6);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.55);
+}
+@supports (animation-timeline: scroll()) {
+  .mkt-scroll-progress {
+    animation: mkt-scroll-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+.mkt-aurora {
+  position: absolute;
+  left: 50%;
+  top: -24%;
+  height: 920px;
+  width: 920px;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(16, 185, 129, 0.28) 48deg,
+    transparent 104deg,
+    rgba(168, 85, 247, 0.3) 172deg,
+    transparent 232deg,
+    rgba(34, 211, 238, 0.24) 292deg,
+    transparent 360deg
+  );
+  filter: blur(80px);
+  opacity: 0.4;
+  animation: mkt-aurora-spin 46s linear infinite;
+  transition: opacity 0.6s ease;
+}
+
+.mkt-ember {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 9999px;
+  opacity: 0;
+  animation: mkt-ember-rise var(--dur, 14s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.mkt-energy-text {
+  background-image: linear-gradient(
+    100deg,
+    #6ee7b7 0%,
+    #34d399 22%,
+    #22d3ee 42%,
+    #a78bfa 62%,
+    #f0abfc 78%,
+    #34d399 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mkt-energy-pan 9s ease-in-out infinite;
+}
+
+.mkt-pill-dot {
+  animation: mkt-pill-dot 2.6s ease-out infinite;
+}
+
+.mkt-orbit {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(16, 185, 129, 0.5) 62deg,
+    transparent 128deg,
+    rgba(168, 85, 247, 0.5) 196deg,
+    transparent 262deg,
+    rgba(34, 211, 238, 0.42) 316deg,
+    transparent 360deg
+  );
+  filter: blur(26px);
+  opacity: 0.42;
+  animation: mkt-orbit-spin 22s linear infinite;
+}
+
+.mkt-power-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.mkt-power-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  mix-blend-mode: soft-light;
+  animation: mkt-btn-sheen 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.mkt-holo {
+  position: relative;
+  transition:
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease,
+    box-shadow 0.55s ease;
+}
+.mkt-holo::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 22%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(167, 139, 250, 0.16), transparent);
+}
+.mkt-holo:hover {
+  transform: translateY(-5px);
+  border-color: rgba(52, 211, 153, 0.35);
+  box-shadow:
+    0 34px 90px -34px rgba(16, 185, 129, 0.4),
+    0 0 0 1px rgba(168, 85, 247, 0.14);
+}
+.mkt-holo:hover::after {
+  animation: mkt-holo-scan 1.7s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.mkt-cta {
+  isolation: isolate;
+  transition: border-color 0.4s ease, box-shadow 0.5s ease;
+}
+.mkt-cta:hover {
+  border-color: rgba(52, 211, 153, 0.35);
+  box-shadow: 0 40px 120px -48px rgba(168, 85, 247, 0.55);
+}
+.mkt-cta::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -140px;
+  width: 640px;
+  height: 320px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.3), rgba(16, 185, 129, 0.16) 45%, transparent 72%);
+  filter: blur(38px);
+  animation: mkt-cta-pulse 7s ease-in-out infinite;
+  z-index: -1;
+}
+
+@supports (animation-timeline: view()) {
+  .mkt-reveal {
+    animation: mkt-rise-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 34%;
+  }
+}
+
+/* Power mode activated by Leoi ("power up"). */
+html[data-leoi-power='on'] .mkt-orbit { animation-duration: 6s; opacity: 0.95; filter: blur(20px); }
+html[data-leoi-power='on'] .mkt-aurora { animation-duration: 14s; opacity: 0.85; }
+html[data-leoi-power='on'] .mkt-energy-text { animation-duration: 3.2s; }
+html[data-leoi-power='on'] .mkt-ember { animation-duration: calc(var(--dur, 14s) * 0.5); }
+html[data-leoi-power='on'] .mkt-power-btn { box-shadow: 0 0 36px -4px rgba(167, 139, 250, 0.75), 0 10px 40px -12px rgba(16, 185, 129, 0.8); }
+html[data-leoi-power='on'] .mkt-holo:hover {
+  box-shadow:
+    0 34px 90px -30px rgba(168, 85, 247, 0.55),
+    0 0 0 1px rgba(52, 211, 153, 0.35);
+}
+html[data-leoi-power='on'] .mkt-cta::before { animation-duration: 2.4s; opacity: 0.9; }
+
+/* ── Leoi bot ─────────────────────────────────────────────────────────── */
+@keyframes leoi-spin { to { transform: rotate(360deg); } }
+@keyframes leoi-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.5), 0 12px 40px -8px rgba(124, 58, 237, 0.8); }
+  50% { box-shadow: 0 0 0 10px rgba(168, 85, 247, 0), 0 14px 52px -4px rgba(192, 132, 252, 0.85); }
+}
+@keyframes leoi-pop {
+  from { opacity: 0; translate: 0 14px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes leoi-msg-in {
+  from { opacity: 0; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes leoi-shimmer {
+  to { background-position: 200% 50%; }
+}
+
+.leoi-fab {
+  animation: leoi-breathe 3.6s ease-in-out infinite;
+}
+.leoi-orb-ring {
+  background: conic-gradient(from 0deg, transparent, #a855f7, #f0abfc, #7c3aed, transparent 70%);
+  animation: leoi-spin 5.2s linear infinite;
+}
+.leoi-orb {
+  background: radial-gradient(circle at 32% 28%, #fae8ff 0%, #d8b4fe 16%, #9333ea 44%, #4c1d95 70%, #09040f 100%);
+  box-shadow:
+    inset -5px -7px 12px rgba(0, 0, 0, 0.65),
+    inset 4px 4px 10px rgba(245, 208, 254, 0.3);
+}
+.leoi-panel {
+  animation: leoi-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: 100% 100%;
+}
+.leoi-msg {
+  animation: leoi-msg-in 0.22s ease-out both;
+}
+.leoi-title {
+  background-image: linear-gradient(100deg, #f5d0fe, #c084fc 30%, #ffffff 50%, #a78bfa 70%, #f5d0fe);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: leoi-shimmer 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mkt-scroll-progress,
+  .mkt-aurora,
+  .mkt-ember,
+  .mkt-energy-text,
+  .mkt-orbit,
+  .mkt-power-btn::after,
+  .mkt-holo::after,
+  .mkt-cta::before,
+  .mkt-pill-dot,
+  .leoi-fab,
+  .leoi-orb-ring,
+  .leoi-panel,
+  .leoi-msg,
+  .leoi-title {
+    animation: none !important;
+  }
+  .mkt-energy-text,
+  .leoi-title {
+    color: #f2f5f7;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+  }
+  .mkt-ember {
+    display: none;
+  }
+  .mkt-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .mkt-holo:hover {
+    transform: none;
+  }
+}

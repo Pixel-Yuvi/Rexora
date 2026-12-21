@@ -8,6 +8,7 @@ import { QueryProvider } from './QueryProvider';
 import { AuthProvider } from './AuthProvider';
 import { DemoStoreProvider } from '@/store/demo-store';
 import { ProfileCustomizationProvider } from '@/lib/profile-customization';
+import { LeoiBot } from '@/components/marketing/LeoiBot';
 
 export const ClientProviders: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
@@ -17,7 +18,10 @@ export const ClientProviders: React.FC<{ children: React.ReactNode }> = ({ child
           <AuthProvider>
             <ProfileCustomizationProvider>
               <DemoStoreProvider>
-                <ToastProvider>{children}</ToastProvider>
+                <ToastProvider>
+                  {children}
+                  <LeoiBot />
+                </ToastProvider>
               </DemoStoreProvider>
             </ProfileCustomizationProvider>
           </AuthProvider>

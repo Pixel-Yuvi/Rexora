@@ -8,152 +8,231 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react';
-import {
-  EditorialReveal,
-  HeadlineMaskReveal,
-  SpecularSpotlightCard,
-} from '@/components/marketing/LuxuryMotionPrimitives';
 
 export const metadata: Metadata = {
   title: 'Security & Isolation — Rexora',
   description:
-    'Multi-tenant Row-Level Security, AES-256-GCM token encryption, TOTP 2FA, and strict API boundary controls.',
+    'Workspace-scoped row-level security, encrypted social tokens, TOTP two-factor auth, CSRF protection and provider-honest API errors.',
 };
 
 const LAYERS = [
-  { layer: 'Layer 01', label: 'Edge & Browser', detail: 'HttpOnly Cookies · X-CSRF-Token · CSP' },
-  { layer: 'Layer 02', label: 'API Middleware', detail: 'JWT Audience Split · RBAC Guards' },
-  { layer: 'Layer 03', label: 'Database RLS', detail: 'Workspace-Scoped PostgreSQL Policies' },
-  { layer: 'Layer 04', label: 'Token Vault', detail: 'AES-256-GCM · 96-bit IV · Auth Tags' },
+  { layer: 'Layer 01', label: 'Edge & browser', detail: 'HttpOnly cookies · X-CSRF-Token · strict CSP' },
+  { layer: 'Layer 02', label: 'API middleware', detail: 'JWT audience split · RBAC guards' },
+  { layer: 'Layer 03', label: 'Database RLS', detail: 'Workspace-scoped PostgreSQL policies' },
+  { layer: 'Layer 04', label: 'Token vault', detail: 'AES-256-GCM · 96-bit IV · auth tags' },
 ];
 
 const CONTROLS = [
   {
     index: '01',
-    title: 'PostgreSQL Row-Level Security',
+    title: 'PostgreSQL row-level security',
     detail:
-      'Every workspace table enforces membership-scoped RLS policies and server-side workspace ID checks so tenants cannot read or mutate sibling data.',
+      'Every workspace table enforces membership-scoped RLS policies alongside server-side workspace checks, so one tenant cannot read or mutate another tenant’s data.',
     icon: Database,
   },
   {
     index: '02',
-    title: 'Token Separation & Revocation',
+    title: 'Separated access and refresh tokens',
     detail:
-      'Access and refresh JWTs use distinct secrets, audiences (authenticated vs rexora-refresh), and persisted revocation epochs on sign-out.',
+      'Access and refresh JWTs use distinct secrets and audiences, and sign-out records a revocation epoch so retired sessions stop working.',
     icon: KeyRound,
   },
   {
     index: '03',
-    title: 'AES-256-GCM Social Token Envelopes',
+    title: 'Encrypted social token envelopes',
     detail:
       'OAuth access and refresh tokens are encrypted at rest with authenticated AES-256-GCM envelopes using 96-bit IVs and 128-bit auth tags.',
     icon: Lock,
   },
   {
     index: '04',
-    title: 'Signed 2FA & CSRF Protection',
+    title: 'TOTP two-factor and CSRF checks',
     detail:
-      'Enrolled TOTP 2FA challenges require a short-lived signed pending token after primary auth, and cookie-backed mutations verify X-CSRF-Token.',
+      'Enrolled TOTP challenges are bound to a short-lived signed pending token after primary auth, and cookie-backed mutations verify the X-CSRF-Token header.',
     icon: ShieldCheck,
   },
   {
     index: '05',
-    title: 'Honest Integration Boundaries',
+    title: 'Provider-honest integration boundaries',
     detail:
-      'Unconfigured social provider transports fail explicitly with documented HTTP 501/503 responses instead of persisting synthetic analytics.',
+      'When a platform credential or transport is missing, the connector returns a typed error instead of fabricating a successful publish or synthetic analytics.',
     icon: FileWarning,
   },
 ];
 
 export default function SecurityPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="max-w-3xl">
-        <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#e7cfa0]">
-          Security Architecture
-        </p>
-        <HeadlineMaskReveal
-          className="mt-4 sm:text-5xl lg:text-6xl"
-          lines={[
-            { text: 'Engineered for' },
-            { text: 'verifiable isolation.', accent: true },
-          ]}
-        />
-        <p className="mt-6 text-base leading-relaxed text-[#b6afa0] sm:text-lg">
-          Security in Rexora is enforced at the database, API middleware, and token-crypto layers
-          —never left as cosmetic UI badges.
-        </p>
-      </div>
-
-      {/* Defense-in-Depth Architecture Strip */}
-      <EditorialReveal className="mt-12">
-        <div className="grid grid-cols-1 gap-3 rounded-[28px] border border-[#d4af6e]/22 bg-[#0a0b0e]/90 p-5 sm:grid-cols-2 lg:grid-cols-4">
-          {LAYERS.map((l) => (
-            <div
-              key={l.layer}
-              className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5"
+    <div className="overflow-x-clip">
+      <section className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.07] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-200">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Security architecture
+          </div>
+          <h1 className="mt-6 font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-[#F2F5F7] sm:text-6xl">
+            Isolation enforced in code, not{' '}
+            <span className="mkt-energy-text bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-300 bg-clip-text text-transparent">
+              trust badges.
+            </span>
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A7B0BD] sm:text-lg">
+            Rexora is a self-hostable Next.js app plus Express API backed by Supabase PostgreSQL.
+            Tenant isolation, token encryption and session controls are enforced at the database,
+            middleware and crypto layers.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/demo"
+              className="mkt-power-btn inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-[#04120C] transition-colors hover:bg-emerald-400"
             >
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#e7cfa0]">
-                {l.layer}
-              </span>
-              <h2 className="mt-2 font-heading text-lg font-semibold text-[#f5f2ea]">{l.label}</h2>
-              <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#9e978a]">
-                {l.detail}
-              </p>
-            </div>
-          ))}
+              Open live demo <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/pricing"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-5 py-3 text-sm font-semibold text-[#F2F5F7] transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+            >
+              Compare deployment modes
+            </Link>
+          </div>
         </div>
-      </EditorialReveal>
+      </section>
 
-      <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {CONTROLS.map((ctrl, idx) => {
-          const Icon = ctrl.icon;
-          return (
-            <EditorialReveal key={ctrl.title} delay={(idx % 4) * 0.06}>
-              <SpecularSpotlightCard className="h-full p-8">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#d4af6e]/25 bg-[#d4af6e]/10 text-[#e7cfa0]">
-                    <Icon className="h-5 w-5" />
+      <section className="border-y border-white/[0.07] bg-[#0A0C10]">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7">
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-black shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
+                <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7C8798]">
+                    Sign-in surface
                   </span>
-                  <span className="font-mono text-xs tracking-[0.22em] text-[#8e877a]">
-                    {ctrl.index}
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
+                    Real screen
                   </span>
                 </div>
-                <h2 className="mt-6 font-heading text-xl font-bold text-[#f5f2ea]">{ctrl.title}</h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#a8a194]">{ctrl.detail}</p>
-              </SpecularSpotlightCard>
-            </EditorialReveal>
-          );
-        })}
-      </div>
+                <img
+                  src="/assets/marketing/login-desktop.webp"
+                  alt="Rexora sign-in screen with sandbox workspace entry"
+                  className="aspect-[16/10] w-full object-cover object-top"
+                  width={1440}
+                  height={900}
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
+              {LAYERS.map((l) => (
+                <div
+                  key={l.layer}
+                  className="mkt-holo rounded-2xl border border-white/[0.08] bg-[#0C0F14] p-5"
+                >
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-300">
+                    {l.layer}
+                  </span>
+                  <h2 className="mt-2 font-heading text-base font-semibold text-[#F2F5F7]">
+                    {l.label}
+                  </h2>
+                  <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#8A94A3]">
+                    {l.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <EditorialReveal className="mt-14">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] border border-[#d4af6e]/28 bg-[#0b0c0f]/92 p-8">
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+            Controls
+          </p>
+          <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-[2.5rem] sm:leading-[1.1]">
+            Five boundaries that hold when a tenant is untrusted.
+          </h2>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {CONTROLS.map((ctrl) => (
+            <article
+              key={ctrl.title}
+              className="mkt-holo mkt-reveal group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0C0F14] p-7 transition-colors hover:border-emerald-400/25"
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
+                  <ctrl.icon className="h-4 w-4" />
+                </span>
+                <span className="font-mono text-xs tracking-[0.22em] text-[#5B6573]">
+                  {ctrl.index}
+                </span>
+              </div>
+              <h3 className="mt-6 font-heading text-lg font-semibold text-[#F2F5F7]">
+                {ctrl.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">{ctrl.detail}</p>
+            </article>
+          ))}
+
+          <article className="mkt-holo rounded-2xl border border-emerald-400/20 bg-[#0D1512] p-7">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-400/[0.1] text-emerald-300">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <h3 className="mt-6 font-heading text-lg font-semibold text-[#F2F5F7]">
+              What we do not claim
+            </h3>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[#98A2B3]">
+              <li className="flex gap-2.5">
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-400/70" />
+                <span>
+                  This repository has not been certified against SOC 2, ISO 27001 or HIPAA. Do not
+                  install a compliance badge until an independent audit exists.
+                </span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="mt-2 h-2 w-1 shrink-0 rounded-full bg-emerald-400/70" />
+                <span>
+                  Sandbox data never proves live OAuth works. Live posting depends on your own
+                  provider apps and platform review.
+                </span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-400/70" />
+                <span>
+                  Clipping and caption rendering run in your browser; nothing is uploaded to a
+                  Rexora render server.
+                </span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#0D1512] via-[#0A1220] to-[#0C0F14] p-8 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-heading text-2xl font-bold text-[#f5f2ea]">
-              Ready to test the workspace?
+            <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-[#F2F5F7]">
+              Inspect the workspace without signing in.
             </h2>
-            <p className="mt-1 text-sm text-[#9e978a]">
-              Sign in with your account or inspect the isolated Demo Workspace.
+            <p className="mt-1 max-w-xl text-sm text-[#A7B0BD]">
+              The live demo runs on clearly labelled sample data in an isolated session.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/login"
-              className="rounded-xl border border-[#d4af6e]/28 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-[#f5f2ea] hover:bg-[#d4af6e]/12"
+              className="rounded-xl border border-white/[0.12] bg-white/[0.03] px-5 py-3 text-sm font-semibold text-[#F2F5F7] transition-colors hover:border-white/25 hover:bg-white/[0.06]"
             >
-              Sign In
+              Sign in
             </Link>
             <Link
-              href="/app/summit-agency/overview"
-              className="luxury-gold-btn rexora-sheen inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-[#0b0a08]"
+              href="/demo"
+              className="mkt-power-btn inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-[#04120C] transition-colors hover:bg-emerald-400"
             >
-              Launch Demo Workspace
-              <ArrowRight className="h-4 w-4" />
+              Open live demo <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
-      </EditorialReveal>
+      </section>
     </div>
   );
 }

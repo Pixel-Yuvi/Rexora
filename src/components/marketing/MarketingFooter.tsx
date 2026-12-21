@@ -2,141 +2,113 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 
+const PRODUCT_LINKS = [
+  { href: '/features', label: 'Platform' },
+  { href: '/studio', label: 'Creative Studio' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/security', label: 'Security' },
+];
+
+const DEMO_LINKS = [
+  { next: '/app/summit-agency/overview', label: 'Overview dashboard' },
+  { next: '/app/summit-agency/posts', label: 'Posts repository' },
+  { next: '/app/summit-agency/calendar', label: 'Content calendar' },
+  { next: '/app/summit-agency/creative-studio', label: 'Creative Studio' },
+];
+
 export const MarketingFooter: React.FC = () => {
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-[#d4af6e]/15 bg-[#050507] text-[#9e978a]">
-      <div
-        aria-hidden="true"
-        className="luxury-hairline pointer-events-none absolute inset-x-0 top-0 h-px"
-      />
-
+    <footer className="relative z-10 border-t border-white/[0.07] bg-[#060709]">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Link href="/" className="inline-flex items-center gap-3 text-[#f5f2ea]">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af6e]/35 bg-[#0e0f13] p-1.5">
-                <img
-                  src="/assets/branding/rexora-mark.svg"
-                  alt="Rexora mark"
-                  className="h-full w-full object-contain"
-                />
-              </span>
-              <span className="font-heading text-xl font-bold tracking-[-0.02em]">Rexora</span>
+            <Link href="/" className="inline-flex items-center gap-2.5 text-[#F2F5F7]">
+              <img
+                src="/assets/branding/rexora-mark.svg"
+                alt=""
+                className="h-8 w-8 rounded-lg"
+                width={32}
+                height={32}
+              />
+              <span className="font-heading text-lg font-semibold tracking-[-0.02em]">Rexora</span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#9e978a]">
-              Luxury-grade social operations, multi-workspace approvals, and browser-native
-              WebCodecs production—engineered with honest boundaries and zero clutter.
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#98A2B3]">
+              Social operations, multi-client approvals and a browser-native video studio in one
+              workspace. Sandbox data is always labelled and never presented as live channel data.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#d4af6e]/20 bg-[#d4af6e]/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#e7cfa0]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-              Sandbox data isolated from live OAuth
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Sandbox isolated from live OAuth
             </div>
           </div>
 
           <div className="md:col-span-2 md:col-start-6">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#e7cfa0]">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7C8798]">
               Product
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
-              <li>
-                <Link href="/features" className="transition-colors hover:text-[#f5f2ea]">
-                  Platform
-                </Link>
-              </li>
-              <li>
-                <Link href="/studio" className="transition-colors hover:text-[#f5f2ea]">
-                  Creative Studio
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="transition-colors hover:text-[#f5f2ea]">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link href="/security" className="transition-colors hover:text-[#f5f2ea]">
-                  Security
-                </Link>
-              </li>
+              {PRODUCT_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-[#C4CBD6] transition-colors hover:text-white">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#e7cfa0]">
-              Workspace
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7C8798]">
+              Live demo
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
-              <li>
-                <Link
-                  href="/app/summit-agency/overview"
-                  className="inline-flex items-center gap-1 transition-colors hover:text-[#f5f2ea]"
-                >
-                  Overview Dashboard <ArrowUpRight className="h-3 w-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/app/summit-agency/studio"
-                  className="inline-flex items-center gap-1 transition-colors hover:text-[#f5f2ea]"
-                >
-                  Content Studio <ArrowUpRight className="h-3 w-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/app/summit-agency/calendar"
-                  className="inline-flex items-center gap-1 transition-colors hover:text-[#f5f2ea]"
-                >
-                  Publishing Calendar <ArrowUpRight className="h-3 w-3 opacity-60" />
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/app/summit-agency/creative-studio"
-                  className="inline-flex items-center gap-1 transition-colors hover:text-[#f5f2ea]"
-                >
-                  WebCodecs Clipper <ArrowUpRight className="h-3 w-3 opacity-60" />
-                </Link>
-              </li>
+              {DEMO_LINKS.map((item) => (
+                <li key={item.next}>
+                  <Link
+                    href={`/demo?next=${encodeURIComponent(item.next)}`}
+                    className="inline-flex items-center gap-1 text-[#C4CBD6] transition-colors hover:text-white"
+                  >
+                    {item.label}
+                    <ArrowUpRight className="h-3 w-3 opacity-60" />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="md:col-span-2">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#e7cfa0]">
-              Access
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7C8798]">
+              Account
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link href="/login" className="transition-colors hover:text-[#f5f2ea]">
-                  Sign In
+                <Link href="/login" className="text-[#C4CBD6] transition-colors hover:text-white">
+                  Sign in
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/app/summit-agency/overview"
-                  className="transition-colors hover:text-[#f5f2ea]"
-                >
-                  Demo Sandbox
+                <Link href="/demo" className="text-[#C4CBD6] transition-colors hover:text-white">
+                  Sandbox workspace
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="text-[#C4CBD6] transition-colors hover:text-white">
+                  Privacy policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="text-[#C4CBD6] transition-colors hover:text-white">
+                  Terms of service
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Editorial oversized watermark typography */}
-        <div
-          aria-hidden="true"
-          className="mt-14 select-none overflow-hidden border-t border-white/[0.06] pt-8 text-center"
-        >
-          <span className="font-heading block text-[13vw] font-bold leading-[0.82] tracking-[-0.04em] text-white/[0.03] sm:text-[9rem] lg:text-[11rem]">
-            REXORA
-          </span>
-        </div>
-
-        <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-white/[0.06] pt-6 text-xs text-[#7e776c] sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Rexora. Built for creators, agencies, and teams.</p>
-          <p className="font-mono uppercase tracking-[0.18em]">
-            Luxury Noir · Multi-Page Architecture
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/[0.07] pt-6 text-xs text-[#7C8798] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Rexora. Built as an open, self-hostable workspace.</p>
+          <p className="font-mono uppercase tracking-[0.16em]">
+            Local-first video · Row-level security · Provider-honest publishing
           </p>
         </div>
       </div>
