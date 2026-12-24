@@ -1,21 +1,25 @@
 <div align="center">
 
-<img src="docs/assets/branding/rexora-logo-on-dark.svg" alt="Rexora" width="280" />
+<img src="docs/assets/branding/rexora-handwritten-banner.webp" alt="Handwritten ink banner: Rexora, with small doodles of a calendar, a play button, an audio waveform, a speech bubble and a paper plane." width="100%" />
 
 **A social media workspace for small teams.**
 
 Plan a post once, adapt it per channel, get it approved, schedule it, and keep the analytics in one place. Clip video and record voice in the browser, so the source file never leaves your laptop.
 
-[![CI](https://github.com/Pixel-Yuvi/Rexora/actions/workflows/ci.yml/badge.svg)](https://github.com/Pixel-Yuvi/Rexora/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-Jest%20%2B%20Playwright-10B981?style=flat-square)](#by-the-numbers)
-[![data](https://img.shields.io/badge/demo-sample%20data-4169E1?style=flat-square)](#what-is-real)
-[![licence](https://img.shields.io/badge/licence-proprietary%2C%20source%20public-6B7280?style=flat-square)](#licence)
+<p>
+<a href="https://github.com/Pixel-Yuvi/Rexora/actions/workflows/ci.yml"><img src="https://github.com/Pixel-Yuvi/Rexora/actions/workflows/ci.yml/badge.svg" alt="CI status" height="28" /></a>
+<a href="#how-the-pieces-fit"><img src="docs/assets/badges/next-react.png" alt="Next.js 15 and React 19" height="46" /></a>
+<a href="#how-the-pieces-fit"><img src="docs/assets/badges/express-api.png" alt="Express and TypeScript API" height="46" /></a>
+<a href="#what-is-real"><img src="docs/assets/badges/supabase-rls.png" alt="Supabase Postgres with row-level security" height="46" /></a>
+<a href="#what-is-real"><img src="docs/assets/badges/browser-media.png" alt="WebCodecs video and Web Audio" height="46" /></a>
+<a href="#screens"><img src="docs/assets/badges/workspace-screens.png" alt="18 workspace screens" height="46" /></a>
+<a href="#by-the-numbers"><img src="docs/assets/badges/tests.png" alt="138 server tests and 10 end-to-end specs" height="46" /></a>
+<a href="#licence"><img src="docs/assets/badges/licence.png" alt="Proprietary, source public" height="46" /></a>
+</p>
 
 [Open the demo](https://rexora-app.netlify.app) · [Docs](docs/INDEX.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
 
 </div>
-
-<img src="docs/assets/branding/hero-inked.webp" alt="Ink drawing of a night desk: a laptop showing a video timeline and a waveform, a microphone, a calendar, scissors and a stack of cards." width="100%" />
 
 ## Why this exists
 
@@ -27,13 +31,17 @@ It is not finished. The honest state is one screen down, and every number in thi
 
 ## Try it
 
+You need Node.js 20 or newer and npm. No database, no account and no keys are needed to look around.
+
 ```bash
 git clone https://github.com/Pixel-Yuvi/Rexora.git
-cd Rexora && npm install && npm --prefix server install
-cp .env.example .env.local && cp server/.env.example server/.env && npm run dev
+cd Rexora
+npm install && npm --prefix server install
+cp .env.example .env.local && cp server/.env.example server/.env
+npm run dev
 ```
 
-Open <http://localhost:5173>. With empty environment values the app opens the demo workspace and marks it as sample data in the top bar. You need no database, no account and no keys to look around.
+Open <http://localhost:5173>. With empty environment values the app opens the demo workspace and marks it as sample data in the top bar.
 
 The hosted demo is the same build: <https://rexora-app.netlify.app>. Sign-in, uploads and publishing need a Supabase project and provider apps. The steps are in [docs/integrations/ENVIRONMENT.md](docs/integrations/ENVIRONMENT.md).
 
@@ -43,6 +51,7 @@ Three states only. **Works** means I ran it here. **Not proven** means the code 
 
 | State | Area | Notes |
 |---|---|---|
+| Works | Public site: home, channels, workflows, features, studio, pricing, security, privacy, terms. | 32 pages in total, including the workspace app. |
 | Works | Overview, analytics, calendar, posts, approvals, comments, media library, team, chat, notifications, settings, activity log. 18 workspace screens. | Sample data in the demo, real queries against Postgres when configured. |
 | Works | Luxury Noir with champagne gold, plus dark, AMOLED and light themes from one token layer. | Switch in Settings under Theme & Appearance. Saved before first paint. |
 | Works | Video Clipper. Trim, split, reorder, six framing presets, subtitle styles, H.264/AAC export. | On-device only. The file stays in the tab. |
@@ -50,6 +59,7 @@ Three states only. **Works** means I ran it here. **Not proven** means the code 
 | Works | Sign-in, sessions, roles. Five roles enforced in Express and in row-level security. | JWT in HTTP-only cookies. Real sign-in needs Supabase. |
 | Works | Scheduling queue with `FOR UPDATE SKIP LOCKED`, retries and stuck-job recovery. | Needs a live Postgres to exercise. |
 | Not proven | YouTube, Instagram, Facebook connection. OAuth state, AES-256-GCM token storage and payload checks exist. | The HTTP call to the platform is not written. A publish returns `501 PROVIDER_TRANSPORT_NOT_IMPLEMENTED` instead of a false success. |
+| Not proven | Cloud AI assist. A keyless endpoint has a deterministic offline fallback. | A local model or cloud provider is called only when an operator sets it. |
 | Not there | TikTok, X, LinkedIn. Also: the 2FA and account-deletion records live in memory, and no job completes a scheduled deletion. | — |
 
 Consolidated architecture, security, and agent status summary: [docs/PROJECT_MEMORY_GUIDE.md](docs/PROJECT_MEMORY_GUIDE.md).
@@ -82,28 +92,63 @@ Run `node scripts/repo-stats.mjs` to print these again. The script reads the tre
 | What | Count | Where it comes from |
 |---|---|---|
 | Workspace screens | 18 | `src/app/app/[workspaceSlug]/**/page.tsx` |
-| Pages in total | 23 | `src/app/**/page.tsx` |
-| API endpoints | 82 | the `.get/.post/.put/.patch/.delete` calls in `server/src/routes` |
+| Pages in total | 32 | `src/app/**/page.tsx` |
+| API endpoints | 86 | the `.get/.post/.put/.patch/.delete` calls in `server/src/routes` |
+| Route files | 14 | `server/src/routes/*.ts` |
 | Controllers | 13 | `server/src/controllers` |
-| Database tables | 24 | `CREATE TABLE` in `supabase/migrations`, across 10 files |
-| Server tests | 112 in 17 suites | `server/src/__tests__` |
-| Browser tests | 9 specs | `e2e` |
-| TypeScript lines | 50,795 | `src` and `server/src` |
-| Documentation pages | 182 | `docs/**/*.md` |
+| Database tables | 28 | `CREATE TABLE` in `supabase/migrations`, across 12 files |
+| Server tests | 138 in 19 suites | `server/src/__tests__` |
+| Browser tests | 10 specs | `e2e` |
+| TypeScript lines | 60,695 | `src` and `server/src` |
+| Documentation pages | 118 | `docs/**/*.md` |
 
-The tests are Jest and Playwright. Run them with `npm --prefix server test` and `npx playwright test`. The last local run printed 112 passing.
+The tests are Jest and Playwright. Run them with `npm --prefix server test` and `npx playwright test`. The last local server test run printed 112 passing. The suites now hold 138 test cases. I did not rerun the tests for this README edit.
 
 ## How the pieces fit
 
 <img src="docs/assets/branding/architecture.svg" alt="Diagram: the browser holds the Next.js screens, the clipper and the voice studio; one deployment runs the API, role checks and the publish queue; behind it sit Postgres, storage, the social platforms and an optional local model." width="100%" />
 
-One Netlify site serves everything. The App Router renders the screens and holds `/api/[[...slug]]`, which mounts the Express app through `serverless-http`. That means one build, one deploy and one set of environment variables. Postgres carries the tenant rules in row-level security, and the API checks the same rules again, because a database alone is a thin wall. Longer version: [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/PROJECT_MEMORY_GUIDE.md](docs/PROJECT_MEMORY_GUIDE.md).
+One Next.js app serves everything. The App Router renders the screens and holds `/api/[[...slug]]`, which mounts the Express app through `serverless-http`. That means one build, one deploy and one set of environment variables. Postgres carries the tenant rules in row-level security, and the API checks the same rules again, because a database alone is a thin wall.
+
+CI in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, typecheck, the server build and tests, the client build, and Playwright. The deploy workflows target Netlify and stop early when the secrets are missing. The repo also carries `vercel.json` for Vercel builds.
+
+Longer version: [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/PROJECT_MEMORY_GUIDE.md](docs/PROJECT_MEMORY_GUIDE.md).
+
+## Project layout
+
+```
+src/app/          Next.js App Router pages, marketing site and /api bridge
+src/features/     Workspace screens: studio, calendar, clipper, voice, analytics
+src/components/   Shared UI components
+server/src/       Express API: routes, controllers, services, middlewares
+supabase/         PostgreSQL migrations and row-level security policies
+e2e/              Playwright specs
+docs/             Guides, architecture, audits and screenshots
+planning/         Decision log, tracker and roadmap notes
+scripts/          Repo stats, AI workflow CLI tools and helper scripts
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start Next.js on port 5173 |
+| `npm run build` | Build the server, then the Next.js app |
+| `npm run typecheck` / `npm run lint` | Check the client types and lint rules |
+| `npm run test:server` | Run Jest tests in `server/` |
+| `npm run test:e2e` | Run Playwright specs in `e2e/` |
+| `npm run test:all` | Run server tests, then browser tests |
+| `node scripts/repo-stats.mjs` | Print the counts used in this README |
+| `npm run org` / `npm run factory` / `npm run models` | Local CLI tools for task ownership, review gate and model routing. They have no MCP server and no RAG index. |
+| `npm run ai-os:verify` / `npm run agents:sync:check` | Check the agent and MCP configuration |
 
 ## How this was built
 
+<img src="docs/assets/branding/hero-inked.webp" alt="Ink drawing of a night desk: a laptop showing a video timeline and a waveform, a microphone, a calendar, scissors and a stack of cards." width="100%" />
+
 <img src="docs/assets/mascots/rexi-welcome.webp" alt="Rexi, the Rexora guide: a small chibi character with mint hair, waving." width="96" align="right" />
 
-The history starts on 2026-11-09 and runs to 2026-12-12. `git rev-list --count HEAD` prints the current number, which this file does not repeat, because every commit would make it wrong. The phases were not tidy.
+The history starts on 2026-11-09 and runs to 2026-12-21. `git rev-list --count HEAD` prints the current number, which this file does not repeat, because every commit would make it wrong. The phases were not tidy.
 
 - **2026-11-09 to 11-10.** Design system, product spec and the first bento dashboard. Most of what you see was laid out in this stretch.
 - **2026-11-11.** A blunt audit found the dashboard was a demo tied to in-memory data. I wrote the numbers down and stopped calling it done. That audit is still in the repository.
@@ -111,6 +156,7 @@ The history starts on 2026-11-09 and runs to 2026-12-12. `git rev-list --count H
 - **2026-12-09.** The clipper and the voice studio, both in the browser, no server round trip.
 - **2026-12-11.** A hardening pass: removed personal data from 114 files, closed a path where a publish reported success without contacting the platform, added `noindex` to private routes.
 - **2026-12-12.** Two-factor sign-in, account-deletion requests, error pages, and the deploy workflows.
+- **2026-12-13 to 12-21.** Public pages for channels and workflows, deploy path fixes for the serverless bridge, and a cleanup that removed unused AI tools from the repo and the PC.
 
 Three things broke in ways worth writing down:
 
