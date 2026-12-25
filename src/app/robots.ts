@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://rexora-app.netlify.app').replace(
+const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://rexora-chi.vercel.app').replace(
   /\/$/,
   '',
 );

@@ -97,7 +97,7 @@ export const TeamPage: React.FC = () => {
       return;
     }
     const origin =
-      typeof window !== 'undefined' ? window.location.origin : 'https://rexora-app.netlify.app';
+      typeof window !== 'undefined' ? window.location.origin : 'https://rexora-chi.vercel.app';
     if (!isAuthenticated) {
       const member = inviteTeamMember(inviteEmail, inviteRole, inviteName);
       const link = `${origin}/login?invite=inv_${member.id}&ws=${currentWorkspace.slug}`;

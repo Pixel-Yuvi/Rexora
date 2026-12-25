@@ -326,19 +326,19 @@ export const AnalyticsPage: React.FC = () => {
                 >
                   <defs>
                     <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#23C7AD" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#23C7AD" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <XAxis
                     dataKey="date"
-                    stroke="#92A8A4"
+                    stroke="var(--color-muted)"
                     fontSize={11}
                     fontFamily="monospace"
                     tickLine={false}
                   />
                   <YAxis
-                    stroke="#92A8A4"
+                    stroke="var(--color-muted)"
                     fontSize={11}
                     fontFamily="monospace"
                     tickLine={false}
@@ -365,7 +365,7 @@ export const AnalyticsPage: React.FC = () => {
                             : 'youtube'
                     }
                     name="Views & Reach"
-                    stroke="#23C7AD"
+                    stroke="var(--color-primary)"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#areaGradient)"
@@ -391,14 +391,14 @@ export const AnalyticsPage: React.FC = () => {
                 >
                   <XAxis
                     dataKey="platform"
-                    stroke="#92A8A4"
+                    stroke="var(--color-muted)"
                     fontSize={11}
                     fontFamily="monospace"
                     tickLine={false}
                   />
                   <YAxis
                     width={42}
-                    stroke="#92A8A4"
+                    stroke="var(--color-muted)"
                     fontSize={11}
                     fontFamily="monospace"
                     tickLine={false}
@@ -418,14 +418,14 @@ export const AnalyticsPage: React.FC = () => {
                   <Bar
                     dataKey="reach"
                     name="Net Reach"
-                    fill="#23C7AD"
+                    fill="var(--color-primary)"
                     radius={[4, 4, 0, 0]}
                     isAnimationActive={false}
                   />
                   <Bar
                     dataKey="followers"
                     name="Followers"
-                    fill="#55A9DE"
+                    fill="var(--color-accent-warm)"
                     radius={[4, 4, 0, 0]}
                     isAnimationActive={false}
                   />

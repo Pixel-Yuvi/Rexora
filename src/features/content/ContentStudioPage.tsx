@@ -592,7 +592,7 @@ export const ContentStudioPage: React.FC = () => {
 
               {/* Capability Compliance Warnings */}
               {capabilityWarnings.length > 0 && (
-                <div className="p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs space-y-1">
+                <div className="p-2.5 rounded-lg border border-warning/40 bg-warning/10 text-warning text-xs space-y-1">
                   {capabilityWarnings.map((warn) => (
                     <div key={warn} className="flex items-start gap-2">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />

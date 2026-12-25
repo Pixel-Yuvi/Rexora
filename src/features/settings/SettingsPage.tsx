@@ -380,14 +380,14 @@ export const SettingsPage: React.FC = () => {
                 <label className="text-xs font-medium text-muted block mb-1">
                   URL Workspace Slug
                 </label>
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
                   <span className="text-xs font-mono text-muted whitespace-nowrap shrink-0">
-                    rexora-app.netlify.app/app/
+                    rexora-chi.vercel.app/app/
                   </span>
                   <Input
                     value={workspaceSlug}
                     onChange={(e) => setWorkspaceSlug(e.target.value)}
-                    className="text-xs font-mono"
+                    className="min-w-0 text-xs font-mono"
                   />
                 </div>
               </div>

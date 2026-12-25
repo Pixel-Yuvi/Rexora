@@ -326,7 +326,11 @@ export const MediaLibraryPage: React.FC = () => {
                   <img
                     src={item.thumbnailUrl}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className={`w-full h-full transition-transform duration-300 ${
+                      item.thumbnailUrl.toLowerCase().endsWith('.svg')
+                        ? 'object-contain p-6 bg-surface-elevated group-hover:scale-105'
+                        : 'object-cover group-hover:scale-105'
+                    }`}
                   />
                 )}
                 <div className="absolute top-2 left-2 flex items-center gap-1">
@@ -424,7 +428,11 @@ export const MediaLibraryPage: React.FC = () => {
                     <img
                       src={item.thumbnailUrl}
                       alt={item.title}
-                      className="w-12 h-12 rounded-lg object-cover border border-border shrink-0 cursor-pointer"
+                      className={`w-12 h-12 rounded-lg border border-border shrink-0 cursor-pointer ${
+                        item.thumbnailUrl.toLowerCase().endsWith('.svg')
+                          ? 'object-contain p-1.5 bg-surface-elevated'
+                          : 'object-cover'
+                      }`}
                       onClick={() => setInspectAsset(item)}
                     />
                   )}

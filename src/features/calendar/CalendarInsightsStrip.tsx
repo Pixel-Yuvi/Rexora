@@ -464,7 +464,7 @@ export const CalendarInsightsStrip: React.FC<CalendarInsightsStripProps> = ({
                         : 'None'}
                     </strong>
                   </span>
-                  <span className="px-2 py-1 rounded-md bg-surface-elevated border border-border text-amber-300">
+                  <span className="px-2 py-1 rounded-md bg-surface-elevated border border-border text-warning">
                     Open quiet windows: <strong>{heatmap.quietOpenCount}</strong>
                   </span>
                 </div>

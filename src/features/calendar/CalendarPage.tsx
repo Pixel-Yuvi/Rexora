@@ -298,7 +298,7 @@ export const CalendarPage: React.FC = () => {
 
       {/* Filter Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-surface p-3 rounded-xl border border-border text-xs">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
           <span className="font-semibold text-muted font-mono uppercase text-[11px]">
             Filter by:
           </span>
@@ -306,7 +306,8 @@ export const CalendarPage: React.FC = () => {
           <select
             value={platformFilter}
             onChange={(e) => setPlatformFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
+            aria-label="Filter by network"
+            className="min-w-0 max-w-full px-2.5 py-1.5 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
           >
             <option value="all">All Networks</option>
             <option value="youtube">YouTube</option>
@@ -317,7 +318,8 @@ export const CalendarPage: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
+            aria-label="Filter by status"
+            className="min-w-0 max-w-full px-2.5 py-1.5 rounded-lg border border-border bg-surface-elevated text-xs font-mono text-foreground"
           >
             <option value="all">All Statuses</option>
             <option value="scheduled">Scheduled</option>
@@ -429,23 +431,33 @@ export const CalendarPage: React.FC = () => {
                               e.stopPropagation();
                               openDrawer(post.id);
                             }}
-                            className={`p-1.5 rounded-lg border text-[11px] font-medium transition-all shadow-xs group/post hover:scale-[1.02] ${
+                            className={`p-1.5 rounded-lg border text-[11px] font-medium transition-transform shadow-xs group/post hover:scale-[1.02] ${
                               isPending
-                                ? 'bg-amber-500/10 border-amber-500/40 text-amber-300'
+                                ? 'bg-warning/10 border-warning/40 text-warning'
                                 : isPublished
-                                  ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                                  ? 'bg-success/10 border-success/40 text-success'
                                   : 'bg-primary/10 border-primary/40 text-primary'
                             }`}
                           >
                             <div className="flex items-center justify-between text-[10px] font-mono mb-0.5">
-                              <span className="font-bold flex items-center gap-1">
+                              <span className="font-bold flex items-center gap-1.5">
+                                <span
+                                  aria-hidden="true"
+                                  className={`h-1.5 w-1.5 rounded-full ${
+                                    post.targetChannels[0]?.platform === 'youtube'
+                                      ? 'bg-channel-youtube'
+                                      : post.targetChannels[0]?.platform === 'instagram'
+                                        ? 'bg-channel-instagram'
+                                        : 'bg-channel-facebook'
+                                  }`}
+                                />
                                 {post.targetChannels[0]?.platform === 'youtube'
-                                  ? '🔴 YT'
+                                  ? 'YT'
                                   : post.targetChannels[0]?.platform === 'instagram'
-                                    ? '🟣 IG'
-                                    : '🔵 FB'}
+                                    ? 'IG'
+                                    : 'FB'}
                               </span>
-                              <span className="text-muted/80">{timeStr}</span>
+                              <span className="text-muted">{timeStr}</span>
                             </div>
                             <p className="line-clamp-2 leading-tight text-foreground/90 font-sans">
                               {post.masterCaption}
