@@ -53,25 +53,13 @@ export class FacebookConnector implements ISocialConnector {
       });
     }
 
-    const expiresInSeconds = 60 * 86400; // 60 days
-    const tokenExpiresAt = new Date(Date.now() + expiresInSeconds * 1000);
-
-    return {
-      accessToken: `EAAB_rexora_page_access_token_${Date.now()}`,
-      refreshToken: `EAAB_refresh_${Date.now()}`,
-      expiresInSeconds,
-      tokenExpiresAt,
-      scopes: ['pages_manage_posts', 'pages_read_engagement', 'read_insights'],
-      platformAccountId: 'fb_page_1092837465',
-      accountName: 'Rexora Technologies',
-      avatarUrl: undefined,
-      accountType: 'page',
-      metadata: {
-        pageId: '1092837465',
-        category: 'Software & Technology',
-        fanCount: 31800,
-      },
-    };
+    throw new SocialIntegrationError({
+      message:
+        'Facebook Meta Graph OAuth token exchange is not yet wired to live provider HTTP transport. Configure Meta credentials and transport before connecting.',
+      code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
+      platform: 'facebook',
+      statusCode: 501,
+    });
   }
 
   public async refreshToken(
@@ -86,12 +74,13 @@ export class FacebookConnector implements ISocialConnector {
       });
     }
 
-    const expiresInSeconds = 60 * 86400;
-    return {
-      accessToken: `EAAB_refreshed_page_token_${Date.now()}`,
-      refreshToken,
-      tokenExpiresAt: new Date(Date.now() + expiresInSeconds * 1000),
-    };
+    throw new SocialIntegrationError({
+      message:
+        'Facebook Meta Graph token refresh is not yet wired to live provider HTTP transport.',
+      code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
+      platform: 'facebook',
+      statusCode: 501,
+    });
   }
 
   public validatePayload(payload: PublishPostPayload): { valid: boolean; errors: string[] } {

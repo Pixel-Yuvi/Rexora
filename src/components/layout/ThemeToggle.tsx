@@ -2,37 +2,29 @@
 
 import React from 'react';
 import { useTheme } from '@/app/providers/ThemeProvider';
-import type { ResolvedTheme } from '@/types/theme';
-import { Sun, Moon, Contrast } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 
 export const ThemeToggle: React.FC = () => {
-  const { resolvedTheme, toggleTheme } = useTheme();
-  // Mirrors the cycle in ThemeProvider.toggleTheme.
-  const NEXT_THEME: Record<ResolvedTheme, string> = {
-    dark: 'Luxury Noir',
-    luxury: 'AMOLED Black',
-    amoled: 'Studio Light',
-    light: 'Obsidian Dark',
-  };
-  const nextLabel = NEXT_THEME[resolvedTheme];
+  const { resolvedTheme, setTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
+  const nextTheme = isLight ? 'dark' : 'light';
+  const nextLabel = isLight ? 'Smoked Walnut (Dark)' : 'Studio Linen (Light)';
 
   return (
-    <Tooltip content={`Switch to ${nextLabel} Mode`}>
+    <Tooltip content={`Switch to ${nextLabel}`}>
       <Button
         variant="ghost"
         size="icon"
-        onClick={toggleTheme}
-        aria-label="Toggle theme mode"
-        className="text-muted hover:text-foreground hover:bg-surface-elevated"
+        onClick={() => setTheme(nextTheme)}
+        aria-label={`Switch to ${nextLabel}`}
+        className="rounded-full text-muted hover:text-foreground hover:bg-surface-elevated"
       >
-        {resolvedTheme === 'light' ? (
+        {isLight ? (
           <Moon className="h-4 w-4 text-foreground" />
-        ) : resolvedTheme === 'amoled' ? (
-          <Sun className="h-4 w-4 text-warning" />
         ) : (
-          <Contrast className="h-4 w-4 text-primary" />
+          <Sun className="h-4 w-4 text-accent-warm" />
         )}
       </Button>
     </Tooltip>

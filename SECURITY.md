@@ -54,7 +54,7 @@ The second check is what stops a leaked client token from reaching another works
 
 ### Database
 
-- 24 tables, all with row-level security enabled.
+- 28 tables, all with row-level security enabled.
 - Helper functions run as `SECURITY DEFINER` with `search_path = ''`, which blocks search-path injection.
 - `auth.uid()` is wrapped in a subquery so the planner can cache the policy plan.
 

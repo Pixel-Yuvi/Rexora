@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, KeyRound, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, ShieldAlert } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Channels Hub — Rexora',
@@ -58,45 +58,39 @@ export default function ChannelsPage() {
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-200">
-            <KeyRound className="h-3 w-3" />
-            7-Platform Connector Matrix
-          </div>
-          <h1 className="mt-5 font-heading text-4xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-5xl">
-            Every channel validated.{' '}
-            <span className="mkt-energy-text bg-gradient-to-r from-emerald-300 via-teal-200 to-violet-300 bg-clip-text text-transparent">
-              Zero false syncs.
-            </span>
+          <h1 className="font-heading text-4xl font-normal tracking-[-0.03em] text-foreground sm:text-5xl">
+            Every channel validated. Zero false syncs.
           </h1>
-          <p className="mt-5 text-base leading-relaxed text-[#A7B0BD]">
-            Test all seven channels immediately in Sandbox Quick-Connect mode, or add your own
-            developer OAuth app keys in <code className="font-mono text-xs text-emerald-300">server/.env</code>.
-            Unconfigured live calls fail cleanly with HTTP 501 instead of pretending to publish.
+          <p className="mt-5 text-base leading-relaxed text-muted">
+            Test all seven channels in Sandbox Quick-Connect mode, or add your own developer OAuth
+            keys in <code className="font-mono text-xs text-primary">server/.env</code>.
+            Unconfigured live calls fail cleanly with HTTP 501 instead of faking tokens or uploads.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/demo?next=/app/summit-agency/accounts"
-              className="mkt-power-btn inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-[#04120C]"
+              className="mkt-power-btn inline-flex min-h-[46px] items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary-strong"
             >
-              Try 7-Platform Sandbox
-              <ArrowRight className="h-4 w-4" />
+              Try sandbox accounts
             </Link>
             <Link
               href="/security"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-5 py-3 text-sm font-semibold text-[#F2F5F7] hover:bg-white/[0.07]"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-border bg-surface px-6 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-surface-elevated"
             >
-              Read Token Security
+              Read token security
             </Link>
           </div>
         </div>
 
         <div className="lg:col-span-6">
-          <div className="overflow-hidden rounded-3xl border border-white/[0.1] bg-[#0B0C12] shadow-2xl">
-            <img
-              src="/assets/marketing/accounts-desktop.webp"
-              alt="Rexora Connected Accounts 7-platform sandbox and OAuth checklist"
-              className="aspect-[16/10] w-full object-cover object-top"
-            />
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2 mkt-stage-shadow">
+            <div className="overflow-hidden rounded-xl bg-[#141311]">
+              <img
+                src="/assets/marketing/accounts-desktop.webp"
+                alt="Rexora Connected Accounts 7-platform sandbox and OAuth checklist"
+                className="aspect-[16/10] w-full object-cover object-top"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -105,18 +99,18 @@ export default function ChannelsPage() {
         {CHANNELS.map((ch) => (
           <div
             key={ch.name}
-            className="mkt-holo rounded-3xl border border-white/[0.09] bg-[#0B0C12]/90 p-6"
+            className="mkt-holo rounded-2xl border border-border bg-surface p-6"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-lg font-semibold text-[#F2F5F7]">{ch.name}</h2>
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <h2 className="font-heading text-lg font-semibold text-foreground">{ch.name}</h2>
+              <CheckCircle2 className="h-4 w-4 text-primary" />
             </div>
-            <p className="mt-2.5 text-sm text-[#A7B0BD]">{ch.limits}</p>
-            <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/40 p-3 font-mono text-[10px] text-violet-200">
+            <p className="mt-2.5 text-sm text-muted">{ch.limits}</p>
+            <div className="mt-4 rounded-lg border border-border bg-background p-3 font-mono text-[11px] text-primary">
               {ch.oauthEnv}
             </div>
-            <div className="mt-3 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#98A2B3]">
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-300" />
+            <div className="mt-3 flex items-center gap-1.5 text-xs text-muted">
+              <ShieldAlert className="h-3.5 w-3.5 text-warning" />
               {ch.status}
             </div>
           </div>

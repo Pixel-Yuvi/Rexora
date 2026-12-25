@@ -188,6 +188,8 @@ export const CreativeStudioPage: React.FC = () => {
   const [redoStack, setRedoStack] = useState<TimelineSegment[][]>([]);
   const [timelinePlayheadSec, setTimelinePlayheadSec] = useState<number>(0);
   const [isSourcePlaying, setIsSourcePlaying] = useState<boolean>(false);
+  const isPreviewingSelectionRef = useRef<boolean>(false);
+  const [isPreviewingSelection, setIsPreviewingSelection] = useState<boolean>(false);
 
   const [trimStartSec, setTrimStartSec] = useState<number>(0);
   const [trimEndSec, setTrimEndSec] = useState<number>(15);
@@ -254,12 +256,64 @@ export const CreativeStudioPage: React.FC = () => {
   const handleToggleSourcePlay = () => {
     const vid = sourceVideoRef.current;
     if (!vid) return;
+    isPreviewingSelectionRef.current = false;
+    setIsPreviewingSelection(false);
     if (vid.paused) {
       vid.play().catch(() => undefined);
       setIsSourcePlaying(true);
     } else {
       vid.pause();
       setIsSourcePlaying(false);
+    }
+  };
+
+  const handleToggleSelectionPreview = () => {
+    const vid = sourceVideoRef.current;
+    if (!vid) return;
+    if (isPreviewingSelectionRef.current && !vid.paused) {
+      vid.pause();
+      isPreviewingSelectionRef.current = false;
+      setIsPreviewingSelection(false);
+      setIsSourcePlaying(false);
+      return;
+    }
+    const safeStart = Math.max(0, trimStartSec);
+    vid.currentTime = safeStart;
+    setTimelinePlayheadSec(safeStart);
+    setPreviewClockSec(0);
+    isPreviewingSelectionRef.current = true;
+    setIsPreviewingSelection(true);
+    vid
+      .play()
+      .then(() => setIsSourcePlaying(true))
+      .catch(() => {
+        isPreviewingSelectionRef.current = false;
+        setIsPreviewingSelection(false);
+        setIsSourcePlaying(false);
+      });
+  };
+
+  const formatClipClock = (sec: number): string => {
+    const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+    const m = Math.floor(safe / 60);
+    const s = safe - m * 60;
+    return `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`;
+  };
+
+  const applyTrimBounds = (nextStartRaw: number, nextEndRaw: number) => {
+    if (!analysis) return;
+    const maxDur = analysis.durationSec;
+    const nextStart = Math.max(0, Math.min(Math.max(0, maxDur - 0.2), Number(nextStartRaw.toFixed(2))));
+    const nextEnd = Math.min(maxDur, Math.max(nextStart + 0.2, Number(nextEndRaw.toFixed(2))));
+    setTrimStartSec(nextStart);
+    setTrimEndSec(nextEnd);
+    setPreviewClockSec(0);
+    if (activeSegmentId) {
+      setTimelineSegments((prev) =>
+        prev.map((s) =>
+          s.id === activeSegmentId ? { ...s, startSec: nextStart, endSec: nextEnd } : s,
+        ),
+      );
     }
   };
 
@@ -515,10 +569,18 @@ export const CreativeStudioPage: React.FC = () => {
       });
     } catch (err) {
       if (reqId !== analysisReqIdRef.current) return;
+      const msg = err instanceof Error ? err.message : 'Unable to decode local video file';
+      safeRevokeUrl(sourcePreviewUrl);
+      setSourceFile(null);
+      setSourcePreviewUrl(null);
+      setAnalysis(null);
+      setSelectedClip(null);
+      setTimelineSegments([]);
+      setIngestError(msg);
       addToast({
         type: 'error',
         title: 'Video Scan Failed',
-        message: err instanceof Error ? err.message : 'Unable to decode local video file',
+        message: msg,
       });
     } finally {
       if (reqId === analysisReqIdRef.current) {
@@ -1378,13 +1440,29 @@ export const CreativeStudioPage: React.FC = () => {
                           src={sourcePreviewUrl}
                           controls
                           onTimeUpdate={() => {
-                            if (sourceVideoRef.current) {
-                              setTimelinePlayheadSec(sourceVideoRef.current.currentTime);
+                            const vid = sourceVideoRef.current;
+                            if (!vid) return;
+                            const t = vid.currentTime;
+                            setTimelinePlayheadSec(t);
+                            if (isPreviewingSelectionRef.current && t >= trimEndSec - 0.04) {
+                              vid.pause();
+                              vid.currentTime = Math.min(vid.duration || trimEndSec, trimEndSec);
+                              isPreviewingSelectionRef.current = false;
+                              setIsPreviewingSelection(false);
+                              setIsSourcePlaying(false);
                             }
                           }}
                           onPlay={() => setIsSourcePlaying(true)}
-                          onPause={() => setIsSourcePlaying(false)}
-                          onEnded={() => setIsSourcePlaying(false)}
+                          onPause={() => {
+                            setIsSourcePlaying(false);
+                            isPreviewingSelectionRef.current = false;
+                            setIsPreviewingSelection(false);
+                          }}
+                          onEnded={() => {
+                            setIsSourcePlaying(false);
+                            isPreviewingSelectionRef.current = false;
+                            setIsPreviewingSelection(false);
+                          }}
                           className="w-full h-full object-contain"
                         />
                       ) : (
@@ -1477,63 +1555,91 @@ export const CreativeStudioPage: React.FC = () => {
                       />
                     )}
 
-                    {/* Fine Trim Controls */}
+                    {/* Fine Trim Controls (Sliders + Exact Seconds + Selection Preview) */}
                     {analysis && (
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-[11px] font-mono text-muted block mb-1">
-                            Start: {trimStartSec.toFixed(1)}s
-                          </label>
-                          <input
-                            type="range"
-                            min={0}
-                            max={Math.max(0.5, analysis.durationSec - 1)}
-                            step={0.2}
-                            value={trimStartSec}
-                            onChange={(e) => {
-                              const nextStart = Number(e.target.value);
-                              setTrimStartSec(nextStart);
-                              const nextEnd =
-                                trimEndSec <= nextStart + 1
-                                  ? Math.min(analysis.durationSec, nextStart + 2)
-                                  : trimEndSec;
-                              if (nextEnd !== trimEndSec) setTrimEndSec(nextEnd);
-                              if (activeSegmentId) {
-                                setTimelineSegments((prev) =>
-                                  prev.map((s) =>
-                                    s.id === activeSegmentId
-                                      ? { ...s, startSec: nextStart, endSec: nextEnd }
-                                      : s,
-                                  ),
-                                );
-                              }
-                            }}
-                            className="w-full accent-[#23C7AD]"
-                          />
+                      <div className="space-y-3 rounded-xl border border-border bg-surface-elevated/40 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                          <span className="text-muted">
+                            Selection: <strong className="text-foreground">{formatClipClock(trimStartSec)}</strong>
+                            {' → '}
+                            <strong className="text-foreground">{formatClipClock(trimEndSec)}</strong>
+                            {' '}
+                            <span className="text-primary">
+                              ({Math.max(0.2, trimEndSec - trimStartSec).toFixed(1)}s)
+                            </span>
+                          </span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={handleToggleSelectionPreview}
+                            className="h-7 px-2.5 text-[11px] font-mono"
+                          >
+                            {isPreviewingSelection ? 'Stop Selection Preview' : 'Preview Selection'}
+                          </Button>
                         </div>
-                        <div>
-                          <label className="text-[11px] font-mono text-muted block mb-1">
-                            End: {trimEndSec.toFixed(1)}s
-                          </label>
-                          <input
-                            type="range"
-                            min={Math.min(analysis.durationSec, trimStartSec + 1)}
-                            max={analysis.durationSec}
-                            step={0.2}
-                            value={trimEndSec}
-                            onChange={(e) => {
-                              const nextEnd = Number(e.target.value);
-                              setTrimEndSec(nextEnd);
-                              if (activeSegmentId) {
-                                setTimelineSegments((prev) =>
-                                  prev.map((s) =>
-                                    s.id === activeSegmentId ? { ...s, endSec: nextEnd } : s,
-                                  ),
-                                );
-                              }
-                            }}
-                            className="w-full accent-[#23C7AD]"
-                          />
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <label htmlFor="clip-trim-start" className="text-[11px] font-mono text-muted">
+                                Start (s)
+                              </label>
+                              <input
+                                id="clip-trim-start"
+                                type="number"
+                                min={0}
+                                max={Math.max(0, Number((analysis.durationSec - 0.2).toFixed(2)))}
+                                step={0.1}
+                                value={trimStartSec}
+                                onChange={(e) => {
+                                  const v = Number(e.target.value);
+                                  if (Number.isFinite(v)) applyTrimBounds(v, trimEndSec);
+                                }}
+                                className="w-20 rounded border border-border bg-background px-2 py-0.5 text-right text-[11px] font-mono text-foreground"
+                              />
+                            </div>
+                            <input
+                              type="range"
+                              aria-label="Clip start time slider"
+                              min={0}
+                              max={Math.max(0.2, analysis.durationSec - 0.2)}
+                              step={0.1}
+                              value={trimStartSec}
+                              onChange={(e) => applyTrimBounds(Number(e.target.value), trimEndSec)}
+                              className="w-full accent-[#23C7AD]"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <label htmlFor="clip-trim-end" className="text-[11px] font-mono text-muted">
+                                End (s)
+                              </label>
+                              <input
+                                id="clip-trim-end"
+                                type="number"
+                                min={Math.min(analysis.durationSec, Number((trimStartSec + 0.2).toFixed(2)))}
+                                max={analysis.durationSec}
+                                step={0.1}
+                                value={trimEndSec}
+                                onChange={(e) => {
+                                  const v = Number(e.target.value);
+                                  if (Number.isFinite(v)) applyTrimBounds(trimStartSec, v);
+                                }}
+                                className="w-20 rounded border border-border bg-background px-2 py-0.5 text-right text-[11px] font-mono text-foreground"
+                              />
+                            </div>
+                            <input
+                              type="range"
+                              aria-label="Clip end time slider"
+                              min={Math.min(analysis.durationSec, trimStartSec + 0.2)}
+                              max={analysis.durationSec}
+                              step={0.1}
+                              value={trimEndSec}
+                              onChange={(e) => applyTrimBounds(trimStartSec, Number(e.target.value))}
+                              className="w-full accent-[#23C7AD]"
+                            />
+                          </div>
                         </div>
                       </div>
                     )}
@@ -1559,13 +1665,22 @@ export const CreativeStudioPage: React.FC = () => {
                           <video
                             src={renderedShort.url}
                             controls
-                            autoPlay
+                            muted
+                            playsInline
                             loop
                             className="max-h-[270px] w-auto rounded-xl border border-primary/30"
                           />
                           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-mono">
                             <Badge variant="outline" className="border-primary/40 text-primary">
-                              {resolvedFont.label}
+                              {renderedShort.width}×{renderedShort.height} • {renderedShort.durationSec.toFixed(1)}s
+                            </Badge>
+                            {renderedShort.codec && (
+                              <Badge variant="outline" className="border-border text-muted">
+                                {renderedShort.codec}
+                              </Badge>
+                            )}
+                            <Badge variant="outline" className="border-border text-muted">
+                              {renderedShort.audioIncluded ? 'Audio: AAC' : 'Video Only'}
                             </Badge>
                             <Badge variant="outline" className="border-border text-muted">
                               {renderedShort.subtitlesBurned
@@ -1573,6 +1688,11 @@ export const CreativeStudioPage: React.FC = () => {
                                 : 'Clean Video'}
                             </Badge>
                           </div>
+                          {!renderedShort.audioIncluded && renderedShort.audioNote && (
+                            <p className="mt-1.5 text-center text-[10px] font-mono text-muted">
+                              {renderedShort.audioNote}
+                            </p>
+                          )}
                         </div>
                       ) : (
                         <div className="text-center space-y-3 p-3 w-full">

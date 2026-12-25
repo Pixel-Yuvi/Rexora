@@ -155,10 +155,16 @@ const CYCLE_MS = 6000;
 export const HeroKineticPreview: React.FC = () => {
   const [activeId, setActiveId] = useState<string>(FIRST_STAGE.id);
   const [autoPlay, setAutoPlay] = useState<boolean>(true);
+  const [mounted, setMounted] = useState<boolean>(false);
   const prefersReduced = useReducedMotion();
+  const reduceMotion = mounted && Boolean(prefersReduced);
 
   useEffect(() => {
-    if (!autoPlay || prefersReduced) return;
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!autoPlay || reduceMotion) return;
     const timer = window.setInterval(() => {
       setActiveId((prev) => {
         const idx = STAGES.findIndex((b) => b.id === prev);
@@ -167,20 +173,16 @@ export const HeroKineticPreview: React.FC = () => {
       });
     }, CYCLE_MS);
     return () => window.clearInterval(timer);
-  }, [autoPlay, prefersReduced]);
+  }, [autoPlay, reduceMotion]);
 
   const active: StageItem = STAGES.find((b) => b.id === activeId) ?? FIRST_STAGE;
   const Icon = active.icon;
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-[#d4af6e]/25 bg-[#090a0d]/95 p-4 shadow-[0_32px_90px_-30px_rgba(0,0,0,0.92)] backdrop-blur-2xl sm:p-7">
-      <div
-        aria-hidden="true"
-        className="luxury-hairline pointer-events-none absolute inset-x-14 top-0 h-px"
-      />
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-5 mkt-stage-shadow sm:p-8">
 
       {/* Module Tab Rail */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div
           className="flex flex-wrap items-center gap-1.5"
           role="tablist"
@@ -199,23 +201,18 @@ export const HeroKineticPreview: React.FC = () => {
                   setAutoPlay(false);
                 }}
                 className={cn(
-                  'relative rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors sm:text-[11px]',
-                  selected ? 'text-[#f5f2ea]' : 'text-[#8e877a] hover:text-[#cfc8b8]',
+                  'relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors',
+                  selected ? 'text-primary-foreground' : 'text-muted hover:text-foreground',
                 )}
               >
                 {selected && (
                   <motion.span
                     layoutId="hero-stage-tab"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full border border-[#d4af6e]/40 bg-[#d4af6e]/14"
+                    className="absolute inset-0 rounded-full bg-primary"
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-1.5">
-                  <span className={selected ? 'text-[#e7cfa0]' : 'text-[#6e685d]'}>
-                    {stage.index}
-                  </span>
-                  <span>{stage.label}</span>
-                </span>
+                <span className="relative z-10">{stage.label}</span>
               </button>
             );
           })}
@@ -225,7 +222,7 @@ export const HeroKineticPreview: React.FC = () => {
           type="button"
           onClick={() => setAutoPlay((p) => !p)}
           aria-label={autoPlay ? 'Pause product tour' : 'Resume product tour'}
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#cfc8b8] transition-colors hover:border-[#d4af6e]/35 hover:text-[#f5f2ea]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-active"
         >
           {autoPlay ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
           {autoPlay ? 'Auto' : 'Paused'}
@@ -233,14 +230,14 @@ export const HeroKineticPreview: React.FC = () => {
       </div>
 
       {/* Auto-advance progress line */}
-      {autoPlay && !prefersReduced && (
-        <div className="h-[1px] w-full overflow-hidden bg-white/[0.04]">
+      {autoPlay && !reduceMotion && (
+        <div className="h-[2px] w-full overflow-hidden bg-surface-elevated">
           <motion.div
             key={active.id}
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: CYCLE_MS / 1000, ease: 'linear' }}
-            className="h-full origin-left bg-gradient-to-r from-[#8c6d3f] via-[#e7cfa0] to-[#34d399]"
+            className="h-full origin-left bg-primary"
           />
         </div>
       )}
@@ -250,32 +247,32 @@ export const HeroKineticPreview: React.FC = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={active.id}
-            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? undefined : { opacity: 0, y: -10 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -10 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-center"
           >
             <div className="lg:col-span-4">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[#d4af6e]/30 bg-[#d4af6e]/10 text-[#e7cfa0]">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-surface-elevated text-primary">
                 <Icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-4 font-heading text-2xl font-bold tracking-[-0.02em] text-[#f5f2ea]">
+              <h3 className="mt-4 font-heading text-2xl font-medium tracking-[-0.02em] text-foreground">
                 {active.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#b2aa9c]">{active.summary}</p>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted">{active.summary}</p>
 
-              <div className="mt-5 space-y-2">
+              <div className="mt-5 divide-y divide-border border-y border-border">
                 {active.metrics.map((m) => (
                   <div
                     key={m.label}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2"
+                    className="flex items-center justify-between gap-3 py-2.5"
                   >
-                    <span className="flex items-center gap-2 text-xs text-[#9e978a]">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#34d399]" />
+                    <span className="flex items-center gap-2 text-xs text-muted">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
                       {m.label}
                     </span>
-                    <span className="text-right font-mono text-[10px] font-medium text-[#f5f2ea]">
+                    <span className="text-right text-xs font-medium text-foreground">
                       {m.value}
                     </span>
                   </div>
@@ -284,27 +281,27 @@ export const HeroKineticPreview: React.FC = () => {
 
               <Link
                 href={active.route}
-                className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#e7cfa0] transition-colors hover:text-[#f5e6c4]"
+                className="group mt-5 inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm font-medium text-primary transition-colors hover:text-primary-strong"
               >
                 {active.routeLabel}
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
             </div>
 
-            {/* macOS Product Window Chrome */}
+            {/* Product Window Chrome */}
             <div className="lg:col-span-8">
-              <div className="overflow-hidden rounded-2xl border border-[#d4af6e]/22 bg-[#050608] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.95)]">
-                <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0e1015] px-4 py-2.5">
+              <div className="overflow-hidden rounded-xl border border-border bg-[#141311] shadow-[0_18px_48px_-24px_rgba(28,26,23,0.22)]">
+                <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#1B1A17] px-4 py-2.5">
                   <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                   </div>
-                  <div className="truncate rounded-md border border-white/[0.06] bg-black/40 px-3 py-0.5 font-mono text-[10px] text-[#9e978a]">
-                    app.rexora.studio{active.urlPath}
+                  <div className="truncate font-mono text-[11px] text-[#A59F95]">
+                    {active.urlPath}
                   </div>
-                  <span className="hidden rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#6ee7b7] sm:inline-flex">
-                    Live Build
+                  <span className="hidden rounded-full bg-[#6FB3A1]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#A9DDD0] sm:inline-flex">
+                    App view
                   </span>
                 </div>
                 <div className="aspect-[16/10] w-full overflow-hidden bg-black">

@@ -18,41 +18,89 @@ async function selectSupportedVideoCodec(
   width: number,
   height: number,
   framerate: number,
+  bitrate: number,
 ): Promise<{
   webcodec: string;
   muxerCodec: 'avc' | 'vp9';
+  hardwareAcceleration: 'no-preference' | 'prefer-software';
 }> {
   if (typeof VideoEncoder === 'undefined') {
     throw new Error('WebCodecs VideoEncoder is not available in this browser.');
   }
   const candidates: Array<{ webcodec: string; muxerCodec: 'avc' | 'vp9' }> = [
-    { webcodec: 'avc1.4d002a', muxerCodec: 'avc' },
     { webcodec: 'avc1.42001f', muxerCodec: 'avc' },
+    { webcodec: 'avc1.4d002a', muxerCodec: 'avc' },
     { webcodec: 'avc1.640028', muxerCodec: 'avc' },
     { webcodec: 'vp09.00.10.08', muxerCodec: 'vp9' },
   ];
-  for (const c of candidates) {
-    try {
-      const check = await VideoEncoder.isConfigSupported({
-        codec: c.webcodec,
-        width,
-        height,
-        bitrate: 2_400_000,
-        framerate,
-      });
-      if (check.supported) {
-        return c;
+  const accelModes: Array<'no-preference' | 'prefer-software'> = [
+    'no-preference',
+    'prefer-software',
+  ];
+  for (const hardwareAcceleration of accelModes) {
+    for (const c of candidates) {
+      try {
+        const check = await VideoEncoder.isConfigSupported({
+          codec: c.webcodec,
+          width,
+          height,
+          bitrate,
+          framerate,
+          hardwareAcceleration,
+        });
+        if (check.supported) {
+          return { ...c, hardwareAcceleration };
+        }
+      } catch {
+        // Try next codec candidate
       }
-    } catch {
-      // Try next codec candidate
     }
   }
-  throw new Error('No supported WebCodecs video encoder profile (H.264/VP9) found.');
+  throw new Error('No supported WebCodecs video encoder profile (H.264/VP9) found in this browser.');
+}
+
+async function resolveLoadedDuration(video: HTMLVideoElement): Promise<number> {
+  if (Number.isFinite(video.duration) && video.duration > 0) {
+    return video.duration;
+  }
+  return await new Promise<number>((resolve, reject) => {
+    let settled = false;
+    const finish = (dur: number) => {
+      if (settled) return;
+      settled = true;
+      video.removeEventListener('durationchange', onDur);
+      video.removeEventListener('timeupdate', onDur);
+      clearTimeout(timer);
+      if (Number.isFinite(dur) && dur > 0) {
+        try {
+          video.currentTime = 0;
+        } catch {
+          // ignore
+        }
+        resolve(dur);
+      } else {
+        reject(new Error('Could not determine source video duration.'));
+      }
+    };
+    const onDur = () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        finish(video.duration);
+      }
+    };
+    const timer = setTimeout(() => finish(video.duration), 3000);
+    video.addEventListener('durationchange', onDur);
+    video.addEventListener('timeupdate', onDur);
+    try {
+      video.currentTime = 1e101;
+    } catch {
+      finish(NaN);
+    }
+  });
 }
 
 async function loadVideoElement(
   file: File,
-): Promise<{ video: HTMLVideoElement; revoke: () => void }> {
+): Promise<{ video: HTMLVideoElement; durationSec: number; revoke: () => void }> {
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
   video.muted = true;
@@ -60,47 +108,75 @@ async function loadVideoElement(
   video.preload = 'auto';
   video.src = url;
 
-  await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      URL.revokeObjectURL(url);
-      reject(new Error('Timed out loading source video metadata'));
-    }, 15000);
-    video.onloadeddata = () => {
-      clearTimeout(timer);
-      resolve();
-    };
-    video.onerror = () => {
-      clearTimeout(timer);
-      URL.revokeObjectURL(url);
-      reject(new Error('Failed to decode source video stream in browser.'));
-    };
-  });
+  const revoke = () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(url);
+  };
 
-  return { video, revoke: () => URL.revokeObjectURL(url) };
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error('Timed out loading source video metadata.'));
+      }, 15000);
+      video.onloadeddata = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      video.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error('Failed to decode source video stream in browser.'));
+      };
+    });
+
+    if (!video.videoWidth || !video.videoHeight) {
+      throw new Error('No playable video track found in source file.');
+    }
+    const durationSec = await resolveLoadedDuration(video);
+    return { video, durationSec, revoke };
+  } catch (err) {
+    revoke();
+    throw err;
+  }
 }
 
 async function seekVideoFrame(video: HTMLVideoElement, targetSec: number): Promise<void> {
-  const safeTime = Math.max(
-    0,
-    Math.min(
-      Number.isFinite(video.duration) && video.duration > 0 ? video.duration - 0.02 : targetSec,
-      targetSec,
-    ),
-  );
-  if (Math.abs(video.currentTime - safeTime) < 0.015) {
+  const maxSafe =
+    Number.isFinite(video.duration) && video.duration > 0.05
+      ? Math.max(0, video.duration - 0.02)
+      : targetSec;
+  const safeTime = Math.max(0, Math.min(maxSafe, targetSec));
+  if (video.readyState >= 2 && Math.abs(video.currentTime - safeTime) < 0.015) {
     return;
   }
-  await new Promise<void>((resolve) => {
+  await new Promise<void>((resolve, reject) => {
     let settled = false;
-    const done = () => {
+    const cleanup = () => {
+      video.removeEventListener('seeked', onSeeked);
+      video.removeEventListener('error', onError);
+      clearTimeout(timer);
+    };
+    const onSeeked = () => {
       if (settled) return;
       settled = true;
-      video.removeEventListener('seeked', done);
-      clearTimeout(timer);
+      cleanup();
       resolve();
     };
-    const timer = setTimeout(done, 400);
-    video.addEventListener('seeked', done, { once: true });
+    const onError = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('Video decoder error while seeking frame.'));
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve();
+    }, 3000);
+    video.addEventListener('seeked', onSeeked, { once: true });
+    video.addEventListener('error', onError, { once: true });
     video.currentTime = safeTime;
   });
 }
@@ -417,24 +493,37 @@ export async function renderSegmentsWithWebCodecs(params: {
     height: Math.round((baseSpec.height * scaleFactor) / 2) * 2,
   };
   const fps = 24;
-  const normalizedSegments = segments.map((s) => {
-    const startSec = Math.max(0, Number.isFinite(s.startSec) ? s.startSec : 0);
-    const endSec = Math.max(startSec + 1, Number.isFinite(s.endSec) ? s.endSec : startSec + 1);
-    return { startSec, endSec };
-  });
-  const totalDurationSec = Number(
-    normalizedSegments.reduce((acc, s) => acc + (s.endSec - s.startSec), 0).toFixed(2),
-  );
-  const totalFrames = Math.max(fps, Math.round(totalDurationSec * fps));
+  const bitrate = resolutionScale === '1080p' ? 4_500_000 : 2_400_000;
 
   onProgress?.(12, 'Initializing MIT WebCodecs + mp4-muxer pipeline...');
   onLog?.(`Probing WebCodecs encoder for ${targetSpec.width}x${targetSpec.height} @ ${fps}fps`);
 
-  const codecInfo = await selectSupportedVideoCodec(targetSpec.width, targetSpec.height, fps);
-  const { video, revoke } = await loadVideoElement(file);
+  const codecInfo = await selectSupportedVideoCodec(
+    targetSpec.width,
+    targetSpec.height,
+    fps,
+    bitrate,
+  );
+  const { video, durationSec: sourceDurationSec, revoke } = await loadVideoElement(file);
   let videoEncoder: VideoEncoder | null = null;
 
   try {
+    const normalizedSegments = segments.map((s) => {
+      const startSec = Math.max(0, Number.isFinite(s.startSec) ? s.startSec : 0);
+      if (startSec >= sourceDurationSec - 0.05) {
+        throw new Error(
+          `Clip start (${startSec.toFixed(1)}s) is beyond source video duration (${sourceDurationSec.toFixed(1)}s).`,
+        );
+      }
+      const rawEnd = Number.isFinite(s.endSec) ? s.endSec : sourceDurationSec;
+      const endSec = Math.min(sourceDurationSec, Math.max(startSec + 0.2, rawEnd));
+      return { startSec, endSec };
+    });
+    const totalDurationSec = Number(
+      normalizedSegments.reduce((acc, s) => acc + (s.endSec - s.startSec), 0).toFixed(2),
+    );
+    const totalFrames = Math.max(1, Math.round(totalDurationSec * fps));
+
     const canvas = document.createElement('canvas');
     canvas.width = targetSpec.width;
     canvas.height = targetSpec.height;
@@ -443,7 +532,17 @@ export async function renderSegmentsWithWebCodecs(params: {
       throw new Error('Canvas 2D context unavailable for WebCodecs rendering.');
     }
 
+    let audioNote: string | undefined;
     const resampledBuffer = await (async () => {
+      if (!hasAudio) {
+        audioNote = 'Source video has no audio track.';
+        return null;
+      }
+      if (file.size > 150 * 1024 * 1024) {
+        audioNote = 'Audio decode skipped (>150 MB browser buffer safeguard).';
+        onLog?.(audioNote);
+        return null;
+      }
       try {
         const AudioCtx =
           window.AudioContext ||
@@ -452,11 +551,10 @@ export async function renderSegmentsWithWebCodecs(params: {
         if (
           !AudioCtx ||
           !OfflineCtx ||
-          !hasAudio ||
-          file.size > 150 * 1024 * 1024 ||
           typeof AudioEncoder === 'undefined' ||
           typeof AudioData === 'undefined'
         ) {
+          audioNote = 'WebCodecs AudioEncoder unavailable in this browser.';
           return null;
         }
         const aCheck = await AudioEncoder.isConfigSupported({
@@ -465,7 +563,11 @@ export async function renderSegmentsWithWebCodecs(params: {
           numberOfChannels: 2,
           bitrate: 128_000,
         });
-        if (!aCheck.supported) return null;
+        if (!aCheck.supported) {
+          audioNote = 'AAC (mp4a.40.2) encoder unsupported in this browser.';
+          onLog?.(audioNote);
+          return null;
+        }
 
         const audioCtx = new AudioCtx();
         let decoded: AudioBuffer;
@@ -476,12 +578,17 @@ export async function renderSegmentsWithWebCodecs(params: {
           await audioCtx.close().catch(() => undefined);
         }
 
+        if (decoded.numberOfChannels === 0 || decoded.length === 0) {
+          audioNote = 'Source audio track is empty.';
+          return null;
+        }
+
         const targetRate = 48000;
         const offlineSamples = Math.max(1, Math.ceil(totalDurationSec * targetRate));
         const offline = new OfflineCtx(2, offlineSamples, targetRate);
         let outCursor = 0;
         for (const s of normalizedSegments) {
-          const segDur = Math.max(0.1, Math.min(s.endSec, decoded.duration) - s.startSec);
+          const segDur = Math.max(0.05, Math.min(s.endSec, decoded.duration) - s.startSec);
           if (segDur <= 0 || s.startSec >= decoded.duration) continue;
           const src = offline.createBufferSource();
           src.buffer = decoded;
@@ -489,11 +596,14 @@ export async function renderSegmentsWithWebCodecs(params: {
           src.start(outCursor, s.startSec, segDur);
           outCursor += segDur;
         }
+        if (outCursor <= 0) {
+          audioNote = 'Selected range falls outside decoded audio duration.';
+          return null;
+        }
         return await offline.startRendering();
       } catch (err) {
-        onLog?.(
-          `Audio pre-decode skipped cleanly: ${err instanceof Error ? err.message : String(err)}`,
-        );
+        audioNote = `Audio pre-decode skipped: ${err instanceof Error ? err.message : String(err)}`;
+        onLog?.(audioNote);
         return null;
       }
     })();
@@ -530,8 +640,9 @@ export async function renderSegmentsWithWebCodecs(params: {
       codec: codecInfo.webcodec,
       width: targetSpec.width,
       height: targetSpec.height,
-      bitrate: 2_400_000,
+      bitrate,
       framerate: fps,
+      hardwareAcceleration: codecInfo.hardwareAcceleration,
     });
 
     const burnSubtitlesOk = Boolean(
@@ -636,10 +747,24 @@ export async function renderSegmentsWithWebCodecs(params: {
       throw fatalEncoderError;
     }
 
+    if (encodedFrameIdx === 0) {
+      throw new Error('No video frames were encoded.');
+    }
+
+    let audioIncluded = false;
     if (muxAudioConfig && resampledBuffer) {
       assertNotCancelled();
       onProgress?.(94, 'Muxing AAC audio track...');
-      await encodeDecodedStereoAudio(resampledBuffer, normalizedSegments, transDur, muxer, onLog);
+      audioIncluded = await encodeDecodedStereoAudio(
+        resampledBuffer,
+        normalizedSegments,
+        transDur,
+        muxer,
+        onLog,
+      );
+      if (!audioIncluded && !audioNote) {
+        audioNote = 'AAC audio encoding failed; exported video without audio.';
+      }
     }
 
     assertNotCancelled();
@@ -665,11 +790,14 @@ export async function renderSegmentsWithWebCodecs(params: {
       width: targetSpec.width,
       height: targetSpec.height,
       durationSec: totalDurationSec,
-      filterCommand: `webcodecs(codec=${codecInfo.webcodec}, ${targetSpec.width}x${targetSpec.height}, transition=${transition}, burnSubtitles=${burnSubtitlesOk})`,
+      filterCommand: `webcodecs(codec=${codecInfo.webcodec}, accel=${codecInfo.hardwareAcceleration}, ${targetSpec.width}x${targetSpec.height}, transition=${transition}, burnSubtitles=${burnSubtitlesOk}, audio=${audioIncluded})`,
       subtitlesBurned: burnSubtitlesOk,
+      codec: codecInfo.webcodec,
+      audioIncluded,
+      audioNote,
+      encodedFrames: encodedFrameIdx,
     };
   } finally {
-    video.pause();
     revoke();
     if (videoEncoder && videoEncoder.state !== 'closed') {
       videoEncoder.close();
@@ -699,10 +827,15 @@ export async function renderShortWithWebCodecs(
 export async function compileHighlightReelWithWebCodecs(
   options: CompileReelOptions,
 ): Promise<RenderedShortResult> {
-  const activeSegments = options.segments.slice(0, 5);
+  if (!options.segments || options.segments.length === 0) {
+    throw new Error('At least one segment is required to compile a reel.');
+  }
+  if (options.segments.length > 10) {
+    throw new Error('Reel compilation supports up to 10 segments per render.');
+  }
   return renderSegmentsWithWebCodecs({
     file: options.file,
-    segments: activeSegments.map((s) => ({ startSec: s.startSec, endSec: s.endSec })),
+    segments: options.segments.map((s) => ({ startSec: s.startSec, endSec: s.endSec })),
     framing: options.framing,
     cropFocus: options.cropFocus,
     transition: options.transition,

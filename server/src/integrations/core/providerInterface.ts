@@ -181,6 +181,7 @@ export interface PublishPostPayload {
   media?: MediaItem[];
   title?: string; // YouTube video title
   tags?: string[];
+  privacyStatus?: 'private' | 'unlisted' | 'public';
   scheduledAt?: string;
   isShortsOrReels?: boolean;
 }
@@ -250,5 +251,6 @@ export interface ISocialConnector {
     account: { platformAccountId: string; accessToken: string },
     options: AnalyticsQueryOptions,
   ): Promise<NormalizedMetrics>;
+  revokeToken?(token: string): Promise<void>;
   validatePayload(payload: PublishPostPayload): { valid: boolean; errors: string[] };
 }

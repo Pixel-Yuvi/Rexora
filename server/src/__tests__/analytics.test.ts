@@ -8,7 +8,32 @@ import { tokenManager } from '../integrations/core/tokenManager.js';
 describe('Unified Analytics Engine & Multi-Platform Aggregator Suite', () => {
   const testWorkspaceId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 
+  const originalFetch = global.fetch;
+
   beforeAll(async () => {
+    // Mock YouTube Analytics v2 HTTP call since YouTubeConnector no longer returns fake analytics
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('youtubeanalytics.googleapis.com/v2/reports')) {
+        return new Response(
+          JSON.stringify({
+            kind: 'youtubeAnalytics#resultTable',
+            columnHeaders: [
+              { name: 'views' },
+              { name: 'estimatedMinutesWatched' },
+              { name: 'likes' },
+              { name: 'comments' },
+              { name: 'shares' },
+              { name: 'subscribersGained' },
+            ],
+            rows: [[1400, 320, 120, 25, 10, 12]],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      throw new Error(`Unexpected unmocked fetch in analytics.test.ts: ${url}`);
+    }) as unknown as typeof fetch;
+
     // Seed encrypted tokens for mock social accounts
     for (const acc of db.socialAccounts) {
       await tokenManager.saveEncryptedTokens({
@@ -18,6 +43,10 @@ describe('Unified Analytics Engine & Multi-Platform Aggregator Suite', () => {
         scopes: [`${acc.platform}.readonly`],
       });
     }
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
   });
 
   describe('1. Cross-Platform Metrics Normalization & Sync', () => {

@@ -76,7 +76,7 @@ export const PricingGrid: React.FC = () => {
     <div>
       <div className="mt-10 flex items-center justify-center">
         <div
-          className="inline-flex items-center rounded-full border border-[#d4af6e]/25 bg-[#0b0c0f] p-1"
+          className="inline-flex items-center rounded-full border border-border bg-surface p-1"
           role="group"
           aria-label="Billing frequency"
         >
@@ -85,15 +85,15 @@ export const PricingGrid: React.FC = () => {
             aria-pressed={!annual}
             onClick={() => setAnnual(false)}
             className={cn(
-              'relative rounded-full px-5 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors',
-              !annual ? 'text-[#0b0a08]' : 'text-[#9e978a] hover:text-[#f5f2ea]',
+              'relative rounded-full px-5 py-2 text-xs font-medium transition-colors',
+              !annual ? 'text-primary-foreground' : 'text-muted hover:text-foreground',
             )}
           >
             {!annual && (
               <motion.span
                 layoutId="billing-pill"
                 transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                className="luxury-gold-btn absolute inset-0 rounded-full"
+                className="absolute inset-0 rounded-full bg-primary"
               />
             )}
             <span className="relative z-10">Monthly</span>
@@ -103,15 +103,15 @@ export const PricingGrid: React.FC = () => {
             aria-pressed={annual}
             onClick={() => setAnnual(true)}
             className={cn(
-              'relative rounded-full px-5 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors',
-              annual ? 'text-[#0b0a08]' : 'text-[#9e978a] hover:text-[#f5f2ea]',
+              'relative rounded-full px-5 py-2 text-xs font-medium transition-colors',
+              annual ? 'text-primary-foreground' : 'text-muted hover:text-foreground',
             )}
           >
             {annual && (
               <motion.span
                 layoutId="billing-pill"
                 transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                className="luxury-gold-btn absolute inset-0 rounded-full"
+                className="absolute inset-0 rounded-full bg-primary"
               />
             )}
             <span className="relative z-10">Annual · −20%</span>
@@ -124,29 +124,29 @@ export const PricingGrid: React.FC = () => {
           <SpecularSpotlightCard
             key={plan.name}
             spotlightColor={
-              plan.featured ? 'rgba(226, 199, 146, 0.2)' : 'rgba(212, 175, 114, 0.1)'
+              plan.featured ? 'rgba(45, 212, 191, 0.16)' : 'rgba(148, 163, 184, 0.08)'
             }
             className={cn(
-              'flex flex-col p-8',
+              'flex flex-col p-8 rounded-2xl',
               plan.featured
-                ? 'border-[#d4af6e]/50 bg-[#101012]/95 shadow-[0_24px_80px_-24px_rgba(176,141,87,0.28)]'
-                : '',
+                ? 'border-primary/40 bg-surface mkt-stage-shadow'
+                : 'border-border bg-surface',
             )}
           >
             <div className="flex h-full flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#e7cfa0]">
+                  <span className="text-xs font-medium text-primary">
                     {plan.eyebrow}
                   </span>
                   {plan.featured && (
-                    <span className="rounded-full border border-[#d4af6e]/40 bg-[#d4af6e]/15 px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#f5e6c4]">
-                      Signature
+                    <span className="rounded-full border border-primary/35 bg-primary/15 px-3 py-0.5 text-xs font-medium text-primary">
+                      Recommended
                     </span>
                   )}
                 </div>
 
-                <h2 className="mt-3 font-heading text-2xl font-bold text-[#f5f2ea]">
+                <h2 className="mt-3 font-heading text-2xl font-semibold text-foreground">
                   {plan.name}
                 </h2>
 
@@ -157,26 +157,26 @@ export const PricingGrid: React.FC = () => {
                       initial={{ y: 18, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: -18, opacity: 0 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                       className={cn(
-                        'font-heading text-4xl font-bold tracking-tight',
-                        plan.featured ? 'luxury-gold-text' : 'text-[#f5f2ea]',
+                        'font-heading text-4xl font-semibold tracking-tight tabular-nums',
+                        plan.featured ? 'text-primary' : 'text-foreground',
                       )}
                     >
                       {annual ? plan.annualPrice : plan.monthlyPrice}
                     </motion.span>
                   </AnimatePresence>
                   {plan.monthlyPrice !== 'Custom' && (
-                    <span className="text-xs text-[#9e978a]">/ workspace / mo</span>
+                    <span className="text-xs text-muted">/ workspace / mo</span>
                   )}
                 </div>
 
-                <p className="mt-3 text-sm leading-relaxed text-[#a8a194]">{plan.description}</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{plan.description}</p>
 
-                <ul className="mt-7 space-y-3 border-t border-white/[0.08] pt-6 text-sm text-[#e0d8c8]">
+                <ul className="mt-7 space-y-3 border-t border-border pt-6 text-sm text-foreground">
                   {plan.features.map((feat) => (
                     <li key={feat} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#d4af6e]" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -186,10 +186,10 @@ export const PricingGrid: React.FC = () => {
               <Link
                 href={plan.href}
                 className={cn(
-                  'mt-9 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-[1px]',
+                  'mt-9 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-colors',
                   plan.featured
-                    ? 'luxury-gold-btn rexora-sheen text-[#0b0a08]'
-                    : 'border border-[#d4af6e]/25 bg-white/[0.03] text-[#f5f2ea] hover:border-[#d4af6e]/50 hover:bg-[#d4af6e]/10',
+                    ? 'bg-primary text-primary-foreground hover:bg-primary-strong'
+                    : 'border border-border bg-surface-elevated text-foreground hover:border-primary/40 hover:bg-surface-active',
                 )}
               >
                 {plan.cta}

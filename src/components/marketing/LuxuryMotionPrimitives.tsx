@@ -121,7 +121,7 @@ export const SpecularSpotlightCard: React.FC<SpecularSpotlightCardProps> = ({
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       className={cn(
-        'group relative overflow-hidden rounded-3xl border border-[#d4af6e]/15 bg-[#0b0c0f]/90 transition-colors duration-300 hover:border-[#d4af6e]/38',
+        'group relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#101318] transition-colors duration-200 hover:border-[#2DD4BF]/35',
         className,
       )}
     >

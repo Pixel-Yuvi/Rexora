@@ -25,10 +25,10 @@ export const PresenceCluster: React.FC<PresenceClusterProps> = ({
 
   return (
     <div
-      className={`flex items-center space-x-1.5 shrink-0 whitespace-nowrap ${className}`}
+      className={`flex items-center gap-2 shrink-0 whitespace-nowrap ${className}`}
       aria-label="Active teammates currently present"
     >
-      <div className="flex -space-x-2 overflow-hidden items-center shrink-0">
+      <div className="flex items-center gap-1 shrink-0">
         {displayUsers.map((user) => (
           <div
             key={user.userId}
@@ -39,12 +39,12 @@ export const PresenceCluster: React.FC<PresenceClusterProps> = ({
               <img
                 src={user.avatar}
                 alt={user.name}
-                className="w-7 h-7 rounded-full border-2 border-surface-card object-cover transition-transform group-hover:scale-110 group-hover:z-10 relative"
+                className="w-7 h-7 rounded-full border border-border object-cover transition-transform group-hover:scale-105 group-hover:z-10 relative"
               />
             ) : (
               <div
                 aria-label={user.name}
-                className="w-7 h-7 rounded-full border-2 border-surface-card bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold transition-transform group-hover:scale-110 group-hover:z-10 relative"
+                className="w-7 h-7 rounded-full border border-border bg-surface text-foreground flex items-center justify-center text-[10px] font-semibold shadow-sm transition-transform group-hover:scale-105 group-hover:z-10 relative"
               >
                 {user.name
                   .split(' ')
@@ -55,22 +55,22 @@ export const PresenceCluster: React.FC<PresenceClusterProps> = ({
               </div>
             )}
             <span
-              className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-surface-card"
+              className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-background"
               aria-label="Online"
             />
           </div>
         ))}
         {overflowCount > 0 && (
           <div
-            className="w-7 h-7 rounded-full bg-surface-muted border-2 border-surface-card flex items-center justify-center text-[10px] font-semibold text-text-muted transition-transform hover:scale-105"
+            className="w-7 h-7 rounded-full bg-surface-active border border-border flex items-center justify-center text-[10px] font-semibold text-muted transition-transform hover:scale-105"
             title={`${overflowCount} more teammates online`}
           >
             +{overflowCount}
           </div>
         )}
       </div>
-      <span className="hidden sm:inline-block text-xs text-text-muted">
-        <span className="text-emerald-400 font-medium">{activeUsers.length}</span> active
+      <span className="hidden sm:inline-block text-xs text-muted">
+        <span className="text-foreground font-semibold">{activeUsers.length}</span> active
       </span>
     </div>
   );

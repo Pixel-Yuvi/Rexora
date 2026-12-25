@@ -1,36 +1,22 @@
 # Rexora — Execution Status
 
-**Updated:** 2026-12-21
-**Delivery state:** working tree verified locally on branch `main`; last pushed commit `4d2ea69`. There is no separate `EXECUTION_STATUS.md` in history, so this file is the compact snapshot. Detailed history lives in `planning/EXECUTION_TRACKER.md`; decisions in `planning/DECISION_LOG.md`.
+**Updated:** 2026-12-25
+**Delivery state:** **Studio Linen & Deep Pine** (light default) + **Smoked Walnut** (dark mode) redesign complete with the original Rexora vector mark (`/assets/branding/rexora-mark.svg`, `viewBox="0 0 800 840"`). `PixelRexoraLogo.tsx` removed per owner instruction. Detailed history lives in `planning/EXECUTION_TRACKER.md`; decisions in `planning/DECISION_LOG.md`.
 
-## Verified in this milestone
+## Verified in this milestone (2026-12-25)
 
-- **Marketing rewrite (Obsidian Editorial):** `src/app/(marketing)/{layout,page,features,studio,pricing,security,privacy,terms}`, `MarketingBackdrop`, `MarketingNavbar`, `MarketingFooter`, `sitemap.ts`, `src/app/demo/**`, `public/assets/marketing/**`.
-- **Leoi bot:** `src/components/marketing/LeoiBot.tsx` mounted via `src/app/providers/ClientProviders.tsx`; on-device rule engine, no API/server.
-- **Power-up layer:** CSS block at the end of `src/styles/globals.css`; reduced-motion guards included.
-- **CSP fix:** `next.config.mjs` → `buildContentSecurityPolicy()`; `'unsafe-eval'` dev-only; model-download hosts added to `connect-src`.
-- **Clear-cache build:** `.next` and `node_modules/.cache` removed; `npm run build` exit 0, `Compiled successfully in 20.2s`, 17 static pages; `npx tsc --noEmit` exit 0; `npx next lint --file …` exit 0.
-- **Browser smoke (`agent-browser`, 1440×900):** `/`, `/features`, `/studio`, `/pricing`, `/security`, `/privacy`, `/terms` show visible H1, no broken images, Leoi present. Leoi open → `#leoi-panel`, “power up” → `html[data-leoi-power="on"]`, Esc closes. “clip a video” on `/studio` → `/demo?next=%2Fapp%2Fsummit-agency%2Fcreative-studio` → `/app/summit-agency/creative-studio`.
-- **`/demo` fresh-session fix (`d5e7487`):** `src/app/demo/DemoRedirect.tsx` sets the sandbox flag then uses `window.location.replace(target)`. Verified with Playwright (fresh context, 390×844): `/demo` → `/app/summit-agency/overview`, `rexora_sandbox_active = '1'`.
-- **Mobile + motion-on (Playwright, 390×844, `reducedMotion: 'no-preference'`):** home H1 visible, no horizontal overflow; `.mkt-aurora` (`mkt-aurora-spin 46s`) and `.mkt-ember` (`mkt-ember-rise`) animate; Leoi FAB 56×56 right 16 / bottom 20, panel 358×540 fully inside viewport, Esc closes; on `/app/summit-agency/overview` FAB right 16 / bottom 128, 20px above the sandbox badge and clear of mobile nav.
-- **Security headers spec:** `npx playwright test e2e/security-headers.spec.ts --project="Desktop Chrome"` exit 0, 6 passed.
-- **Build:** `npx next build` exit 0 after transient retries (`Invariant: no direct app page entry found for /_not-found` / missing `pages-manifest.json`, then passed with no code change); `npm --prefix server run build` exit 0.
+- **Design system & tokens:** `Newsreader` + `Plus Jakarta Sans` + `JetBrains Mono`, warm alabaster light default (`#F8F6F2` / `#1C1A17` / `#1B4D42` / `#B8864B`) and espresso charcoal dark mode (`#141311` / `#F2EFE9` / `#6FB3A1` / `#D1A670`), plus `--rgb-*` channel mirrors for Tailwind opacity modifiers across all themes.
+- **Original logo restored everywhere:** `/assets/branding/rexora-mark.svg` in `MarketingNavbar`, `MarketingFooter`, `Sidebar`, `LoginPage`, and `SettingsPage`. Removed `src/components/branding/PixelRexoraLogo.tsx`.
+- **60 canonical shared skills:** `~/.agents/skills` (39 preserved + 21 added, ~8.06 MB logical), documented in `AGENT_SKILL_POLICY.md` and `docs/audits/FREEBUFF_SKILL_AUDIT_2026-12-25.md`. Used `ui-ux-pro-max` (local Python search), `animate` (`cubic-bezier(0.23, 1, 0.32, 1)`, hover pointer gating, reduced motion), `impeccable`, `design-md`, `frontend-design`, and `agent-browser`; read `gsap-core` & `threejs-fundamentals` and deferred adding heavy npm dependencies (`gsap`/`three`).
+- **Audio hum fixed:** Creative Studio demo `<video>` muted by default; `ShowcaseReelFrame` removes SSR `autoPlay` and mutes before playback.
+- **Backend security hardening & live Supabase migration:** removed `api.kilo.ai` egress and IG/FB mock tokens (fail closed HTTP `501`); applied & verified migration `014_profile_theme_and_preferences` on Supabase `kndyzyvzsflqywygqgep`.
+- **Marketing screenshots refreshed:** re-captured `public/assets/marketing/*.webp` from the live Studio Linen / Smoked Walnut build (replacing old `"Operations Cockpit"` dark captures).
+- **Local AI handoff synced:** updated `AGENT_SKILL_POLICY.md` and `%USERPROFILE%\.agent-shared\handoffs\Rexora\REXORA_MASTER_CONTEXT.md`.
 
-## Not verified / open
+## Remaining external / open items
 
-- Visual review of power-up motion by eye (animation names/durations confirmed running, screenshots reviewed).
-- Independent review: none yet for this milestone.
-- Blank “Audience Reach Trajectory” chart was not reproduced (SVG 590×260, 6 paths present); no fix applied.
-- `GET /api/v1/auth/session` returns 500 under bare `next start` when the API server is not running; `AuthProvider` catches it (local-only noise, expected without backend).
-
-## Blocked on user input / external factors
-
-- Direct social OAuth/posting: no client IDs/secrets in env, platform app review gates.
-- Local AI clipper/captions: `ffmpeg`/`ffprobe` missing on host; ASR/TTS packages not installed.
-- Top-5 competitor set not confirmed by the user.
-- No push, deploy, or production infrastructure change was performed.
-
-## Uncommitted work status
-
-- Working tree is clean at `d5e7487` (includes the other agents' UI work and the `/demo` fix). `8896075` and `d5e7487` are local only; `origin/main` is still at `4d2ea69` (ahead 2).
-- Browser checks now use Playwright; the previously removed `agent-browser`/`gsd`/`context-mode`/`engram` MCP servers are not reinstalled.
+- **Open Design v0.27.4 → Antigravity:** `C:\Users\Yuvraj\.gemini\bin\agy.exe` (v1.6.0) exists but is not on Windows User `PATH`; OD config still targets `opencode`. Live connection remains **UNVERIFIED**.
+- **Vercel env vars:** only `TOKEN_ENCRYPTION_KEY` and `SUPABASE_JWT_SECRET` are set on Vercel (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_MODE`, `PUBLIC_APP_URL` absent). Do NOT partially set `SUPABASE_URL` without `SUPABASE_SERVICE_ROLE_KEY`.
+- **Live social OAuth/publishing:** requires official developer credentials; unconfigured connectors return HTTP `501`.
+- **Stripe billing / managed tier:** not active (`/pricing` displays Sandbox, Self-Hosted, and Managed as not yet offered).
+- **Creative Studio:** `ffmpeg`/`ffprobe` not installed on host; real WebCodecs MP4 byte extraction E2E remains pending.

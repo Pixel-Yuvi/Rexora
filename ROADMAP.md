@@ -7,7 +7,7 @@ Two lists: what exists, and what does not. An item moves up only when it is in `
 | Area | Item |
 |---|---|
 | Workspaces | Multi-tenant workspaces with five roles, enforced in Express and in row-level security |
-| Database | 24 tables across 10 migrations |
+| Database | 28 tables across 12 migrations |
 | Sign-in | Supabase JWT in HTTP-only cookies, with TOTP two-factor setup, verify, disable and challenge |
 | Account | Deletion request with a 30-day grace period, and a cancel step |
 | Tokens | AES-256-GCM encryption for social tokens, service-role-only access |
@@ -18,7 +18,7 @@ Two lists: what exists, and what does not. An item moves up only when it is in `
 | Team | Chat with private channels and membership checks; notifications; keyboard command palette |
 | Themes | Luxury Noir with champagne, dark, AMOLED and light from one token layer |
 | Errors | One shared page for 402 and 404, with motion that respects `prefers-reduced-motion` |
-| Tests | 112 Jest tests in 17 suites; 9 Playwright specs with desktop and mobile projects |
+| Tests | 138 Jest tests in 19 suites; 10 Playwright specs with desktop and mobile projects |
 | Repository | Issue forms, pull request template, CODEOWNERS, CI, CodeQL, guarded deploy workflows, and a stats script that prints the counts in the README |
 
 ## Built, needs credentials

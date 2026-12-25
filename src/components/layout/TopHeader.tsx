@@ -7,7 +7,6 @@ import { ThemeToggle } from './ThemeToggle';
 import { CommandPalette } from './CommandPalette';
 import { Search, Bell, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Avatar } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +24,6 @@ import { NotificationCenterDrawer } from '@/components/collaboration/Notificatio
 import { useNotifications } from '@/hooks/useNotifications';
 import { Badge } from '@/components/ui/badge';
 import { useProfileCustomization } from '@/lib/profile-customization';
-import { getAvatarFrameStyle } from '@/components/profile/DiscordProfileCard';
 import { ProfileCustomizerModal } from '@/components/profile/ProfileCustomizerModal';
 
 export interface TopHeaderProps {
@@ -45,17 +43,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
   const profileKey = user?.id || 'usr_owner';
   const customProfile = getProfile(
     profileKey,
-    user?.fullName || (authMode === 'demo_sandbox' ? 'the owner' : 'Member'),
+    user?.fullName || (authMode === 'demo_sandbox' ? 'Demo Owner' : 'Member'),
     user?.avatarUrl,
   );
-  const displayName = user?.fullName || customProfile.displayName || 'Member';
+  const displayName = customProfile.displayName || user?.fullName || 'Member';
   const displayEmail = user?.email || (authMode === 'demo_sandbox' ? 'owner@example.com' : '');
-  const avatarSrc = customProfile.avatarUrl || user?.avatarUrl;
   const initials = displayName
-    .split(' ')
-    .filter(Boolean)
+    .split(/\s+/)
     .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
+    .map((p) => p[0]?.toUpperCase() || '')
     .join('');
 
   useKeyboardShortcuts({
@@ -98,7 +94,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
                 ? {
                     userId: user.id,
                     name: displayName,
-                    avatar: avatarSrc || '',
+                    avatar: user.avatarUrl || '',
                     role: currentWorkspace.role,
                     activeSection: 'Workspace',
                   }
@@ -161,15 +157,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               aria-label="Open user profile menu"
               className="focus:outline-none rounded-full ring-offset-background focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
-              <div className="rounded-full" style={getAvatarFrameStyle(customProfile.avatarEffect)}>
-                <Avatar
-                  src={avatarSrc}
-                  alt={displayName}
-                  fallback={initials || 'RX'}
-                  size="sm"
-                  className="cursor-pointer border-0"
-                />
-              </div>
+              <span
+                title={displayName}
+                className="flex h-8 w-8 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-primary/15 text-xs font-semibold text-primary"
+              >
+                {customProfile.avatarUrl ? (
+                  <img
+                    src={customProfile.avatarUrl}
+                    alt={displayName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  initials || 'R'
+                )}
+              </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>
@@ -180,7 +181,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setProfileModalOpen(true)}>
-                Customize Avatar &amp; Banner
+                Edit Profile
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => router.push(`/app/${currentWorkspace.slug}/settings`)}

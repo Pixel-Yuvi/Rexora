@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AnimatedTabs } from '@/components/ui/MotionPrimitives';
 import {
-  OrbitalPulseBadge,
   SparklineSvg,
   RadialProgressRing,
   prefersReducedMotion,
@@ -524,41 +523,38 @@ export const LoginPage: React.FC = () => {
       ref={stageRef}
       className="min-h-screen bg-background text-foreground grid grid-cols-1 lg:grid-cols-12"
     >
-      {/* LEFT on Desktop / BELOW on Mobile: Quiet Obsidian Studio Showcase */}
+      {/* LEFT on Desktop / BELOW on Mobile: Editorial Studio Showcase */}
       <aside
         ref={stageRef}
-        className="order-2 lg:order-1 lg:col-span-6 relative overflow-hidden bg-[#0C0E13] border-t lg:border-t-0 lg:border-r border-border flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-12"
+        className="order-2 lg:order-1 lg:col-span-6 relative overflow-hidden bg-sidebar border-t lg:border-t-0 lg:border-r border-border flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-12"
       >
         <ParticleField />
 
         {/* Top Wordmark */}
         <div data-luxury-stagger className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-surface-elevated border border-border flex items-center justify-center p-1.5">
+            <div className="h-9 w-9 rounded-lg bg-surface border border-border flex items-center justify-center p-1.5">
               <img
                 src="/assets/branding/rexora-mark.svg"
-                alt="Rexora Logo"
+                alt="Rexora"
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-heading text-sm font-semibold tracking-tight text-foreground leading-none">
+              <span className="font-heading text-lg font-medium tracking-[-0.02em] text-foreground leading-none">
                 Rexora
               </span>
-              <span className="text-xs text-muted mt-0.5">Media Studio</span>
+              <span className="text-xs text-muted mt-0.5">Social Media Workspace</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-muted">v1.0.0</span>
-            <OrbitalPulseBadge className="h-6 w-6 shrink-0" />
-          </div>
+          <span className="text-xs font-mono text-muted">v1.0.0</span>
         </div>
 
         {/* Center Typography + Clean Hairline List */}
         <div className="my-10 lg:my-0 max-w-md space-y-8">
           <div data-luxury-stagger className="space-y-3">
-            <h1 className="font-heading text-3xl sm:text-[2.5rem] font-bold tracking-tight leading-[1.08] text-foreground">
+            <h1 className="font-heading text-3xl sm:text-[2.75rem] font-normal tracking-[-0.025em] leading-[1.08] text-foreground">
               Cut locally. Schedule everywhere.
             </h1>
             <p className="text-[15px] text-muted leading-relaxed max-w-[46ch]">
@@ -599,8 +595,8 @@ export const LoginPage: React.FC = () => {
                     capRefs.current[item.id] = el ?? null;
                   }}
                   onClick={() => setActiveCapability(item.id)}
-                  className={`w-full text-left py-4 px-2 flex items-start gap-3.5 transition-colors ${
-                    isSelected ? 'bg-[#12161E]' : 'hover:bg-[#101319]'
+                  className={`w-full text-left py-4 px-3 flex items-start gap-3.5 rounded-lg transition-colors ${
+                    isSelected ? 'bg-surface shadow-sm' : 'hover:bg-surface-elevated/80'
                   }`}
                 >
                   <Icon
@@ -736,7 +732,7 @@ export const LoginPage: React.FC = () => {
                     </p>
                     <p>
                       <span className="font-medium text-foreground">
-                        Option 2 (Netlify Direct):
+                        Option 2 (Hosting Env Vars):
                       </span>{' '}
                       Set{' '}
                       <code className="text-[11px] font-mono text-foreground">
@@ -746,7 +742,7 @@ export const LoginPage: React.FC = () => {
                       <code className="text-[11px] font-mono text-foreground">
                         GOOGLE_CLIENT_SECRET
                       </code>{' '}
-                      in Netlify Env Variables &amp; add{' '}
+                      in your Vercel / server environment variables &amp; add{' '}
                       <code className="text-[11px] font-mono text-foreground break-all">
                         {DIRECT_GOOGLE_CALLBACK_URL}
                       </code>{' '}
@@ -803,10 +799,7 @@ export const LoginPage: React.FC = () => {
 
               {mode !== 'magic' && mode !== 'reset' && (
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="auth-password" className="text-xs font-medium text-muted block">
-                      Password
-                    </label>
+                  <div className="flex items-center justify-end mb-1">
                     {mode === 'signin' && (
                       <button
                         type="button"
@@ -827,7 +820,7 @@ export const LoginPage: React.FC = () => {
                     type="password"
                     value={password}
                     onChange={setPassword}
-                    placeholder="��������"
+                    placeholder="Enter your password"
                     minLength={mode === 'signup' ? 8 : 6}
                     required
                   />

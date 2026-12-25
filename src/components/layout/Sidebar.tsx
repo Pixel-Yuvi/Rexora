@@ -33,7 +33,6 @@ import { createTimeline, stagger } from 'animejs';
 import { prefersReducedMotion } from '@/lib/motion';
 import { LUXURY_MOTION } from '@/lib/motion-tokens';
 import { Tooltip } from '@/components/ui/tooltip';
-import { Badge } from '@/components/ui/badge';
 
 export interface SidebarProps {
   isCollapsed: boolean;
@@ -215,7 +214,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
           label: 'Creative Studio',
           href: `/app/${currentWorkspace.slug}/creative-studio`,
           icon: Clapperboard,
-          badge: 'WebCodecs',
           capability: 'use_creative_studio',
         },
       ],
@@ -285,16 +283,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
           href={`/app/${currentWorkspace.slug}/overview`}
           className="flex items-center gap-2.5 overflow-hidden focus:outline-hidden"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-elevated border border-border">
-            <img src="/assets/branding/rexora-mark.svg" alt="Rexora" className="h-5 w-5" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-elevated border border-border p-1.5">
+            <img
+              src="/assets/branding/rexora-mark.svg"
+              alt="Rexora"
+              className="h-full w-full object-contain"
+            />
           </div>
           {!isCollapsed && (
             <div className="flex flex-col">
               <span className="font-heading font-semibold text-sm tracking-tight text-foreground leading-none">
                 Rexora
               </span>
-              <span className="text-[10px] font-mono text-muted tracking-tight mt-0.5">
-                Studio Workspace
+              <span className="text-[11px] text-muted mt-0.5 truncate">
+                Workspace
               </span>
             </div>
           )}
@@ -315,8 +317,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
         {navSections.map((section, idx) => (
           <div key={idx} className="space-y-1">
             {!isCollapsed && (
-              <h3 className="px-3 text-[10px] font-mono font-medium tracking-wider text-muted/80 uppercase mb-1">
-                {section.title}
+              <h3 className="px-3 text-[11px] font-medium text-muted/80 mb-1.5">
+                {section.title.charAt(0) + section.title.slice(1).toLowerCase()}
               </h3>
             )}
             <div className="space-y-0.5">
@@ -328,10 +330,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
                   <Link
                     href={item.href}
                     className={cn(
-                      'group flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-150',
+                      'group flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150',
                       isActive
-                        ? 'bg-primary/[0.12] text-foreground font-semibold border border-primary/30 shadow-[0_6px_20px_-10px_rgba(16,185,129,0.5)]'
-                        : 'text-muted hover:bg-surface-elevated/80 hover:text-foreground border border-transparent',
+                        ? 'bg-primary/[0.12] text-foreground font-semibold'
+                        : 'text-muted hover:bg-surface-elevated hover:text-foreground',
                       isCollapsed && 'justify-center px-0',
                     )}
                   >
@@ -345,12 +347,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
                       <div className="flex flex-1 items-center justify-between overflow-hidden">
                         <span className="truncate">{item.label}</span>
                         {item.badge !== undefined && (
-                          <Badge
-                            variant={isActive ? 'primary' : 'outline'}
-                            className="ml-auto text-[10px] px-1.5 py-0 font-mono h-4 min-w-4 flex items-center justify-center"
+                          <span
+                            className={cn(
+                              'ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums',
+                              isActive
+                                ? 'bg-primary/20 text-primary'
+                                : 'bg-surface-elevated text-muted',
+                            )}
                           >
                             {item.badge}
-                          </Badge>
+                          </span>
                         )}
                       </div>
                     )}

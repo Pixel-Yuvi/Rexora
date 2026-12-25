@@ -108,7 +108,7 @@ The rules are enforced by `rbacGuard` in `server/src/middlewares/rbacGuard.ts` a
 
 ## 4. Database shape
 
-Twenty-four tables. Column-level detail is in [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md).
+Twenty-eight tables across twelve migrations. Column-level detail is in [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md).
 
 ```mermaid
 erDiagram

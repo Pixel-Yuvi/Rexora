@@ -85,18 +85,21 @@ function assertProviderOAuthConfigured(platform: SocialPlatform): void {
   }
 }
 
+const IMPLEMENTED_TRANSPORTS = new Set<SocialPlatform>(['youtube']);
+
 export class SocialAccountService {
   public listPlatformStatus() {
     const simulated = process.env.REXORA_ALLOW_SIMULATED_PROVIDER === 'true';
     return ALL_SOCIAL_PLATFORMS.map((platform) => {
       const envSpec = PLATFORM_ENV_MAP[platform];
       const oauthConfigured = envSpec.configured();
+      const transportImplemented = IMPLEMENTED_TRANSPORTS.has(platform);
       return {
         platform,
         connectorRegistered: true,
         oauthConfigured,
-        transportImplemented: false,
-        simulatedModeEnabled: simulated,
+        transportImplemented,
+        simulatedModeEnabled: transportImplemented ? false : simulated,
         requiredEnvVars: envSpec.required,
         capabilities: PLATFORM_CAPABILITY_MATRIX[platform],
       };
@@ -221,7 +224,29 @@ export class SocialAccountService {
     accountId: string,
     accessToken?: string,
   ): Promise<void> {
-    const deleted = await getSocialAccountRepository().delete(accountId, workspaceId, accessToken);
+    const repo = getSocialAccountRepository();
+    const existing = await repo.getById(accountId, workspaceId, accessToken);
+    if (!existing) {
+      throw new NotFoundError(`Social account ${accountId} not found.`);
+    }
+
+    const connector = connectorRegistry.get(existing.platform);
+    if (connector.revokeToken) {
+      try {
+        const creds = await tokenManager.getDecryptedTokens(accountId);
+        if (creds.accessToken) {
+          await connector.revokeToken(creds.accessToken);
+        }
+      } catch (err) {
+        logger.warn('Best-effort provider token revocation failed during disconnect', {
+          platform: existing.platform,
+          accountId,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+
+    const deleted = await repo.delete(accountId, workspaceId, accessToken);
     if (!deleted) {
       throw new NotFoundError(`Social account ${accountId} not found.`);
     }

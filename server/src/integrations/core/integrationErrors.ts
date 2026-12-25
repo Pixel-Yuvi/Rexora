@@ -12,6 +12,8 @@ export type IntegrationErrorCode =
   | 'VALIDATION_FAILED'
   | 'MISSING_MEDIA'
   | 'ACCOUNT_NOT_FOUND'
+  | 'PROVIDER_CREDENTIALS_MISSING'
+  | 'UNSUPPORTED_OPERATION'
   | 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED'
   | 'INTERNAL_CONNECTOR_ERROR';
 
@@ -91,6 +93,8 @@ export function isRetryableErrorCode(code: IntegrationErrorCode): boolean {
     case 'VALIDATION_FAILED':
     case 'MISSING_MEDIA':
     case 'ACCOUNT_NOT_FOUND':
+    case 'PROVIDER_CREDENTIALS_MISSING':
+    case 'UNSUPPORTED_OPERATION':
     default:
       return false;
   }

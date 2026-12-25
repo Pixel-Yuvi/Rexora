@@ -21,7 +21,7 @@ import {
 import { useToast } from '@/components/ui/toast';
 import { useAnimeStagger } from '@/lib/motion';
 import { useProfileCustomization } from '@/lib/profile-customization';
-import { DiscordProfileCard, getAvatarFrameStyle } from '@/components/profile/DiscordProfileCard';
+import { CharacterProfileCard } from '@/components/profile/CharacterProfileCard';
 import { ProfileCustomizerModal } from '@/components/profile/ProfileCustomizerModal';
 import { StatusIndicator } from '@/components/ui/status-indicator';
 import type { TeamMember, TeamRole } from '@/mocks';
@@ -83,11 +83,7 @@ export const TeamPage: React.FC = () => {
   const featuredRoleLabel = isAuthenticated
     ? (membership?.role || 'viewer').toUpperCase()
     : 'OWNER';
-  const myProfile = getProfile(
-    featuredProfileId,
-    featuredName,
-    isAuthenticated ? user?.avatarUrl : undefined,
-  );
+  const myProfile = getProfile(featuredProfileId, featuredName);
 
   useAnimeStagger(pageRef, '[data-anime-stagger]', []);
 
@@ -249,9 +245,9 @@ export const TeamPage: React.FC = () => {
         </div>
       )}
 
-      {/* Discord-style Featured Profile Card */}
+      {/* Featured Character Profile Card */}
       <div data-anime-stagger>
-        <DiscordProfileCard
+        <CharacterProfileCard
           profile={myProfile}
           roleLabel={featuredRoleLabel}
           onCustomize={() => setCustomizingId(featuredProfileId)}
@@ -296,7 +292,7 @@ export const TeamPage: React.FC = () => {
             </TableHeader>
             <TableBody>
               {team.map((member) => {
-                const mp = getProfile(member.id, member.name, member.avatarUrl);
+                const mp = getProfile(member.id, member.name);
                 return (
                   <TableRow
                     key={member.id}
@@ -305,22 +301,27 @@ export const TeamPage: React.FC = () => {
                     {/* Member Name & Email */}
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <div
-                          className="rounded-full shrink-0"
-                          style={getAvatarFrameStyle(mp.avatarEffect)}
-                        >
-                          <img
-                            src={mp.avatarUrl || member.avatarUrl}
-                            alt={mp.displayName || member.name}
-                            className="w-9 h-9 rounded-full object-cover border border-surface"
-                          />
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-primary/15 text-xs font-semibold text-primary">
+                          {mp.avatarUrl ? (
+                            <img
+                              src={mp.avatarUrl}
+                              alt={mp.displayName || member.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            (mp.displayName || member.name || 'M')
+                              .trim()
+                              .split(/\s+/)
+                              .slice(0, 2)
+                              .map((p) => p[0]?.toUpperCase() || '')
+                              .join('')
+                          )}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold text-foreground">
                               {mp.displayName || member.name}
                             </span>
-                            <span className="text-[10px] font-mono text-muted">{mp.handle}</span>
                           </div>
                           <div className="text-[11px] font-mono text-muted truncate">
                             {member.email}
@@ -392,7 +393,7 @@ export const TeamPage: React.FC = () => {
                           type="button"
                           onClick={() => setCustomizingId(member.id)}
                           className="p-1.5 hover:bg-primary/10 rounded text-muted hover:text-primary transition-colors"
-                          title={`Customize ${mp.displayName || member.name} avatar & banner`}
+                          title={`Customize ${mp.displayName || member.name} character & name`}
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                         </button>

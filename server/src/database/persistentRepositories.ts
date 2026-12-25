@@ -55,7 +55,7 @@ export interface UserProfileRecord {
   fullName: string;
   avatarUrl?: string;
   timezone: string;
-  preferredTheme: 'dark' | 'light' | 'system';
+  preferredTheme: 'dark' | 'luxury' | 'amoled' | 'light' | 'system';
   uiPreferences?: Record<string, unknown>;
   createdAt?: string;
   updatedAt?: string;

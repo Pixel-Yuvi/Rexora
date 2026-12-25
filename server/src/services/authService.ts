@@ -1409,7 +1409,7 @@ export class AuthService {
       fullName?: string;
       avatarUrl?: string;
       timezone?: string;
-      preferredTheme?: 'dark' | 'light' | 'system';
+      preferredTheme?: 'dark' | 'luxury' | 'amoled' | 'light' | 'system';
       uiPreferences?: Record<string, unknown>;
     },
     accessToken?: string,

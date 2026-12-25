@@ -118,6 +118,46 @@ async function computeRmsBinsWithWorker(
   }
 }
 
+async function resolveFiniteVideoDuration(video: HTMLVideoElement): Promise<number> {
+  if (Number.isFinite(video.duration) && video.duration > 0) {
+    return video.duration;
+  }
+  // MediaRecorder WebM blobs often report Infinity until sought once to the end.
+  return await new Promise<number>((resolve, reject) => {
+    let settled = false;
+    const finish = (dur: number) => {
+      if (settled) return;
+      settled = true;
+      video.removeEventListener('durationchange', onDur);
+      video.removeEventListener('timeupdate', onDur);
+      clearTimeout(timer);
+      if (Number.isFinite(dur) && dur > 0) {
+        try {
+          video.currentTime = 0;
+        } catch {
+          // ignore reset error
+        }
+        resolve(dur);
+      } else {
+        reject(new Error('Could not determine a valid video duration from this file.'));
+      }
+    };
+    const onDur = () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        finish(video.duration);
+      }
+    };
+    const timer = window.setTimeout(() => finish(video.duration), 3000);
+    video.addEventListener('durationchange', onDur);
+    video.addEventListener('timeupdate', onDur);
+    try {
+      video.currentTime = 1e101;
+    } catch {
+      finish(NaN);
+    }
+  });
+}
+
 function readVideoMetadata(
   file: File,
 ): Promise<{ durationSec: number; width: number; height: number }> {
@@ -126,22 +166,35 @@ function readVideoMetadata(
     const video = document.createElement('video');
     video.preload = 'metadata';
     video.muted = true;
+    const cleanup = () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      URL.revokeObjectURL(url);
+    };
     const timer = window.setTimeout(() => {
-      URL.revokeObjectURL(url);
-      reject(new Error('Timed out reading video metadata.'));
+      cleanup();
+      reject(new Error('Timed out reading video metadata. The file may be corrupted or unsupported.'));
     }, 15000);
-    video.onloadedmetadata = () => {
+    video.onloadedmetadata = async () => {
       clearTimeout(timer);
-      const durationSec =
-        Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 15;
-      const width = video.videoWidth || 1280;
-      const height = video.videoHeight || 720;
-      URL.revokeObjectURL(url);
-      resolve({ durationSec, width, height });
+      try {
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        if (!width || !height) {
+          throw new Error('No playable video track found in this file.');
+        }
+        const durationSec = await resolveFiniteVideoDuration(video);
+        cleanup();
+        resolve({ durationSec, width, height });
+      } catch (err) {
+        cleanup();
+        reject(err instanceof Error ? err : new Error('Invalid video metadata.'));
+      }
     };
     video.onerror = () => {
       clearTimeout(timer);
-      URL.revokeObjectURL(url);
+      cleanup();
       reject(new Error('Unsupported or unreadable video file format in this browser.'));
     };
     video.src = url;

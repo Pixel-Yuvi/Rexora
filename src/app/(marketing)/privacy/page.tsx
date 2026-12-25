@@ -63,13 +63,13 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="max-w-3xl">
-        <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+        <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-primary">
           Legal
         </p>
-        <h1 className="mt-4 font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-[#F2F5F7] sm:text-6xl">
+        <h1 className="mt-4 font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-6xl">
           Privacy policy
         </h1>
-        <p className="mt-5 text-base leading-relaxed text-[#A7B0BD] sm:text-lg">
+        <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">
           A plain-language summary of what Rexora stores, what stays in your browser, and what it
           never asks for.
         </p>
@@ -82,7 +82,7 @@ export default function PrivacyPage() {
               <a
                 key={s.title}
                 href={`#section-${i + 1}`}
-                className="block rounded-lg px-3 py-2 text-[#A7B0BD] transition-colors hover:bg-white/[0.04] hover:text-white"
+                className="block rounded-lg px-3 py-2 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
               >
                 {i + 1}. {s.title}
               </a>
@@ -95,26 +95,26 @@ export default function PrivacyPage() {
             <section
               key={s.title}
               id={`section-${i + 1}`}
-              className="scroll-mt-24 rounded-2xl border border-white/[0.08] bg-[#0C0F14] p-6 sm:p-7"
+              className="scroll-mt-24 rounded-2xl border border-border bg-surface p-6 sm:p-7"
             >
-              <h2 className="font-heading text-xl font-semibold tracking-[-0.01em] text-[#F2F5F7]">
+              <h2 className="font-heading text-xl font-semibold tracking-[-0.01em] text-foreground">
                 {s.title}
               </h2>
               {s.body.map((p) => (
-                <p key={p} className="mt-3 text-sm leading-relaxed text-[#98A2B3]">
+                <p key={p} className="mt-3 text-sm leading-relaxed text-muted">
                   {p}
                 </p>
               ))}
             </section>
           ))}
 
-          <div className="rounded-2xl border border-white/[0.08] bg-[#0C0F14] p-6 text-sm text-[#98A2B3] sm:p-7">
+          <div className="rounded-2xl border border-border bg-surface p-6 text-sm text-muted sm:p-7">
             See also the{' '}
-            <Link href="/terms" className="text-emerald-300 underline-offset-2 hover:underline">
+            <Link href="/terms" className="text-primary underline-offset-2 hover:underline">
               Terms of Service
             </Link>{' '}
             and the{' '}
-            <Link href="/security" className="text-emerald-300 underline-offset-2 hover:underline">
+            <Link href="/security" className="text-primary underline-offset-2 hover:underline">
               Security model
             </Link>
             .

@@ -60,11 +60,28 @@ const passwordUpdateSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 
+const safeAvatarUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (value) => {
+      if (value.startsWith('/') && !value.startsWith('//')) return true;
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Avatar URL must use https://, http://, or a safe relative path.' },
+  );
+
 const updateProfileSchema = z.object({
   fullName: z.string().trim().min(2).max(120).optional(),
-  avatarUrl: z.string().trim().url().max(500).optional(),
+  avatarUrl: safeAvatarUrlSchema.optional(),
   timezone: z.string().trim().min(2).max(64).optional(),
-  preferredTheme: z.enum(['dark', 'light', 'system']).optional(),
+  preferredTheme: z.enum(['dark', 'luxury', 'amoled', 'light', 'system']).optional(),
   uiPreferences: z.record(z.string(), z.unknown()).optional(),
 });
 

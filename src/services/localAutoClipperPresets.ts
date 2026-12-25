@@ -148,6 +148,10 @@ export interface RenderedShortResult {
   durationSec: number;
   filterCommand: string;
   subtitlesBurned: boolean;
+  codec?: string;
+  audioIncluded?: boolean;
+  audioNote?: string;
+  encodedFrames?: number;
 }
 
 export const FONT_PRESETS: AutoClipFontPreset[] = [

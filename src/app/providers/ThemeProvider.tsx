@@ -17,9 +17,9 @@ const INTENSITY_STORAGE_KEY = 'rexora-gradient-intensity';
 const ANIMATED_STORAGE_KEY = 'rexora-gradient-animated';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>('luxury');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('luxury');
-  const [gradientTheme, setGradientThemeState] = useState<GradientTheme>('champagne');
+  const [theme, setThemeState] = useState<Theme>('light');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
+  const [gradientTheme, setGradientThemeState] = useState<GradientTheme>('none');
   const [gradientIntensity, setGradientIntensityState] = useState<GradientIntensity>('subtle');
   const [gradientAnimated, setGradientAnimatedState] = useState<boolean>(true);
 

@@ -283,7 +283,7 @@ class AuthService {
     fullName?: string;
     avatarUrl?: string;
     timezone?: string;
-    preferredTheme?: 'dark' | 'light' | 'system';
+    preferredTheme?: 'dark' | 'luxury' | 'amoled' | 'light' | 'system';
   }): Promise<{ user: AuthUser }> {
     const res = await fetch(`${API_BASE}/auth/profile`, {
       method: 'PATCH',

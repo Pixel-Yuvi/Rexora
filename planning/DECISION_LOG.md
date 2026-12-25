@@ -560,3 +560,25 @@
 - **Alternatives rejected:** calling `enterDemoSandbox()` + `router.replace()` from `/demo` (still races the in-flight bootstrap fetch); session-only state without reload (lost on refresh, same race); reinstalling removed MCP tools (against the updated rules).
 - **Consequences:** `/demo` performs one extra full document load, and one `GET /api/v1/auth/session` request (500 when the API server is not running) is still made before leaving `/demo`; harmless because it is caught.
 - **Verification:** Playwright fresh context at 390×844, `reducedMotion: 'no-preference'` — `/demo` → `/app/summit-agency/overview` with `rexora_sandbox_active = '1'`; FAB at right 16 / bottom 128 above the sandbox badge; home FAB right 16 / bottom 20, panel 358×540 fully visible, `aria-expanded` true→false on Esc, animations `mkt-aurora-spin 46s` and `mkt-ember-rise` running; screenshots reviewed. `npx playwright test e2e/security-headers.spec.ts --project="Desktop Chrome"` 6/6 passed; `npx tsc --noEmit` and `npx next lint --file src/app/demo/DemoRedirect.tsx` exit 0; `npx next build` and `npm --prefix server run build` exit 0.
+
+## Decision Record 045: Live browser checks use the `agent-browser` CLI, not Chrome/Playwright channel
+
+- **Date:** 2026-12-21
+- **Status:** **IMPLEMENTED — VERIFIED LOCALLY** (no independent reviewer yet)
+- **Context:** The user rejected Chrome/Playwright for browser verification and instructed using `agent-browser`. The CLI works through `npx -y agent-browser` (0.45.1); no MCP server is configured or reinstalled.
+- **Decision:** Browser verification uses `agent-browser` sessions against the local production server (`npx -y agent-browser --session <name> ...`). Playwright remains only for repeatable regression suites such as `e2e/security-headers.spec.ts`. `AGENTS.md`, `docs/AGENT_REFERENCE.md` and `AGENT_SKILL_POLICY.md` were updated to match.
+- **Verification:** Production `:4173` build checked at 390x844 and 1440x900: home H1 visible, no horizontal overflow, 7 embers, aura/ember animations running; Leoi FAB opens dialog, `power up`, `hashtags launch`, `hooks launch video` work, Esc closes and restores focus; fresh `/demo` lands on `/app/summit-agency/overview` with `rexora_sandbox_active='1'`, FAB 18px above the demo badge; `/channels` and `/workflows` render their H1 with no overflow. Open observation: minified React #418 logged on fresh `/` loads in two sessions, not reproduced after reload; cause unknown. Server PID 3184 stopped afterward.
+- **Consequences:** Live checks and docs now prefer `agent-browser`; Playwright Chrome-channel runs are not used for ad-hoc verification.
+
+## Decision Record 046: Studio Linen & Deep Pine redesign, original logo restoration, and 60-skill policy
+
+- **Date:** 2026-12-25
+- **Status:** **IMPLEMENTED — LOCALLY VERIFIED**
+- **Context:** The owner rejected the temporary `PixelRexoraLogo` and cold dark SaaS aesthetic, requested warm editorial polish informed by award-winning sites and the expanded 60-skill store (`ui-ux-pro-max`, `animate`, `gsap-*`, `threejs-*`, `supabase*`, `imagegen-frontend-web`), asked to remove old copy/screenshots everywhere, and requested updating Git, Vercel, and local AI agent docs.
+- **Decision:**
+  1. Restore the original Rexora bull-horns R vector mark (`public/assets/branding/rexora-mark.svg`, `viewBox="0 0 800 840"` to avoid clipping the lower leg at `y=825`) across `MarketingNavbar`, `MarketingFooter`, `Sidebar`, `LoginPage`, and `SettingsPage`; delete `src/components/branding/PixelRexoraLogo.tsx`. Never use watermarked `rexora-logo-universal.png`.
+  2. Adopt **Studio Linen & Deep Pine** (light default: `#F8F6F2` / `#1C1A17` / `#1B4D42` / `#B8864B`) and **Smoked Walnut** (dark: `#141311` / `#F2EFE9` / `#6FB3A1` / `#D1A670`) with `Newsreader` + `Plus Jakarta Sans` + `JetBrains Mono`. Add `--rgb-*` channel mirrors alongside `--color-*` hex vars in `globals.css` so Tailwind v3 opacity utilities (`/95`, `/15`, `/10`) emit valid CSS.
+  3. Apply `ui-ux-pro-max` critically (adopted serif+sans+mono editorial pairing validation and UX/contrast/reduced-motion rules; rejected Rose/Blue `#E11D48`/`#2563EB` palette) and `animate` principles (`transform`/`opacity` only, `cubic-bezier(0.23, 1, 0.32, 1)`, `@media (hover: hover) and (pointer: fine)` gating, visible `:focus-visible`). Reject `gravity-ui/skills` (targets `@gravity-ui/*`, not Tailwind + Radix + Recharts). Defer `gsap`/`three`/`R3F` npm deps to avoid unnecessary bundle bloat.
+  4. Document Open Design v0.27.4 honestly (`agy.exe` 1.6.0 exists at `~/.gemini/bin/agy.exe` but not on User `PATH`; config unchanged).
+  5. Sync `AGENT_SKILL_POLICY.md`, `planning/EXECUTION_STATUS.md`, `planning/EXECUTION_TRACKER.md`, `REXORA_MASTER_CONTEXT.md`, and refresh `public/assets/marketing/*.webp` screenshots from the live Studio Linen / Smoked Walnut build.
+- **Consequences:** Single unified brand identity, design system, and agent context across local docs, GitHub, and Vercel. Live Vercel Supabase env vars and official social OAuth keys remain owner-supplied external prerequisites.

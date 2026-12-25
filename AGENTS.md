@@ -16,7 +16,7 @@ Shared skills live once in `C:\Users\Yuvraj\.agents\skills`. Kept agents link to
 - Read the target file, callers, and tests before editing.
 - Stay in scope. Never commit another agent's uncommitted work.
 - Use fast file search (editor search or `code_search`) before a broad read.
-- Use Playwright (`npx playwright test`) for browser checks.
+- Browser checks use `agent-browser` via `npx -y agent-browser` (not Chrome/Playwright channel checks). Use Playwright (`npx playwright test`) only for repeatable regression suites.
 - Verify after the final edit: `npm run typecheck`, `npm run lint`, `npm --prefix server test`, `npm run build` as needed.
 - Report exact results and anything not checked. Use `VERIFIED FACT`, `INFERENCE`, `PROPOSAL`, `UNVERIFIED`, `BLOCKED`.
 - Never commit secrets or `.env` values. Preserve attribution and the PHANTOM baseline.

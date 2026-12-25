@@ -33,7 +33,7 @@ interface AuthContextType {
     fullName?: string;
     avatarUrl?: string;
     timezone?: string;
-    preferredTheme?: 'dark' | 'light' | 'system';
+    preferredTheme?: 'dark' | 'luxury' | 'amoled' | 'light' | 'system';
   }) => Promise<void>;
   completeOAuthCode: (authCode: string) => Promise<AuthSession>;
   completeSupabaseSession: (accessToken: string, refreshToken?: string) => Promise<AuthSession>;
@@ -229,7 +229,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fullName?: string;
     avatarUrl?: string;
     timezone?: string;
-    preferredTheme?: 'dark' | 'light' | 'system';
+    preferredTheme?: 'dark' | 'luxury' | 'amoled' | 'light' | 'system';
   }) => {
     const res = await authService.updateProfile(updates);
     if (res.user) {

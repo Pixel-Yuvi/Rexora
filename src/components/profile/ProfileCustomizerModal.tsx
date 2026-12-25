@@ -1,20 +1,15 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Upload, Sparkles } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import {
-  AVATAR_EFFECT_OPTIONS,
-  AVATAR_PRESETS,
-  BANNER_PRESETS,
+  isSafeAvatarUrl,
   type CustomProfileConfig,
-  type DiscordStatus,
   useProfileCustomization,
 } from '@/lib/profile-customization';
-import { DiscordProfileCard } from './DiscordProfileCard';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/app/providers/AuthProvider';
 
@@ -30,64 +25,77 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
   profileId = 'usr_owner',
 }) => {
   const { getProfile, updateProfile } = useProfileCustomization();
-  const { authMode, user, updateProfile: updateBackendProfile } = useAuth();
+  const { authMode, user, membership, updateProfile: updateBackendProfile } = useAuth();
   const { addToast } = useToast();
-  const [draft, setDraft] = useState<CustomProfileConfig>(() => getProfile(profileId));
+  const [draft, setDraft] = useState<CustomProfileConfig>(() =>
+    getProfile(profileId, user?.fullName, user?.avatarUrl),
+  );
+  const [avatarUrlInput, setAvatarUrlInput] = useState<string>('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (open) {
-      setDraft(getProfile(profileId, user?.fullName, user?.avatarUrl));
+      const current = getProfile(profileId, user?.fullName, user?.avatarUrl);
+      setDraft(current);
+      setAvatarUrlInput(current.avatarUrl || '');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, profileId, user?.fullName, user?.avatarUrl]);
 
-  const handleFileUpload = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    target: 'avatar' | 'banner',
-  ) => {
-    const file = e.target.files?.[0];
-    e.currentTarget.value = '';
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== 'string') return;
-      if (target === 'avatar') {
-        setDraft((p) => ({ ...p, avatarUrl: reader.result as string }));
-      } else {
-        setDraft((p) => ({
-          ...p,
-          bannerPreset: 'custom',
-          customBannerUrl: reader.result as string,
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
-  };
+  const trimmedAvatar = avatarUrlInput.trim();
+  const avatarValid = !trimmedAvatar || isSafeAvatarUrl(trimmedAvatar);
+  const initials = (draft.displayName.trim() || user?.fullName || 'RX')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
 
   const handleSave = async () => {
+    const name = draft.displayName.trim();
+    if (name.length < 2) {
+      addToast({
+        type: 'error',
+        title: 'Valid Name Required',
+        message: 'Enter a display name of at least 2 characters.',
+      });
+      return;
+    }
+    if (!avatarValid) {
+      addToast({
+        type: 'error',
+        title: 'Invalid Avatar URL',
+        message: 'Avatar URL must start with https://, http://, or a safe local path (/).',
+      });
+      return;
+    }
+
     setSaving(true);
     try {
+      const nextAvatar = trimmedAvatar || undefined;
       if (authMode === 'authenticated') {
-        const avatarUrl =
-          draft.avatarUrl && !draft.avatarUrl.startsWith('data:') ? draft.avatarUrl : undefined;
         await updateBackendProfile({
-          fullName: draft.displayName.trim() || undefined,
-          avatarUrl,
+          fullName: name,
+          ...(nextAvatar ? { avatarUrl: nextAvatar } : {}),
         });
       }
-      updateProfile(profileId, draft);
+      updateProfile(profileId, {
+        displayName: name,
+        avatarUrl: nextAvatar,
+      });
       addToast({
         type: 'success',
-        title: 'Profile Customized',
-        message: `Saved profile updates for ${draft.displayName}.`,
+        title: 'Profile Updated',
+        message:
+          authMode === 'authenticated'
+            ? `Saved profile changes for ${name} to your account.`
+            : `Updated local demo profile for ${name}.`,
       });
       onClose();
     } catch (err) {
       addToast({
         type: 'error',
         title: 'Profile Save Failed',
-        message: err instanceof Error ? err.message : 'Unable to save profile changes to database.',
+        message: err instanceof Error ? err.message : 'Unable to save profile changes.',
       });
     } finally {
       setSaving(false);
@@ -98,11 +106,11 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
     <Modal
       open={open}
       onClose={onClose}
-      title="Customize Profile, Avatar & Discord Banner"
-      description="Live animated banners, custom avatars, frame effects, and presence state."
-      size="xl"
+      title="Edit User Profile"
+      description="Manage the display name and avatar shown across your workspaces."
+      size="md"
       footer={
-        <div className="flex items-center justify-between w-full">
+        <div className="flex w-full items-center justify-between">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Cancel
           </Button>
@@ -110,190 +118,74 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
             type="button"
             size="sm"
             onClick={handleSave}
-            disabled={saving}
-            className="gap-1.5"
+            isLoading={saving}
+            disabled={!avatarValid}
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{saving ? 'Saving...' : 'Save Profile Style'}</span>
+            Save profile
           </Button>
         </div>
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 max-h-[72vh] overflow-y-auto pr-1">
-        {/* Live Discord Preview */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="text-[11px] font-mono text-muted uppercase">Live Card Preview</div>
-          <DiscordProfileCard
-            profile={draft}
-            roleLabel={profileId === 'usr_owner' ? 'OWNER' : 'TEAM'}
-          />
+      <div className="space-y-5">
+        <div className="flex items-center gap-4 rounded-xl border border-border bg-surface-elevated/50 p-4">
+          {avatarValid && trimmedAvatar ? (
+            <img
+              src={trimmedAvatar}
+              alt={draft.displayName || 'User avatar'}
+              className="h-14 w-14 shrink-0 rounded-full border border-border object-cover"
+            />
+          ) : (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border bg-primary/15 font-heading text-base font-semibold text-primary">
+              {initials || <UserRound className="h-5 w-5" />}
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="truncate font-heading text-base font-semibold text-foreground">
+              {draft.displayName.trim() || 'Your name'}
+            </p>
+            <p className="truncate text-xs text-muted">
+              {user?.email || 'Demo workspace session'}
+              {membership?.role ? ` · ${membership.role}` : ''}
+            </p>
+          </div>
         </div>
 
-        {/* Customization Controls */}
-        <div className="lg:col-span-7 space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-muted block mb-1">Display Name</label>
-              <Input
-                value={draft.displayName}
-                onChange={(e) => setDraft((p) => ({ ...p, displayName: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="text-muted block mb-1">Handle</label>
-              <Input
-                value={draft.handle}
-                onChange={(e) => setDraft((p) => ({ ...p, handle: e.target.value }))}
-                className="font-mono"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-muted block mb-1">Presence Status</label>
-              <select
-                value={draft.status}
-                onChange={(e) =>
-                  setDraft((p) => ({ ...p, status: e.target.value as DiscordStatus }))
-                }
-                className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-foreground font-mono"
-              >
-                <option value="online">Online (Green)</option>
-                <option value="streaming">Live Studio</option>
-                <option value="idle">Idle (Amber)</option>
-                <option value="dnd">Do Not Disturb (Red)</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-muted block mb-1">Custom Status Note</label>
-              <Input
-                value={draft.statusText}
-                onChange={(e) => setDraft((p) => ({ ...p, statusText: e.target.value }))}
-                placeholder="Cutting shorts..."
-              />
-            </div>
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="profile-display-name" className="mb-1.5 block text-xs font-medium text-foreground">
+              Display name
+            </label>
+            <Input
+              id="profile-display-name"
+              value={draft.displayName}
+              maxLength={40}
+              onChange={(e) => setDraft((p) => ({ ...p, displayName: e.target.value }))}
+              placeholder="Alex Rivera"
+            />
           </div>
 
           <div>
-            <label className="text-muted block mb-1">Bio</label>
-            <Textarea
-              rows={2}
-              value={draft.bio}
-              onChange={(e) => setDraft((p) => ({ ...p, bio: e.target.value }))}
-              className="min-h-[64px]"
-            />
-          </div>
-
-          {/* Avatar Picker + Upload */}
-          <div className="space-y-2 pt-2 border-t border-border">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-foreground">Choose or Upload Avatar</span>
-              <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-surface-elevated hover:border-primary/50 cursor-pointer text-[11px] font-mono">
-                <Upload className="w-3 h-3 text-primary" />
-                <span>Upload Avatar</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleFileUpload(e, 'avatar')}
-                />
-              </label>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              {AVATAR_PRESETS.map((av) => (
-                <button
-                  key={av.id}
-                  type="button"
-                  onClick={() => setDraft((p) => ({ ...p, avatarUrl: av.url }))}
-                  title={av.label}
-                  className={`h-11 w-11 rounded-full overflow-hidden border-2 transition-all ${
-                    draft.avatarUrl === av.url
-                      ? 'border-primary scale-105'
-                      : 'border-border opacity-80 hover:opacity-100'
-                  }`}
-                >
-                  <img src={av.url} alt={av.label} className="h-full w-full object-cover" />
-                </button>
-              ))}
-            </div>
+            <label htmlFor="profile-avatar-url" className="mb-1.5 block text-xs font-medium text-foreground">
+              Avatar image URL <span className="font-normal text-muted">(optional)</span>
+            </label>
             <Input
-              value={draft.avatarUrl.startsWith('data:') ? '' : draft.avatarUrl}
-              onChange={(e) => setDraft((p) => ({ ...p, avatarUrl: e.target.value }))}
-              placeholder="Or paste any avatar image URL (https://...)"
-              className="font-mono"
+              id="profile-avatar-url"
+              type="url"
+              value={avatarUrlInput}
+              maxLength={500}
+              onChange={(e) => setAvatarUrlInput(e.target.value)}
+              placeholder="https://example.com/avatar.jpg"
             />
-          </div>
-
-          {/* Animated Discord Banner & Frame Effects */}
-          <div className="space-y-2 pt-2 border-t border-border">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="font-semibold text-foreground">Banner Style &amp; Animation</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDraft((p) => ({ ...p, bannerAnimated: !p.bannerAnimated }))}
-                  className={`px-2.5 py-1 rounded-md border font-mono text-[11px] ${
-                    draft.bannerAnimated
-                      ? 'bg-primary/15 border-primary text-primary'
-                      : 'bg-surface border-border text-muted'
-                  }`}
-                >
-                  {draft.bannerAnimated ? 'Animation: ON' : 'Animation: OFF'}
-                </button>
-                <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-surface-elevated hover:border-primary/50 cursor-pointer text-[11px] font-mono">
-                  <Upload className="w-3 h-3 text-primary" />
-                  <span>Upload Banner</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => handleFileUpload(e, 'banner')}
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {BANNER_PRESETS.map((bp) => (
-                <button
-                  key={bp.id}
-                  type="button"
-                  onClick={() => setDraft((p) => ({ ...p, bannerPreset: bp.id }))}
-                  className={`p-2 rounded-lg border text-left transition-all ${
-                    draft.bannerPreset === bp.id
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border bg-surface-elevated hover:border-primary/40'
-                  }`}
-                >
-                  <div
-                    className="h-6 rounded mb-1.5"
-                    style={{ backgroundImage: bp.gradientStyle }}
-                  />
-                  <div className="font-medium text-foreground text-[11px] truncate">{bp.label}</div>
-                </button>
-              ))}
-            </div>
-
-            <div>
-              <label className="text-muted block mb-1">Discord Avatar Frame Effect</label>
-              <div className="flex flex-wrap gap-1.5">
-                {AVATAR_EFFECT_OPTIONS.map((ef) => (
-                  <button
-                    key={ef.id}
-                    type="button"
-                    onClick={() => setDraft((p) => ({ ...p, avatarEffect: ef.id }))}
-                    className={`px-2.5 py-1 rounded-md border text-[11px] font-mono transition-colors ${
-                      draft.avatarEffect === ef.id
-                        ? 'bg-primary text-primary-foreground border-primary font-semibold'
-                        : 'bg-surface border-border text-muted hover:text-foreground'
-                    }`}
-                  >
-                    {ef.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            {!avatarValid && (
+              <p className="mt-1 text-xs text-danger">
+                Use a valid https://, http://, or relative (/) URL.
+              </p>
+            )}
+            <p className="mt-1.5 text-xs text-muted">
+              {authMode === 'authenticated'
+                ? 'Saved securely to your Rexora account via PostgreSQL.'
+                : 'Stored locally in demo sandbox mode. Sign in to sync across devices.'}
+            </p>
           </div>
         </div>
       </div>

@@ -1,55 +1,53 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 
 const PRODUCT_LINKS = [
   { href: '/features', label: 'Platform' },
   { href: '/studio', label: 'Creative Studio' },
+  { href: '/workflows', label: 'Workflows' },
+  { href: '/channels', label: 'Channels' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/security', label: 'Security' },
 ];
 
 const DEMO_LINKS = [
-  { next: '/app/summit-agency/overview', label: 'Overview dashboard' },
-  { next: '/app/summit-agency/posts', label: 'Posts repository' },
+  { next: '/app/summit-agency/overview', label: 'Workspace overview' },
+  { next: '/app/summit-agency/posts', label: 'Posts queue' },
   { next: '/app/summit-agency/calendar', label: 'Content calendar' },
   { next: '/app/summit-agency/creative-studio', label: 'Creative Studio' },
 ];
 
 export const MarketingFooter: React.FC = () => {
   return (
-    <footer className="relative z-10 border-t border-white/[0.07] bg-[#060709]">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <Link href="/" className="inline-flex items-center gap-2.5 text-[#F2F5F7]">
+    <footer className="relative z-10 border-t border-border bg-sidebar">
+      <div className="mx-auto max-w-7xl px-5 pb-12 pt-16 sm:px-8">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Link href="/" className="inline-flex items-center gap-2.5 text-foreground">
               <img
                 src="/assets/branding/rexora-mark.svg"
-                alt=""
-                className="h-8 w-8 rounded-lg"
-                width={32}
-                height={32}
+                alt="Rexora"
+                width={28}
+                height={30}
+                className="h-7 w-7 shrink-0 object-contain"
               />
-              <span className="font-heading text-lg font-semibold tracking-[-0.02em]">Rexora</span>
+              <span className="font-heading text-xl font-medium tracking-[-0.02em]">Rexora</span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#98A2B3]">
-              Social operations, multi-client approvals and a browser-native video studio in one
-              workspace. Sandbox data is always labelled and never presented as live channel data.
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted">
+              A calm social media workspace for planning campaigns, reviewing drafts with your team,
+              and clipping vertical video directly inside your browser.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Sandbox isolated from live OAuth
-            </div>
+            <p className="mt-5 text-xs text-muted">
+              Sample workspace data is always clearly labelled and isolated from live OAuth accounts.
+            </p>
           </div>
 
           <div className="md:col-span-2 md:col-start-6">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7C8798]">
-              Product
-            </h2>
+            <h2 className="text-sm font-semibold text-foreground">Product</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {PRODUCT_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-[#C4CBD6] transition-colors hover:text-white">
+                  <Link href={item.href} className="text-muted transition-colors hover:text-foreground">
                     {item.label}
                   </Link>
                 </li>
@@ -58,18 +56,15 @@ export const MarketingFooter: React.FC = () => {
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7C8798]">
-              Live demo
-            </h2>
+            <h2 className="text-sm font-semibold text-foreground">Try the workspace</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {DEMO_LINKS.map((item) => (
                 <li key={item.next}>
                   <Link
                     href={`/demo?next=${encodeURIComponent(item.next)}`}
-                    className="inline-flex items-center gap-1 text-[#C4CBD6] transition-colors hover:text-white"
+                    className="text-muted transition-colors hover:text-foreground"
                   >
                     {item.label}
-                    <ArrowUpRight className="h-3 w-3 opacity-60" />
                   </Link>
                 </li>
               ))}
@@ -77,27 +72,25 @@ export const MarketingFooter: React.FC = () => {
           </div>
 
           <div className="md:col-span-2">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7C8798]">
-              Account
-            </h2>
+            <h2 className="text-sm font-semibold text-foreground">Account</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link href="/login" className="text-[#C4CBD6] transition-colors hover:text-white">
+                <Link href="/login" className="text-muted transition-colors hover:text-foreground">
                   Sign in
                 </Link>
               </li>
               <li>
-                <Link href="/demo" className="text-[#C4CBD6] transition-colors hover:text-white">
-                  Sandbox workspace
+                <Link href="/demo" className="text-muted transition-colors hover:text-foreground">
+                  Open sandbox
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="text-[#C4CBD6] transition-colors hover:text-white">
+                <Link href="/privacy" className="text-muted transition-colors hover:text-foreground">
                   Privacy policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-[#C4CBD6] transition-colors hover:text-white">
+                <Link href="/terms" className="text-muted transition-colors hover:text-foreground">
                   Terms of service
                 </Link>
               </li>
@@ -105,11 +98,9 @@ export const MarketingFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/[0.07] pt-6 text-xs text-[#7C8798] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Rexora. Built as an open, self-hostable workspace.</p>
-          <p className="font-mono uppercase tracking-[0.16em]">
-            Local-first video · Row-level security · Provider-honest publishing
-          </p>
+        <div className="mt-14 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Rexora. Self-hostable social media workspace.</p>
+          <p>Local-first video processing with row-level database isolation.</p>
         </div>
       </div>
     </footer>

@@ -25,8 +25,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { AnimatedTabs } from '@/components/ui/MotionPrimitives';
-import { AnimeCounter, OrbitalPulseBadge, useAnimeStagger } from '@/lib/motion';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { AnimeCounter, useAnimeStagger } from '@/lib/motion';
+import { AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 export const OverviewPage: React.FC = () => {
   const { openDrawer } = useDrawer();
@@ -96,14 +96,14 @@ export const OverviewPage: React.FC = () => {
 
   const channelShares = isAuthenticated
     ? [
-        { name: 'YouTube', value: ytFollowers, color: '#6FA397' },
-        { name: 'Instagram', value: igFollowers, color: '#8396B0' },
-        { name: 'Facebook', value: fbFollowers, color: '#58877C' },
+        { name: 'YouTube', value: ytFollowers, color: '#1B4D42' },
+        { name: 'Instagram', value: igFollowers, color: '#B8864B' },
+        { name: 'Facebook', value: fbFollowers, color: '#5B7686' },
       ]
     : [
-        { name: 'YouTube', value: ytFollowers || 142800, color: '#6FA397' },
-        { name: 'Instagram', value: igFollowers || 84350, color: '#8396B0' },
-        { name: 'Facebook', value: fbFollowers || 39520, color: '#58877C' },
+        { name: 'YouTube', value: ytFollowers || 142800, color: '#1B4D42' },
+        { name: 'Instagram', value: igFollowers || 84350, color: '#B8864B' },
+        { name: 'Facebook', value: fbFollowers || 39520, color: '#5B7686' },
       ];
 
   const activeChannelsCount = channels.filter((c) => c.status === 'active').length;
@@ -136,16 +136,13 @@ export const OverviewPage: React.FC = () => {
         data-anime-stagger
         className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
       >
-        <div className="flex items-center gap-3">
-          <OrbitalPulseBadge className="w-8 h-8 hidden sm:block shrink-0" />
-          <div>
-            <h1 className="font-heading text-2xl sm:text-[1.75rem] font-bold tracking-tight text-foreground">
-              Operations Cockpit
-            </h1>
-            <p className="text-xs text-muted mt-0.5">
-              {currentWorkspace.name} &middot; {currentWorkspace.timezone || 'Asia/Kolkata'}
-            </p>
-          </div>
+        <div>
+          <h1 className="font-heading text-3xl sm:text-[2.1rem] font-normal tracking-[-0.025em] text-foreground">
+            Workspace overview
+          </h1>
+          <p className="text-sm text-muted mt-0.5">
+            {currentWorkspace.name} · {currentWorkspace.timezone || 'Asia/Kolkata'}
+          </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -282,50 +279,52 @@ export const OverviewPage: React.FC = () => {
           <CardContent className="pt-4 space-y-4">
             <div className="h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={growthData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                <AreaChart data={growthData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <defs>
                     <linearGradient id="sageReach" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6FA397" stopOpacity={0.32} />
-                      <stop offset="95%" stopColor="#6FA397" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#1B4D42" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#1B4D42" stopOpacity={0.01} />
                     </linearGradient>
                     <linearGradient id="slateReach" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8396B0" stopOpacity={0.24} />
-                      <stop offset="95%" stopColor="#8396B0" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#B8864B" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#B8864B" stopOpacity={0.01} />
                     </linearGradient>
                     <linearGradient id="deepSageReach" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#58877C" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#58877C" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#5B7686" stopOpacity={0.18} />
+                      <stop offset="95%" stopColor="#5B7686" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" opacity={0.7} />
                   <XAxis
                     dataKey="date"
-                    stroke="#9EA6B3"
+                    stroke="var(--color-muted)"
                     fontSize={11}
-                    fontFamily="monospace"
                     tickLine={false}
+                    axisLine={false}
                   />
                   <YAxis
-                    stroke="#9EA6B3"
+                    stroke="var(--color-muted)"
                     fontSize={11}
-                    fontFamily="monospace"
                     tickLine={false}
+                    axisLine={false}
                     tickFormatter={(val) => `${(val / 1000).toFixed(0)}k`}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: 'var(--color-surface-elevated)',
+                      backgroundColor: 'var(--color-surface)',
                       borderColor: 'var(--color-border)',
                       borderRadius: '10px',
                       color: 'var(--color-foreground)',
                       fontSize: '12px',
+                      boxShadow: '0 10px 28px -12px rgba(28, 26, 23, 0.16)',
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="youtube"
                     name="YouTube"
-                    stroke="#6FA397"
-                    strokeWidth={2}
+                    stroke="#1B4D42"
+                    strokeWidth={2.25}
                     fillOpacity={1}
                     fill="url(#sageReach)"
                     isAnimationActive={false}
@@ -334,8 +333,8 @@ export const OverviewPage: React.FC = () => {
                     type="monotone"
                     dataKey="instagram"
                     name="Instagram"
-                    stroke="#8396B0"
-                    strokeWidth={1.75}
+                    stroke="#B8864B"
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#slateReach)"
                     isAnimationActive={false}
@@ -344,8 +343,8 @@ export const OverviewPage: React.FC = () => {
                     type="monotone"
                     dataKey="facebook"
                     name="Facebook"
-                    stroke="#58877C"
-                    strokeWidth={1.5}
+                    stroke="#5B7686"
+                    strokeWidth={1.75}
                     fillOpacity={1}
                     fill="url(#deepSageReach)"
                     isAnimationActive={false}

@@ -65,17 +65,10 @@ export default function SecurityPage() {
     <div className="overflow-x-clip">
       <section className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 lg:px-8 lg:pt-24">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.07] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Security architecture
-          </div>
-          <h1 className="mt-6 font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-[#F2F5F7] sm:text-6xl">
-            Isolation enforced in code, not{' '}
-            <span className="mkt-energy-text bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-300 bg-clip-text text-transparent">
-              trust badges.
-            </span>
+          <h1 className="font-heading text-[2.5rem] font-normal leading-[1.06] tracking-[-0.03em] text-foreground sm:text-6xl">
+            Isolation enforced in code, not trust badges.
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A7B0BD] sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
             Rexora is a self-hostable Next.js app plus Express API backed by Supabase PostgreSQL.
             Tenant isolation, token encryption and session controls are enforced at the database,
             middleware and crypto layers.
@@ -83,13 +76,13 @@ export default function SecurityPage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/demo"
-              className="mkt-power-btn inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-[#04120C] transition-colors hover:bg-emerald-400"
+              className="mkt-power-btn inline-flex min-h-[46px] items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-strong"
             >
-              Open live demo <ArrowRight className="h-4 w-4" />
+              Open live demo
             </Link>
             <Link
               href="/pricing"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-5 py-3 text-sm font-semibold text-[#F2F5F7] transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-border bg-surface px-6 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-surface-elevated"
             >
               Compare deployment modes
             </Link>
@@ -97,42 +90,44 @@ export default function SecurityPage() {
         </div>
       </section>
 
-      <section className="border-y border-white/[0.07] bg-[#0A0C10]">
+      <section className="border-y border-border bg-sidebar">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-black shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
-                <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7C8798]">
-                    Sign-in surface
-                  </span>
-                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
-                    Real screen
-                  </span>
+              <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2 mkt-stage-shadow">
+                <div className="overflow-hidden rounded-xl bg-[#141311]">
+                  <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#1B1A17] px-4 py-2.5">
+                    <span className="text-xs font-medium text-[#A59F95]">
+                      Sign-in surface
+                    </span>
+                    <span className="rounded-full bg-[#6FB3A1]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#A9DDD0]">
+                      Real screen
+                    </span>
+                  </div>
+                  <img
+                    src="/assets/marketing/login-desktop.webp"
+                    alt="Rexora sign-in screen with sandbox workspace entry"
+                    className="aspect-[16/10] w-full object-cover object-top"
+                    width={1440}
+                    height={900}
+                    loading="lazy"
+                  />
                 </div>
-                <img
-                  src="/assets/marketing/login-desktop.webp"
-                  alt="Rexora sign-in screen with sandbox workspace entry"
-                  className="aspect-[16/10] w-full object-cover object-top"
-                  width={1440}
-                  height={900}
-                  loading="lazy"
-                />
               </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
               {LAYERS.map((l) => (
                 <div
                   key={l.layer}
-                  className="mkt-holo rounded-2xl border border-white/[0.08] bg-[#0C0F14] p-5"
+                  className="mkt-holo rounded-2xl border border-border bg-surface p-5"
                 >
-                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-300">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary">
                     {l.layer}
                   </span>
-                  <h2 className="mt-2 font-heading text-base font-semibold text-[#F2F5F7]">
+                  <h2 className="mt-2 font-heading text-base font-medium text-foreground">
                     {l.label}
                   </h2>
-                  <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#8A94A3]">
+                  <p className="mt-1 font-mono text-[11px] leading-relaxed text-muted">
                     {l.detail}
                   </p>
                 </div>
@@ -144,10 +139,10 @@ export default function SecurityPage() {
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-primary">
             Controls
           </p>
-          <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-[2.5rem] sm:leading-[1.1]">
+          <h2 className="mt-3 font-heading text-3xl font-medium tracking-[-0.03em] text-foreground sm:text-[2.5rem] sm:leading-[1.1]">
             Five boundaries that hold when a tenant is untrusted.
           </h2>
         </div>
@@ -156,47 +151,47 @@ export default function SecurityPage() {
           {CONTROLS.map((ctrl) => (
             <article
               key={ctrl.title}
-              className="mkt-holo mkt-reveal group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0C0F14] p-7 transition-colors hover:border-emerald-400/25"
+              className="mkt-holo mkt-reveal group relative overflow-hidden rounded-2xl border border-border bg-surface p-7 transition-colors hover:border-primary/25"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
                   <ctrl.icon className="h-4 w-4" />
                 </span>
-                <span className="font-mono text-xs tracking-[0.22em] text-[#5B6573]">
+                <span className="font-mono text-xs tracking-[0.22em] text-muted">
                   {ctrl.index}
                 </span>
               </div>
-              <h3 className="mt-6 font-heading text-lg font-semibold text-[#F2F5F7]">
+              <h3 className="mt-6 font-heading text-lg font-medium text-foreground">
                 {ctrl.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">{ctrl.detail}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{ctrl.detail}</p>
             </article>
           ))}
 
-          <article className="mkt-holo rounded-2xl border border-emerald-400/20 bg-[#0D1512] p-7">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-400/[0.1] text-emerald-300">
+          <article className="mkt-holo rounded-2xl border border-primary/20 bg-surface p-7">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.1] text-primary">
               <ShieldCheck className="h-4 w-4" />
             </span>
-            <h3 className="mt-6 font-heading text-lg font-semibold text-[#F2F5F7]">
+            <h3 className="mt-6 font-heading text-lg font-medium text-foreground">
               What we do not claim
             </h3>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[#98A2B3]">
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
               <li className="flex gap-2.5">
-                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-400/70" />
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary/70" />
                 <span>
                   This repository has not been certified against SOC 2, ISO 27001 or HIPAA. Do not
                   install a compliance badge until an independent audit exists.
                 </span>
               </li>
               <li className="flex gap-2.5">
-                <span className="mt-2 h-2 w-1 shrink-0 rounded-full bg-emerald-400/70" />
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary/70" />
                 <span>
                   Sandbox data never proves live OAuth works. Live posting depends on your own
                   provider apps and platform review.
                 </span>
               </li>
               <li className="flex gap-2.5">
-                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-400/70" />
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary/70" />
                 <span>
                   Clipping and caption rendering run in your browser; nothing is uploaded to a
                   Rexora render server.
@@ -208,25 +203,25 @@ export default function SecurityPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#0D1512] via-[#0A1220] to-[#0C0F14] p-8 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-border bg-gradient-to-br from-surface via-surface to-surface-elevated p-8 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-[#F2F5F7]">
+            <h2 className="font-heading text-2xl font-medium tracking-[-0.02em] text-foreground">
               Inspect the workspace without signing in.
             </h2>
-            <p className="mt-1 max-w-xl text-sm text-[#A7B0BD]">
+            <p className="mt-1 max-w-xl text-sm text-muted">
               The live demo runs on clearly labelled sample data in an isolated session.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/login"
-              className="rounded-xl border border-white/[0.12] bg-white/[0.03] px-5 py-3 text-sm font-semibold text-[#F2F5F7] transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+              className="rounded-xl border border-border bg-surface-elevated px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-white/25 hover:bg-surface-active"
             >
               Sign in
             </Link>
             <Link
               href="/demo"
-              className="mkt-power-btn inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-[#04120C] transition-colors hover:bg-emerald-400"
+              className="mkt-power-btn inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-strong"
             >
               Open live demo <ArrowRight className="h-4 w-4" />
             </Link>

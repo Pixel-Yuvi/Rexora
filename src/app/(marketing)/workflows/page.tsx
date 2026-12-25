@@ -8,7 +8,6 @@ import {
   Hash,
   LayoutGrid,
   Repeat2,
-  Sparkles,
 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -62,7 +61,7 @@ const WORKFLOW_PILLARS = [
     icon: CalendarClock,
     tag: 'On-Device AI',
     title: 'Leoi Zero-API Assistant',
-    copy: 'Jump between any route, generate hooks/tags, split X threads, or toggle Overdrive aura directly in the tab with zero API keys.',
+    copy: 'Jump between routes, generate hooks and tags, or split X threads directly in your browser with zero external API keys.',
     href: '/demo?next=/app/summit-agency/overview',
     cta: 'Launch Demo Workspace',
   },
@@ -72,17 +71,10 @@ export default function WorkflowsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="max-w-3xl">
-        <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/[0.08] px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-violet-200">
-          <Sparkles className="h-3 w-3" />
-          Workflow Automation
-        </div>
-        <h1 className="mt-5 font-heading text-4xl font-semibold tracking-[-0.03em] text-[#F2F5F7] sm:text-5xl lg:text-6xl">
-          Built to ship a full week{' '}
-          <span className="mkt-energy-text bg-gradient-to-r from-violet-300 via-fuchsia-200 to-emerald-300 bg-clip-text text-transparent">
-            in one calm flow.
-          </span>
+        <h1 className="font-heading text-4xl font-normal tracking-[-0.03em] text-foreground sm:text-5xl lg:text-6xl">
+          Built to ship a full week in one calm flow.
         </h1>
-        <p className="mt-5 text-base leading-relaxed text-[#A7B0BD] sm:text-lg">
+        <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">
           Every repetitive piece of social operations — thread splitting, hashtag insertion, grid
           checks, bulk CSV imports, and client sign-offs — owns a fast, purpose-built surface.
         </p>
@@ -90,8 +82,8 @@ export default function WorkflowsPage() {
 
       {/* Real Calendar + Approvals Visual Pair */}
       <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="mkt-holo overflow-hidden rounded-3xl border border-white/[0.1] bg-[#0B0C12]">
-          <div className="aspect-[16/10] overflow-hidden border-b border-white/[0.07] bg-black">
+        <div className="mkt-holo overflow-hidden rounded-3xl border border-border bg-surface">
+          <div className="aspect-[16/10] overflow-hidden border-b border-border bg-[#141311]">
             <img
               src="/assets/marketing/calendar-desktop.webp"
               alt="Rexora Visual Calendar with 3x3 Instagram Grid Preview"
@@ -99,17 +91,17 @@ export default function WorkflowsPage() {
             />
           </div>
           <div className="p-6">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300">
+            <span className="text-xs font-medium text-primary">
               Calendar + 3×3 Grid + IST Heatmap
             </span>
-            <h2 className="mt-2 font-heading text-xl font-semibold text-[#F2F5F7]">
+            <h2 className="mt-2 font-heading text-xl font-semibold text-foreground">
               See rhythm before anything publishes
             </h2>
           </div>
         </div>
 
-        <div className="mkt-holo overflow-hidden rounded-3xl border border-white/[0.1] bg-[#0B0C12]">
-          <div className="aspect-[16/10] overflow-hidden border-b border-white/[0.07] bg-black">
+        <div className="mkt-holo overflow-hidden rounded-3xl border border-border bg-surface">
+          <div className="aspect-[16/10] overflow-hidden border-b border-border bg-[#141311]">
             <img
               src="/assets/marketing/studio-desktop.webp"
               alt="Rexora Content Studio with multi-platform remixer and hashtag vault"
@@ -117,10 +109,10 @@ export default function WorkflowsPage() {
             />
           </div>
           <div className="p-6">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-violet-300">
+            <span className="text-xs font-medium text-primary">
               Remixer + Hashtag Vault
             </span>
-            <h2 className="mt-2 font-heading text-xl font-semibold text-[#F2F5F7]">
+            <h2 className="mt-2 font-heading text-xl font-semibold text-foreground">
               Adapt one post for seven formats
             </h2>
           </div>
@@ -133,25 +125,25 @@ export default function WorkflowsPage() {
           return (
             <div
               key={item.title}
-              className="mkt-holo flex flex-col justify-between rounded-3xl border border-white/[0.09] bg-[#0B0C12]/90 p-7"
+              className="mkt-holo flex flex-col justify-between rounded-2xl border border-border bg-surface p-7"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-violet-400/25 bg-violet-500/[0.1] text-violet-200">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full border border-white/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#98A2B3]">
+                  <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted">
                     {item.tag}
                   </span>
                 </div>
-                <h2 className="mt-5 font-heading text-lg font-semibold text-[#F2F5F7]">
+                <h2 className="mt-5 font-heading text-lg font-semibold text-foreground">
                   {item.title}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">{item.copy}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{item.copy}</p>
               </div>
               <Link
                 href={item.href}
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-300 hover:text-emerald-200"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-strong"
               >
                 {item.cta}
                 <ArrowRight className="h-4 w-4" />

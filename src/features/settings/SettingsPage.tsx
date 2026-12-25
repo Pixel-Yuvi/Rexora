@@ -10,7 +10,7 @@ import { useWorkspaceMedia } from '@/hooks/useWorkspaceMedia';
 import { httpChannelService, httpWorkspaceService } from '@/adapters/http-api-adapter';
 import { useAnimeStagger } from '@/lib/motion';
 import { useProfileCustomization } from '@/lib/profile-customization';
-import { DiscordProfileCard } from '@/components/profile/DiscordProfileCard';
+import { CharacterProfileCard } from '@/components/profile/CharacterProfileCard';
 import { ProfileCustomizerModal } from '@/components/profile/ProfileCustomizerModal';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -66,7 +66,7 @@ const INITIAL_BLOCKS: CampaignBlock[] = [
 ];
 
 export const SettingsPage: React.FC = () => {
-  const { authMode, user, membership, isOwnerOrAdmin } = useAuth();
+  const { authMode, user, membership, isOwnerOrAdmin, updateProfile: updateBackendProfile } = useAuth();
   const {
     currentWorkspace,
     updateWorkspaceSettings: updateLiveWorkspaceSettings,
@@ -108,11 +108,7 @@ export const SettingsPage: React.FC = () => {
   const featuredRoleLabel = isAuthenticated
     ? (membership?.role || 'viewer').toUpperCase()
     : 'OWNER';
-  const myProfile = getProfile(
-    featuredProfileId,
-    featuredName,
-    isAuthenticated ? user?.avatarUrl : undefined,
-  );
+  const myProfile = getProfile(featuredProfileId, featuredName);
 
   const [workspaceName, setWorkspaceName] = useState(currentWorkspace.name);
   const [workspaceSlug, setWorkspaceSlug] = useState(currentWorkspace.slug);
@@ -432,11 +428,11 @@ export const SettingsPage: React.FC = () => {
             <CardHeader className="pb-3 border-b border-border/60">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Palette className="w-4 h-4 text-primary" />
-                <span>Luxury, AMOLED &amp; Gradient Theme Engine</span>
+                <span>Appearance &amp; Theme</span>
               </CardTitle>
               <CardDescription>
-                Choose the champagne luxury palette, true-black AMOLED contrast, or studio light,
-                then tune the gradient aura and motion intensity
+                Choose Editorial Obsidian (default), Studio Light, true-black AMOLED, or Luxury
+                warm charcoal — persisted to your account when signed in.
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-4 space-y-5 text-xs">
@@ -447,17 +443,24 @@ export const SettingsPage: React.FC = () => {
                     {
                       id: 'luxury' as const,
                       label: 'Luxury Noir',
-                      sub: 'Champagne on charcoal',
+                      sub: 'Warm charcoal palette',
                     },
                     { id: 'amoled' as const, label: 'AMOLED Black', sub: '#000000 True OLED' },
-                    { id: 'dark' as const, label: 'Obsidian Dark', sub: 'Muted sage slate' },
+                    { id: 'dark' as const, label: 'Editorial Obsidian', sub: 'Default mineral teal' },
                     { id: 'light' as const, label: 'Studio Light', sub: 'Daylight canvas' },
                     { id: 'system' as const, label: 'System Sync', sub: 'Follows OS' },
                   ].map((m) => (
                     <button
                       key={m.id}
                       type="button"
-                      onClick={() => setTheme(m.id)}
+                      onClick={() => {
+                        setTheme(m.id);
+                        if (isAuthenticated) {
+                          updateBackendProfile({ preferredTheme: m.id }).catch(() => {
+                            // Local preference remains applied even if backend sync is unavailable
+                          });
+                        }
+                      }}
                       className={`p-2.5 rounded-lg border text-left transition-colors ${
                         theme === m.id
                           ? 'border-primary bg-primary/10 text-foreground'
@@ -574,7 +577,7 @@ export const SettingsPage: React.FC = () => {
           </Card>
 
           <div className="lg:col-span-5 space-y-3">
-            <DiscordProfileCard
+            <CharacterProfileCard
               profile={myProfile}
               roleLabel={featuredRoleLabel}
               onCustomize={() => setProfileModalOpen(true)}
@@ -603,9 +606,9 @@ export const SettingsPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold text-foreground">Rexora Studio Vector</h4>
+                  <h4 className="text-xs font-semibold text-foreground">Original Rexora Mark</h4>
                   <p className="text-xs text-muted">
-                    SVG emblem configured with Obsidian Slate &amp; Sage palette
+                    Primary vector emblem (/assets/branding/rexora-mark.svg)
                   </p>
                   <Button
                     size="sm"
@@ -824,7 +827,7 @@ export const SettingsPage: React.FC = () => {
               <div className="space-y-1">
                 <div className="text-muted">REST &amp; OAuth Base Endpoint</div>
                 <code className="block p-2 rounded-lg bg-background border border-border font-mono text-[11px] text-primary break-all">
-                  https://rexora-app.netlify.app/api/v1
+                  https://rexora-chi.vercel.app/api/v1
                 </code>
               </div>
               <div className="space-y-1">

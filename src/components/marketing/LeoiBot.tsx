@@ -256,7 +256,7 @@ function runBrowserCheck(powerOn: boolean): string {
   const webAudio = w.AudioContext || w.webkitAudioContext ? 'Ready' : 'Unavailable';
   const speech = w.SpeechRecognition || w.webkitSpeechRecognition ? 'Ready' : 'Unavailable';
   const viewport = `${window.innerWidth}×${window.innerHeight}`;
-  return `On-device check:\n• WebCodecs MP4: ${webCodecs}\n• Web Audio API: ${webAudio}\n• Voice dictation: ${speech}\n• Viewport: ${viewport}\n• Aura mode: ${powerOn ? 'Overdrive' : 'Fluent'}`;
+  return `On-device check:\n• WebCodecs MP4: ${webCodecs}\n• Web Audio API: ${webAudio}\n• Voice dictation: ${speech}\n• Viewport: ${viewport}\n• Display mode: ${powerOn ? 'High contrast' : 'Editorial'}`;
 }
 
 /**
@@ -507,10 +507,10 @@ export const LeoiBot: React.FC = () => {
     { label: 'Post Hooks', prompt: 'hooks launch', icon: Wand2, hint: '3 viral openers' },
     { label: 'Hashtag Pack', prompt: 'hashtags reels', icon: Hash, hint: 'Ready to copy' },
     {
-      label: power ? 'Calm Mode' : 'Overdrive Aura',
+      label: power ? 'Calm Mode' : 'Boost Glow',
       prompt: power ? 'power down' : 'power up',
       icon: Zap,
-      hint: power ? 'Return to subtle' : 'Boost ambient glow',
+      hint: power ? 'Return to default' : 'Subtle accent boost',
     },
   ];
 
@@ -534,25 +534,25 @@ export const LeoiBot: React.FC = () => {
           role="dialog"
           aria-modal="false"
           aria-label="Leoi assistant"
-          className="leoi-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(530px,calc(100dvh-11rem))] w-[min(372px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[26px] border border-white/[0.11] bg-[#09090F]/[0.96] text-left shadow-[0_30px_90px_-18px_rgba(15,10,36,0.9),0_0_40px_-14px_rgba(139,92,246,0.35)] backdrop-blur-2xl"
+          className="leoi-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(520px,calc(100dvh-11rem))] w-[min(368px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-[0_24px_64px_-20px_rgba(28,26,23,0.28)]"
         >
-          {/* Firefly-Grok Frosted Header */}
-          <div className="relative flex items-center gap-3 border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_top_left,rgba(139,92,246,0.18),rgba(12,11,20,0.95)_70%)] px-4 py-3.5">
-            <span className="leoi-orb relative flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/[0.14]">
-              <LeoiMascot className="h-7 w-7" />
+          {/* Warm Studio Header */}
+          <div className="relative flex items-center gap-3 border-b border-border bg-surface-elevated px-4 py-3.5">
+            <span className="leoi-orb relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#F2EFE9]">
+              <LeoiMascot className="h-6 w-6" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="leoi-title font-heading text-[15px] font-semibold tracking-[-0.015em]">
+                <span className="font-heading text-[16px] font-medium text-foreground">
                   Leoi
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/25 bg-violet-500/[0.12] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-violet-200">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
                   <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
                   Local
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-[11px] text-[#9A95B0]">
-                On-device assistant · zero API needed
+              <p className="mt-0.5 truncate text-[11px] text-muted">
+                On-device guide · zero API calls
               </p>
             </div>
             {messages.length > 1 && (
@@ -561,7 +561,7 @@ export const LeoiBot: React.FC = () => {
                 onClick={() => setMessages([INITIAL_MESSAGE])}
                 aria-label="Reset Leoi conversation"
                 title="Clear chat"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#ACA6C4] transition-colors hover:border-white/20 hover:text-white focus:outline-none"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-elevated text-muted transition-colors hover:border-primary/40 hover:text-foreground focus:outline-none"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -573,7 +573,7 @@ export const LeoiBot: React.FC = () => {
                 fabRef.current?.focus();
               }}
               aria-label="Close Leoi assistant"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#ACA6C4] transition-colors hover:border-white/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-elevated text-muted transition-colors hover:border-primary/40 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <X className="h-4 w-4" />
             </button>
@@ -604,10 +604,10 @@ export const LeoiBot: React.FC = () => {
                 >
                   <p
                     className={cn(
-                      'whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed',
+                      'whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-[12.5px] leading-relaxed',
                       message.role === 'user'
-                        ? 'rounded-br-sm border border-violet-400/30 bg-gradient-to-br from-[#2B204A] to-[#1D1535] text-[#F5F3FF] shadow-[0_8px_24px_-12px_rgba(124,58,237,0.7)]'
-                        : 'rounded-bl-sm border border-white/[0.07] bg-white/[0.035] text-[#E6E2F3]',
+                        ? 'rounded-br-sm bg-primary text-primary-foreground'
+                        : 'rounded-bl-sm bg-surface-elevated text-foreground',
                     )}
                   >
                     {message.text}
@@ -616,7 +616,7 @@ export const LeoiBot: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleCopy(message.id, message.copyText!)}
-                      className="inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-violet-200 transition-colors hover:border-violet-400/40 hover:bg-violet-500/[0.14]"
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-elevated px-2.5 py-0.5 text-[11px] text-primary transition-colors hover:bg-surface-active"
                     >
                       {copiedId === message.id ? (
                         <>
@@ -644,11 +644,11 @@ export const LeoiBot: React.FC = () => {
                       key={card.label}
                       type="button"
                       onClick={() => run(card.prompt)}
-                      className="group rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3 text-left transition-all hover:-translate-y-px hover:border-violet-400/35 hover:bg-violet-500/[0.08]"
+                      className="group rounded-xl border border-border bg-surface-elevated/60 p-3 text-left transition-colors hover:border-primary/40 hover:bg-surface-active"
                     >
-                      <Icon className="h-4 w-4 text-violet-300 transition-transform group-hover:scale-110" />
-                      <p className="mt-2 text-xs font-semibold text-[#F4F2FA]">{card.label}</p>
-                      <p className="mt-0.5 text-[10px] text-[#8E88A6]">{card.hint}</p>
+                      <Icon className="h-4 w-4 text-primary" />
+                      <p className="mt-2 text-xs font-semibold text-foreground">{card.label}</p>
+                      <p className="mt-0.5 text-[11px] text-muted">{card.hint}</p>
                     </button>
                   );
                 })}
@@ -657,13 +657,13 @@ export const LeoiBot: React.FC = () => {
           </div>
 
           {/* Compact Nav Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto border-t border-white/[0.06] px-4 py-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto border-t border-border px-4 py-2">
             {compactChips.map((chip) => (
               <button
                 key={chip.label}
                 type="button"
                 onClick={() => run(chip.prompt)}
-                className="shrink-0 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-[#CEC9E0] transition-colors hover:border-violet-400/35 hover:bg-violet-500/[0.12] hover:text-white"
+                className="shrink-0 rounded-full border border-border bg-surface-elevated px-2.5 py-1 text-[11px] font-medium text-foreground/85 transition-colors hover:border-primary/35 hover:bg-primary/[0.1] hover:text-foreground"
               >
                 {chip.label}
               </button>
@@ -676,9 +676,9 @@ export const LeoiBot: React.FC = () => {
               event.preventDefault();
               run(input);
             }}
-            className="border-t border-white/[0.06] bg-black/35 px-3.5 pb-3.5 pt-3"
+            className="border-t border-border bg-surface-elevated/60 px-3.5 pb-3.5 pt-3"
           >
-            <div className="flex items-center gap-2 rounded-2xl border border-white/[0.1] bg-[#12101B] p-1.5 transition-colors focus-within:border-violet-400/45">
+            <div className="flex items-center gap-2 rounded-xl border border-border bg-surface-elevated p-1.5 transition-colors focus-within:border-primary">
               <input
                 ref={inputRef}
                 value={input}
@@ -686,13 +686,13 @@ export const LeoiBot: React.FC = () => {
                 placeholder="Ask Leoi: open page, hooks, thread: ..."
                 aria-label="Message Leoi"
                 autoComplete="off"
-                className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-[12.5px] text-[#F5F3FF] placeholder:text-[#78728F] focus:outline-none"
+                className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-[12.5px] text-foreground placeholder:text-muted focus:outline-none"
               />
               <button
                 type="submit"
                 aria-label="Send to Leoi"
                 disabled={!input.trim()}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-indigo-500 text-[#09080E] transition-all hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ArrowUp className="h-4 w-4" />
               </button>
@@ -701,7 +701,7 @@ export const LeoiBot: React.FC = () => {
         </section>
       )}
 
-      {/* Sleek Grok/Firefly Launcher Pill */}
+      {/* Calm Assistant Launcher */}
       <button
         ref={fabRef}
         type="button"
@@ -709,17 +709,16 @@ export const LeoiBot: React.FC = () => {
         aria-label={open ? 'Close Leoi assistant' : 'Open Leoi assistant'}
         aria-expanded={open}
         aria-controls="leoi-panel"
-        className="leoi-fab group relative inline-flex h-12 items-center gap-2 rounded-full border border-white/[0.14] bg-[#0B0A12]/90 pl-1.5 pr-3.5 shadow-[0_14px_40px_-10px_rgba(109,40,217,0.55)] backdrop-blur-xl transition-all hover:scale-[1.03] hover:border-violet-400/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090C]"
+        className="leoi-fab group relative inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface pl-1.5 pr-4 shadow-[0_8px_24px_-8px_rgba(28,26,23,0.18)] transition-colors hover:border-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <span className="leoi-orb-ring pointer-events-none absolute -inset-px rounded-full opacity-45 transition-opacity group-hover:opacity-80" aria-hidden="true" />
-        <span className="leoi-orb relative flex h-9 w-9 items-center justify-center rounded-full">
+        <span className="leoi-orb relative flex h-8 w-8 items-center justify-center rounded-full">
           {open ? (
-            <X className="h-4 w-4 text-violet-100" aria-hidden="true" />
+            <X className="h-4 w-4 text-[#F2EFE9]" aria-hidden="true" />
           ) : (
-            <LeoiMascot className="h-7 w-7" />
+            <LeoiMascot className="h-5 w-5" />
           )}
         </span>
-        <span className="relative text-xs font-semibold tracking-tight text-[#F5F3FF]">
+        <span className="relative text-[13px] font-medium text-foreground">
           {open ? 'Close' : 'Leoi'}
         </span>
       </button>

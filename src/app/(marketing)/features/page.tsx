@@ -102,30 +102,24 @@ export default function FeaturesPage() {
     <div>
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pt-24">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.07] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            The platform
-          </div>
-          <h1 className="mt-6 font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-[#F2F5F7] sm:text-6xl">
+          <h1 className="font-heading text-[2.5rem] font-normal leading-[1.06] tracking-[-0.03em] text-foreground sm:text-6xl">
             Eight modules. One shared{' '}
-            <span className="mkt-energy-text bg-gradient-to-r from-emerald-300 to-teal-300 bg-clip-text text-transparent">
-              timeline.
-            </span>
+            <em className="italic text-primary">timeline.</em>
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A7B0BD] sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
             The calendar, the composer, the approval queue and the analytics all read from the same
             workspace data — so a post’s status means the same thing on every screen.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/demo"
-              className="mkt-power-btn inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-[#04120C] hover:bg-emerald-400"
+              className="mkt-power-btn inline-flex min-h-[46px] items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary-strong"
             >
-              Open live demo <ArrowRight className="h-4 w-4" />
+              Open live demo
             </Link>
             <Link
               href="/studio"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-5 py-3 text-sm font-semibold text-[#F2F5F7] hover:border-white/25"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-border bg-surface px-6 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-surface-elevated"
             >
               See the Creative Studio
             </Link>
@@ -133,22 +127,22 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      <section className="border-y border-white/[0.07] bg-[#0A0C10]">
+      <section className="border-y border-border bg-sidebar">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7]">
+          <h2 className="font-heading text-3xl font-normal tracking-[-0.025em] text-foreground">
             What’s inside
           </h2>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {MODULES.map((m) => (
               <article
                 key={m.title}
-                className="mkt-holo mkt-reveal rounded-2xl border border-white/[0.08] bg-[#0C0F14] p-6 transition-colors hover:border-emerald-400/25"
+                className="mkt-holo mkt-reveal rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-primary/25"
               >
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
                   <m.icon className="h-4 w-4" />
                 </span>
-                <h3 className="mt-4 font-heading text-base font-semibold text-[#F2F5F7]">{m.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#98A2B3]">{m.copy}</p>
+                <h3 className="mt-4 font-heading text-base font-medium text-foreground">{m.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{m.copy}</p>
               </article>
             ))}
           </div>
@@ -158,13 +152,13 @@ export default function FeaturesPage() {
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-primary">
               Lifecycle
             </p>
-            <h2 className="mt-3 font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7]">
+            <h2 className="mt-3 font-heading text-3xl font-medium tracking-[-0.03em] text-foreground">
               From draft to dispatch, with a gate in the middle.
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#98A2B3]">
+            <p className="mt-4 text-sm leading-relaxed text-muted">
               A post cannot jump straight from an editor’s draft to the publish queue. The approval
               step is a state in the database, not a convention in chat.
             </p>
@@ -173,12 +167,12 @@ export default function FeaturesPage() {
             {LIFECYCLE.map((item) => (
               <li
                 key={item.step}
-                className="flex gap-5 border-b border-white/[0.07] py-5 first:pt-0 last:border-b-0"
+                className="flex gap-5 border-b border-border py-5 first:pt-0 last:border-b-0"
               >
-                <span className="font-mono text-xs text-emerald-300">{item.step}</span>
+                <span className="font-mono text-xs text-primary">{item.step}</span>
                 <div>
-                  <p className="text-sm font-semibold text-[#F2F5F7]">{item.label}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#98A2B3]">{item.copy}</p>
+                  <p className="text-sm font-medium text-foreground">{item.label}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{item.copy}</p>
                 </div>
               </li>
             ))}
@@ -186,27 +180,29 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      <section className="border-y border-white/[0.07] bg-[#0A0C10]">
+      <section className="border-y border-border bg-sidebar">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-[#F2F5F7]">
+            <h2 className="font-heading text-3xl font-normal tracking-[-0.025em] text-foreground">
               Real screens from the working build
             </h2>
-            <p className="text-sm text-[#98A2B3]">Sandbox workspace · sample data</p>
+            <p className="text-sm text-muted">Sandbox workspace · sample data</p>
           </div>
           <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-12">
             {SHOTS.map((shot) => (
               <figure
                 key={shot.src}
-                className={`mkt-holo overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0C0F14] ${shot.className}`}
+                className={`mkt-holo overflow-hidden rounded-2xl border border-border bg-surface ${shot.className}`}
               >
-                <img
-                  src={shot.src}
-                  alt={shot.alt}
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover object-top"
-                />
-                <figcaption className="border-t border-white/[0.06] px-4 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#7C8798]">
+                <div className="bg-[#141311]">
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    loading="lazy"
+                    className="aspect-[16/10] w-full object-cover object-top"
+                  />
+                </div>
+                <figcaption className="border-t border-border px-4 py-3 text-xs font-medium text-muted">
                   {shot.label}
                 </figcaption>
               </figure>
@@ -216,14 +212,14 @@ export default function FeaturesPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mkt-cta flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/[0.08] bg-[#0C0F14] p-8 sm:flex-row sm:items-center">
+        <div className="mkt-cta flex flex-col items-start justify-between gap-6 rounded-3xl border border-border bg-surface p-8 sm:flex-row sm:items-center">
           <div className="flex items-start gap-4">
-            <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-300" />
+            <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
             <div>
-              <h2 className="font-heading text-xl font-semibold text-[#F2F5F7]">
+              <h2 className="font-heading text-xl font-medium text-foreground">
                 Provider-honest by design
               </h2>
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#98A2B3]">
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
                 When a platform credential is missing or a transport does not support an action, the
                 API returns a typed error instead of a simulated success.
               </p>
@@ -231,7 +227,7 @@ export default function FeaturesPage() {
           </div>
           <Link
             href="/security"
-            className="mkt-power-btn inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-[#04120C] hover:bg-emerald-400"
+            className="mkt-power-btn inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground hover:bg-primary-strong"
           >
             Security model <ArrowRight className="h-4 w-4" />
           </Link>

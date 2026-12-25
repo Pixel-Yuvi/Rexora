@@ -525,6 +525,12 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
 
       const fbConn = connectorRegistry.get('facebook');
       const origPublish = fbConn.publishPost.bind(fbConn);
+      const origRefresh = fbConn.refreshToken.bind(fbConn);
+      fbConn.refreshToken = async () => ({
+        accessToken: 'test_refreshed_token',
+        refreshToken: 'valid_dur_refresh',
+        tokenExpiresAt: new Date(Date.now() + 7 * 86400_000),
+      });
       fbConn.publishPost = async () => {
         throw new SocialIntegrationError({
           message: 'Upstream 429 rate limited',
@@ -546,6 +552,7 @@ describe('Publishing Engine, Scheduler & Concurrency Control Suite', () => {
         expect(retryHarness.posts.find((p) => p.id === 'sql-retry-post')?.status).toBe('SCHEDULED');
       } finally {
         fbConn.publishPost = origPublish;
+        fbConn.refreshToken = origRefresh;
       }
 
       const reapRes = await jobReaper.reapStalePublishingJobsAsync(retryHarness);

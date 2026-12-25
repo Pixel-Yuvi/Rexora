@@ -13,19 +13,27 @@ import {
   SocialIntegrationError,
 } from '../integrations/core/integrationErrors.js';
 
-describe('Provider transport guard', () => {
-  it('refuses to report a publish success when the provider API is not wired', async () => {
+describe('Provider transport guard (unimplemented providers)', () => {
+  it('refuses to report a publish success when a provider API is not wired yet', async () => {
     const previous = process.env.REXORA_ALLOW_SIMULATED_PROVIDER;
     delete process.env.REXORA_ALLOW_SIMULATED_PROVIDER;
 
-    const account = { platformAccountId: 'chan-1', accessToken: 'ya29.valid-token' };
+    const account = { platformAccountId: 'ig-1', accessToken: 'valid-token' };
     const payload = {
+      postId: 'guard-1',
+      workspaceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
       content: 'Guard test',
-      mediaUrls: ['https://example.com/clip.mp4'],
-      mediaType: 'video' as const,
+      media: [
+        {
+          url: 'https://example.com/clip.mp4',
+          mimeType: 'video/mp4',
+          mediaType: 'video' as const,
+          fileSizeBytes: 1024,
+        },
+      ],
     };
 
-    await expect(youtubeConnector.publishPost(account, payload)).rejects.toMatchObject({
+    await expect(instagramConnector.publishPost(account, payload)).rejects.toMatchObject({
       code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
       statusCode: 501,
     });
@@ -139,32 +147,63 @@ describe('Social Platform Connectors & OAuth Management Suite', () => {
       expect(validation.errors[0]).toContain('requires at least one video');
     });
 
-    it('YouTube: accepts valid video and publishes via resumable protocol', async () => {
-      const result = await youtubeConnector.publishPost(
-        { platformAccountId: 'UC_rexora_official', accessToken: 'ya29.valid_token' },
-        {
-          postId: 'p-1',
-          workspaceId: testWorkspaceId,
-          content: 'Exciting announcement #Shorts',
-          title: 'Rexora Launch 2026',
-          media: [
-            {
-              url: 'https://cdn.rexora.io/video.mp4',
-              mimeType: 'video/mp4',
-              mediaType: 'video',
-              fileSizeBytes: 20 * 1024 * 1024,
-              aspectRatio: '9:16',
-              durationSeconds: 45,
-            },
-          ],
-          isShortsOrReels: true,
-        },
-      );
+    it('YouTube: fails closed without real HTTP upload (mocked fetch tested in youtube.connector.test.ts)', async () => {
+      const originalFetch = global.fetch;
+      const fakeBytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
+      global.fetch = jest
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(fakeBytes, {
+            status: 200,
+            headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(fakeBytes.byteLength) },
+          }),
+        )
+        .mockResolvedValueOnce(
+          new Response('', {
+            status: 200,
+            headers: { Location: 'https://www.googleapis.com/upload/youtube/v3/videos?upload_id=s1' },
+          }),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              kind: 'youtube#video',
+              id: 'yt_mocked_id',
+              status: { uploadStatus: 'uploaded', privacyStatus: 'private' },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        ) as unknown as typeof fetch;
 
-      expect(result.success).toBe(true);
-      expect(result.platform).toBe('youtube');
-      expect(result.platformUrl).toContain('youtube.com/shorts/');
-      expect(result.platformPostId).toMatch(/^yt_vid_/);
+      try {
+        const result = await youtubeConnector.publishPost(
+          { platformAccountId: 'UC_test_channel', accessToken: 'ya29.valid_token' },
+          {
+            postId: 'p-1',
+            workspaceId: testWorkspaceId,
+            content: 'Exciting announcement #Shorts',
+            title: 'Rexora Launch 2026',
+            media: [
+              {
+                url: 'https://cdn.rexora.io/video.mp4',
+                mimeType: 'video/mp4',
+                mediaType: 'video',
+                fileSizeBytes: 20 * 1024 * 1024,
+                aspectRatio: '9:16',
+                durationSeconds: 45,
+              },
+            ],
+            isShortsOrReels: true,
+          },
+        );
+
+        expect(result.success).toBe(true);
+        expect(result.platform).toBe('youtube');
+        expect(result.platformUrl).toBe('https://youtube.com/shorts/yt_mocked_id');
+        expect(result.platformPostId).toBe('yt_mocked_id');
+      } finally {
+        global.fetch = originalFetch;
+      }
     });
 
     it('Instagram: executes 3-step container publishing lifecycle (create -> poll status -> publish)', async () => {

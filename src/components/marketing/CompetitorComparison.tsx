@@ -17,7 +17,7 @@ interface Row {
 const ROWS: Row[] = [
   {
     feature: 'Entry pricing (public list, Dec 2026)',
-    rexora: '$0 Sandbox / $39 Team',
+    rexora: '$0 Sandbox / Self-host',
     sprout: '$99+/seat/mo',
     hootsuite: '$99+/user/mo',
     buffer: '$5–$6/ch/mo',
@@ -96,8 +96,8 @@ function renderCell(val: CellState, highlight = false) {
         className={cn(
           'mx-auto inline-flex h-6 w-6 items-center justify-center rounded-full',
           highlight
-            ? 'bg-[#34d399]/20 text-[#6ee7b7]'
-            : 'bg-white/[0.06] text-[#d4af6e]',
+            ? 'bg-primary/15 text-primary'
+            : 'bg-surface-elevated text-muted',
         )}
         aria-label="Included"
       >
@@ -106,13 +106,13 @@ function renderCell(val: CellState, highlight = false) {
     );
   }
   if (val === 'partial') {
-    return <span className="font-mono text-[10px] uppercase tracking-wider text-[#b6afa0]">Partial</span>;
+    return <span className="text-xs font-medium text-muted">Partial</span>;
   }
   if (val === 'no') {
-    return <Minus className="mx-auto h-4 w-4 text-white/20" aria-label="Not included" />;
+    return <Minus className="mx-auto h-4 w-4 text-disabled" aria-label="Not included" />;
   }
   return (
-    <span className={cn('text-xs font-medium', highlight ? 'text-[#f5e6c4]' : 'text-[#cfc8b8]')}>
+    <span className={cn('text-xs font-medium', highlight ? 'text-primary' : 'text-foreground/85')}>
       {val}
     </span>
   );
@@ -120,17 +120,14 @@ function renderCell(val: CellState, highlight = false) {
 
 export const CompetitorComparison: React.FC = () => {
   return (
-    <div className="overflow-hidden rounded-[28px] border border-[#d4af6e]/22 bg-[#0a0b0e]/92 shadow-[0_24px_80px_-28px_rgba(0,0,0,0.88)]">
-      <div className="flex flex-col justify-between gap-3 border-b border-white/[0.08] px-6 py-6 sm:flex-row sm:items-end sm:px-8">
+    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+      <div className="flex flex-col justify-between gap-3 border-b border-border px-6 py-6 sm:flex-row sm:items-end sm:px-8">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#e7cfa0]">
-            Market Benchmark
-          </p>
-          <h2 className="mt-2 font-heading text-2xl font-bold tracking-[-0.02em] text-[#f5f2ea] sm:text-3xl">
-            How Rexora stacks up against the top 5
+          <h2 className="font-heading text-2xl font-normal tracking-[-0.02em] text-foreground sm:text-3xl">
+            How Rexora compares across core workflows
           </h2>
         </div>
-        <p className="max-w-sm text-xs leading-relaxed text-[#9e978a]">
+        <p className="max-w-sm text-xs leading-relaxed text-muted">
           Competitor prices reflect publicly listed entry tiers reviewed Dec 2026. Live social API
           publishing requires your own platform OAuth credentials.
         </p>
@@ -139,9 +136,9 @@ export const CompetitorComparison: React.FC = () => {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[780px] text-left text-sm">
           <thead>
-            <tr className="border-b border-white/[0.07] font-mono text-[10px] uppercase tracking-[0.16em] text-[#9e978a]">
+            <tr className="border-b border-border text-xs font-medium text-muted">
               <th className="px-6 py-4 sm:px-8">Capability</th>
-              <th className="border-x border-[#d4af6e]/25 bg-[#d4af6e]/[0.08] px-4 py-4 text-center text-[#f5e6c4]">
+              <th className="border-x border-border bg-primary/[0.06] px-4 py-4 text-center font-semibold text-primary">
                 Rexora
               </th>
               <th className="px-3 py-4 text-center">Sprout Social</th>
@@ -151,13 +148,13 @@ export const CompetitorComparison: React.FC = () => {
               <th className="px-4 py-4 text-center">Metricool</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.05]">
+          <tbody className="divide-y divide-border/70">
             {ROWS.map((row) => (
-              <tr key={row.feature} className="transition-colors hover:bg-white/[0.02]">
-                <td className="px-6 py-3.5 text-xs font-medium text-[#e0d8c8] sm:px-8 sm:text-sm">
+              <tr key={row.feature} className="transition-colors hover:bg-surface-elevated/60">
+                <td className="px-6 py-3.5 text-xs font-medium text-foreground sm:px-8 sm:text-sm">
                   {row.feature}
                 </td>
-                <td className="border-x border-[#d4af6e]/20 bg-[#d4af6e]/[0.05] px-4 py-3.5 text-center">
+                <td className="border-x border-border bg-primary/[0.04] px-4 py-3.5 text-center">
                   {renderCell(row.rexora, true)}
                 </td>
                 <td className="px-3 py-3.5 text-center">{renderCell(row.sprout)}</td>

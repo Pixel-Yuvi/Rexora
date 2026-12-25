@@ -36,7 +36,7 @@ The following 20 rules govern all Rexora engineering conversations, subagents, a
 6. **Strict Static Analysis:** Run TypeScript typechecking (`tsc --noEmit` / `tsc -b`) and ESLint (`--max-warnings 0`) after every code modification. Zero compiler warnings or errors permitted in production trees.
 7. **Comprehensive Unit Testing:** Maintain automated unit tests for all business logic, data transformers, date-time calculations (`Asia/Kolkata`), state machines, and permission checkers.
 8. **Integration & API Testing:** Validate end-to-end API flows, database queries, and storage adapters with reproducible integration tests before promoting features.
-9. **Automated Browser Regression:** Use Playwright for repeatable browser regression, visual snapshots, and responsive viewport validation across desktop, tablet, and mobile.
+9. **Automated Browser Regression:** Use `agent-browser` (`npx -y agent-browser`) for live browser checks and viewport checks; use Playwright for repeatable regression suites, visual snapshots, and CI validation.
 10. **Real Visual Verification:** Verify actual rendered layouts against official design references (`01-primary-dark-dashboard.png` and `02-aniq-dashboard-composite.png`).
 11. **Diff Inspection:** Always inspect `git status` and `git diff` before staging and committing. Never commit untracked debug artifacts, temporary scripts, or extraneous files.
 12. **Atomic Git Checkpoints:** Create structured, conventional Git commits after verified milestones (e.g. `feat(scope): ...`, `fix(scope): ...`, `docs(scope): ...`).
@@ -157,7 +157,7 @@ Kept-agent MCP configs checked by `npm run agents:sync:check` (each must keep an
 
 Use fast file search before you read or change code you do not know. Prefer editor search or `code_search` (`rg` when installed) over a separate index. Open the files found by a search before editing, and list the files you read in the handoff.
 
-Use Playwright (`npx playwright test`) for browser checks.
+Use `agent-browser` (`npx -y agent-browser`) for live browser checks instead of Chrome/Playwright-channel checks. Use Playwright (`npx playwright test`) for repeatable regression suites only.
 
 ---
 

@@ -20,9 +20,11 @@ describe('Competitive Features & 7-Platform Connector Matrix', () => {
     env.SUPABASE_JWT_SECRET,
   );
 
-  it('registers all 7 social connectors and enforces 501 transport guard without fake success', async () => {
+  it('registers all 7 social connectors, wires YouTube real transport, and keeps 501 guard on the remaining 6', async () => {
     const prev = process.env.REXORA_ALLOW_SIMULATED_PROVIDER;
+    const prevClientId = process.env.GOOGLE_CLIENT_ID;
     delete process.env.REXORA_ALLOW_SIMULATED_PROVIDER;
+    process.env.GOOGLE_CLIENT_ID = 'test-google-client-id';
 
     try {
       const registered = connectorRegistry.getAll().map((c) => c.platform);
@@ -36,18 +38,42 @@ describe('Competitive Features & 7-Platform Connector Matrix', () => {
         );
         expect(authUrl).toContain('state=state-123');
 
-        await expect(
-          connector.publishPost(
-            { platformAccountId: 'acct-1', accessToken: 'tok-1' },
-            { content: 'Guard test post', title: 'Guard test' },
-          ),
-        ).rejects.toMatchObject({
-          code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
-          statusCode: 501,
-        });
+        if (platform === 'youtube') {
+          await expect(
+            connector.publishPost(
+              { platformAccountId: 'acct-1', accessToken: '' },
+              {
+                postId: 'p-1',
+                workspaceId,
+                content: 'Guard test post',
+                title: 'Guard test',
+              },
+            ),
+          ).rejects.toMatchObject({
+            code: 'TOKEN_EXPIRED',
+            statusCode: 401,
+          });
+        } else {
+          await expect(
+            connector.publishPost(
+              { platformAccountId: 'acct-1', accessToken: 'tok-1' },
+              {
+                postId: 'p-1',
+                workspaceId,
+                content: 'Guard test post',
+                title: 'Guard test',
+              },
+            ),
+          ).rejects.toMatchObject({
+            code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
+            statusCode: 501,
+          });
+        }
       }
     } finally {
       if (prev !== undefined) process.env.REXORA_ALLOW_SIMULATED_PROVIDER = prev;
+      if (prevClientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+      else process.env.GOOGLE_CLIENT_ID = prevClientId;
     }
   });
 
@@ -73,7 +99,10 @@ describe('Competitive Features & 7-Platform Connector Matrix', () => {
     expect(res.body.data).toHaveLength(7);
     const bodyText = JSON.stringify(res.body);
     expect(bodyText).not.toContain('CLIENT_SECRET=');
-    expect(res.body.data.every((p: { transportImplemented: boolean }) => p.transportImplemented === false)).toBe(
+    const yt = res.body.data.find((p: { platform: string }) => p.platform === 'youtube');
+    const others = res.body.data.filter((p: { platform: string }) => p.platform !== 'youtube');
+    expect(yt.transportImplemented).toBe(true);
+    expect(others.every((p: { transportImplemented: boolean }) => p.transportImplemented === false)).toBe(
       true,
     );
   });

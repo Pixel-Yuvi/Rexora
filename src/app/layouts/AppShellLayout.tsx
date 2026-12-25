@@ -15,8 +15,8 @@ const DemoModeBadge: React.FC = () => {
   const { authMode } = useAuth();
   if (authMode !== 'demo_sandbox') return null;
   return (
-    <div className="pointer-events-none fixed bottom-20 right-4 z-40 rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-[11px] font-medium text-emerald-300 backdrop-blur md:bottom-4">
-      Demo workspace · sample data
+    <div className="pointer-events-none fixed bottom-20 left-4 z-40 rounded-full border border-border bg-surface/95 px-3.5 py-1.5 text-xs font-medium text-primary shadow-sm backdrop-blur md:bottom-5 md:left-auto md:right-28">
+      Demo workspace (sample data)
     </div>
   );
 };

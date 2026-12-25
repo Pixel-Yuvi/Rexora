@@ -54,26 +54,13 @@ export class InstagramConnector implements ISocialConnector {
       });
     }
 
-    // Long-lived Instagram Graph tokens last 60 days
-    const expiresInSeconds = 60 * 86400; // 60 days
-    const tokenExpiresAt = new Date(Date.now() + expiresInSeconds * 1000);
-
-    return {
-      accessToken: `IGQV_rexora_long_lived_token_${Date.now()}`,
-      refreshToken: `IGQV_refresh_${Date.now()}`,
-      expiresInSeconds,
-      tokenExpiresAt,
-      scopes: ['instagram_basic', 'instagram_content_publish', 'instagram_manage_insights'],
-      platformAccountId: 'ig_178414000000001',
-      accountName: '@rexora_hq',
-      avatarUrl: undefined,
-      accountType: 'business',
-      metadata: {
-        pageId: 'fb_page_1092837465',
-        followerCount: 94200,
-        mediaCount: 350,
-      },
-    };
+    throw new SocialIntegrationError({
+      message:
+        'Instagram Meta Graph OAuth token exchange is not yet wired to live provider HTTP transport. Configure Meta credentials and transport before connecting.',
+      code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
+      platform: 'instagram',
+      statusCode: 501,
+    });
   }
 
   public async refreshToken(
@@ -88,12 +75,13 @@ export class InstagramConnector implements ISocialConnector {
       });
     }
 
-    const expiresInSeconds = 60 * 86400;
-    return {
-      accessToken: `IGQV_refreshed_token_${Date.now()}`,
-      refreshToken,
-      tokenExpiresAt: new Date(Date.now() + expiresInSeconds * 1000),
-    };
+    throw new SocialIntegrationError({
+      message:
+        'Instagram Meta Graph token refresh is not yet wired to live provider HTTP transport.',
+      code: 'PROVIDER_TRANSPORT_NOT_IMPLEMENTED',
+      platform: 'instagram',
+      statusCode: 501,
+    });
   }
 
   public validatePayload(payload: PublishPostPayload): { valid: boolean; errors: string[] } {
