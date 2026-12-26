@@ -194,7 +194,7 @@ export default function FeaturesPage() {
                 key={shot.src}
                 className={`mkt-holo overflow-hidden rounded-2xl border border-border bg-surface ${shot.className}`}
               >
-                <div className="bg-[#141311]">
+                <div className="bg-[#191E23]">
                   <img
                     src={shot.src}
                     alt={shot.alt}

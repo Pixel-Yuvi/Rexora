@@ -178,7 +178,7 @@ export const AccountsPage: React.FC = () => {
       >
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
+            <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
               Connected Social Channels
             </h1>
             {!isAuthenticated && (

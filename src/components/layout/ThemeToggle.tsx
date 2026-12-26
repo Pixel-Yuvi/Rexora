@@ -10,7 +10,7 @@ export const ThemeToggle: React.FC = () => {
   const { resolvedTheme, setTheme } = useTheme();
   const isLight = resolvedTheme === 'light';
   const nextTheme = isLight ? 'dark' : 'light';
-  const nextLabel = isLight ? 'Smoked Walnut (Dark)' : 'Studio Linen (Light)';
+  const nextLabel = isLight ? 'Night Grove (Dark)' : 'Day Grove (Light)';
 
   return (
     <Tooltip content={`Switch to ${nextLabel}`}>
@@ -19,12 +19,12 @@ export const ThemeToggle: React.FC = () => {
         size="icon"
         onClick={() => setTheme(nextTheme)}
         aria-label={`Switch to ${nextLabel}`}
-        className="rounded-full text-muted hover:text-foreground hover:bg-surface-elevated"
+        className="rounded-lg text-muted hover:text-foreground hover:bg-surface-elevated"
       >
         {isLight ? (
-          <Moon className="h-4 w-4 text-foreground" />
+          <Moon className="h-4 w-4 text-foreground" strokeWidth={1.5} />
         ) : (
-          <Sun className="h-4 w-4 text-accent-warm" />
+          <Sun className="h-4 w-4 text-accent-warm" strokeWidth={1.5} />
         )}
       </Button>
     </Tooltip>

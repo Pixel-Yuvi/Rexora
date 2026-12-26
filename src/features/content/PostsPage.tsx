@@ -25,7 +25,6 @@ import { useRouter } from 'next/navigation';
 import type { PostStatus } from '@/types/posts';
 import {
   Search,
-  Plus,
   CheckCircle2,
   Trash2,
   MoreVertical,
@@ -190,22 +189,12 @@ export const PostsPage: React.FC = () => {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
-            Posts Repository & Publishing Stream
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
+            Posts
           </h1>
-          <p className="text-xs text-muted font-mono mt-0.5">
-            Workspace: {currentWorkspace.name} • {posts.length} total posts tracked
+          <p className="mt-1 text-[13px] text-muted">
+            {currentWorkspace.name} · {posts.length} total posts tracked
           </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            onClick={() => router.push(`/app/${currentWorkspace.slug}/studio`)}
-            className="gap-1.5 shadow-sm"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Create Post
-          </Button>
         </div>
       </div>
 
@@ -433,24 +422,23 @@ export const PostsPage: React.FC = () => {
                           </span>
                           <span className="text-muted">•</span>
                           {post.targetChannels.map((c) => (
-                            <Badge
+                            <span
                               key={c.channelId}
-                              variant="outline"
-                              className={`text-[10px] font-mono px-1.5 py-0 border ${
-                                c.platform === 'youtube'
-                                  ? 'border-red-500/40 text-red-400 bg-red-500/10'
-                                  : c.platform === 'instagram'
-                                    ? 'border-pink-500/40 text-pink-400 bg-pink-500/10'
-                                    : 'border-blue-500/40 text-blue-400 bg-blue-500/10'
-                              }`}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated px-2 py-0.5 text-[11px] font-medium text-secondary"
                             >
-                              {c.platform === 'youtube'
-                                ? 'YT'
-                                : c.platform === 'instagram'
-                                  ? 'IG'
-                                  : 'FB'}{' '}
-                              {c.handle}
-                            </Badge>
+                              <span
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                                  c.platform === 'youtube'
+                                    ? 'bg-primary'
+                                    : c.platform === 'instagram'
+                                      ? 'bg-accent-warm'
+                                      : 'bg-muted'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span className="capitalize">{c.platform}</span>
+                              <span className="font-mono text-muted">{c.handle}</span>
+                            </span>
                           ))}
                         </div>
                       </div>
@@ -501,7 +489,7 @@ export const PostsPage: React.FC = () => {
                       {post.status === 'published' &&
                       (post.viewsCount !== undefined || post.likesCount !== undefined) ? (
                         <div className="text-xs font-mono space-y-0.5">
-                          <div className="flex items-center justify-end gap-1 text-emerald-400 font-semibold">
+                          <div className="flex items-center justify-end gap-1 text-primary font-medium tabular-nums">
                             <Eye className="w-3 h-3" />
                             <span>
                               {post.viewsCount !== undefined

@@ -141,7 +141,7 @@ export const MediaLibraryPage: React.FC = () => {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
             Media Vault & Asset Gallery
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
@@ -322,15 +322,19 @@ export const MediaLibraryPage: React.FC = () => {
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-surface-elevated to-surface">
                     <Film className="w-10 h-10 text-primary/70" />
                   </div>
+                ) : item.thumbnailUrl.toLowerCase().endsWith('.svg') ? (
+                  <div className="flex h-full w-full items-center justify-center bg-surface-elevated p-10">
+                    <img
+                      src={item.thumbnailUrl}
+                      alt={item.title}
+                      className="max-h-28 max-w-28 object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
                 ) : (
                   <img
                     src={item.thumbnailUrl}
                     alt={item.title}
-                    className={`w-full h-full transition-transform duration-300 ${
-                      item.thumbnailUrl.toLowerCase().endsWith('.svg')
-                        ? 'object-contain p-6 bg-surface-elevated group-hover:scale-105'
-                        : 'object-cover group-hover:scale-105'
-                    }`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 )}
                 <div className="absolute top-2 left-2 flex items-center gap-1">

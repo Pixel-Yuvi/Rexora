@@ -371,7 +371,7 @@ export const ContentStudioPage: React.FC = () => {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
             Content Studio & Composer
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">

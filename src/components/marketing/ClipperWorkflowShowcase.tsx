@@ -18,25 +18,25 @@ const CAPTION_PRESETS: Array<{
     id: 'bounce',
     label: 'Kinetic Bounce',
     desc: 'Active word scales up in soft brass for clear visual pacing.',
-    highlightClass: 'text-[#D1A670] scale-110 inline-block font-extrabold',
+    highlightClass: 'text-[#C18A59] scale-110 inline-block font-extrabold',
   },
   {
     id: 'pill',
     label: 'Backdrop Pill',
     desc: 'High-contrast sage pill behind the spoken word.',
-    highlightClass: 'rounded-md bg-[#6FB3A1] px-2 py-0.5 text-[#0F1715] font-extrabold',
+    highlightClass: 'rounded-md bg-[#69B6A2] px-2 py-0.5 text-[#0F1715] font-extrabold',
   },
   {
     id: 'sweep',
     label: 'Karaoke Sweep',
     desc: 'Smooth left-to-right progress highlight exported as ASS \\kf tags.',
-    highlightClass: 'text-[#D1A670] underline decoration-[#6FB3A1] decoration-2 underline-offset-4 font-extrabold',
+    highlightClass: 'text-[#C18A59] underline decoration-[#69B6A2] decoration-2 underline-offset-4 font-extrabold',
   },
   {
     id: 'rapid',
     label: 'Rapid Pop',
     desc: 'One focused word per beat ideal for Shorts and Reels.',
-    highlightClass: 'text-[#F2EFE9] underline decoration-[#D1A670] decoration-2 underline-offset-4 font-extrabold',
+    highlightClass: 'text-[#EEF1F0] underline decoration-[#C18A59] decoration-2 underline-offset-4 font-extrabold',
   },
 ];
 
@@ -82,15 +82,15 @@ export const ClipperWorkflowShowcase: React.FC = () => {
   const currentPreset = CAPTION_PRESETS.find((p) => p.id === preset) ?? CAPTION_PRESETS[0]!;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#312E28] bg-[#1B1A17]">
+    <div className="overflow-hidden rounded-2xl border border-[#2F3A43] bg-[#20272D]">
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Left Interactive Caption & Step Column */}
-        <div className="border-b border-[#312E28] p-6 sm:p-9 lg:col-span-5 lg:border-b-0 lg:border-r">
-          <h3 className="font-heading text-2xl font-normal tracking-[-0.02em] text-[#F2EFE9] sm:text-3xl">
+        <div className="border-b border-[#2F3A43] p-6 sm:p-9 lg:col-span-5 lg:border-b-0 lg:border-r">
+          <h3 className="font-heading text-2xl font-normal tracking-[-0.02em] text-[#EEF1F0] sm:text-3xl">
             From raw footage to captioned reel.
           </h3>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#A59F95]">
-            Runs entirely on your device using WebCodecs and <code className="font-mono text-xs text-[#D1A670]">mp4-muxer</code>—zero watermarks and no cloud render queue.
+          <p className="mt-2.5 text-sm leading-relaxed text-[#98A4AD]">
+            Runs entirely on your device using WebCodecs and <code className="font-mono text-xs text-[#C18A59]">mp4-muxer</code>—zero watermarks and no cloud render queue.
           </p>
 
           {/* Step Selector */}
@@ -106,25 +106,25 @@ export const ClipperWorkflowShowcase: React.FC = () => {
                   className={cn(
                     'flex w-full items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors',
                     selected
-                      ? 'border-[#6FB3A1]/45 bg-[#23211D]'
-                      : 'border-[#312E28] bg-transparent hover:border-[#4A453D]',
+                      ? 'border-[#69B6A2]/45 bg-[#29323A]'
+                      : 'border-[#2F3A43] bg-transparent hover:border-[#35414A]',
                   )}
                 >
                   <span
                     className={cn(
                       'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
                       selected
-                        ? 'bg-[#6FB3A1]/20 text-[#6FB3A1]'
-                        : 'bg-[#23211D] text-[#A59F95]',
+                        ? 'bg-[#69B6A2]/20 text-[#69B6A2]'
+                        : 'bg-[#29323A] text-[#98A4AD]',
                     )}
                   >
                     <Icon className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-xs font-medium text-[#D1A670]">{s.label}</p>
-                    <p className="mt-0.5 text-sm font-medium text-[#F2EFE9]">{s.title}</p>
+                    <p className="text-xs font-medium text-[#C18A59]">{s.label}</p>
+                    <p className="mt-0.5 text-sm font-medium text-[#EEF1F0]">{s.title}</p>
                     {selected && (
-                      <p className="mt-1 text-xs leading-relaxed text-[#A59F95]">{s.body}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#98A4AD]">{s.body}</p>
                     )}
                   </div>
                 </button>
@@ -133,9 +133,9 @@ export const ClipperWorkflowShowcase: React.FC = () => {
           </div>
 
           {/* Interactive Caption Style Picker */}
-          <div className="mt-6 rounded-xl border border-[#312E28] bg-[#141311] p-4">
+          <div className="mt-6 rounded-xl border border-[#2F3A43] bg-[#191E23] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#A59F95]">
+              <span className="text-xs font-medium text-[#98A4AD]">
                 Caption preset preview
               </span>
               <div className="flex flex-wrap gap-1">
@@ -150,8 +150,8 @@ export const ClipperWorkflowShowcase: React.FC = () => {
                     className={cn(
                       'rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors',
                       preset === p.id
-                        ? 'bg-[#6FB3A1] text-[#0F1715] font-semibold'
-                        : 'bg-[#23211D] text-[#A59F95] hover:text-[#F2EFE9]',
+                        ? 'bg-[#69B6A2] text-[#0F1715] font-semibold'
+                        : 'bg-[#29323A] text-[#98A4AD] hover:text-[#EEF1F0]',
                     )}
                   >
                     {p.label.split(' ')[1] ?? p.label}
@@ -160,7 +160,7 @@ export const ClipperWorkflowShowcase: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-4 flex min-h-[56px] flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-lg border border-[#312E28] bg-[#100F0D] px-3 py-3 text-center text-base font-bold tracking-tight text-[#F2EFE9]/75">
+            <div className="mt-4 flex min-h-[56px] flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-lg border border-[#2F3A43] bg-[#100F0D] px-3 py-3 text-center text-base font-bold tracking-tight text-[#EEF1F0]/75">
               {DEMO_WORDS.map((word, idx) => {
                 const isActive = idx === activeWordIdx;
                 return (
@@ -170,7 +170,7 @@ export const ClipperWorkflowShowcase: React.FC = () => {
                     onClick={() => setActiveWordIdx(idx)}
                     className={cn(
                       'transition-all duration-150 focus:outline-none',
-                      isActive ? currentPreset.highlightClass : 'text-[#F2EFE9]/65 hover:text-[#F2EFE9]',
+                      isActive ? currentPreset.highlightClass : 'text-[#EEF1F0]/65 hover:text-[#EEF1F0]',
                     )}
                   >
                     {word}
@@ -178,12 +178,12 @@ export const ClipperWorkflowShowcase: React.FC = () => {
                 );
               })}
             </div>
-            <p className="mt-2.5 text-center text-xs text-[#A59F95]">{currentPreset.desc}</p>
+            <p className="mt-2.5 text-center text-xs text-[#98A4AD]">{currentPreset.desc}</p>
           </div>
 
           <Link
             href="/app/summit-agency/creative-studio"
-            className="mkt-power-btn mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#6FB3A1] px-5 py-3 text-sm font-medium text-[#0F1715] hover:bg-[#82C2B1]"
+            className="mkt-power-btn mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#69B6A2] px-5 py-3 text-sm font-medium text-[#0F1715] hover:bg-[#82C2B1]"
           >
             Open Creative Studio
             <ArrowRight className="h-4 w-4" />
@@ -191,14 +191,14 @@ export const ClipperWorkflowShowcase: React.FC = () => {
         </div>
 
         {/* Right Live Preview Frame */}
-        <div className="flex flex-col justify-between bg-[#141311] p-6 sm:p-9 lg:col-span-7">
+        <div className="flex flex-col justify-between bg-[#191E23] p-6 sm:p-9 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
-            <span className="text-xs font-medium text-[#D1A670]">
+            <span className="text-xs font-medium text-[#C18A59]">
               Captured from workspace
             </span>
-            <div className="flex items-center gap-2 font-mono text-[11px] text-[#A59F95]">
+            <div className="flex items-center gap-2 font-mono text-[11px] text-[#98A4AD]">
               <span>16:9</span>
-              <span className="text-[#6FB3A1]">→</span>
+              <span className="text-[#69B6A2]">→</span>
               <span>9:16</span>
               <span>1:1</span>
               <span>4:5</span>
@@ -212,7 +212,7 @@ export const ClipperWorkflowShowcase: React.FC = () => {
               animate={{ opacity: 1, scale: 1 }}
               exit={prefersReduced ? undefined : { opacity: 0, scale: 0.99 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden rounded-xl border border-[#312E28] bg-black"
+              className="overflow-hidden rounded-xl border border-[#2F3A43] bg-black"
             >
               <img
                 src={currentStep.image}
@@ -222,15 +222,15 @@ export const ClipperWorkflowShowcase: React.FC = () => {
             </motion.div>
           </AnimatePresence>
 
-          <div className="mt-6 grid grid-cols-3 divide-x divide-[#312E28] border-t border-[#312E28] pt-5">
+          <div className="mt-6 grid grid-cols-3 divide-x divide-[#2F3A43] border-t border-[#2F3A43] pt-5">
             {[
               { label: 'Export formats', val: 'MP4, WAV' },
               { label: 'Subtitles', val: 'SRT, VTT, ASS' },
               { label: 'Upload required', val: 'None (Local)' },
             ].map((stat) => (
               <div key={stat.label} className="px-3 text-center">
-                <p className="text-xs text-[#A59F95]">{stat.label}</p>
-                <p className="mt-1 text-sm font-medium text-[#F2EFE9]">{stat.val}</p>
+                <p className="text-xs text-[#98A4AD]">{stat.label}</p>
+                <p className="mt-1 text-sm font-medium text-[#EEF1F0]">{stat.val}</p>
               </div>
             ))}
           </div>

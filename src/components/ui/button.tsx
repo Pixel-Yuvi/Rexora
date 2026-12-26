@@ -92,24 +92,24 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const baseStyles =
-      'inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none';
+      'inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none';
 
     const variants = {
       primary:
-        'bg-primary text-background font-semibold hover:bg-primary-strong shadow-sm hover:shadow-specular-teal',
+        'bg-primary text-primary-foreground font-medium hover:bg-primary-strong',
       secondary: 'bg-surface-elevated text-foreground hover:bg-surface-active border border-border',
       outline:
-        'border border-border text-foreground hover:bg-surface-elevated hover:border-primary/50',
-      destructive: 'bg-danger text-white hover:bg-danger/90 focus-visible:ring-danger',
-      ghost: 'text-foreground hover:bg-surface-elevated hover:text-primary',
-      icon: 'text-muted hover:text-foreground hover:bg-surface-elevated rounded-full',
+        'border border-border bg-transparent text-foreground hover:bg-surface-elevated hover:border-border-focus/60',
+      destructive: 'bg-danger text-primary-foreground font-medium hover:opacity-90 focus-visible:ring-danger',
+      ghost: 'text-secondary hover:bg-surface-elevated hover:text-foreground',
+      icon: 'text-muted hover:text-foreground hover:bg-surface-elevated rounded-lg',
     };
 
     const sizes = {
-      sm: 'h-8 px-3 text-xs rounded-md gap-1.5',
-      md: 'h-10 px-4 text-sm rounded-lg gap-2',
-      lg: 'h-12 px-6 text-base rounded-xl gap-2.5',
-      icon: 'h-10 w-10 p-2 rounded-lg',
+      sm: 'h-8 px-3 text-xs rounded-lg gap-1.5',
+      md: 'h-9 px-3.5 text-sm rounded-lg gap-2',
+      lg: 'h-11 px-5 text-sm rounded-lg gap-2',
+      icon: 'h-9 w-9 p-2 rounded-lg',
     };
 
     return (

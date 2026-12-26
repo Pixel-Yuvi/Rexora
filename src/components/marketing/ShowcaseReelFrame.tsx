@@ -73,17 +73,17 @@ export const ShowcaseReelFrame: React.FC<ShowcaseReelFrameProps> = ({
     <motion.div
       ref={containerRef}
       style={prefersReduced ? undefined : { y, scale }}
-      className={`group relative overflow-hidden rounded-2xl border border-border bg-[#141311] mkt-stage-shadow ${className}`}
+      className={`group relative overflow-hidden rounded-2xl border border-border bg-sidebar mkt-stage-shadow ${className}`}
     >
       {/* Header Bar */}
-      <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#1B1A17] px-4 py-3">
+      <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="h-2 w-2 rounded-full bg-[#6FB3A1]" />
-          <span className="text-xs font-medium text-[#F2EFE9]">
+          <span className="h-2 w-2 rounded-full bg-primary" />
+          <span className="text-xs font-medium text-foreground">
             {label}
           </span>
         </div>
-        <span className="rounded-full bg-[#D1A670]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#E5C69A]">
+        <span className="rounded-md bg-accent-warm/15 px-2.5 py-0.5 text-[11px] font-medium text-accent-warm">
           {badge}
         </span>
       </div>
@@ -113,7 +113,7 @@ export const ShowcaseReelFrame: React.FC<ShowcaseReelFrameProps> = ({
             type="button"
             onClick={togglePlay}
             aria-label={playing ? 'Pause reel' : 'Play reel'}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#090B0E]/80 text-[#F1F5F9] backdrop-blur-md transition-colors hover:border-[#2DD4BF]/60 hover:bg-[#2DD4BF]/20"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background/85 text-foreground backdrop-blur-sm transition-colors hover:border-primary/60 hover:text-primary"
           >
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </button>
@@ -121,7 +121,7 @@ export const ShowcaseReelFrame: React.FC<ShowcaseReelFrameProps> = ({
             type="button"
             onClick={toggleMute}
             aria-label={muted ? 'Unmute reel' : 'Mute reel'}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#090B0E]/80 text-[#F1F5F9] backdrop-blur-md transition-colors hover:border-[#2DD4BF]/60 hover:bg-[#2DD4BF]/20"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background/85 text-foreground backdrop-blur-sm transition-colors hover:border-primary/60 hover:text-primary"
           >
             {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           </button>

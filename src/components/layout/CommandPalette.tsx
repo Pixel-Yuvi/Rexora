@@ -158,7 +158,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
           <input
             ref={inputRef}
             type="text"
-            placeholder="Type a command or search screens..."
+            placeholder="Search pages and actions"
             aria-label="Search navigation commands and workspaces"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

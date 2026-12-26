@@ -310,7 +310,7 @@ export const SettingsPage: React.FC = () => {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
             Workspace Governance &amp; Settings
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">
@@ -431,8 +431,8 @@ export const SettingsPage: React.FC = () => {
                 <span>Appearance &amp; Theme</span>
               </CardTitle>
               <CardDescription>
-                Choose Editorial Obsidian (default), Studio Light, true-black AMOLED, or Luxury
-                warm charcoal — persisted to your account when signed in.
+                Choose Night Grove (default dark), Day Grove (light), AMOLED, or Luxury warm
+                charcoal — persisted to your account when signed in.
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-4 space-y-5 text-xs">
@@ -446,8 +446,8 @@ export const SettingsPage: React.FC = () => {
                       sub: 'Warm charcoal palette',
                     },
                     { id: 'amoled' as const, label: 'AMOLED Black', sub: '#000000 True OLED' },
-                    { id: 'dark' as const, label: 'Editorial Obsidian', sub: 'Default mineral teal' },
-                    { id: 'light' as const, label: 'Studio Light', sub: 'Daylight canvas' },
+                    { id: 'dark' as const, label: 'Night Grove', sub: 'Default graphite & jade' },
+                    { id: 'light' as const, label: 'Day Grove', sub: 'Mineral paper light' },
                     { id: 'system' as const, label: 'System Sync', sub: 'Follows OS' },
                   ].map((m) => (
                     <button
@@ -726,7 +726,7 @@ export const SettingsPage: React.FC = () => {
                     <div className="text-[11px] font-mono text-muted">code: {metric.code}</div>
                   </div>
                   <div className="text-right shrink-0 space-y-0.5">
-                    <div className="text-sm font-heading font-bold tabular-nums text-foreground">
+                    <div className="text-sm font-semibold tabular-nums text-foreground">
                       {metric.used}{' '}
                       <span className="text-xs font-normal text-muted">/ {metric.quota}</span>
                     </div>

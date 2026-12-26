@@ -11,15 +11,7 @@ import { MobileNav } from '@/components/layout/MobileNav';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useAnimeRouteFlow } from '@/lib/motion';
 
-const DemoModeBadge: React.FC = () => {
-  const { authMode } = useAuth();
-  if (authMode !== 'demo_sandbox') return null;
-  return (
-    <div className="pointer-events-none fixed bottom-20 left-4 z-40 rounded-full border border-border bg-surface/95 px-3.5 py-1.5 text-xs font-medium text-primary shadow-sm backdrop-blur md:bottom-5 md:left-auto md:right-28">
-      Demo workspace (sample data)
-    </div>
-  );
-};
+const DemoModeBadge: React.FC = () => null;
 
 const AppShellInner: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -53,7 +45,7 @@ const AppShellInner: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           ref={mainRef}
           id="main-content"
           role="main"
-          className="flex-1 p-4 md:p-6 lg:p-8 max-w-[1600px] w-full mx-auto"
+          className="flex-1 p-4 pb-20 md:p-6 md:pb-20 lg:p-8 lg:pb-20 max-w-[1600px] w-full mx-auto"
         >
           {children}
         </main>

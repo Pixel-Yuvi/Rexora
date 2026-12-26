@@ -83,7 +83,7 @@ export default function WorkflowsPage() {
       {/* Real Calendar + Approvals Visual Pair */}
       <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="mkt-holo overflow-hidden rounded-3xl border border-border bg-surface">
-          <div className="aspect-[16/10] overflow-hidden border-b border-border bg-[#141311]">
+          <div className="aspect-[16/10] overflow-hidden border-b border-border bg-[#191E23]">
             <img
               src="/assets/marketing/calendar-desktop.webp"
               alt="Rexora Visual Calendar with 3x3 Instagram Grid Preview"
@@ -101,7 +101,7 @@ export default function WorkflowsPage() {
         </div>
 
         <div className="mkt-holo overflow-hidden rounded-3xl border border-border bg-surface">
-          <div className="aspect-[16/10] overflow-hidden border-b border-border bg-[#141311]">
+          <div className="aspect-[16/10] overflow-hidden border-b border-border bg-[#191E23]">
             <img
               src="/assets/marketing/studio-desktop.webp"
               alt="Rexora Content Studio with multi-platform remixer and hashtag vault"

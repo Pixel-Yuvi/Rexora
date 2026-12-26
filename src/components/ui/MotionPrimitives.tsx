@@ -118,13 +118,13 @@ export function AnimatedTabs<T extends string = string>({
       ref={containerRef}
       role="group"
       className={cn(
-        'relative inline-flex items-center rounded-xl border border-border bg-surface-elevated p-1 gap-0.5',
+        'relative inline-flex items-center rounded-lg border border-border bg-surface-elevated p-0.5 gap-0.5',
         className,
       )}
     >
       <span
         ref={indicatorRef}
-        className="absolute left-0 top-0 rounded-lg bg-primary shadow-sm pointer-events-none"
+        className="absolute left-0 top-0 rounded-md bg-primary pointer-events-none"
         aria-hidden="true"
         style={{
           left: 0,
@@ -144,9 +144,9 @@ export function AnimatedTabs<T extends string = string>({
             aria-pressed={active}
             onClick={() => onChange(opt.id)}
             className={cn(
-              'relative inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors active:scale-[0.98] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+              'relative inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors active:scale-[0.98] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-xs',
-              active ? 'text-background font-semibold' : 'text-muted hover:text-foreground',
+              active ? 'text-primary-foreground font-medium' : 'text-muted hover:text-foreground',
               tabClassName,
             )}
           >

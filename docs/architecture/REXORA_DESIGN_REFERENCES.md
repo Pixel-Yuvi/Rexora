@@ -38,3 +38,16 @@
 3. **No gradient headline words** or neon zero-offset glows.
 4. **No identical icon+heading+text card grids** as the whole landing page. Replaced with asymmetric editorial storytelling bands, bespoke studio still-life imagery, real framed workspace captures, and open hairline indexes.
 5. **Independently art-directed Light & Dark modes** — Light (`Studio Linen`) is warm alabaster paper; Dark (`Smoked Walnut`) is rich espresso charcoal, never an automatic inversion.
+
+---
+
+## 4. Local Design Reference Study — `website-cloner` (2026-12-27)
+
+Inspected the standalone local study at `C:\Users\Yuvraj\Desktop\Project\website-cloner` (`http://127.0.0.1:3000/`) read-only. Never modified, deployed, or imported into Rexora.
+
+| General Principle Extracted (Original Rexora Implementation) | Explicitly Excluded / Never Copied |
+| :--- | :--- |
+| Crisp `68–72px` header with accessible `Product` / `Resources` dropdown menus (`aria-haspopup="menu"`, `Escape` & outside-click close, subtle hairline separator before auth actions) | Linear logo, wordmark, icons, SVGs (`svgs.json`), and CDN assets |
+| Left-aligned asymmetric hero with action pair + compact status pill so the real product preview appears cleanly above the fold at `1440×900` | Linear's dark monochrome palette, Inter/Geist headline style, or exact page sequence |
+| Single horizontal hairline-divided 3-column architectural row (`RexoraWorkflowTrio`: channel readiness, approval gate, `16:9 → 9:16` clip reframe) instead of floating SaaS box grids | Linear copy, product mockups, testimonials ("50,000 companies", customer quotes), and customer logo marquee |
+| Two-tone display headings (primary ink + calm muted companion line) & crisp multi-column footer (`MarketingFooter`: Product, Workspace, Creative & Team, Resources) | Any third-party brand claims or fabricated metrics |

@@ -1,28 +1,54 @@
 import React from 'react';
 import Link from 'next/link';
 
-const PRODUCT_LINKS = [
-  { href: '/features', label: 'Platform' },
-  { href: '/studio', label: 'Creative Studio' },
-  { href: '/workflows', label: 'Workflows' },
-  { href: '/channels', label: 'Channels' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/security', label: 'Security' },
-];
-
-const DEMO_LINKS = [
-  { next: '/app/summit-agency/overview', label: 'Workspace overview' },
-  { next: '/app/summit-agency/posts', label: 'Posts queue' },
-  { next: '/app/summit-agency/calendar', label: 'Content calendar' },
-  { next: '/app/summit-agency/creative-studio', label: 'Creative Studio' },
+const FOOTER_COLUMNS = [
+  {
+    title: 'Product',
+    links: [
+      { href: '/features', label: 'Platform overview' },
+      { href: '/studio', label: 'Creative Studio' },
+      { href: '/workflows', label: 'Publishing workflows' },
+      { href: '/channels', label: 'Channel connectors' },
+      { href: '/pricing', label: 'Deployment modes' },
+    ],
+  },
+  {
+    title: 'Workspace',
+    links: [
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Foverview', label: 'Overview' },
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Fposts', label: 'Posts queue' },
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Fcalendar', label: 'Content calendar' },
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Fanalytics', label: 'Analytics' },
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Fmedia', label: 'Media library' },
+    ],
+  },
+  {
+    title: 'Creative & Team',
+    links: [
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Fcreative-studio', label: 'Video clipper' },
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Fstudio', label: 'Content studio' },
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Fteam', label: 'Team & RBAC' },
+      { href: '/demo?next=%2Fapp%2Fsummit-agency%2Fsettings', label: 'Settings' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { href: '/security', label: 'Security & RLS' },
+      { href: '/privacy', label: 'Privacy policy' },
+      { href: '/terms', label: 'Terms of service' },
+      { href: '/login', label: 'Sign in' },
+      { href: '/demo', label: 'Open sandbox' },
+    ],
+  },
 ];
 
 export const MarketingFooter: React.FC = () => {
   return (
     <footer className="relative z-10 border-t border-border bg-sidebar">
-      <div className="mx-auto max-w-7xl px-5 pb-12 pt-16 sm:px-8">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
+      <div className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-12">
+          <div className="col-span-2 md:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5 text-foreground">
               <img
                 src="/assets/branding/rexora-mark.svg"
@@ -33,74 +59,34 @@ export const MarketingFooter: React.FC = () => {
               />
               <span className="font-heading text-xl font-medium tracking-[-0.02em]">Rexora</span>
             </Link>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted">
-              A calm social media workspace for planning campaigns, reviewing drafts with your team,
-              and clipping vertical video directly inside your browser.
-            </p>
-            <p className="mt-5 text-xs text-muted">
-              Sample workspace data is always clearly labelled and isolated from live OAuth accounts.
+            <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-muted">
+              Your social media workspace for campaigns, approvals, scheduling, and local video
+              clipping—built with explicit integration boundaries.
             </p>
           </div>
 
-          <div className="md:col-span-2 md:col-start-6">
-            <h2 className="text-sm font-semibold text-foreground">Product</h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {PRODUCT_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-muted transition-colors hover:text-foreground">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:col-span-3">
-            <h2 className="text-sm font-semibold text-foreground">Try the workspace</h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {DEMO_LINKS.map((item) => (
-                <li key={item.next}>
-                  <Link
-                    href={`/demo?next=${encodeURIComponent(item.next)}`}
-                    className="text-muted transition-colors hover:text-foreground"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:col-span-2">
-            <h2 className="text-sm font-semibold text-foreground">Account</h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li>
-                <Link href="/login" className="text-muted transition-colors hover:text-foreground">
-                  Sign in
-                </Link>
-              </li>
-              <li>
-                <Link href="/demo" className="text-muted transition-colors hover:text-foreground">
-                  Open sandbox
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="text-muted transition-colors hover:text-foreground">
-                  Privacy policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="text-muted transition-colors hover:text-foreground">
-                  Terms of service
-                </Link>
-              </li>
-            </ul>
-          </div>
+          {FOOTER_COLUMNS.map((col) => (
+            <div key={col.title} className="md:col-span-2">
+              <h2 className="text-[13px] font-semibold text-foreground">{col.title}</h2>
+              <ul className="mt-4 space-y-2.5 text-[13.5px]">
+                {col.links.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-muted transition-colors duration-150 hover:text-foreground"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Rexora. Self-hostable social media workspace.</p>
-          <p>Local-first video processing with row-level database isolation.</p>
+          <p>Sample data is isolated and never presented as live OAuth telemetry.</p>
         </div>
       </div>
     </footer>

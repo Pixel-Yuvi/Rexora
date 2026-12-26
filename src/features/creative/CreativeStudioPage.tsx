@@ -1174,62 +1174,58 @@ export const CreativeStudioPage: React.FC = () => {
 
   // =========================================================================
   return (
-    <div ref={pageRef} className="space-y-6">
-      {/* Studio Header + Mode Switcher */}
-      <div
-        data-anime-stagger
-        className="flex flex-col xl:flex-row xl:items-center justify-between gap-4"
-      >
-        <div className="flex items-center gap-3">
-          <AudioWaveBadge className="w-10 h-10 shrink-0 hidden sm:block" />
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-                Creative Motion Studio &amp; AI Auto-Clipper
-              </h1>
-              <Badge
-                variant="outline"
-                className="text-[10px] font-mono border-primary/40 text-primary"
-              >
-                WebCodecs MIT • Voice Studio • Zero GPL
-              </Badge>
-              {hasUnsavedChanges && (
-                <Badge
-                  variant="outline"
-                  className="text-[10px] font-mono border-warning/40 text-warning"
-                >
-                  Unsaved local changes
-                </Badge>
-              )}
+    <div ref={pageRef} className="space-y-7">
+      {/* Studio Header + Calm Mode Switcher */}
+      <div data-anime-stagger className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-start gap-3">
+            <AudioWaveBadge className="mt-0.5 hidden h-9 w-9 shrink-0 sm:block" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
+                  Creative studio
+                </h1>
+                <span className="text-xs text-muted">On-device · WebCodecs</span>
+                {hasUnsavedChanges && (
+                  <Badge
+                    variant="warning"
+                    className="text-[11px]"
+                  >
+                    Unsaved changes
+                  </Badge>
+                )}
+              </div>
+              <p className="mt-1 text-[13px] text-muted">
+                Trim video locally, record voiceovers, build motion layouts, and draft hooks — media
+                stays on your device until you save to Media library
+              </p>
             </div>
-            <p className="text-xs text-muted font-mono mt-0.5">
-              Local Video Clipper, Web Audio Voice Studio, Bang Motion Templates &amp; AI Creation —
-              stays on device until Vault Save
-            </p>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => void saveProjectSnapshot()}
-            className="gap-1.5 text-xs"
+            className="shrink-0 gap-1.5 self-start sm:self-auto"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Project</span>
+            <Save className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>Save project</span>
           </Button>
+        </div>
+
+        <div className="overflow-x-auto pb-1">
           <AnimatedTabs
             size="sm"
             value={activeTab}
             onChange={setActiveTab}
+            className="whitespace-nowrap"
             options={[
               {
                 id: 'overview',
                 label: (
                   <>
-                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <LayoutGrid className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
                     <span>Overview</span>
                   </>
                 ),
@@ -1238,8 +1234,8 @@ export const CreativeStudioPage: React.FC = () => {
                 id: 'clipper',
                 label: (
                   <>
-                    <Scissors className="w-3.5 h-3.5" />
-                    <span>Video Clipper</span>
+                    <Scissors className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                    <span>Video clipper</span>
                   </>
                 ),
               },
@@ -1247,8 +1243,8 @@ export const CreativeStudioPage: React.FC = () => {
                 id: 'voice',
                 label: (
                   <>
-                    <AudioWaveform className="w-3.5 h-3.5" />
-                    <span>Voice Studio</span>
+                    <AudioWaveform className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                    <span>Voice studio</span>
                   </>
                 ),
               },
@@ -1256,8 +1252,8 @@ export const CreativeStudioPage: React.FC = () => {
                 id: 'motion',
                 label: (
                   <>
-                    <Clapperboard className="w-3.5 h-3.5" />
-                    <span>3D Motion Generator</span>
+                    <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                    <span>Motion</span>
                   </>
                 ),
               },
@@ -1265,8 +1261,8 @@ export const CreativeStudioPage: React.FC = () => {
                 id: 'ai',
                 label: (
                   <>
-                    <Bot className="w-3.5 h-3.5" />
-                    <span>AI Creation</span>
+                    <Bot className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                    <span>AI creation</span>
                   </>
                 ),
               },
@@ -1274,8 +1270,8 @@ export const CreativeStudioPage: React.FC = () => {
                 id: 'history',
                 label: (
                   <>
-                    <History className="w-3.5 h-3.5" />
-                    <span>Export History ({exportHistory.length})</span>
+                    <History className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                    <span>Exports ({exportHistory.length})</span>
                   </>
                 ),
               },

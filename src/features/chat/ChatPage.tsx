@@ -120,7 +120,7 @@ export const ChatPage: React.FC = () => {
         className="flex items-center justify-between pb-2 border-b border-border"
       >
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
             Team Collaboration &amp; Dispatch Chat
           </h1>
           <p className="text-xs text-muted font-mono mt-0.5">

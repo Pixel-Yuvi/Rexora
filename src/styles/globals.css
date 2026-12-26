@@ -52,61 +52,69 @@
 }
 
 @layer base {
-  :root {
-    color-scheme: light;
-    /* Studio Linen — Warm Alabaster, Espresso Ink & Deep Studio Pine (WCAG 2.2 AA) */
-    --color-background: #f8f6f2;
-    --color-sidebar: #f1eee8;
-    --color-surface: #ffffff;
-    --color-surface-elevated: #f4f1eb;
-    --color-surface-active: #e9e4db;
-    --color-surface-drawer: #fcfbf9;
-    --color-border: #e0d9ce;
-    --color-border-specular: rgba(27, 77, 66, 0.22);
-    --color-border-focus: #1b4d42;
-    --color-border-danger: #a63838;
-    --color-foreground: #1c1a17;
-    --color-muted: #635d55;
-    --color-disabled: #9b948a;
-    --color-primary: #1b4d42;
-    --color-primary-strong: #133a31;
-    --color-primary-foreground: #f8f6f2;
-    --color-secondary: #5c564e;
-    --color-accent-warm: #b8864b;
-    --color-success: #1f6b4e;
-    --color-warning: #9a6518;
-    --color-danger: #a63838;
-    --color-brand-crimson: #a63838;
-    /* RGB channel mirrors so Tailwind opacity modifiers (/95, /15, /10) emit valid CSS */
-    --rgb-background: 248 246 242;
-    --rgb-sidebar: 241 238 232;
-    --rgb-surface: 255 255 255;
-    --rgb-surface-elevated: 244 241 235;
-    --rgb-surface-active: 233 228 219;
-    --rgb-surface-drawer: 252 251 249;
-    --rgb-border: 224 217 206;
-    --rgb-border-focus: 27 77 66;
-    --rgb-border-danger: 166 56 56;
-    --rgb-foreground: 28 26 23;
-    --rgb-muted: 99 93 85;
-    --rgb-disabled: 155 148 138;
-    --rgb-primary: 27 77 66;
-    --rgb-primary-strong: 19 58 49;
-    --rgb-primary-foreground: 248 246 242;
-    --rgb-secondary: 92 86 78;
-    --rgb-accent-warm: 184 134 75;
-    --rgb-success: 31 107 78;
-    --rgb-warning: 154 101 24;
-    --rgb-danger: 166 56 56;
-    --rgb-brand-crimson: 166 56 56;
+  :root,
+  .dark {
+    color-scheme: dark;
+    /* Rexora Night Grove — Graphite, Mineral Jade & Warm Copper (Dark Default, WCAG 2.2 AA/AAA) */
+    --color-background: #191e23;
+    --color-sidebar: #151a1e;
+    --color-surface: #20272d;
+    --color-surface-elevated: #29323a;
+    --color-surface-active: #35414a;
+    --color-surface-drawer: #1c2228;
+    --color-border: #2f3a43;
+    --color-border-specular: rgba(105, 182, 162, 0.22);
+    --color-border-focus: #69b6a2;
+    --color-border-danger: #d97e7e;
+    --color-foreground: #eef1f0;
+    --color-muted: #98a4ad;
+    --color-disabled: #64727d;
+    --color-primary: #69b6a2;
+    --color-primary-strong: #8bcdbb;
+    --color-primary-foreground: #13171b;
+    --color-secondary: #c6cdd2;
+    --color-accent-warm: #c18a59;
+    --color-success: #69b6a2;
+    --color-warning: #d7a77c;
+    --color-danger: #d97e7e;
+    --color-brand-crimson: #c96e6e;
+    /* RGB channel mirrors for Tailwind opacity modifiers */
+    --rgb-background: 25 30 35;
+    --rgb-sidebar: 21 26 30;
+    --rgb-surface: 32 39 45;
+    --rgb-surface-elevated: 41 50 58;
+    --rgb-surface-active: 53 65 74;
+    --rgb-surface-drawer: 28 34 40;
+    --rgb-border: 47 58 67;
+    --rgb-border-focus: 105 182 162;
+    --rgb-border-danger: 217 126 126;
+    --rgb-foreground: 238 241 240;
+    --rgb-muted: 152 164 173;
+    --rgb-disabled: 100 114 125;
+    --rgb-primary: 105 182 162;
+    --rgb-primary-strong: 139 205 187;
+    --rgb-primary-foreground: 19 23 27;
+    --rgb-secondary: 198 205 210;
+    --rgb-accent-warm: 193 138 89;
+    --rgb-success: 105 182 162;
+    --rgb-warning: 215 167 124;
+    --rgb-danger: 217 126 126;
+    --rgb-brand-crimson: 201 110 110;
 
-    /* Unified Motion Tokens */
-    --ease-luxury-entrance: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-luxury-micro: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-luxury-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --ease-luxury-focus: cubic-bezier(0.16, 1, 0.3, 1);
-    --duration-luxury-entrance: 520ms;
-    --duration-luxury-stagger: 60ms;
+    /* Unified Motion Tokens (single ease-out curve) */
+    --ease-luxury-entrance: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-luxury-micro: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-luxury-drawer: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-luxury-focus: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out-ui: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out-ui: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-drawer: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-instant: 120ms;
+    --duration-fast: 150ms;
+    --duration-moderate: 200ms;
+    --duration-drawer: 240ms;
+    --duration-luxury-entrance: 320ms;
+    --duration-luxury-stagger: 40ms;
     --duration-luxury-micro: 150ms;
     --duration-luxury-drawer: 240ms;
     --duration-luxury-modal: 200ms;
@@ -114,61 +122,52 @@
     --duration-luxury-page: 180ms;
   }
 
-  .dark {
-    color-scheme: dark;
-    /* Smoked Walnut — Warm Espresso Charcoal & Luminous Sage-Pine (WCAG 2.2 AA) */
-    --color-background: #141311;
-    --color-sidebar: #100f0d;
-    --color-surface: #1b1a17;
-    --color-surface-elevated: #23211d;
-    --color-surface-active: #2c2924;
-    --color-surface-drawer: #171613;
-    --color-border: #312e28;
-    --color-border-specular: rgba(111, 179, 161, 0.24);
-    --color-border-focus: #6fb3a1;
-    --color-border-danger: #e07878;
-    --color-foreground: #f2efe9;
-    --color-muted: #a59f95;
-    --color-disabled: #645f57;
-    --color-primary: #6fb3a1;
-    --color-primary-strong: #599c8a;
-    --color-primary-foreground: #0f1715;
-    --color-secondary: #8f887d;
-    --color-accent-warm: #d1a670;
-    --color-success: #5db48b;
-    --color-warning: #dca85c;
-    --color-danger: #e07878;
-    --color-brand-crimson: #c96262;
-    --rgb-background: 20 19 17;
-    --rgb-sidebar: 16 15 13;
-    --rgb-surface: 27 26 23;
-    --rgb-surface-elevated: 35 33 29;
-    --rgb-surface-active: 44 41 36;
-    --rgb-surface-drawer: 23 22 19;
-    --rgb-border: 49 46 40;
-    --rgb-border-focus: 111 179 161;
-    --rgb-border-danger: 224 120 120;
-    --rgb-foreground: 242 239 233;
-    --rgb-muted: 165 159 149;
-    --rgb-disabled: 100 95 87;
-    --rgb-primary: 111 179 161;
-    --rgb-primary-strong: 89 156 138;
-    --rgb-primary-foreground: 15 23 21;
-    --rgb-secondary: 143 136 125;
-    --rgb-accent-warm: 209 166 112;
-    --rgb-success: 93 180 139;
-    --rgb-warning: 220 168 92;
-    --rgb-danger: 224 120 120;
-    --rgb-brand-crimson: 201 98 98;
-
-    /* Motion Design Tokens */
-    --ease-out-ui: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --duration-instant: 100ms;
-    --duration-fast: 150ms;
-    --duration-moderate: 200ms;
-    --duration-drawer: 240ms;
+  .light {
+    color-scheme: light;
+    /* Rexora Day Grove — Coherent Light Companion (Mineral Paper & Deep Jade, NOT an inversion) */
+    --color-background: #f4f5f3;
+    --color-sidebar: #ecedea;
+    --color-surface: #ffffff;
+    --color-surface-elevated: #ecefea;
+    --color-surface-active: #e2e6e2;
+    --color-surface-drawer: #f9faf8;
+    --color-border: #d5dbd8;
+    --color-border-specular: rgba(42, 101, 87, 0.22);
+    --color-border-focus: #2a6557;
+    --color-border-danger: #a13d3d;
+    --color-foreground: #191e23;
+    --color-muted: #637079;
+    --color-disabled: #8f9ba3;
+    --color-primary: #2a6557;
+    --color-primary-strong: #204f44;
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #4f5b63;
+    --color-accent-warm: #8c582f;
+    --color-success: #2a6557;
+    --color-warning: #8c582f;
+    --color-danger: #a13d3d;
+    --color-brand-crimson: #a13d3d;
+    --rgb-background: 244 245 243;
+    --rgb-sidebar: 236 237 234;
+    --rgb-surface: 255 255 255;
+    --rgb-surface-elevated: 236 239 234;
+    --rgb-surface-active: 226 230 226;
+    --rgb-surface-drawer: 249 250 248;
+    --rgb-border: 213 219 216;
+    --rgb-border-focus: 42 101 87;
+    --rgb-border-danger: 161 61 61;
+    --rgb-foreground: 25 30 35;
+    --rgb-muted: 99 112 121;
+    --rgb-disabled: 143 155 163;
+    --rgb-primary: 42 101 87;
+    --rgb-primary-strong: 32 79 68;
+    --rgb-primary-foreground: 255 255 255;
+    --rgb-secondary: 79 91 99;
+    --rgb-accent-warm: 140 88 47;
+    --rgb-success: 42 101 87;
+    --rgb-warning: 140 88 47;
+    --rgb-danger: 161 61 61;
+    --rgb-brand-crimson: 161 61 61;
   }
 
   /* Luxury Dark Theme (Thanor.ai Spec) - Champagne Gold Accent */
@@ -304,6 +303,10 @@
     @apply border-border;
   }
 
+  html {
+    scroll-padding-top: 76px;
+  }
+
   body {
     @apply bg-background text-foreground;
     caret-color: var(--color-primary);
@@ -420,15 +423,11 @@
 }
 
 /* ============================================================================
-   Quiet Obsidian Tonal Surface System (Zero Decorative Grid-Line Wallpaper)
+   Night Grove Quiet Tonal Surface System (zero decorative wallpaper)
    ============================================================================ */
 .spatial-canvas {
   position: relative;
   background-color: var(--color-background);
-}
-
-.dark .spatial-canvas {
-  background-image: linear-gradient(to bottom, rgba(16, 18, 23, 0.65), transparent 220px);
 }
 
 .amoled .spatial-canvas {
@@ -681,7 +680,7 @@
 
 
 /* ═══════════════════════════════════════════════════════════════════════
-   Studio Linen Marketing Surface + Calm Editorial Motion Layer
+   Night Grove Marketing Surface + Calm Motion Layer
    Pure CSS, progressive-enhancement safe, reduced-motion compliant.
    ═══════════════════════════════════════════════════════════════════════ */
 
@@ -689,9 +688,17 @@
   from { opacity: 0; translate: 0 18px; }
   to { opacity: 1; translate: 0 0; }
 }
+@keyframes mkt-dropdown-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes mkt-scroll-grow {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
+}
+
+.mkt-dropdown {
+  animation: mkt-dropdown-in 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .mkt-scroll-progress {
@@ -702,7 +709,7 @@
   pointer-events: none;
   transform: scaleX(0);
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, #1b4d42 0%, #b8864b 100%);
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent-warm) 100%);
 }
 @supports (animation-timeline: scroll()) {
   .mkt-scroll-progress {
@@ -715,37 +722,37 @@
   position: absolute;
   left: 50%;
   top: -18%;
-  height: 620px;
-  width: 1180px;
+  height: 540px;
+  width: 1080px;
   translate: -50% 0;
   border-radius: 9999px;
   background: radial-gradient(
     ellipse at center,
-    rgba(184, 134, 75, 0.11) 0%,
-    rgba(27, 77, 66, 0.06) 44%,
+    rgba(105, 182, 162, 0.08) 0%,
+    rgba(193, 138, 89, 0.04) 48%,
     transparent 74%
   );
   filter: blur(56px);
   pointer-events: none;
 }
 
-.dark .mkt-sunwash {
+.light .mkt-sunwash {
   background: radial-gradient(
     ellipse at center,
-    rgba(111, 179, 161, 0.11) 0%,
-    rgba(209, 166, 112, 0.07) 44%,
+    rgba(42, 101, 87, 0.07) 0%,
+    rgba(140, 88, 47, 0.04) 48%,
     transparent 74%
   );
 }
 
 .mkt-stage-shadow {
-  box-shadow:
-    0 2px 6px rgba(28, 26, 23, 0.04),
-    0 28px 64px -28px rgba(28, 26, 23, 0.18);
+  box-shadow: 0 24px 64px -28px rgba(0, 0, 0, 0.52);
 }
 
-.dark .mkt-stage-shadow {
-  box-shadow: 0 28px 72px -28px rgba(0, 0, 0, 0.65);
+.light .mkt-stage-shadow {
+  box-shadow:
+    0 2px 6px rgba(25, 30, 35, 0.05),
+    0 24px 56px -28px rgba(25, 30, 35, 0.14);
 }
 
 .mkt-power-btn {
@@ -783,7 +790,7 @@
   }
 }
 
-/* ── Assistant launcher (warm Studio Linen style) ─────────────────────── */
+/* ── Assistant launcher (Night Grove style) ───────────────────────────── */
 @keyframes leoi-pop {
   from { opacity: 0; translate: 0 10px; scale: 0.98; }
   to { opacity: 1; translate: 0 0; scale: 1; }
@@ -815,6 +822,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mkt-scroll-progress,
+  .mkt-dropdown,
   .leoi-panel,
   .leoi-msg,
   .mkt-reveal {

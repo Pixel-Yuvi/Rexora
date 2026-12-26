@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Quiet sunlit alabaster backdrop (Studio Linen light / Smoked Walnut dark).
+ * Quiet Night Grove / Day Grove ambient wash.
  * Pure CSS, zero grids, zero floating particles, zero neon halos.
  */
 export const MarketingBackdrop: React.FC = () => {

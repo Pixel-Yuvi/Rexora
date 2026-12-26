@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -29,9 +29,6 @@ import {
   Clapperboard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { createTimeline, stagger } from 'animejs';
-import { prefersReducedMotion } from '@/lib/motion';
-import { LUXURY_MOTION } from '@/lib/motion-tokens';
 import { Tooltip } from '@/components/ui/tooltip';
 
 export interface SidebarProps {
@@ -39,37 +36,20 @@ export interface SidebarProps {
   onToggleCollapse: () => void;
 }
 
+type NavItem = {
+  label: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  count?: number;
+  capability?: AutomationCapability;
+  adminOnly?: boolean;
+};
+
 export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse }) => {
   const { authMode, isOwnerOrAdmin, hasCapability } = useAuth();
   const { currentWorkspace } = useWorkspace();
   const { posts, notifications, accessRequests } = useDemoStore();
   const pathname = usePathname() || '';
-  const navRef = useRef<HTMLDivElement>(null);
-
-  // Luxury stagger entrance for nav items
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const root = navRef.current;
-    if (!root) return;
-    const targets = root.querySelectorAll<HTMLElement>('[data-anime-stagger]');
-    if (!targets.length) return;
-
-    const tl = createTimeline({
-      defaults: {
-        duration: LUXURY_MOTION.entrance.duration,
-        ease: LUXURY_MOTION.entrance.ease,
-      },
-    });
-    tl.add(targets, {
-      opacity: [0, 1],
-      translateY: [12, 0],
-      delay: stagger(LUXURY_MOTION.stagger.delay, { start: 0 }),
-    });
-
-    return () => {
-      tl.pause();
-    };
-  }, []);
 
   const isAuthenticated = authMode === 'authenticated';
   const [liveApprovalsCount, setLiveApprovalsCount] = useState(0);
@@ -96,7 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
           if (active) setLiveApprovalsCount(items.length);
         })
         .catch(() => {
-          // ignore sidebar badge fetch failure
+          // ignore sidebar count fetch failure
         });
     }
 
@@ -106,7 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
         if (active) setLiveUnreadNotificationsCount(res.unreadCount);
       })
       .catch(() => {
-        // ignore sidebar badge fetch failure
+        // ignore sidebar count fetch failure
       });
 
     if (isOwnerOrAdmin) {
@@ -126,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
           }
         })
         .catch(() => {
-          // ignore sidebar admin badge fetch failure
+          // ignore sidebar admin count fetch failure
         });
     }
 
@@ -145,115 +125,89 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
     ? liveUnreadNotificationsCount
     : notifications.filter((n) => !n.isRead).length;
 
-  type NavItem = {
-    label: string;
-    href: string;
-    icon: typeof LayoutDashboard;
-    badge?: string | number;
-    capability?: AutomationCapability;
-    adminOnly?: boolean;
-  };
+  const base = `/app/${currentWorkspace.slug}`;
 
-  const rawSections: Array<{ title: string; items: NavItem[] }> = [
+  const rawSections: Array<{ title?: string; items: NavItem[] }> = [
     {
-      title: 'WORKSPACE',
       items: [
-        {
-          label: 'Overview',
-          href: `/app/${currentWorkspace.slug}/overview`,
-          icon: LayoutDashboard,
-        },
+        { label: 'Overview', href: `${base}/overview`, icon: LayoutDashboard },
         {
           label: 'Analytics',
-          href: `/app/${currentWorkspace.slug}/analytics`,
+          href: `${base}/analytics`,
           icon: BarChart3,
           capability: 'view_analytics',
         },
         {
-          label: 'Connected Accounts',
-          href: `/app/${currentWorkspace.slug}/accounts`,
+          label: 'Reports',
+          href: `${base}/reports`,
+          icon: FileSpreadsheet,
+          capability: 'view_analytics',
+        },
+      ],
+    },
+    {
+      title: 'Publishing',
+      items: [
+        {
+          label: 'Content studio',
+          href: `${base}/studio`,
+          icon: PenSquare,
+          capability: 'publish_posts',
+        },
+        { label: 'Calendar', href: `${base}/calendar`, icon: Calendar },
+        { label: 'Posts', href: `${base}/posts`, icon: Layers },
+        {
+          label: 'Approvals',
+          href: `${base}/approvals`,
+          icon: FileCheck2,
+          count: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
+          capability: 'approve_content',
+        },
+      ],
+    },
+    {
+      title: 'Content & channels',
+      items: [
+        {
+          label: 'Media library',
+          href: `${base}/media`,
+          icon: FolderOpen,
+          capability: 'manage_media',
+        },
+        {
+          label: 'Creative studio',
+          href: `${base}/creative-studio`,
+          icon: Clapperboard,
+          capability: 'use_creative_studio',
+        },
+        {
+          label: 'Connected accounts',
+          href: `${base}/accounts`,
           icon: Share2,
           capability: 'manage_channels',
         },
       ],
     },
     {
-      title: 'PUBLISHING',
+      title: 'Workspace',
       items: [
-        {
-          label: 'Content Studio',
-          href: `/app/${currentWorkspace.slug}/studio`,
-          icon: PenSquare,
-          capability: 'publish_posts',
-        },
-        {
-          label: 'Content Calendar',
-          href: `/app/${currentWorkspace.slug}/calendar`,
-          icon: Calendar,
-        },
-        { label: 'Posts Repository', href: `/app/${currentWorkspace.slug}/posts`, icon: Layers },
-        {
-          label: 'Approvals',
-          href: `/app/${currentWorkspace.slug}/approvals`,
-          icon: FileCheck2,
-          badge: pendingApprovalsCount > 0 ? pendingApprovalsCount : undefined,
-          capability: 'approve_content',
-        },
-      ],
-    },
-    {
-      title: 'ASSETS',
-      items: [
-        {
-          label: 'Media Library',
-          href: `/app/${currentWorkspace.slug}/media`,
-          icon: FolderOpen,
-          capability: 'manage_media',
-        },
-        {
-          label: 'Creative Studio',
-          href: `/app/${currentWorkspace.slug}/creative-studio`,
-          icon: Clapperboard,
-          capability: 'use_creative_studio',
-        },
-      ],
-    },
-    {
-      title: 'COLLABORATION',
-      items: [
-        { label: 'Team', href: `/app/${currentWorkspace.slug}/team`, icon: Users2 },
-        {
-          label: 'Team Chat',
-          href: `/app/${currentWorkspace.slug}/chat`,
-          icon: MessageSquare,
-          badge: 'Live',
-        },
+        { label: 'Team', href: `${base}/team`, icon: Users2 },
+        { label: 'Chat', href: `${base}/chat`, icon: MessageSquare },
         {
           label: 'Notifications',
-          href: `/app/${currentWorkspace.slug}/notifications`,
+          href: `${base}/notifications`,
           icon: Bell,
-          badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
+          count: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,
         },
-        { label: 'Activity Log', href: `/app/${currentWorkspace.slug}/activity`, icon: History },
-      ],
-    },
-    {
-      title: 'MANAGEMENT',
-      items: [
+        { label: 'Activity log', href: `${base}/activity`, icon: History },
         {
-          label: 'Reports',
-          href: `/app/${currentWorkspace.slug}/reports`,
-          icon: FileSpreadsheet,
-          capability: 'view_analytics',
-        },
-        {
-          label: 'Admin Control',
-          href: `/app/${currentWorkspace.slug}/admin`,
+          label: 'Admin control',
+          href: `${base}/admin`,
           icon: ShieldCheck,
-          badge: pendingAccessCount > 0 ? pendingAccessCount : undefined,
+          count: pendingAccessCount > 0 ? pendingAccessCount : undefined,
           adminOnly: true,
         },
-        { label: 'Settings', href: `/app/${currentWorkspace.slug}/settings`, icon: Settings },
+        { label: 'Settings', href: `${base}/settings`, icon: Settings },
       ],
     },
   ];
@@ -271,131 +225,131 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
 
   return (
     <aside
-      aria-label="Main Navigation"
+      aria-label="Workspace navigation"
       className={cn(
-        'relative hidden md:flex flex-col border-r border-border bg-sidebar transition-all duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] select-none',
-        isCollapsed ? 'w-[68px]' : 'w-[240px]',
+        'relative hidden md:flex shrink-0 flex-col border-r border-border bg-sidebar select-none transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        isCollapsed ? 'w-[68px]' : 'w-[244px]',
       )}
     >
-      {/* Brand Header */}
-      <div className="flex h-16 items-center px-4 border-b border-border/80 justify-between">
+      {/* Brand header — aligned to 56px TopHeader */}
+      <div className="flex h-14 items-center justify-between border-b border-border px-4">
         <Link
-          href={`/app/${currentWorkspace.slug}/overview`}
-          className="flex items-center gap-2.5 overflow-hidden focus:outline-hidden"
+          href={`${base}/overview`}
+          className={cn(
+            'flex items-center gap-2.5 overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+            isCollapsed && 'mx-auto',
+          )}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-elevated border border-border p-1.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-surface p-1">
             <img
               src="/assets/branding/rexora-mark.svg"
               alt="Rexora"
               className="h-full w-full object-contain"
             />
-          </div>
+          </span>
           {!isCollapsed && (
-            <div className="flex flex-col">
-              <span className="font-heading font-semibold text-sm tracking-tight text-foreground leading-none">
-                Rexora
-              </span>
-              <span className="text-[11px] text-muted mt-0.5 truncate">
-                Workspace
-              </span>
-            </div>
+            <span className="truncate text-[15px] font-semibold tracking-[-0.015em] text-foreground">
+              Rexora
+            </span>
           )}
         </Link>
 
-        {/* Collapse toggle */}
-        <button
-          onClick={onToggleCollapse}
-          className="hidden md:flex h-6 w-6 items-center justify-center rounded-md text-muted hover:text-foreground hover:bg-surface-elevated transition-colors"
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
+        {!isCollapsed && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-surface-elevated hover:text-foreground transition-colors"
+            aria-label="Collapse sidebar"
+          >
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+          </button>
+        )}
       </div>
 
-      {/* Nav Items List */}
-      <div ref={navRef} className="flex-1 overflow-y-auto px-3 py-4 space-y-6 no-scrollbar">
+      {/* Navigation groups — instant mount, zero flash */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         {navSections.map((section, idx) => (
-          <div key={idx} className="space-y-1">
-            {!isCollapsed && (
-              <h3 className="px-3 text-[11px] font-medium text-muted/80 mb-1.5">
-                {section.title.charAt(0) + section.title.slice(1).toLowerCase()}
-              </h3>
+          <div key={section.title ?? `group-${idx}`}>
+            {section.title && !isCollapsed && (
+              <h2 className="mb-1.5 px-2.5 text-xs font-medium text-muted">
+                {section.title}
+              </h2>
             )}
             <div className="space-y-0.5">
               {section.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname.startsWith(item.href);
 
-                const linkContent = (
+                const link = (
                   <Link
                     href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'group flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150',
+                      'group flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-[background-color,color] duration-150',
                       isActive
-                        ? 'bg-primary/[0.12] text-foreground font-semibold'
-                        : 'text-muted hover:bg-surface-elevated hover:text-foreground',
+                        ? 'bg-surface-elevated text-foreground font-medium dark:shadow-[inset_0_1px_0_rgba(238,241,240,0.05)]'
+                        : 'text-secondary hover:bg-surface/80 hover:text-foreground font-normal',
                       isCollapsed && 'justify-center px-0',
                     )}
                   >
                     <Icon
                       className={cn(
                         'h-4 w-4 shrink-0 transition-colors',
-                        isActive ? 'text-primary' : 'text-muted group-hover:text-foreground',
+                        isActive ? 'text-primary' : 'text-muted group-hover:text-secondary',
                       )}
+                      strokeWidth={1.5}
                     />
                     {!isCollapsed && (
-                      <div className="flex flex-1 items-center justify-between overflow-hidden">
-                        <span className="truncate">{item.label}</span>
-                        {item.badge !== undefined && (
-                          <span
-                            className={cn(
-                              'ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums',
-                              isActive
-                                ? 'bg-primary/20 text-primary'
-                                : 'bg-surface-elevated text-muted',
-                            )}
-                          >
-                            {item.badge}
+                      <>
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {item.count !== undefined && (
+                          <span className="font-mono text-xs text-muted tabular-nums">
+                            {item.count}
                           </span>
                         )}
-                      </div>
+                      </>
                     )}
                   </Link>
                 );
 
-                return (
-                  <div key={item.href} data-anime-stagger>
-                    {isCollapsed ? (
-                      <Tooltip content={item.label} side="right">
-                        {linkContent}
-                      </Tooltip>
-                    ) : (
-                      linkContent
-                    )}
-                  </div>
+                return isCollapsed ? (
+                  <Tooltip key={item.href} content={item.label} side="right">
+                    {link}
+                  </Tooltip>
+                ) : (
+                  <React.Fragment key={item.href}>{link}</React.Fragment>
                 );
               })}
             </div>
           </div>
         ))}
-      </div>
+      </nav>
 
-      {/* Sidebar Footer with Workspace info */}
-      {!isCollapsed && (
-        <div className="p-3 border-t border-border/80 bg-surface/40">
-          <div className="flex items-center gap-2.5 p-2 rounded-lg bg-surface-elevated/60 border border-border/60">
-            <div className="w-2 h-2 rounded-full bg-primary shrink-0" />
-            <div className="flex flex-col min-w-0">
-              <span className="text-[11px] font-semibold text-foreground truncate">
+      {/* Expand toggle when collapsed + workspace context footer */}
+      <div className="border-t border-border p-3">
+        {isCollapsed ? (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-foreground transition-colors"
+            aria-label="Expand sidebar"
+          >
+            <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+          </button>
+        ) : (
+          <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-foreground">
                 {currentWorkspace.name}
-              </span>
-              <span className="text-[9px] font-mono text-muted truncate">
+              </p>
+              <p className="truncate font-mono text-[11px] text-muted">
                 {currentWorkspace.timezone || 'Asia/Kolkata'}
-              </span>
+              </p>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </aside>
   );
 };

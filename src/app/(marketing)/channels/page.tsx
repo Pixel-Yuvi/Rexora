@@ -84,7 +84,7 @@ export default function ChannelsPage() {
 
         <div className="lg:col-span-6">
           <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2 mkt-stage-shadow">
-            <div className="overflow-hidden rounded-xl bg-[#141311]">
+            <div className="overflow-hidden rounded-xl bg-[#191E23]">
               <img
                 src="/assets/marketing/accounts-desktop.webp"
                 alt="Rexora Connected Accounts 7-platform sandbox and OAuth checklist"

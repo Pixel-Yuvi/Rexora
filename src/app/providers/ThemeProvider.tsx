@@ -17,8 +17,8 @@ const INTENSITY_STORAGE_KEY = 'rexora-gradient-intensity';
 const ANIMATED_STORAGE_KEY = 'rexora-gradient-animated';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>('light');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
+  const [theme, setThemeState] = useState<Theme>('dark');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('dark');
   const [gradientTheme, setGradientThemeState] = useState<GradientTheme>('none');
   const [gradientIntensity, setGradientIntensityState] = useState<GradientIntensity>('subtle');
   const [gradientAnimated, setGradientAnimatedState] = useState<boolean>(true);
@@ -67,17 +67,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
 
       setResolvedTheme(target);
+      root.classList.remove('dark', 'light', 'amoled', 'luxury');
       if (target === 'amoled') {
         root.classList.add('dark', 'amoled');
-        root.classList.remove('luxury');
       } else if (target === 'luxury') {
         root.classList.add('luxury');
-        root.classList.remove('dark', 'amoled');
-      } else if (target === 'dark') {
-        root.classList.add('dark');
-        root.classList.remove('amoled', 'luxury');
+      } else if (target === 'light') {
+        root.classList.add('light');
       } else {
-        root.classList.remove('dark', 'amoled', 'luxury');
+        root.classList.add('dark');
       }
     };
 

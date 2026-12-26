@@ -31,27 +31,27 @@ const IST_TIMEZONE = 'Asia/Kolkata';
 const STATUS_STYLE_MAP: Record<PostStatus, { label: string; badgeClass: string }> = {
   scheduled: {
     label: 'Scheduled',
-    badgeClass: 'bg-primary/90 text-primary-foreground border-primary/40',
+    badgeClass: 'bg-primary text-primary-foreground border-primary/40',
   },
   published: {
     label: 'Published',
-    badgeClass: 'bg-emerald-500/90 text-zinc-950 border-emerald-400/50',
+    badgeClass: 'bg-primary/90 text-primary-foreground border-primary/40',
   },
   draft: {
     label: 'Draft',
-    badgeClass: 'bg-zinc-900/85 text-zinc-200 border-white/20',
+    badgeClass: 'bg-surface-elevated text-foreground border-border',
   },
   pending_approval: {
     label: 'Pending',
-    badgeClass: 'bg-amber-400/90 text-zinc-950 border-amber-300/60',
+    badgeClass: 'bg-warning text-primary-foreground border-warning/60',
   },
   approved: {
     label: 'Approved',
-    badgeClass: 'bg-sky-400/90 text-zinc-950 border-sky-300/60',
+    badgeClass: 'bg-surface-active text-foreground border-border',
   },
   rejected: {
     label: 'Rejected',
-    badgeClass: 'bg-danger/90 text-white border-danger/40',
+    badgeClass: 'bg-danger text-primary-foreground border-danger/40',
   },
   publishing: {
     label: 'Publishing',
@@ -59,11 +59,11 @@ const STATUS_STYLE_MAP: Record<PostStatus, { label: string; badgeClass: string }
   },
   failed: {
     label: 'Failed',
-    badgeClass: 'bg-danger/90 text-white border-danger/40',
+    badgeClass: 'bg-danger text-primary-foreground border-danger/40',
   },
   cancelled: {
     label: 'Cancelled',
-    badgeClass: 'bg-zinc-800/85 text-zinc-300 border-white/15',
+    badgeClass: 'bg-surface-elevated text-muted border-border',
   },
 };
 
@@ -350,16 +350,16 @@ export const CalendarInsightsStrip: React.FC<CalendarInsightsStripProps> = ({
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-primary/25 via-surface-elevated to-amber-500/20 p-1.5 flex items-end">
-                                <span className="text-[9px] text-foreground/85 line-clamp-3 leading-tight font-medium">
+                              <div className="w-full h-full bg-surface-elevated p-2 flex items-end">
+                                <span className="text-[11px] text-secondary line-clamp-3 leading-tight font-medium">
                                   {post.masterCaption}
                                 </span>
                               </div>
                             )}
 
-                            <div className="absolute inset-x-0 top-0 p-1 bg-gradient-to-b from-black/65 to-transparent flex items-center justify-between gap-1">
+                            <div className="absolute inset-x-0 top-0 p-1 bg-gradient-to-b from-background/80 to-transparent flex items-center justify-between gap-1">
                               <span
-                                className={`px-1 py-0.5 rounded text-[8px] font-mono font-semibold border leading-none ${statusMeta.badgeClass}`}
+                                className={`px-1.5 py-0.5 rounded text-[10px] font-medium border leading-none ${statusMeta.badgeClass}`}
                               >
                                 {statusMeta.label}
                               </span>
@@ -475,7 +475,7 @@ export const CalendarInsightsStrip: React.FC<CalendarInsightsStripProps> = ({
                     0 posts
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="w-3 h-3 rounded-sm bg-amber-400/15 border border-dashed border-amber-400/60" />
+                    <span className="w-3 h-3 rounded-sm bg-accent-warm/15 border border-dashed border-accent-warm/60" />
                     Quiet window
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -521,7 +521,7 @@ export const CalendarInsightsStrip: React.FC<CalendarInsightsStripProps> = ({
                         const cellClass =
                           count === 0
                             ? isQuiet
-                              ? 'bg-amber-400/15 border-dashed border-amber-400/55 hover:border-amber-300'
+                              ? 'bg-accent-warm/15 border-dashed border-accent-warm/55 hover:border-accent-warm'
                               : 'bg-surface-elevated/60 border-border/50 hover:border-primary/40'
                             : intensity >= 0.75
                               ? 'bg-primary border-primary text-primary-foreground'

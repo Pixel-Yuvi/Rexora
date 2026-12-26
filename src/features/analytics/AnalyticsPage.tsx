@@ -115,41 +115,38 @@ export const AnalyticsPage: React.FC = () => {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
-              Cross-Network Analytics Intelligence
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
+              Analytics
             </h1>
-            <Badge
-              variant="outline"
-              className="border-primary/40 text-primary font-mono text-[10px]"
-            >
+            <span className="text-xs text-muted">
               {isAuthenticated
                 ? provenance === 'live_synced'
-                  ? 'LIVE SYNCED POSTGRES'
-                  : 'UNCONNECTED CHANNELS'
-                : 'SANDBOX TELEMETRY'}
-            </Badge>
+                  ? 'Synced'
+                  : 'Not connected'
+                : 'Sample data'}
+            </span>
           </div>
-          <p className="text-xs text-muted font-mono mt-0.5">
+          <p className="mt-1 text-[13px] text-muted">
             {isAuthenticated
-              ? `Live workspace telemetry across connected channels (${dateRange.toUpperCase()} window)`
-              : `Simulated agency telemetry across YouTube, Instagram, and Facebook (${dateRange.toUpperCase()} window)`}
+              ? `Connected channel performance over the last ${dateRange}`
+              : `Simulated agency metrics across YouTube, Instagram, and Facebook (${dateRange})`}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center bg-surface p-1 rounded-lg border border-border">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center rounded-lg border border-border bg-surface-elevated p-0.5">
             {(['7d', '30d', '90d'] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setDateRange(r)}
-                className={`px-3 py-1 rounded-md text-xs font-mono font-medium uppercase transition-colors ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   dateRange === r
-                    ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
+                    ? 'bg-primary text-primary-foreground'
                     : 'text-muted hover:text-foreground'
                 }`}
               >
-                Last {r}
+                {r}
               </button>
             ))}
           </div>
@@ -163,7 +160,7 @@ export const AnalyticsPage: React.FC = () => {
               className="gap-1.5"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncingMetrics ? 'animate-spin' : ''}`} />
-              Sync Metrics
+              Sync metrics
             </Button>
           )}
 
@@ -175,60 +172,60 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       {/* Network Tabs */}
-      <div className="flex items-center gap-2 border-b border-border pb-1 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1.5 border-b border-border pb-2 overflow-x-auto">
         {[
           {
             id: 'combined' as const,
-            label: 'Combined Omnichannel',
-            badge: isAuthenticated ? `${analytics.totalReach.value} Reach` : '1.42M Reach',
+            label: 'All channels',
+            badge: isAuthenticated ? analytics.totalReach.value : '1.42M',
           },
           {
             id: 'youtube' as const,
-            label: 'YouTube Deep-Dive',
+            label: 'YouTube',
             badge: isAuthenticated
-              ? `${channels.filter((c) => c.platform === 'youtube').length} Linked`
-              : '142.8K Subs',
+              ? `${channels.filter((c) => c.platform === 'youtube').length}`
+              : '142.8k',
           },
           {
             id: 'instagram' as const,
-            label: 'Instagram Deep-Dive',
+            label: 'Instagram',
             badge: isAuthenticated
-              ? `${channels.filter((c) => c.platform === 'instagram').length} Linked`
-              : '84.3K Followers',
+              ? `${channels.filter((c) => c.platform === 'instagram').length}`
+              : '84.3k',
           },
           {
             id: 'facebook' as const,
-            label: 'Facebook Deep-Dive',
+            label: 'Facebook',
             badge: isAuthenticated
-              ? `${channels.filter((c) => c.platform === 'facebook').length} Linked`
-              : '39.5K Page Fans',
+              ? `${channels.filter((c) => c.platform === 'facebook').length}`
+              : '39.5k',
           },
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-2 ${
+            className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               activeTab === tab.id
-                ? 'bg-primary/10 border border-primary text-primary font-semibold shadow-xs'
-                : 'bg-surface border border-transparent text-muted hover:text-foreground'
+                ? 'bg-surface-elevated text-foreground border border-border'
+                : 'border border-transparent text-muted hover:text-foreground'
             }`}
           >
             <span>{tab.label}</span>
-            <span className="text-[10px] font-mono opacity-80">({tab.badge})</span>
+            <span className="font-mono text-[11px] text-muted tabular-nums">{tab.badge}</span>
           </button>
         ))}
       </div>
 
-      {/* Metric Band */}
+      {/* Metric Band — 4 clean number cards */}
       <section
         data-anime-stagger
-        aria-label="Channel Telemetry Metrics"
-        className="rounded-xl border border-border bg-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border"
+        aria-label="Channel metrics"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <div className="p-4 sm:p-5 space-y-1">
-          <div className="text-xs text-muted font-medium">Aggregated Net Reach</div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-heading text-2xl font-bold tracking-tight text-foreground tabular-nums">
+        <div className="rounded-xl border border-border bg-surface p-5">
+          <div className="text-[13px] text-muted">Net reach</div>
+          <div className="mt-2 flex items-baseline justify-between gap-2">
+            <span className="text-[28px] font-medium leading-none tracking-[-0.02em] text-foreground tabular-nums">
               {isAuthenticated
                 ? liveReachForTab
                 : activeTab === 'youtube'
@@ -240,18 +237,18 @@ export const AnalyticsPage: React.FC = () => {
                       : String(analytics.totalReach.value)}
             </span>
             {!isAuthenticated && (
-              <span className="text-xs font-mono text-success tabular-nums">
+              <span className="font-mono text-xs text-primary tabular-nums">
                 +{analytics.totalReach.changePercent}%
               </span>
             )}
           </div>
-          <div className="text-xs text-muted">vs previous {dateRange.toUpperCase()} window</div>
+          <div className="mt-2 text-xs text-muted">vs prior {dateRange}</div>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-1">
-          <div className="text-xs text-muted font-medium">Audience Engagements</div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-heading text-2xl font-bold tracking-tight text-foreground tabular-nums">
+        <div className="rounded-xl border border-border bg-surface p-5">
+          <div className="text-[13px] text-muted">Engagements</div>
+          <div className="mt-2 flex items-baseline justify-between gap-2">
+            <span className="text-[28px] font-medium leading-none tracking-[-0.02em] text-foreground tabular-nums">
               {isAuthenticated
                 ? String(analytics.totalEngagement.value)
                 : activeTab === 'youtube'
@@ -263,18 +260,18 @@ export const AnalyticsPage: React.FC = () => {
                       : String(analytics.totalEngagement.value)}
             </span>
             {!isAuthenticated && (
-              <span className="text-xs font-mono text-success tabular-nums">
+              <span className="font-mono text-xs text-primary tabular-nums">
                 +{analytics.totalEngagement.changePercent}%
               </span>
             )}
           </div>
-          <div className="text-xs text-muted">Interactions across posts &amp; reels</div>
+          <div className="mt-2 text-xs text-muted">Posts and short clips</div>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-1">
-          <div className="text-xs text-muted font-medium">Avg Engagement Rate</div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-heading text-2xl font-bold tracking-tight text-foreground tabular-nums">
+        <div className="rounded-xl border border-border bg-surface p-5">
+          <div className="text-[13px] text-muted">Engagement rate</div>
+          <div className="mt-2 flex items-baseline justify-between gap-2">
+            <span className="text-[28px] font-medium leading-none tracking-[-0.02em] text-foreground tabular-nums">
               {isAuthenticated
                 ? liveEngagementRateForTab
                 : activeTab === 'youtube'
@@ -286,25 +283,25 @@ export const AnalyticsPage: React.FC = () => {
                       : String(analytics.averageEngagementRate.value)}
             </span>
             {!isAuthenticated && (
-              <span className="text-xs font-mono text-success tabular-nums">
+              <span className="font-mono text-xs text-primary tabular-nums">
                 +{analytics.averageEngagementRate.changePercent}%
               </span>
             )}
           </div>
-          <div className="text-xs text-muted">Normalized per impression</div>
+          <div className="mt-2 text-xs text-muted">Per impression</div>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-1">
-          <div className="text-xs text-muted font-medium">Total Publications</div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-heading text-2xl font-bold tracking-tight text-foreground tabular-nums">
+        <div className="rounded-xl border border-border bg-surface p-5">
+          <div className="text-[13px] text-muted">Publications</div>
+          <div className="mt-2 flex items-baseline justify-between gap-2">
+            <span className="text-[28px] font-medium leading-none tracking-[-0.02em] text-foreground tabular-nums">
               {publishedPosts.length}
             </span>
-            <span className="text-xs font-mono text-primary tabular-nums">
+            <span className="font-mono text-xs text-muted tabular-nums">
               {posts.filter((p) => p.status === 'scheduled').length} queued
             </span>
           </div>
-          <div className="text-xs text-muted">Published + queued dispatches</div>
+          <div className="mt-2 text-xs text-muted">Published and scheduled</div>
         </div>
       </section>
 
@@ -523,7 +520,7 @@ export const AnalyticsPage: React.FC = () => {
                       const weight = ((dIdx * 3 + slotIdx * 5) % 10) / 10;
                       const bgClass =
                         weight >= 0.8
-                          ? 'bg-primary shadow-specular-teal'
+                          ? 'bg-primary'
                           : weight >= 0.5
                             ? 'bg-primary/50'
                             : weight >= 0.25
@@ -545,18 +542,18 @@ export const AnalyticsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <Card className="border-border bg-surface">
-              <CardHeader className="pb-2 border-b border-border/60">
-                <CardTitle className="text-xs font-semibold uppercase font-mono text-muted flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-primary" />
-                  <span>Age Demographics</span>
+              <CardHeader className="pb-3 border-b border-border">
+                <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <Users className="w-4 h-4 text-muted" strokeWidth={1.5} />
+                  <span>Age groups</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-3 space-y-2.5">
+              <CardContent className="pt-4 space-y-3">
                 {DEMOGRAPHIC_DATA.ageGroups.map((item) => (
                   <div key={item.group} className="space-y-1">
-                    <div className="flex justify-between text-xs font-mono">
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted">{item.group}</span>
-                      <span className="font-semibold text-foreground">{item.percentage}%</span>
+                      <span className="font-mono text-foreground tabular-nums">{item.percentage}%</span>
                     </div>
                     <div className="w-full h-1.5 bg-surface-elevated rounded-full overflow-hidden">
                       <div
@@ -570,26 +567,23 @@ export const AnalyticsPage: React.FC = () => {
             </Card>
 
             <Card className="border-border bg-surface">
-              <CardHeader className="pb-2 border-b border-border/60">
-                <CardTitle className="text-xs font-semibold uppercase font-mono text-muted">
-                  Top Geographic Markets
+              <CardHeader className="pb-3 border-b border-border">
+                <CardTitle className="text-sm font-medium text-foreground">
+                  Top markets
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-3 space-y-3">
+              <CardContent className="pt-4 space-y-3">
                 {DEMOGRAPHIC_DATA.topCountries.map((c) => (
                   <div key={c.country} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="text-base">{c.flag}</span>
-                      <span className="text-foreground font-medium">{c.country}</span>
-                    </div>
-                    <div className="flex items-center gap-2 font-mono">
+                    <span className="text-foreground">{c.country}</span>
+                    <div className="flex items-center gap-2.5">
                       <div className="w-20 h-1.5 bg-surface-elevated rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-emerald-400 rounded-full"
-                          style={{ width: `${c.percentage * 2}%` }}
+                          className="h-full bg-primary/80 rounded-full"
+                          style={{ width: `${Math.min(100, c.percentage * 2)}%` }}
                         />
                       </div>
-                      <span className="text-foreground font-semibold w-8 text-right">
+                      <span className="font-mono text-foreground w-8 text-right tabular-nums">
                         {c.percentage}%
                       </span>
                     </div>
@@ -599,35 +593,35 @@ export const AnalyticsPage: React.FC = () => {
             </Card>
 
             <Card className="border-border bg-surface">
-              <CardHeader className="pb-2 border-b border-border/60">
-                <CardTitle className="text-xs font-semibold uppercase font-mono text-muted">
-                  Gender Distribution
+              <CardHeader className="pb-3 border-b border-border">
+                <CardTitle className="text-sm font-medium text-foreground">
+                  Gender split
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-3 space-y-4">
-                <div className="w-full h-4 rounded-full overflow-hidden flex">
+              <CardContent className="pt-4 space-y-4">
+                <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-surface-elevated">
                   <div style={{ width: '58%' }} className="bg-primary" title="Male: 58%" />
-                  <div style={{ width: '39%' }} className="bg-info" title="Female: 39%" />
-                  <div style={{ width: '3%' }} className="bg-amber-400" title="Other: 3%" />
+                  <div style={{ width: '39%' }} className="bg-accent-warm" title="Female: 39%" />
+                  <div style={{ width: '3%' }} className="bg-muted" title="Other: 3%" />
                 </div>
-                <div className="space-y-2 text-xs font-mono">
+                <div className="space-y-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-primary" /> Male
+                    <span className="flex items-center gap-2 text-secondary">
+                      <span className="w-2 h-2 rounded-full bg-primary" /> Male
                     </span>
-                    <span className="font-semibold text-foreground">58%</span>
+                    <span className="font-mono text-foreground tabular-nums">58%</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-info" /> Female
+                    <span className="flex items-center gap-2 text-secondary">
+                      <span className="w-2 h-2 rounded-full bg-accent-warm" /> Female
                     </span>
-                    <span className="font-semibold text-foreground">39%</span>
+                    <span className="font-mono text-foreground tabular-nums">39%</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> Non-binary / Other
+                    <span className="flex items-center gap-2 text-secondary">
+                      <span className="w-2 h-2 rounded-full bg-muted" /> Non-binary / Other
                     </span>
-                    <span className="font-semibold text-foreground">3%</span>
+                    <span className="font-mono text-foreground tabular-nums">3%</span>
                   </div>
                 </div>
               </CardContent>
@@ -682,7 +676,7 @@ export const AnalyticsPage: React.FC = () => {
                           </Badge>
                         </div>
                       </TableCell>
-                      <TableCell className="text-right font-mono font-semibold text-emerald-400 text-xs">
+                      <TableCell className="text-right font-mono font-medium text-primary text-xs tabular-nums">
                         {item.views.toLocaleString()}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs text-foreground">
@@ -756,7 +750,7 @@ export const AnalyticsPage: React.FC = () => {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right font-mono font-semibold text-emerald-400 text-xs">
+                    <TableCell className="text-right font-mono font-medium text-primary text-xs tabular-nums">
                       {post.viewsCount?.toLocaleString() || '14.2K'}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs text-foreground">

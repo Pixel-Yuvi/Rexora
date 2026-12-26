@@ -50,6 +50,7 @@ Desktop.ini
 *.zip
 
 .netlify/
+.vercel/
 
 
 # CEO / worker queue state (the tracked record is planning/ORCHESTRATION_LEDGER.md)

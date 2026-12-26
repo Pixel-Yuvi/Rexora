@@ -864,7 +864,7 @@ export const LoginPage: React.FC = () => {
                     className="w-full h-10 text-xs"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>{isLoading ? 'Verifying�' : 'Verify & Continue'}</span>
+                    <span>{isLoading ? 'Verifying...' : 'Verify & Continue'}</span>
                   </Button>
                 </div>
               )}

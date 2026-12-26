@@ -26,9 +26,9 @@ export interface ErrorPageProps {
 }
 
 const primaryLinkClassName =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-background shadow-sm transition-all duration-150 hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]';
+  'inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-[color,background-color,transform] duration-150 hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]';
 const outlineLinkClassName =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-foreground transition-all duration-150 hover:border-primary/50 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]';
+  'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-foreground transition-[color,background-color,border-color,transform] duration-150 hover:border-border-focus/60 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]';
 
 export function ErrorPage({
   code,
@@ -99,7 +99,7 @@ export function ErrorPage({
     <div
       ref={stageRef}
       className={cn(
-        'flex min-h-screen items-center justify-center bg-[#0C0E13] px-6 py-10 text-foreground sm:px-10',
+        'flex min-h-screen items-center justify-center bg-background px-6 py-10 text-foreground sm:px-10',
         className,
       )}
     >
@@ -110,54 +110,49 @@ export function ErrorPage({
       >
         <div data-error-stagger className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface-elevated p-1.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface p-1.5">
               <img
                 src="/assets/branding/rexora-mark.svg"
                 alt=""
                 className="h-full w-full object-contain"
               />
             </div>
-            <div className="flex flex-col">
-              <span className="font-heading text-sm font-semibold leading-none tracking-tight text-foreground">
-                Rexora
-              </span>
-              <span className="mt-0.5 text-xs text-muted">Media Studio</span>
-            </div>
+            <span className="text-[15px] font-semibold tracking-[-0.015em] text-foreground">
+              Rexora
+            </span>
           </div>
           <span className="font-mono text-xs text-muted">v1.0.0</span>
         </div>
 
-        <section className="space-y-6 rounded-2xl border border-border bg-surface p-6 shadow-elevated-card sm:p-7">
+        <section className="space-y-6 rounded-xl border border-border bg-surface p-6 sm:p-7">
           <div data-error-stagger className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-elevated px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-widest text-muted">
-              <span className="tabular-nums text-foreground">{code}</span>
+            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-muted">
+              <span className="font-mono tabular-nums text-foreground">{code}</span>
               <span aria-hidden="true">·</span>
               <span>{eyebrowLabel}</span>
             </span>
-            <OrbitalPulseBadge className="h-8 w-8 shrink-0" />
+            <OrbitalPulseBadge className="h-7 w-7 shrink-0" />
           </div>
 
-          <div data-error-stagger className="space-y-3">
+          <div data-error-stagger className="space-y-2">
             <h1
               id="error-page-title"
-              className="font-heading text-3xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-[2.25rem]"
+              className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-foreground"
             >
               {title}
             </h1>
             <p
               id="error-page-message"
-              className="max-w-[46ch] text-[15px] leading-relaxed text-muted"
+              className="max-w-[46ch] text-sm leading-relaxed text-secondary"
             >
               {message}
             </p>
           </div>
 
           {detail ? (
-            <div data-error-stagger className="rounded-xl border border-danger/40 bg-danger/10 p-3">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-danger">
-                Error detail
-              </p>
-              <p className="mt-1.5 break-words font-mono text-xs leading-relaxed text-danger [overflow-wrap:anywhere]">
+            <div data-error-stagger className="rounded-lg border border-danger/30 bg-danger/10 p-3">
+              <p className="text-xs font-medium text-danger">Error detail</p>
+              <p className="mt-1 break-words font-mono text-xs leading-relaxed text-danger [overflow-wrap:anywhere]">
                 {detail}
               </p>
             </div>

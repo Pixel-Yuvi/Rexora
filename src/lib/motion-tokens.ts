@@ -2,59 +2,59 @@
 
 export const LUXURY_MOTION = {
   entrance: {
-    duration: 900,
-    ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    duration: 300,
+    ease: 'outCubic',
   },
   stagger: {
-    delay: 140,
-    maxItems: 5,
+    delay: 40,
+    maxItems: 6,
   },
   micro: {
     duration: 150,
-    ease: 'cubic-bezier(0.23, 1, 0.32, 1)',
+    ease: 'outCubic',
   },
   drawer: {
-    duration: 260,
-    ease: 'cubic-bezier(0.32, 0.72, 0, 1)',
+    duration: 240,
+    ease: 'outCubic',
   },
   modal: {
-    duration: 220,
-    ease: 'cubic-bezier(0.23, 1, 0.32, 1)',
+    duration: 190,
+    ease: 'outCubic',
   },
   focus: {
     duration: 120,
-    ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    ease: 'outCubic',
   },
   scrollReveal: {
-    duration: 700,
-    ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    duration: 320,
+    ease: 'outCubic',
     rootMargin: '0px 0px -10% 0px',
     threshold: 0.1,
   },
   buttonHover: {
-    scale: 1.02,
-    duration: 120,
-    ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    scale: 1.0,
+    duration: 140,
+    ease: 'outCubic',
   },
   buttonActive: {
     scale: 0.98,
-    duration: 80,
-    ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    duration: 90,
+    ease: 'outCubic',
   },
   pageTransition: {
-    duration: 210,
-    ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    duration: 180,
+    ease: 'outCubic',
   },
   counter: {
     duration: 280,
     ease: 'outCubic',
   },
   sparkline: {
-    duration: 280,
+    duration: 260,
     ease: 'outCubic',
   },
   radialProgress: {
-    duration: 290,
+    duration: 280,
     ease: 'outCubic',
   },
   orbitalPulse: {
@@ -74,12 +74,12 @@ export const LUXURY_MOTION = {
     ease: 'inOutSine',
   },
   magneticHover: {
-    scale: 1.03,
+    scale: 1.01,
     duration: 130,
     ease: 'outCubic',
   },
   formTransition: {
-    duration: 180,
+    duration: 160,
     ease: 'outCubic',
   },
   toastEntrance: {
@@ -87,13 +87,13 @@ export const LUXURY_MOTION = {
     ease: 'outCubic',
   },
   capabilitySelector: {
-    scale: [1, 1.1, 1],
-    duration: 180,
+    scale: [1, 1.05, 1],
+    duration: 160,
     ease: 'outCubic',
   },
   submitButton: {
-    loadingScale: 0.96,
-    duration: 140,
+    loadingScale: 0.98,
+    duration: 120,
     ease: 'outCubic',
   },
 } as const;

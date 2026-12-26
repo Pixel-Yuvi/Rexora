@@ -29,20 +29,22 @@ const jetbrainsMono = JetBrains_Mono({
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://rexora-chi.vercel.app';
 
 // Runs before first paint so a saved theme never flashes the wrong palette.
-// Default is Studio Linen ('light') for warm editorial clarity; Smoked Walnut ('dark'),
-// Luxury, and AMOLED remain first-class user-selectable themes.
+// Default is Night Grove ('dark') — Graphite, Mineral Jade & Warm Copper.
+// Day Grove ('light'), Luxury, and AMOLED remain first-class user-selectable themes.
 const themeBootstrapScript = `
 (function () {
   try {
     var root = document.documentElement;
-    var theme = localStorage.getItem('rexora-theme-preference') || 'light';
+    var theme = localStorage.getItem('rexora-theme-preference') || 'dark';
     if (theme === 'system') {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
-    if (['dark', 'luxury', 'amoled', 'light'].indexOf(theme) === -1) theme = 'light';
-    root.classList.remove('dark', 'amoled', 'luxury');
+    if (['dark', 'luxury', 'amoled', 'light'].indexOf(theme) === -1) theme = 'dark';
+    root.classList.remove('dark', 'light', 'amoled', 'luxury');
     if (theme === 'amoled') root.classList.add('dark', 'amoled');
-    else if (theme === 'dark' || theme === 'luxury') root.classList.add(theme);
+    else if (theme === 'light') root.classList.add('light');
+    else if (theme === 'luxury') root.classList.add('luxury');
+    else root.classList.add('dark');
 
     var gradient = localStorage.getItem('rexora-gradient-preset') || 'none';
     if (['sage', 'champagne', 'emerald-crimson', 'emerald', 'crimson', 'none'].indexOf(gradient) === -1) {
@@ -54,7 +56,7 @@ const themeBootstrapScript = `
     root.setAttribute('data-gradient-animated',
       localStorage.getItem('rexora-gradient-animated') === '0' ? '0' : '1');
   } catch (error) {
-    // Keep default Studio Linen light theme
+    document.documentElement.classList.add('dark');
   }
 })();
 `;

@@ -525,7 +525,7 @@ export const LeoiBot: React.FC = () => {
     <div
       className={cn(
         'fixed right-4 z-[60] flex flex-col items-end sm:right-5',
-        isAppArea ? 'bottom-32 md:bottom-16' : 'bottom-5',
+        isAppArea ? 'bottom-20 md:bottom-4' : 'bottom-4',
       )}
     >
       {open && (
@@ -534,16 +534,16 @@ export const LeoiBot: React.FC = () => {
           role="dialog"
           aria-modal="false"
           aria-label="Leoi assistant"
-          className="leoi-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(520px,calc(100dvh-11rem))] w-[min(368px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-[0_24px_64px_-20px_rgba(28,26,23,0.28)]"
+          className="leoi-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(520px,calc(100dvh-11rem))] w-[min(368px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-[0_24px_64px_-20px_rgba(0,0,0,0.45)]"
         >
-          {/* Warm Studio Header */}
+          {/* Night Grove Header */}
           <div className="relative flex items-center gap-3 border-b border-border bg-surface-elevated px-4 py-3.5">
-            <span className="leoi-orb relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#F2EFE9]">
+            <span className="leoi-orb relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#EEF1F0]">
               <LeoiMascot className="h-6 w-6" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="font-heading text-[16px] font-medium text-foreground">
+                <span className="text-[15px] font-semibold text-foreground">
                   Leoi
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
@@ -620,7 +620,7 @@ export const LeoiBot: React.FC = () => {
                     >
                       {copiedId === message.id ? (
                         <>
-                          <Check className="h-2.5 w-2.5 text-emerald-300" />
+                          <Check className="h-2.5 w-2.5 text-primary" />
                           Copied
                         </>
                       ) : (
@@ -709,16 +709,16 @@ export const LeoiBot: React.FC = () => {
         aria-label={open ? 'Close Leoi assistant' : 'Open Leoi assistant'}
         aria-expanded={open}
         aria-controls="leoi-panel"
-        className="leoi-fab group relative inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface pl-1.5 pr-4 shadow-[0_8px_24px_-8px_rgba(28,26,23,0.18)] transition-colors hover:border-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="leoi-fab group relative inline-flex h-10 items-center gap-2 rounded-full border border-border bg-surface/95 pl-1 pr-3.5 backdrop-blur-sm shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)] transition-colors hover:border-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <span className="leoi-orb relative flex h-8 w-8 items-center justify-center rounded-full">
+        <span className="leoi-orb relative flex h-7 w-7 items-center justify-center rounded-full">
           {open ? (
-            <X className="h-4 w-4 text-[#F2EFE9]" aria-hidden="true" />
+            <X className="h-3.5 w-3.5 text-[#EEF1F0]" aria-hidden="true" />
           ) : (
-            <LeoiMascot className="h-5 w-5" />
+            <LeoiMascot className="h-4 w-4" />
           )}
         </span>
-        <span className="relative text-[13px] font-medium text-foreground">
+        <span className="relative text-xs font-medium text-foreground">
           {open ? 'Close' : 'Leoi'}
         </span>
       </button>

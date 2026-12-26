@@ -10,8 +10,8 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * Staggers bento/card entrances using Anime.js v4 strictly within sub-300ms UI budget
- * (review-animations & MOTION_GUIDELINES.md). GPU-only transform & opacity.
+ * Staggers section entrances using Anime.js v5.1.0 within a sub-260ms UI budget.
+ * GPU-only transform & opacity; never blanks content on first paint.
  */
 export function useAnimeStagger(
   containerRef: React.RefObject<HTMLElement | null>,
@@ -22,14 +22,14 @@ export function useAnimeStagger(
     if (prefersReducedMotion()) return;
     const root = containerRef.current;
     if (!root) return;
-    const targets = root.querySelectorAll<HTMLElement>(selector);
+    const targets = Array.from(root.querySelectorAll<HTMLElement>(selector)).slice(0, 6);
     if (!targets.length) return;
 
-    const tl = createTimeline({ defaults: { duration: 200, ease: 'outCubic' } });
+    const tl = createTimeline({ defaults: { duration: 210, ease: 'outCubic' } });
     tl.add(targets, {
-      opacity: [0.92, 1],
-      translateY: [6, 0],
-      delay: stagger(22, { start: 0 }),
+      opacity: [0.9, 1],
+      translateY: [8, 0],
+      delay: stagger(36, { start: 0 }),
     });
 
     return () => {
@@ -40,7 +40,7 @@ export function useAnimeStagger(
 }
 
 /**
- * Coordinates clean Next.js App Router view flow using Anime.js v4 whenever routeKey changes.
+ * Coordinates crisp Next.js App Router view entry using Anime.js v5.1.0 without dimming the page.
  */
 export function useAnimeRouteFlow(
   containerRef: React.RefObject<HTMLElement | null>,
@@ -51,9 +51,9 @@ export function useAnimeRouteFlow(
     const el = containerRef.current;
     if (!el) return;
     const anim = animate(el, {
-      opacity: [0.4, 1],
+      opacity: [0.88, 1],
       translateY: [6, 0],
-      duration: 210,
+      duration: 180,
       ease: 'outCubic',
     });
     return () => {
@@ -270,13 +270,16 @@ export const RadialProgressRing: React.FC<{
 };
 
 /**
- * Quiet Obsidian & Muted Sage orbital radar indicator powered by Anime.js v4.
+ * Quiet static status ring by default; rotates via Anime.js v5 only when active={true}.
  */
-export const OrbitalPulseBadge: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => {
+export const OrbitalPulseBadge: React.FC<{ className?: string; active?: boolean }> = ({
+  className = 'w-8 h-8',
+  active = false,
+}) => {
   const ringRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (!active || prefersReducedMotion()) return;
     const el = ringRef.current;
     if (!el) return;
     const anim = animate(el, {
@@ -288,7 +291,7 @@ export const OrbitalPulseBadge: React.FC<{ className?: string }> = ({ className 
     return () => {
       anim.pause();
     };
-  }, []);
+  }, [active]);
 
   return (
     <div className={className} aria-hidden="true">
@@ -300,25 +303,28 @@ export const OrbitalPulseBadge: React.FC<{ className?: string }> = ({ className 
           r="11"
           fill="none"
           stroke="var(--color-primary)"
-          strokeWidth="1.75"
+          strokeWidth="1.5"
           strokeDasharray="16 8"
           strokeLinecap="round"
           style={{ transformOrigin: '16px 16px' }}
         />
-        <circle cx="16" cy="16" r="3" fill="var(--color-primary)" opacity="0.85" />
+        <circle cx="16" cy="16" r="2.75" fill="var(--color-primary)" opacity="0.85" />
       </svg>
     </div>
   );
 };
 
 /**
- * Muted Sage audio equalizer badge driven by Anime.js v4.
+ * Audio equalizer bars driven by Anime.js v5; static when idle, animates when active={true}.
  */
-export const AudioWaveBadge: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => {
+export const AudioWaveBadge: React.FC<{ className?: string; active?: boolean }> = ({
+  className = 'w-9 h-9',
+  active = false,
+}) => {
   const wrapRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (!active || prefersReducedMotion()) return;
     const svg = wrapRef.current;
     if (!svg) return;
     const rects = svg.querySelectorAll('rect');
@@ -335,7 +341,7 @@ export const AudioWaveBadge: React.FC<{ className?: string }> = ({ className = '
     return () => {
       anim.pause();
     };
-  }, []);
+  }, [active]);
 
   return (
     <div className={className} aria-hidden="true">
@@ -348,7 +354,7 @@ export const AudioWaveBadge: React.FC<{ className?: string }> = ({ className = '
             width="3"
             height="16"
             rx="1.5"
-            fill={idx === 2 ? 'var(--color-secondary)' : 'var(--color-primary)'}
+            fill={idx === 2 ? 'var(--color-accent-warm)' : 'var(--color-primary)'}
             style={{ transformOrigin: `${x + 1.5}px 16px` }}
           />
         ))}
@@ -358,16 +364,17 @@ export const AudioWaveBadge: React.FC<{ className?: string }> = ({ className = '
 };
 
 /**
- * Anime.js-driven kinetic RMS equalizer visualizer for Creative Studio & Login Matrix.
+ * Anime.js v5 RMS signal bars; calm static waveform when idle, animated only when active={true}.
  */
-export const AnimeSignalGraphics: React.FC<{ bars?: number; className?: string }> = ({
-  bars = 20,
-  className = '',
-}) => {
+export const AnimeSignalGraphics: React.FC<{
+  bars?: number;
+  className?: string;
+  active?: boolean;
+}> = ({ bars = 20, className = '', active = false }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (!active || prefersReducedMotion()) return;
     const el = wrapRef.current;
     if (!el) return;
     const barEls = el.querySelectorAll<HTMLElement>('[data-wave-bar]');
@@ -386,13 +393,13 @@ export const AnimeSignalGraphics: React.FC<{ bars?: number; className?: string }
     return () => {
       anim.pause();
     };
-  }, [bars]);
+  }, [bars, active]);
 
   return (
     <div
       ref={wrapRef}
       aria-hidden="true"
-      className={`flex items-end gap-1 h-10 px-3 py-2 rounded-lg bg-background/80 border border-border/80 ${className}`}
+      className={`flex items-end gap-1 h-10 px-3 py-2 rounded-lg bg-background/80 border border-border ${className}`}
     >
       {Array.from({ length: bars }).map((_, idx) => {
         const basePct = 28 + Math.round((Math.sin(idx * 0.72) + 1) * 0.5 * 62);
@@ -405,8 +412,8 @@ export const AnimeSignalGraphics: React.FC<{ bars?: number; className?: string }
             style={{
               height: `${barPx}px`,
               transformOrigin: 'bottom center',
-              backgroundColor: isPeak ? 'var(--color-secondary)' : 'var(--color-primary)',
-              opacity: isPeak ? 0.9 : 0.75,
+              backgroundColor: isPeak ? 'var(--color-accent-warm)' : 'var(--color-primary)',
+              opacity: isPeak ? 0.85 : 0.65,
             }}
             className="block flex-1 min-w-[3px] rounded-full"
           />
