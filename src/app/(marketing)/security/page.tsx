@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Security & Isolation — Rexora',
+  title: 'Security & Isolation',
   description:
     'Workspace-scoped row-level security, encrypted social tokens, TOTP two-factor auth, CSRF protection and provider-honest API errors.',
 };
@@ -63,9 +63,17 @@ const CONTROLS = [
 export default function SecurityPage() {
   return (
     <div className="overflow-x-clip">
-      <section className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+      <section className="relative isolate overflow-hidden border-b border-border bg-background">
+        <img
+          src="/assets/marketing/architecture-slate-plate.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-right opacity-70"
+        />
+        <div aria-hidden="true" className="aww-hero-scrim pointer-events-none absolute inset-0 -z-10" />
+        <div className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pt-24">
         <div className="max-w-3xl">
-          <h1 className="font-heading text-[2.5rem] font-normal leading-[1.06] tracking-[-0.03em] text-foreground sm:text-6xl">
+          <h1 className="font-heading text-[clamp(2.6rem,5.2vw,4.6rem)] font-normal leading-[1.03] tracking-[-0.032em] text-foreground">
             Isolation enforced in code, not trust badges.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
@@ -88,13 +96,14 @@ export default function SecurityPage() {
             </Link>
           </div>
         </div>
+        </div>
       </section>
 
       <section className="border-y border-border bg-sidebar">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2 mkt-stage-shadow">
+              <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2">
                 <div className="overflow-hidden rounded-xl bg-[#191E23]">
                   <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#20272D] px-4 py-2.5">
                     <span className="text-xs font-medium text-[#98A4AD]">
@@ -121,7 +130,7 @@ export default function SecurityPage() {
                   key={l.layer}
                   className="mkt-holo rounded-2xl border border-border bg-surface p-5"
                 >
-                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary">
+                  <span className="font-mono text-xs text-primary">
                     {l.layer}
                   </span>
                   <h2 className="mt-2 font-heading text-base font-medium text-foreground">
@@ -139,10 +148,7 @@ export default function SecurityPage() {
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-primary">
-            Controls
-          </p>
-          <h2 className="mt-3 font-heading text-3xl font-medium tracking-[-0.03em] text-foreground sm:text-[2.5rem] sm:leading-[1.1]">
+          <h2 className="font-heading text-3xl font-normal tracking-[-0.025em] text-foreground sm:text-[2.5rem] sm:leading-[1.1]">
             Five boundaries that hold when a tenant is untrusted.
           </h2>
         </div>

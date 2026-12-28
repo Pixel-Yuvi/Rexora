@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — Rexora — Night Grove</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-on-surface dark:text-dark-on-surface font-body p-8 max-w-5xl mx-auto">
+
+  <header class="mb-12 border-b border-light-border dark:border-dark-border pb-6">
+    <h1 class="font-headline text-headline-lg mb-2">Button</h1>
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+      Action triggers for Rexora. Limit each screen to at most one Mineral Jade filled primary button; pair with hairline-bordered secondary or ghost actions.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2">primary</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mb-6">
+      Single highest-emphasis action on a screen (e.g., Schedule, Open demo, + Create).
+    </p>
+    <div class="flex flex-wrap items-center gap-6">
+      <div class="flex flex-col items-start gap-2">
+        <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Default</span>
+        <!-- COMPONENT: button-primary -->
+        <button
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-jade-soft transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jade-soft"
+        >
+          <span data-design-text-token="label-lg">Schedule</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-2">
+        <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Disabled</span>
+        <!-- COMPONENT: button-primary-disabled -->
+        <button
+          data-component-id="button-primary-disabled"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          disabled
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] rounded bg-light-elevated dark:bg-dark-elevated text-light-on-surface-muted dark:text-dark-on-surface-muted border border-light-border dark:border-dark-border font-label text-label-lg opacity-60 cursor-not-allowed"
+        >
+          <span data-design-text-token="label-lg">Unavailable</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-2">
+        <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Secondary (Outline)</span>
+        <!-- COMPONENT: button-secondary -->
+        <button
+          data-component-id="button-secondary"
+          data-component-type="button"
+          data-component-variant="secondary"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] rounded bg-transparent text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border font-label text-label-lg hover:bg-light-elevated dark:hover:bg-dark-elevated transition-colors duration-state-change ease-state-change"
+        >
+          <span data-design-text-token="label-lg">Verify connection</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-2">
+        <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Tertiary (Ghost)</span>
+        <!-- COMPONENT: button-tertiary -->
+        <button
+          data-component-id="button-tertiary"
+          data-component-type="button"
+          data-component-variant="tertiary"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-3 py-2 min-h-[40px] rounded bg-transparent text-light-on-surface-secondary dark:text-dark-on-surface-secondary font-label text-label-lg hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-elevated dark:hover:bg-dark-elevated transition-colors duration-state-change ease-state-change"
+        >
+          <span data-design-text-token="label-lg">Save draft</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2">icon</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mb-6">
+      Icon-only button for header actions, theme toggles, and drawer triggers.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-icon -->
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Toggle theme"
+        class="inline-flex items-center justify-center w-10 h-10 rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2">with-icon</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mb-6">
+      Primary or secondary action paired with a leading icon.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-with-icon -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[38px] rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-jade-soft transition-colors duration-state-change ease-state-change"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg">Create</span>
+      </button>
+    </div>
+  </section>
+
+</body>
+</html>

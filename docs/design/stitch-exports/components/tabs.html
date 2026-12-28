@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabs — Rexora — Night Grove</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-on-surface dark:text-dark-on-surface font-body p-8 max-w-5xl mx-auto">
+
+  <header class="mb-12 border-b border-light-border dark:border-dark-border pb-6">
+    <h1 class="font-headline text-headline-lg mb-2">Tabs</h1>
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+      Underline channel tabs for the Post Composer and neutral segmented toggles for Calendar views.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2">horizontal</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mb-6">
+      Underline tabs for switching between Master Caption and per-channel overrides.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: tabs-horizontal -->
+      <div
+        data-component-id="tabs-horizontal"
+        data-component-type="tabs"
+        data-component-variant="horizontal"
+        class="w-full max-w-md"
+      >
+        <div role="tablist" aria-label="Caption channels" class="flex items-center gap-6 border-b border-light-border dark:border-dark-border">
+          <button
+            role="tab"
+            id="tab-master"
+            aria-selected="true"
+            aria-controls="panel-master"
+            tabindex="0"
+            class="pb-2.5 border-b-2 border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface font-label text-label-lg"
+          >
+            <span data-design-text-token="label-lg">Master</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-instagram"
+            aria-selected="false"
+            aria-controls="panel-instagram"
+            tabindex="-1"
+            class="pb-2.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg">Instagram</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-youtube"
+            aria-selected="false"
+            aria-controls="panel-youtube"
+            tabindex="-1"
+            class="pb-2.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg">YouTube Shorts</span>
+          </button>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-master"
+          aria-labelledby="tab-master"
+          tabindex="0"
+          class="pt-4 font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary"
+        >
+          Shared caption inherited by selected channels unless overridden.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2">with-icon</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mb-6">
+      Neutral segmented view switcher for Calendar Month / Week / Day modes.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: tabs-with-icon -->
+      <div
+        data-component-id="tabs-with-icon"
+        data-component-type="tabs"
+        data-component-variant="with-icon"
+      >
+        <div role="tablist" aria-label="Calendar view" class="inline-flex items-center p-1 rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border gap-1">
+          <button
+            role="tab"
+            id="tab-month"
+            aria-selected="true"
+            aria-controls="panel-month"
+            tabindex="0"
+            class="px-3 py-1 rounded-sm bg-light-active dark:bg-dark-active text-light-on-surface dark:text-dark-on-surface font-label text-label-sm"
+          >
+            <span data-design-text-token="label-sm">Month</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-week"
+            aria-selected="false"
+            aria-controls="panel-week"
+            tabindex="-1"
+            class="px-3 py-1 rounded-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm"
+          >
+            <span data-design-text-token="label-sm">Week</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-day"
+            aria-selected="false"
+            aria-controls="panel-day"
+            tabindex="-1"
+            class="px-3 py-1 rounded-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm"
+          >
+            <span data-design-text-token="label-sm">Day</span>
+          </button>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-month"
+          aria-labelledby="tab-month"
+          tabindex="0"
+          class="hidden"
+        ></div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

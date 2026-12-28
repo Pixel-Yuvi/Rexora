@@ -287,7 +287,7 @@ export function ClipperIngestPanel({
                       key={opt.id}
                       type="button"
                       onClick={() => setFramingMode(opt.id)}
-                      className={`p-2 rounded-xl border text-left transition-all ${
+                      className={`p-2 rounded-xl border text-left transition-colors ${
                         framingMode === opt.id
                           ? 'bg-primary/15 border-primary text-primary'
                           : 'bg-surface-elevated border-border text-muted hover:text-foreground'
@@ -346,7 +346,7 @@ export function ClipperIngestPanel({
                 return (
                   <div
                     key={clip.id}
-                    className={`p-3 rounded-xl border transition-all space-y-2 ${
+                    className={`p-3 rounded-xl border transition-colors space-y-2 ${
                       isSelected
                         ? 'bg-primary/10 border-primary shadow-sm'
                         : 'bg-surface-elevated/60 border-border hover:border-primary/40'

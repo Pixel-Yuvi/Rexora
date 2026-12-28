@@ -17,7 +17,7 @@ test.describe('WCAG 2.2 AA Accessibility & Keyboard Navigation', () => {
     await page.waitForLoadState('load');
 
     // Click search trigger to open command palette
-    const searchTrigger = page.getByRole('button', { name: /Search everything/i });
+    const searchTrigger = page.getByRole('button', { name: /Search/i });
     await expect(searchTrigger).toBeVisible({ timeout: 10000 });
     await searchTrigger.click();
 

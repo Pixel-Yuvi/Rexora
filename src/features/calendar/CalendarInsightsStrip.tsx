@@ -334,7 +334,7 @@ export const CalendarInsightsStrip: React.FC<CalendarInsightsStripProps> = ({
                             key={post.id}
                             type="button"
                             onClick={() => setSelectedPostId(post.id)}
-                            className={`relative aspect-square rounded-lg overflow-hidden border text-left transition-all focus:outline-none ${
+                            className={`relative aspect-square rounded-lg overflow-hidden border text-left transition-colors focus:outline-none ${
                               isSelected
                                 ? 'border-primary ring-2 ring-primary/60'
                                 : 'border-border/70 hover:border-primary/50'
@@ -536,7 +536,7 @@ export const CalendarInsightsStrip: React.FC<CalendarInsightsStripProps> = ({
                             onClick={() => setSelectedCell({ dayIdx, hour })}
                             title={`${dayLabel} ${formatHourLabel(hour)} IST — ${count} scheduled${isQuiet ? ' (suggested quiet window)' : ''}`}
                             aria-label={`${dayLabel} ${formatHourLabel(hour)} IST, ${count} scheduled posts${isQuiet ? ', suggested quiet window' : ''}`}
-                            className={`h-6 rounded-sm border text-[9px] font-mono font-semibold transition-all flex items-center justify-center ${cellClass} ${
+                            className={`h-6 rounded-sm border text-[9px] font-mono font-semibold transition-colors flex items-center justify-center ${cellClass} ${
                               isSelected ? 'ring-2 ring-foreground/80 ring-offset-1 ring-offset-background' : ''
                             }`}
                           >

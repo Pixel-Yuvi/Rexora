@@ -1,5 +1,10 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { AnalyticsPage } from '@/features/analytics/AnalyticsPage';
+
+export const metadata: Metadata = {
+  title: 'Analytics',
+};
 
 export default function Page() {
   return (

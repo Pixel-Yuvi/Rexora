@@ -582,3 +582,13 @@
   4. Document Open Design v0.27.4 honestly (`agy.exe` 1.6.0 exists at `~/.gemini/bin/agy.exe` but not on User `PATH`; config unchanged).
   5. Sync `AGENT_SKILL_POLICY.md`, `planning/EXECUTION_STATUS.md`, `planning/EXECUTION_TRACKER.md`, `REXORA_MASTER_CONTEXT.md`, and refresh `public/assets/marketing/*.webp` screenshots from the live Studio Linen / Smoked Walnut build.
 - **Consequences:** Single unified brand identity, design system, and agent context across local docs, GitHub, and Vercel. Live Vercel Supabase env vars and official social OAuth keys remain owner-supplied external prerequisites.
+
+
+## Decision Record 047: Full website audit polish on Night Grove
+
+- **Date:** 2026-12-27
+- **Status:** **IMPLEMENTED - LOCALLY VERIFIED** (no independent reviewer yet)
+- **Context:** "website full audit redesign" request; Night Grove redesign (`594322b`) was already implemented, and the audit found duplicate title suffixes, generic app titles, emoji UI labels, hardcoded dark pricing card tokens breaking Day Grove light, and a React hydration mismatch (#418) from reduced-motion-gated `motion.div` styles on `/`.
+- **Decision:** Keep Night Grove (no revert). Fix duplicated suffixes at page level instead of weakening the root template; add per-route metadata for app pages; swap emoji UI labels for lucide icons while keeping stored emoji keys for demo-data compatibility; restyle `SpecularSpotlightCard` with theme tokens; add the mounted-gate pattern before applying `useReducedMotion` styles; convert `transition-all` to property-specific transitions except progress fills and karaoke transforms; remove unused `LuxuryBackdrop.tsx`.
+- **Verification:** `npx tsc --noEmit`, `npm run lint`, `npm --prefix server test` (21 suites / 165 tests), `npm run build` all pass; agent-browser production check on `:4173` at 1440x900 and 390x844: no page errors/hydration mismatch on `/`, single-suffix titles across marketing + app routes, no horizontal overflow, chat reactions icon-rendered, light pricing cards on light surface token.
+- **Consequences:** Consistent page titles across marketing + app; Day Grove light parity restored on pricing cards; `/` hydration error removed; remaining work is external prerequisites (OAuth keys, ffmpeg, competitor list) and independent review.

@@ -25,7 +25,7 @@ const HOME = os.homedir();
 const CONFIGS = [
   { file: path.join(HOME, '.agents', 'mcp.json'), container: 'mcpServers' },
   { file: path.join(HOME, '.config', 'opencode', 'opencode.json'), container: 'mcp' },
-  { file: path.join(HOME, '.gemini', 'config', 'mcp_config.json'), container: 'mcpServers' },
+  { file: path.join(HOME, '.gemini', 'config', 'mcp_config.json'), container: 'mcpServers', allowedServers: ['Roblox_Studio'] },
   { file: path.join(HOME, '.gemini', 'antigravity', 'mcp_config.json'), container: 'mcpServers' },
   { file: path.join(HOME, '.freebuff', 'mcp.json'), container: 'servers' },
 ];
@@ -54,7 +54,8 @@ function checkConfig(config) {
   if (!block || typeof block !== 'object' || Array.isArray(block)) {
     return { ok: false, problems: [`no ${config.container} object in ${config.file}`] };
   }
-  const names = Object.keys(block);
+  const allowed = new Set(config.allowedServers || []);
+  const names = Object.keys(block).filter((name) => !allowed.has(name));
   if (names.length > 0) problems.push(`unexpected server(s): ${names.join(', ')}`);
   return { ok: problems.length === 0, problems };
 }

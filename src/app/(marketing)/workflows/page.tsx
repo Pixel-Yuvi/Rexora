@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Workflows & Automation — Rexora',
+  title: 'Workflows & Automation',
   description:
     'Multi-platform Content Remixer, X thread splitting, Hashtag Vault, 3×3 Instagram Grid preview, 7×24 IST scheduling heatmap, and role-gated approvals.',
 };

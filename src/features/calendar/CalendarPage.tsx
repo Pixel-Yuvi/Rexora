@@ -243,7 +243,7 @@ export const CalendarPage: React.FC = () => {
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
-                className={`px-3 py-1 rounded-md text-xs font-medium capitalize transition-all ${
+                className={`px-3 py-1 rounded-md text-xs font-medium capitalize transition-colors ${
                   viewMode === mode
                     ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                     : 'text-muted hover:text-foreground'
@@ -576,7 +576,7 @@ export const CalendarPage: React.FC = () => {
                 <div
                   key={post.id}
                   onClick={() => openDrawer(post.id)}
-                  className="p-4 rounded-xl border border-border bg-surface-elevated hover:border-primary/60 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer"
+                  className="p-4 rounded-xl border border-border bg-surface-elevated hover:border-primary/60 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     {post.thumbnailUrl && (

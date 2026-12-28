@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
-import { FileText, Download, Printer, Calendar } from 'lucide-react';
+import { FileText, Download, Printer, Calendar, Check } from 'lucide-react';
 
 export const ReportsPage: React.FC = () => {
   const { currentWorkspace } = useWorkspace();
@@ -120,7 +120,7 @@ export const ReportsPage: React.FC = () => {
           <div
             key={tpl.id}
             onClick={() => setSelectedTemplate(tpl.id)}
-            className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between space-y-3 ${
+            className={`p-4 rounded-xl border cursor-pointer transition-colors flex flex-col justify-between space-y-3 ${
               selectedTemplate === tpl.id
                 ? 'bg-primary/10 border-primary shadow-xs'
                 : 'bg-surface border-border hover:border-primary/50'
@@ -138,8 +138,15 @@ export const ReportsPage: React.FC = () => {
               <h3 className="text-xs font-bold text-foreground">{tpl.title}</h3>
               <p className="text-[11px] text-muted leading-snug">{tpl.desc}</p>
             </div>
-            <div className="text-[10px] font-mono text-primary font-semibold">
-              {selectedTemplate === tpl.id ? '✓ Active Template' : 'Click to select'}
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-mono text-primary font-semibold">
+              {selectedTemplate === tpl.id ? (
+                <>
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                  <span>Active Template</span>
+                </>
+              ) : (
+                <span className="text-muted">Click to select</span>
+              )}
             </div>
           </div>
         ))}
@@ -149,7 +156,7 @@ export const ReportsPage: React.FC = () => {
         <CardHeader className="p-6 border-b border-border/80 bg-surface-elevated/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-base font-black tracking-wider font-mono text-primary">
+              <span className="text-base font-semibold tracking-wider font-mono text-primary">
                 REXORA
               </span>
               <span className="text-muted">•</span>

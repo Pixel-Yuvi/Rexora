@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { CheckCircle2, ShieldAlert } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Channels Hub — Rexora',
+  title: 'Channels Hub',
   description:
     'Seven social platform connectors (YouTube, Instagram, Facebook, TikTok, X, LinkedIn, Twitch) with payload validators, PKCE OAuth flows, and Sandbox Quick-Connect.',
 };
@@ -83,7 +83,7 @@ export default function ChannelsPage() {
         </div>
 
         <div className="lg:col-span-6">
-          <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2 mkt-stage-shadow">
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2">
             <div className="overflow-hidden rounded-xl bg-[#191E23]">
               <img
                 src="/assets/marketing/accounts-desktop.webp"

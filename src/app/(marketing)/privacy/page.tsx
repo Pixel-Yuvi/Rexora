@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — Rexora',
+  title: 'Privacy Policy',
   description:
     'How Rexora handles workspace data, social OAuth tokens, browser-processed media and cookies.',
 };
@@ -63,10 +63,7 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="max-w-3xl">
-        <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-primary">
-          Legal
-        </p>
-        <h1 className="mt-4 font-heading text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-6xl">
+        <h1 className="font-heading text-[clamp(2.6rem,5vw,4.5rem)] font-normal leading-[1.03] tracking-[-0.032em] text-foreground">
           Privacy policy
         </h1>
         <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">

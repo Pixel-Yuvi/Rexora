@@ -34,6 +34,8 @@ test.describe('Phase E: Creative Studio Video Clipper Timeline, Voice Studio, AI
   }) => {
     await page.addInitScript(() => {
       sessionStorage.setItem('rexora_sandbox_active', '1');
+      localStorage.setItem('rexora-theme-preference', 'night-grove-dark');
+      localStorage.setItem('rexora-gradient-preset', 'none');
     });
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {

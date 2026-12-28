@@ -124,7 +124,7 @@ export const PricingGrid: React.FC = () => {
           <SpecularSpotlightCard
             key={plan.name}
             spotlightColor={
-              plan.featured ? 'rgba(45, 212, 191, 0.16)' : 'rgba(148, 163, 184, 0.08)'
+              plan.featured ? 'rgba(105, 182, 162, 0.14)' : 'rgba(148, 163, 184, 0.07)'
             }
             className={cn(
               'flex flex-col p-8 rounded-2xl',

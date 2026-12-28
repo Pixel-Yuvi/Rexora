@@ -62,8 +62,8 @@
     --color-surface-elevated: #29323a;
     --color-surface-active: #35414a;
     --color-surface-drawer: #1c2228;
-    --color-border: #2f3a43;
-    --color-border-specular: rgba(105, 182, 162, 0.22);
+    --color-border: #35424c;
+    --color-border-specular: rgba(105, 182, 162, 0.24);
     --color-border-focus: #69b6a2;
     --color-border-danger: #d97e7e;
     --color-foreground: #eef1f0;
@@ -85,7 +85,7 @@
     --rgb-surface-elevated: 41 50 58;
     --rgb-surface-active: 53 65 74;
     --rgb-surface-drawer: 28 34 40;
-    --rgb-border: 47 58 67;
+    --rgb-border: 53 66 76;
     --rgb-border-focus: 105 182 162;
     --rgb-border-danger: 217 126 126;
     --rgb-foreground: 238 241 240;
@@ -131,17 +131,17 @@
     --color-surface-elevated: #ecefea;
     --color-surface-active: #e2e6e2;
     --color-surface-drawer: #f9faf8;
-    --color-border: #d5dbd8;
-    --color-border-specular: rgba(42, 101, 87, 0.22);
+    --color-border: #cad2ce;
+    --color-border-specular: rgba(42, 101, 87, 0.24);
     --color-border-focus: #2a6557;
     --color-border-danger: #a13d3d;
     --color-foreground: #191e23;
-    --color-muted: #637079;
-    --color-disabled: #8f9ba3;
+    --color-muted: #4f5b63;
+    --color-disabled: #7d8992;
     --color-primary: #2a6557;
     --color-primary-strong: #204f44;
     --color-primary-foreground: #ffffff;
-    --color-secondary: #4f5b63;
+    --color-secondary: #3f4b53;
     --color-accent-warm: #8c582f;
     --color-success: #2a6557;
     --color-warning: #8c582f;
@@ -153,16 +153,16 @@
     --rgb-surface-elevated: 236 239 234;
     --rgb-surface-active: 226 230 226;
     --rgb-surface-drawer: 249 250 248;
-    --rgb-border: 213 219 216;
+    --rgb-border: 202 210 206;
     --rgb-border-focus: 42 101 87;
     --rgb-border-danger: 161 61 61;
     --rgb-foreground: 25 30 35;
-    --rgb-muted: 99 112 121;
-    --rgb-disabled: 143 155 163;
+    --rgb-muted: 79 91 99;
+    --rgb-disabled: 125 137 146;
     --rgb-primary: 42 101 87;
     --rgb-primary-strong: 32 79 68;
     --rgb-primary-foreground: 255 255 255;
-    --rgb-secondary: 79 91 99;
+    --rgb-secondary: 63 75 83;
     --rgb-accent-warm: 140 88 47;
     --rgb-success: 42 101 87;
     --rgb-warning: 140 88 47;
@@ -780,6 +780,70 @@
     border-color: rgba(27, 77, 66, 0.28);
     box-shadow: 0 18px 40px -28px rgba(28, 26, 23, 0.16);
   }
+}
+
+.aww-hero-scrim {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(25, 30, 35, 0.96) 0%,
+      rgba(25, 30, 35, 0.88) 42%,
+      rgba(25, 30, 35, 0.34) 72%,
+      rgba(25, 30, 35, 0.56) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(25, 30, 35, 0.45) 0%,
+      rgba(25, 30, 35, 0.08) 45%,
+      rgba(25, 30, 35, 0.94) 100%
+    );
+}
+
+.light .aww-hero-scrim {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(244, 245, 243, 0.98) 0%,
+      rgba(244, 245, 243, 0.94) 48%,
+      rgba(244, 245, 243, 0.55) 78%,
+      rgba(244, 245, 243, 0.72) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(244, 245, 243, 0.65) 0%,
+      rgba(244, 245, 243, 0.25) 50%,
+      rgba(244, 245, 243, 0.98) 100%
+    );
+}
+
+.aww-band-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(21, 26, 30, 0.92) 0%,
+      rgba(21, 26, 30, 0.78) 50%,
+      rgba(21, 26, 30, 0.95) 100%
+    );
+}
+
+.light .aww-band-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(236, 237, 234, 0.95) 0%,
+      rgba(236, 237, 234, 0.86) 50%,
+      rgba(236, 237, 234, 0.97) 100%
+    );
+}
+
+.aww-wordmark {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(4.5rem, 18.5vw, 15.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  font-weight: 400;
+  color: rgb(var(--rgb-foreground) / 0.08);
+  user-select: none;
 }
 
 @supports (animation-timeline: view()) {

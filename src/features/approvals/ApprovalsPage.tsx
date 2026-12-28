@@ -198,7 +198,7 @@ export const ApprovalsPage: React.FC = () => {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-2 ${
+            className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors flex items-center gap-2 ${
               activeTab === tab.id
                 ? 'bg-primary/10 border border-primary text-primary font-semibold shadow-xs'
                 : 'bg-surface border border-transparent text-muted hover:text-foreground'
@@ -243,7 +243,7 @@ export const ApprovalsPage: React.FC = () => {
           {displayedPosts.map((post) => (
             <Card
               key={post.id}
-              className="border-border bg-surface overflow-hidden hover:border-primary/60 transition-all"
+              className="border-border bg-surface overflow-hidden hover:border-primary/60 transition-colors"
             >
               <CardContent className="p-5 space-y-4">
                 {/* Header: Author + Channels + Date */}

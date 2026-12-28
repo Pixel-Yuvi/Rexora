@@ -1,14 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 840" fill="none">
-  <!-- REXORA Bull Horns R Glyph Vector -->
-  <g fill="#DC2626">
-    <!-- Left Horn & Top Crest -->
-    <path d="M110 200 C75 80 150 20 150 20 C150 20 180 95 270 125 L700 125 L560 265 L330 265 C230 265 170 225 110 200 Z" />
-    <!-- Right Horn Tip -->
-    <path d="M525 20 C525 20 565 85 615 115 L545 115 C505 85 485 20 525 20 Z" />
-    <!-- Angular Left Stem -->
-    <path d="M365 285 L145 535 L25 535 L255 285 Z" />
-    <!-- Geometric Central Loop & Kicking Leg -->
-    <path d="M405 285 L765 285 L465 585 L705 825 L505 825 L305 625 L425 505 L385 465 L295 555 L175 435 L405 285 Z" />
-    <path d="M325 585 L495 755 L695 755 L515 575 Z" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Rexora original geometric aperture mark (Night Grove: Mineral Jade + Warm Copper) -->
+  <rect x="6" y="6" width="52" height="52" rx="14" stroke="#69B6A2" stroke-width="2.5" stroke-opacity="0.32" />
+  <path d="M21 47V17H33.5C39.8513 17 44 20.696 44 26.2C44 30.892 40.916 34.236 35.94 35.128L44.5 47H37.8L29.95 35.6H26.4V47H21ZM26.4 30.7H32.9C36.46 30.7 38.45 29.02 38.45 26.2C38.45 23.38 36.46 21.8 32.9 21.8H26.4V30.7Z" fill="#69B6A2" />
+  <circle cx="46.5" cy="17.5" r="3.5" fill="#C18A59" />
 </svg>

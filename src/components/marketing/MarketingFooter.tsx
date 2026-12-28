@@ -45,8 +45,8 @@ const FOOTER_COLUMNS = [
 
 export const MarketingFooter: React.FC = () => {
   return (
-    <footer className="relative z-10 border-t border-border bg-sidebar">
-      <div className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8">
+    <footer className="relative z-10 overflow-hidden border-t border-border bg-sidebar">
+      <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 lg:pt-20">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-12">
           <div className="col-span-2 md:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5 text-foreground">
@@ -54,7 +54,7 @@ export const MarketingFooter: React.FC = () => {
                 src="/assets/branding/rexora-mark.svg"
                 alt="Rexora"
                 width={28}
-                height={30}
+                height={28}
                 className="h-7 w-7 shrink-0 object-contain"
               />
               <span className="font-heading text-xl font-medium tracking-[-0.02em]">Rexora</span>
@@ -67,7 +67,7 @@ export const MarketingFooter: React.FC = () => {
 
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title} className="md:col-span-2">
-              <h2 className="text-[13px] font-semibold text-foreground">{col.title}</h2>
+              <h2 className="text-[13px] font-medium text-foreground">{col.title}</h2>
               <ul className="mt-4 space-y-2.5 text-[13.5px]">
                 {col.links.map((item) => (
                   <li key={item.href}>
@@ -87,6 +87,11 @@ export const MarketingFooter: React.FC = () => {
         <div className="mt-14 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Rexora. Self-hostable social media workspace.</p>
           <p>Sample data is isolated and never presented as live OAuth telemetry.</p>
+        </div>
+
+        {/* Monumental editorial footer wordmark */}
+        <div aria-hidden="true" className="mt-10 -mb-3 overflow-hidden text-center sm:-mb-5">
+          <span className="aww-wordmark block leading-none">Rexora</span>
         </div>
       </div>
     </footer>

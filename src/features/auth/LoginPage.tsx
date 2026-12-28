@@ -548,7 +548,7 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <span className="text-xs font-mono text-muted">v1.0.0</span>
+          <span className="text-xs font-mono text-muted">Local-first</span>
         </div>
 
         {/* Center Typography + Clean Hairline List */}
@@ -642,7 +642,7 @@ export const LoginPage: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h2 className="font-heading text-xl font-bold tracking-tight text-foreground">
-                  Command Deck Access
+                  Open your workspace
                 </h2>
                 <AnimatedTabs
                   value={mode}

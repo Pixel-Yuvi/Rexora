@@ -142,7 +142,7 @@ export const NotificationsPage: React.FC = () => {
             <Card
               key={item.id}
               onClick={() => void markAsRead(item.id)}
-              className={`border-border transition-all cursor-pointer ${
+              className={`border-border transition-colors cursor-pointer ${
                 item.isRead ? 'bg-surface/50 opacity-80' : 'bg-surface border-primary/40 shadow-xs'
               }`}
             >

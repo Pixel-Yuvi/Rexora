@@ -76,7 +76,13 @@ export const ClipperWorkflowShowcase: React.FC = () => {
   const [stepId, setStepId] = useState<string>('ingest');
   const [preset, setPreset] = useState<CaptionPresetId>('bounce');
   const [activeWordIdx, setActiveWordIdx] = useState<number>(3);
+  const [mounted, setMounted] = useState(false);
   const prefersReduced = useReducedMotion();
+  const reduceMotion = mounted && Boolean(prefersReduced);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const currentStep = PIPELINE_STEPS.find((s) => s.id === stepId) ?? PIPELINE_STEPS[0]!;
   const currentPreset = CAPTION_PRESETS.find((p) => p.id === preset) ?? CAPTION_PRESETS[0]!;
@@ -169,7 +175,7 @@ export const ClipperWorkflowShowcase: React.FC = () => {
                     type="button"
                     onClick={() => setActiveWordIdx(idx)}
                     className={cn(
-                      'transition-all duration-150 focus:outline-none',
+                      'transition-colors duration-150 focus:outline-none',
                       isActive ? currentPreset.highlightClass : 'text-[#EEF1F0]/65 hover:text-[#EEF1F0]',
                     )}
                   >
@@ -208,9 +214,9 @@ export const ClipperWorkflowShowcase: React.FC = () => {
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep.id}
-              initial={prefersReduced ? false : { opacity: 0, scale: 0.985 }}
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.985 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={prefersReduced ? undefined : { opacity: 0, scale: 0.99 }}
+              exit={reduceMotion ? undefined : { opacity: 0, scale: 0.99 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden rounded-xl border border-[#2F3A43] bg-black"
             >

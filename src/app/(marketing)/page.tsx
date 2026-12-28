@@ -1,311 +1,218 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { HeroProductStage } from '@/components/marketing/HeroProductStage';
-import { RexoraWorkflowTrio } from '@/components/marketing/RexoraWorkflowTrio';
+import { EditorialChapterStage } from '@/components/marketing/EditorialChapterStage';
 import { HeroKineticPreview } from '@/components/marketing/HeroKineticPreview';
 import { ClipperWorkflowShowcase } from '@/components/marketing/ClipperWorkflowShowcase';
+import { ChannelLedger } from '@/components/marketing/ChannelLedger';
 import { CompetitorComparison } from '@/components/marketing/CompetitorComparison';
 import { ShowcaseReelFrame } from '@/components/marketing/ShowcaseReelFrame';
 
 export const metadata: Metadata = {
-  title: 'Rexora — Your Social Media Workspace',
+  title: { absolute: 'Rexora — Your Social Media Workspace' },
   description:
     'Plan campaigns, review drafts, schedule queues, and clip vertical video locally in one calm, warmly designed workspace.',
 };
 
-const CHANNEL_LEDGER = [
-  {
-    name: 'YouTube',
-    detail: 'OAuth 2.0, resumable upload, and analytics API wired in code',
-    state: 'Awaiting live credentials',
-    ready: true,
-  },
-  {
-    name: 'Instagram',
-    detail: 'Meta Graph publishing and insights connector architecture',
-    state: 'Transport planned',
-    ready: false,
-  },
-  {
-    name: 'Facebook',
-    detail: 'Meta Page OAuth and scheduled feed dispatch architecture',
-    state: 'Transport planned',
-    ready: false,
-  },
-  {
-    name: 'TikTok',
-    detail: 'Content Posting API adapter reserved',
-    state: 'Returns HTTP 501',
-    ready: false,
-  },
-  {
-    name: 'X',
-    detail: 'Thread composer and post queue adapter reserved',
-    state: 'Returns HTTP 501',
-    ready: false,
-  },
-  {
-    name: 'LinkedIn',
-    detail: 'Company and creator publishing adapter reserved',
-    state: 'Returns HTTP 501',
-    ready: false,
-  },
-  {
-    name: 'Twitch',
-    detail: 'Stream announcement and clip alert adapter reserved',
-    state: 'Returns HTTP 501',
-    ready: false,
-  },
-];
-
-const WORKSPACE_CHAPTERS = [
-  {
-    title: 'Editorial clarity for teams',
-    lead: 'Drafts, reviews, scheduled queues, and published posts share one status model.',
-    description:
-      'Every workspace separates work cleanly across five RBAC levels—so editors draft, reviewers approve, and nothing jumps straight into the publishing queue.',
-    href: '/features',
-    cta: 'Read platform overview',
-    image: '/assets/marketing/posts-desktop.webp',
-    alt: 'Rexora status-tracked posts queue showing drafts, reviews, and scheduled releases',
-  },
-  {
-    title: 'Review campaigns beside the calendar',
-    lead: 'Keep feedback attached to the active workspace rather than buried in external chat.',
-    description:
-      'Plan weekly posting rhythms with the 3×3 Instagram grid preview, spot open Asia/Kolkata slots, and keep revision notes inside the workspace thread.',
-    href: '/workflows',
-    cta: 'Explore team workflows',
-    image: '/assets/marketing/calendar-desktop.webp',
-    alt: 'Rexora visual publishing calendar with 3x3 Instagram grid preview',
-  },
-  {
-    title: 'Reports that label where numbers come from',
-    lead: 'Illustrative sandbox fixtures never masquerade as live channel telemetry.',
-    description:
-      'Switch between Night Grove dark mode and Day Grove light mode while inspecting reach, engagement splits, and clearly marked provenance labels.',
-    href: '/security',
-    cta: 'Review security model',
-    image: '/assets/marketing/analytics-desktop.webp',
-    alt: 'Rexora analytics dashboard with Mineral Jade and Warm Copper charts',
-  },
-];
-
 export default function MarketingHomePage() {
   return (
     <div className="overflow-x-clip">
-      {/* Chapter 1 — Precision Asymmetric Hero (Night Grove & Mineral Jade) */}
-      <section className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-8 lg:pb-24 lg:pt-16">
-        <div className="max-w-3xl">
-          <h1 className="font-heading text-[2.55rem] font-normal leading-[1.06] tracking-[-0.03em] text-foreground sm:text-6xl lg:text-[3.85rem]">
-            A calmer desk for everything you publish.
-          </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-[17.5px]">
-            Plan campaigns, review drafts with your team, schedule multi-channel queues, and clip
-            vertical video inside your browser—with honest integration boundaries.
-          </p>
+      {/* Chapter 1 — Full-Bleed Art-Directed Scene Hero (Night Grove & Day Grove) */}
+      <section className="relative isolate flex min-h-[calc(100svh-68px)] flex-col justify-between overflow-hidden border-b border-border bg-background">
+        <img
+          src="/assets/marketing/hero-editorial-sculpture.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[72%_52%]"
+        />
+        <div
+          aria-hidden="true"
+          className="aww-hero-scrim pointer-events-none absolute inset-0 -z-10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-background/55 md:hidden"
+        />
+
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-16 pt-20 sm:px-8 lg:pb-20 lg:pt-24">
+          <div className="max-w-2xl">
+            <h1 className="font-heading text-[clamp(2.85rem,6.2vw,5.65rem)] font-normal leading-[0.98] tracking-[-0.032em] text-foreground">
+              A calmer desk for everything you publish.
+            </h1>
+            <p className="mt-7 max-w-[44ch] text-[16.5px] leading-relaxed text-secondary sm:text-[18px]">
+              Plan campaigns, review drafts with your team, schedule multi-channel queues, and clip
+              vertical video right inside your browser.
+            </p>
+
+            <div className="mt-10 flex flex-wrap items-center gap-5">
+              <Link
+                href="/demo"
+                className="mkt-power-btn inline-flex min-h-[46px] items-center justify-center rounded-full bg-primary px-7 py-3 text-[14.5px] font-medium text-primary-foreground hover:bg-primary-strong"
+              >
+                Open live demo
+              </Link>
+              <Link
+                href="/studio"
+                className="group inline-flex min-h-[44px] items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-[14.5px] font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+              >
+                Explore video studio
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-3">
+        {/* Quiet hairline baseline strip — zero pills, zero invented claims */}
+        <div className="border-t border-border/70 bg-background/60 backdrop-blur-sm">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 text-[12.5px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
+              <span>Seven official platform connectors</span>
+              <span className="hidden h-3 w-px bg-border sm:inline-block" aria-hidden="true" />
+              <span>Browser-local MP4 video clipping</span>
+              <span className="hidden h-3 w-px bg-border sm:inline-block" aria-hidden="true" />
+              <span>Self-hostable with isolated workspaces</span>
+            </div>
             <Link
-              href="/demo"
-              className="mkt-power-btn inline-flex min-h-[44px] items-center justify-center rounded-full bg-primary px-6 py-2.5 text-[14.5px] font-medium text-primary-foreground hover:bg-primary-strong"
+              href="/channels"
+              className="inline-flex shrink-0 items-center gap-1 font-mono text-[11.5px] text-primary transition-colors hover:text-primary-strong"
             >
-              Open live demo
-            </Link>
-            <Link
-              href="/studio"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border bg-surface px-6 py-2.5 text-[14.5px] font-medium text-foreground transition-colors hover:bg-surface-elevated"
-            >
-              Explore video studio
+              View connector matrix
             </Link>
           </div>
-
-          <Link
-            href="/channels"
-            className="group inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[12.5px] text-muted transition-colors hover:border-primary/40 hover:text-foreground"
-          >
-            <span className="font-semibold text-foreground">7 adapters</span>
-            <span>Honest HTTP 501 status</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-          </Link>
         </div>
+      </section>
 
-        {/* Scroll-linked genuine Rexora workspace stage */}
+      {/* Chapter 2 — Scroll-Linked Workspace Preview rising out of the hero horizon */}
+      <section className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8 lg:pb-28 lg:pt-24">
+        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <h2 className="max-w-xl font-heading text-[clamp(1.8rem,3vw,2.5rem)] font-normal leading-[1.1] tracking-[-0.025em] text-foreground">
+            Built for hours of daily publishing, without competing panels.
+          </h2>
+          <p className="max-w-xs text-[14px] leading-relaxed text-muted">
+            Actual captures from the Next.js workspace running in Night Grove dark mode.
+          </p>
+        </div>
         <HeroProductStage />
       </section>
 
-      {/* Chapter 2 — Original 3-Column Hairline Workflow Strip */}
-      <section aria-label="Core workspace pillars">
-        <RexoraWorkflowTrio />
-      </section>
-
-      {/* Chapter 3 — Interactive Product Walkthrough */}
-      <section className="border-b border-border bg-sidebar/80">
-        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
-          <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-heading text-3xl font-normal leading-[1.12] tracking-[-0.025em] text-foreground sm:text-[2.75rem]">
-                Walk through every stage.
-                <span className="block text-muted">
-                  Before you connect a single account.
-                </span>
-              </h2>
-            </div>
-            <p className="max-w-sm text-[15px] leading-relaxed text-muted">
-              Every preview below is captured directly from the live Next.js application across
-              dedicated workspace routes.
-            </p>
-          </div>
-          <HeroKineticPreview />
+      {/* Chapter 3 — Signature Sticky Publishing Lifecycle */}
+      <section className="border-y border-border bg-sidebar/70">
+        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
+          <EditorialChapterStage />
         </div>
       </section>
 
-      {/* Chapter 4 — Asymmetric Editorial Product Stories */}
-      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
-        <div className="space-y-24">
-          {WORKSPACE_CHAPTERS.map((chapter, idx) => {
-            const reversed = idx % 2 === 1;
-            return (
-              <div
-                key={chapter.title}
-                className="mkt-reveal grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16"
-              >
-                <div className={reversed ? 'lg:col-span-5 lg:order-2' : 'lg:col-span-5'}>
-                  <h2 className="font-heading text-3xl font-normal leading-[1.14] tracking-[-0.025em] text-foreground sm:text-[2.3rem]">
-                    {chapter.title}
-                  </h2>
-                  <p className="mt-3 text-[16px] font-medium leading-snug text-foreground/85">
-                    {chapter.lead}
-                  </p>
-                  <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">
-                    {chapter.description}
-                  </p>
-                  <Link
-                    href={chapter.href}
-                    className="mt-6 inline-flex items-center border-b border-primary pb-0.5 text-sm font-medium text-primary transition-colors hover:border-primary-strong hover:text-primary-strong"
-                  >
-                    {chapter.cta}
-                  </Link>
-                </div>
-                <div className={reversed ? 'lg:col-span-7 lg:order-1' : 'lg:col-span-7'}>
-                  <div className="overflow-hidden rounded-2xl border border-border bg-surface p-2 mkt-stage-shadow">
-                    <div className="overflow-hidden rounded-xl bg-sidebar">
-                      <img
-                        src={chapter.image}
-                        alt={chapter.alt}
-                        className="aspect-[16/10] w-full object-cover object-top"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+      {/* Chapter 4 — Interactive Six-Route Product Tour */}
+      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
+        <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <h2 className="max-w-2xl font-heading text-[clamp(2rem,3.8vw,3.25rem)] font-normal leading-[1.06] tracking-[-0.028em] text-foreground">
+            Inspect every workspace route before you sign up.
+          </h2>
+          <p className="max-w-sm text-[14.5px] leading-relaxed text-muted">
+            Switch between overview, composer, calendar, clipper, approvals, and analytics using
+            the live tour below.
+          </p>
         </div>
+        <HeroKineticPreview />
       </section>
 
-      {/* Chapter 5 — Night Grove Local Video Studio Band */}
-      <section className="border-y border-border bg-sidebar text-foreground">
-        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
-          <div className="mb-12 max-w-2xl">
-            <h2 className="font-heading text-3xl font-normal leading-[1.12] tracking-[-0.025em] text-foreground sm:text-5xl">
-              Cut vertical clips and style captions.
-              <span className="block text-muted">Right inside your browser tab.</span>
+      {/* Chapter 5 — Full-Bleed Cinema Creative Studio Band */}
+      <section className="relative isolate overflow-hidden border-y border-border bg-[#151A1E] text-[#EEF1F0]">
+        <img
+          src="/assets/marketing/studio-optics-plate.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-right opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="aww-band-scrim pointer-events-none absolute inset-0 -z-10"
+        />
+        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
+          <div className="mb-14 max-w-2xl">
+            <h2 className="font-heading text-[clamp(2.15rem,4.4vw,3.9rem)] font-normal leading-[1.03] tracking-[-0.03em] text-foreground">
+              Cut vertical clips and style captions right inside your tab.
             </h2>
-            <p className="mt-4 text-[16px] leading-relaxed text-muted">
-              Rexora processes video locally using WebCodecs and{' '}
-              <code className="font-mono text-sm text-accent-warm">mp4-muxer</code> so raw footage
-              never leaves your laptop to be trimmed.
+            <p className="mt-5 max-w-[52ch] text-[16px] leading-relaxed text-muted">
+              Rexora encodes video locally using WebCodecs and{' '}
+              <code className="font-mono text-[13px] text-accent-warm">mp4-muxer</code> so raw
+              footage never leaves your laptop to be trimmed.
             </p>
           </div>
           <ClipperWorkflowShowcase />
         </div>
       </section>
 
-      {/* Chapter 6 — Honest Integration Ledger */}
-      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+      {/* Chapter 6 — Expandable Honest Channel Ledger */}
+      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 className="font-heading text-3xl font-normal leading-[1.14] tracking-[-0.025em] text-foreground sm:text-4xl">
+            <h2 className="font-heading text-[clamp(1.95rem,3.4vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.025em] text-foreground">
               Clear about what is connected today.
             </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-muted">
-              No decorative connect buttons pretending to publish. Unconfigured channels fail
-              explicitly with HTTP 501 until official credentials are installed.
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted">
+              No decorative connect buttons pretending to publish. Select any platform to inspect
+              its real character limits and required environment keys.
             </p>
             <Link
               href="/channels"
-              className="mt-6 inline-flex border-b border-primary pb-0.5 text-sm font-medium text-primary hover:text-primary-strong"
+              className="mt-7 inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm font-medium text-primary transition-colors hover:text-primary-strong"
             >
-              View full channel matrix
+              Read full channel matrix
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-
           <div className="lg:col-span-8">
-            <ul className="divide-y divide-border border-y border-border">
-              {CHANNEL_LEDGER.map((ch) => (
-                <li
-                  key={ch.name}
-                  className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <p className="text-[15px] font-semibold text-foreground">{ch.name}</p>
-                    <p className="mt-0.5 text-sm text-muted">{ch.detail}</p>
-                  </div>
-                  <span
-                    className={
-                      ch.ready
-                        ? 'inline-flex shrink-0 items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary'
-                        : 'inline-flex shrink-0 items-center gap-2 rounded-full bg-surface-elevated px-3 py-1 text-xs font-medium text-muted'
-                    }
-                  >
-                    <span
-                      className={
-                        ch.ready
-                          ? 'h-1.5 w-1.5 rounded-full bg-primary'
-                          : 'h-1.5 w-1.5 rounded-full bg-muted/60'
-                      }
-                    />
-                    {ch.state}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <ChannelLedger />
           </div>
         </div>
       </section>
 
-      {/* Chapter 7 — Market Comparison Table */}
-      <section className="mx-auto max-w-7xl px-5 pb-24 sm:px-8">
-        <CompetitorComparison />
+      {/* Chapter 7 — Swiss Editorial Comparison Table */}
+      <section className="border-t border-border bg-sidebar/50">
+        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+          <CompetitorComparison />
+        </div>
       </section>
 
-      {/* Chapter 8 — Closing Editorial Invitation + Muted Product Reel */}
-      <section className="border-t border-border bg-surface-elevated/60">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-12">
+      {/* Chapter 8 — Full-Bleed Architectural Closing Band + Muted Product Reel */}
+      <section className="relative isolate overflow-hidden border-t border-border bg-background">
+        <img
+          src="/assets/marketing/architecture-slate-plate.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-right opacity-75"
+        />
+        <div
+          aria-hidden="true"
+          className="aww-hero-scrim pointer-events-none absolute inset-0 -z-10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-background/55 md:hidden"
+        />
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-12 lg:py-32">
           <div className="lg:col-span-5">
-            <h2 className="font-heading text-3xl font-normal leading-[1.12] tracking-[-0.025em] text-foreground sm:text-5xl">
-              Try the workspace yourself.
+            <h2 className="font-heading text-[clamp(2.2rem,4.5vw,4rem)] font-normal leading-[1.02] tracking-[-0.03em] text-foreground">
+              Open the workspace yourself.
             </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-muted">
-              Open the pre-loaded sample workspace with no signup required, or review the
+            <p className="mt-5 max-w-[42ch] text-[15.5px] leading-relaxed text-secondary">
+              Explore the pre-loaded sample workspace with no signup required, or review the
               self-hosting guide to connect your own Supabase database.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
                 href="/demo"
-                className="mkt-power-btn inline-flex min-h-[46px] items-center justify-center rounded-full bg-primary px-7 py-3 text-[15px] font-medium text-primary-foreground hover:bg-primary-strong"
+                className="mkt-power-btn inline-flex min-h-[46px] items-center justify-center rounded-full bg-primary px-7 py-3 text-[14.5px] font-medium text-primary-foreground hover:bg-primary-strong"
               >
                 Launch demo workspace
               </Link>
               <Link
                 href="/pricing"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-border bg-surface px-7 py-3 text-[15px] font-medium text-foreground hover:bg-surface-active"
+                className="inline-flex min-h-[44px] items-center border-b border-foreground/30 pb-0.5 text-[14.5px] font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
               >
-                View pricing
+                View deployment modes
               </Link>
             </div>
           </div>

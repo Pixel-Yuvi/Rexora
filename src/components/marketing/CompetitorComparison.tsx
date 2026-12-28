@@ -120,25 +120,25 @@ function renderCell(val: CellState, highlight = false) {
 
 export const CompetitorComparison: React.FC = () => {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-      <div className="flex flex-col justify-between gap-3 border-b border-border px-6 py-6 sm:flex-row sm:items-end sm:px-8">
-        <div>
-          <h2 className="font-heading text-2xl font-normal tracking-[-0.02em] text-foreground sm:text-3xl">
+    <div className="overflow-hidden border-y border-border bg-surface/50">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="flex flex-col justify-between gap-3 py-8 sm:flex-row sm:items-end">
+          <h2 className="font-heading text-[clamp(1.75rem,3vw,2.45rem)] font-normal tracking-[-0.025em] text-foreground">
             How Rexora compares across core workflows
           </h2>
+          <p className="max-w-sm text-xs leading-relaxed text-muted">
+            Competitor prices reflect publicly listed entry tiers reviewed Dec 2026. Live social API
+            publishing requires your own platform OAuth credentials.
+          </p>
         </div>
-        <p className="max-w-sm text-xs leading-relaxed text-muted">
-          Competitor prices reflect publicly listed entry tiers reviewed Dec 2026. Live social API
-          publishing requires your own platform OAuth credentials.
-        </p>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[780px] text-left text-sm">
+      <div className="mx-auto max-w-7xl overflow-x-auto px-5 pb-4 sm:px-8">
+        <table className="w-full min-w-[780px] border-t border-border text-left text-sm">
           <thead>
             <tr className="border-b border-border text-xs font-medium text-muted">
-              <th className="px-6 py-4 sm:px-8">Capability</th>
-              <th className="border-x border-border bg-primary/[0.06] px-4 py-4 text-center font-semibold text-primary">
+              <th className="py-4 pr-6">Capability</th>
+              <th className="border-x border-border/70 bg-primary/[0.06] px-4 py-4 text-center font-medium text-primary">
                 Rexora
               </th>
               <th className="px-3 py-4 text-center">Sprout Social</th>
@@ -151,10 +151,10 @@ export const CompetitorComparison: React.FC = () => {
           <tbody className="divide-y divide-border/70">
             {ROWS.map((row) => (
               <tr key={row.feature} className="transition-colors hover:bg-surface-elevated/60">
-                <td className="px-6 py-3.5 text-xs font-medium text-foreground sm:px-8 sm:text-sm">
+                <td className="py-3.5 pr-6 text-xs font-medium text-foreground sm:text-sm">
                   {row.feature}
                 </td>
-                <td className="border-x border-border bg-primary/[0.04] px-4 py-3.5 text-center">
+                <td className="border-x border-border/70 bg-primary/[0.04] px-4 py-3.5 text-center">
                   {renderCell(row.rexora, true)}
                 </td>
                 <td className="px-3 py-3.5 text-center">{renderCell(row.sprout)}</td>

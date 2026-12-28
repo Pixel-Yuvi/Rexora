@@ -1,0 +1,175 @@
+{
+  "projectId": "4469108030014710356",
+  "projectUrl": "https://stitch.google.com/projects/4469108030014710356",
+  "conversationId": "6211778893712490500",
+  "exportedAt": "2026-12-27T16:10:44Z",
+  "designSystemNode": {
+    "nodeId": "node_8442931228208058572",
+    "path": "DESIGN.md",
+    "title": "Rexora — Night Grove Design System",
+    "size": "960x540"
+  },
+  "supportFiles": [
+    "tailwind.config.js",
+    "components/button.html",
+    "components/input-field.html",
+    "components/tabs.html",
+    "components/toggle.html",
+    "components/typography.html"
+  ],
+  "screens": [
+    {
+      "wave": 1,
+      "nodeId": "node_3108484424905942917",
+      "title": "Marketing Homepage — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/marketing-homepage-desktop/MarketingHomepageDesktop.html"
+    },
+    {
+      "wave": 1,
+      "nodeId": "node_14703562006013881968",
+      "title": "Marketing Homepage — Mobile",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "path": "screens/marketing-homepage-mobile/MarketingHomepageMobile.html"
+    },
+    {
+      "wave": 1,
+      "nodeId": "node_13230914862840610191",
+      "title": "Workspace Overview Dashboard — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/workspace-overview-desktop/WorkspaceOverviewDesktop.html"
+    },
+    {
+      "wave": 1,
+      "nodeId": "node_11406392732346881736",
+      "title": "Workspace Overview Dashboard — Mobile",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "path": "screens/workspace-overview-mobile/WorkspaceOverviewMobile.html"
+    },
+    {
+      "wave": 1,
+      "nodeId": "node_1703920420080320938",
+      "title": "Storage Hub (Connected Devices) — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/storage-hub-desktop/StorageHubDesktop.html"
+    },
+    {
+      "wave": 1,
+      "nodeId": "node_1697466958544976987",
+      "title": "Content Calendar — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/content-calendar-desktop/ContentCalendarDesktop.html"
+    },
+    {
+      "wave": 1,
+      "nodeId": "node_4564356784873207783",
+      "title": "Post Composer — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/post-composer-desktop/PostComposerDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_13084888661243431379",
+      "title": "Features & Integrations — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/features-integrations-desktop/FeaturesIntegrationsDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_7474978394224454255",
+      "title": "Pricing & Free Self-Hosted Edition — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/pricing-self-hosted-desktop/PricingSelfHostedDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_12322067005882426373",
+      "title": "Authentication & Onboarding — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/auth-onboarding-desktop/AuthOnboardingDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_10703059440150171182",
+      "title": "Social Accounts — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/social-accounts-desktop/SocialAccountsDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_5659066865786303249",
+      "title": "Analytics — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/analytics-desktop/AnalyticsDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_7856782373334556143",
+      "title": "Media Library — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/media-library-desktop/MediaLibraryDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_12421590039093349039",
+      "title": "Storage Hub — Mobile",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "path": "screens/storage-hub-mobile/StorageHubMobile.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_41327757942083898",
+      "title": "Creative Studio & Video Clipping — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/creative-studio-desktop/CreativeStudioDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_1846501295882538026",
+      "title": "Team & Approvals — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/team-approvals-desktop/TeamApprovalsDesktop.html"
+    },
+    {
+      "wave": 2,
+      "nodeId": "node_2978349894173213823",
+      "title": "Settings & Profiles — Desktop",
+      "deviceType": "DESKTOP",
+      "width": 1440,
+      "height": 900,
+      "path": "screens/settings-profiles-desktop/SettingsProfilesDesktop.html"
+    }
+  ]
+}

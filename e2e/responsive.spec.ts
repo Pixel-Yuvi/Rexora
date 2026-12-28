@@ -4,6 +4,8 @@ test.describe('Responsive Viewport Stability & Reflow', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       sessionStorage.setItem('rexora_sandbox_active', '1');
+      localStorage.setItem('rexora-theme-preference', 'night-grove-dark');
+      localStorage.setItem('rexora-gradient-preset', 'none');
     });
   });
 
@@ -13,7 +15,7 @@ test.describe('Responsive Viewport Stability & Reflow', () => {
 
     // Verify main header and heading
     await expect(page.locator('header')).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Operations Cockpit|Overview/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Overview/i })).toBeVisible();
 
     // Verify sidebar exists
     const sidebar = page.locator('aside').first();
@@ -57,7 +59,7 @@ test.describe('Responsive Viewport Stability & Reflow', () => {
     expect(isHorizontalOverflow).toBeFalsy();
 
     // Verify mobile navigation bar is rendered
-    const mobileNav = page.locator('nav').last();
+    const mobileNav = page.locator('nav');
     await expect(mobileNav).toBeVisible();
 
     // Navigate to Calendar on mobile

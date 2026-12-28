@@ -509,7 +509,7 @@ export function MotionGeneratorPanel({
                     key={p.id}
                     type="button"
                     onClick={() => handleSelectPreset(p.id)}
-                    className={`w-full text-left px-3 py-2 rounded-xl border text-xs transition-all flex items-center justify-between ${
+                    className={`w-full text-left px-3 py-2 rounded-xl border text-xs transition-colors flex items-center justify-between ${
                       presetId === p.id
                         ? 'bg-primary/10 border-primary text-primary font-semibold'
                         : 'bg-surface-elevated border-border text-muted hover:text-foreground'

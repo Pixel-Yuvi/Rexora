@@ -247,7 +247,7 @@ export const AccountsPage: React.FC = () => {
                   type="button"
                   disabled={isAuthenticated}
                   onClick={() => handleSandboxQuickConnect(meta.id)}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors ${
                     isAuthenticated
                       ? 'border-border/60 bg-surface-elevated/40 text-muted/60 cursor-not-allowed'
                       : hasSandbox
@@ -316,7 +316,7 @@ export const AccountsPage: React.FC = () => {
             return (
               <Card
                 key={chan.id}
-                className={`border-border bg-surface transition-all flex flex-col justify-between overflow-hidden ${
+                className={`border-border bg-surface transition-colors flex flex-col justify-between overflow-hidden ${
                   chan.status === 'expiring_soon'
                     ? 'border-warning/45'
                     : chan.status === 'disconnected'
@@ -477,7 +477,7 @@ export const AccountsPage: React.FC = () => {
                   type="button"
                   disabled={isConnectingLive}
                   onClick={() => void handleLiveOAuthStart(meta.id)}
-                  className="py-2.5 px-2 rounded-xl border border-border bg-surface hover:border-primary text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
+                  className="py-2.5 px-2 rounded-xl border border-border bg-surface hover:border-primary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
                 >
                   <span className="font-mono text-[9px] text-primary">{meta.shortCode}</span>
                   <span>{meta.label}</span>
@@ -505,7 +505,7 @@ export const AccountsPage: React.FC = () => {
                     key={meta.id}
                     type="button"
                     onClick={() => setConnectPlatform(meta.id)}
-                    className={`py-2 px-2 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                    className={`py-2 px-2 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${
                       connectPlatform === meta.id
                         ? 'bg-primary/10 border-primary text-primary shadow-xs'
                         : 'bg-surface border-border text-muted hover:text-foreground'

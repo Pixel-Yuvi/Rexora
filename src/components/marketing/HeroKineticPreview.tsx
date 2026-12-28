@@ -179,7 +179,7 @@ export const HeroKineticPreview: React.FC = () => {
   const Icon = active.icon;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-5 mkt-stage-shadow sm:p-8">
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface p-5 sm:p-8">
 
       {/* Module Tab Rail */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -288,19 +288,14 @@ export const HeroKineticPreview: React.FC = () => {
               </Link>
             </div>
 
-            {/* Product Window Chrome */}
+            {/* Product Window Chrome — single clean hairline frame, no macOS dots */}
             <div className="lg:col-span-8">
-              <div className="overflow-hidden rounded-xl border border-border bg-[#191E23] shadow-[0_18px_48px_-24px_rgba(28,26,23,0.22)]">
+              <div className="overflow-hidden rounded-xl border border-border bg-[#191E23]">
                 <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#20272D] px-4 py-2.5">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                  </div>
                   <div className="truncate font-mono text-[11px] text-[#98A4AD]">
                     {active.urlPath}
                   </div>
-                  <span className="hidden rounded-full bg-[#69B6A2]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#A9DDD0] sm:inline-flex">
+                  <span className="hidden font-mono text-[11px] text-[#A9DDD0] sm:inline">
                     App view
                   </span>
                 </div>

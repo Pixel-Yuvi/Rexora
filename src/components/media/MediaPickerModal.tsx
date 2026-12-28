@@ -181,7 +181,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
                     onSelectMedia(item);
                     onClose();
                   }}
-                  className={`group relative rounded-xl overflow-hidden border cursor-pointer transition-all aspect-square bg-surface-elevated ${
+                  className={`group relative rounded-xl overflow-hidden border cursor-pointer transition-colors aspect-square bg-surface-elevated ${
                     isSelected
                       ? 'border-primary ring-2 ring-primary/40'
                       : 'border-border hover:border-primary/60'

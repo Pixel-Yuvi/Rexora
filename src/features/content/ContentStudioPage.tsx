@@ -455,7 +455,7 @@ export const ContentStudioPage: React.FC = () => {
                       key={item.id}
                       type="button"
                       onClick={() => togglePlatform(item.id)}
-                      className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
+                      className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition-colors ${
                         isSelected
                           ? 'bg-primary/10 border-primary text-primary font-semibold shadow-xs'
                           : 'bg-surface border-border text-muted hover:text-foreground'
@@ -893,7 +893,7 @@ export const ContentStudioPage: React.FC = () => {
                 key={p}
                 type="button"
                 onClick={() => setActivePreviewPlatform(p)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition-all ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition-colors ${
                   activePreviewPlatform === p
                     ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                     : 'text-muted hover:text-foreground'

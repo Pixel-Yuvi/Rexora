@@ -12,6 +12,8 @@ import chatRoutes from './chatRoutes.js';
 import { aiRoutes } from './aiRoutes.js';
 import { mcpRoutes } from './mcpRoutes.js';
 import { creativeRoutes } from './creativeRoutes.js';
+import { entitlementsRoutes } from './entitlementsRoutes.js';
+import { storageRoutes } from './storageRoutes.js';
 
 export const v1Router = Router();
 
@@ -24,6 +26,8 @@ v1Router.use('/creative', creativeRoutes);
 v1Router.use('/invitations', invitationRoutes);
 v1Router.use('/ai', aiRoutes);
 v1Router.use('/mcp', mcpRoutes);
+v1Router.use('/entitlements', entitlementsRoutes);
+v1Router.use('/storage', storageRoutes);
 v1Router.use('/', socialAuthRoutes);
 v1Router.use('/', commentRoutes);
 v1Router.use('/', notificationRoutes);

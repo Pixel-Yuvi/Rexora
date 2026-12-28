@@ -43,7 +43,7 @@ export const ModalTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      'text-lg font-semibold leading-none tracking-tight text-foreground font-heading',
+      'text-lg font-semibold leading-none tracking-[-0.02em] text-foreground',
       className,
     )}
     {...props}

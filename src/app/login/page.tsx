@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { LoginPage } from '@/features/auth/LoginPage';
 
 export const metadata: Metadata = {
-  title: 'Sign in — Rexora',
+  title: 'Sign in',
   robots: { index: false, follow: false },
 };
 

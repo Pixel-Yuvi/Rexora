@@ -135,12 +135,12 @@ export const ProfileCustomizerModal: React.FC<ProfileCustomizerModalProps> = ({
               className="h-14 w-14 shrink-0 rounded-full border border-border object-cover"
             />
           ) : (
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border bg-primary/15 font-heading text-base font-semibold text-primary">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border bg-primary/15 text-base font-semibold text-primary">
               {initials || <UserRound className="h-5 w-5" />}
             </div>
           )}
           <div className="min-w-0">
-            <p className="truncate font-heading text-base font-semibold text-foreground">
+            <p className="truncate text-base font-semibold tracking-[-0.01em] text-foreground">
               {draft.displayName.trim() || 'Your name'}
             </p>
             <p className="truncate text-xs text-muted">

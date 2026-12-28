@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Features &amp; Integrations — Rexora</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col overflow-x-auto">
+
+    <!-- Sticky 64px Marketing Header -->
+    <header class="sticky top-0 z-30 h-[64px] bg-light-bg dark:bg-dark-bg border-b border-light-border dark:border-dark-border">
+      <div class="max-w-[1200px] mx-auto h-full px-gutter-lg flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="#" class="flex items-center gap-2.5 text-light-on-surface dark:text-dark-on-surface shrink-0">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="25" height="25" rx="6" stroke="#69B6A2" stroke-width="1.5"/>
+              <path d="M9.5 20V8.5H14.5C16.7 8.5 18 9.7 18 11.7C18 13.5 16.8 14.7 14.7 14.9L18.5 20M9.5 14.9H14.4" stroke="#69B6A2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="20.5" cy="7.5" r="2" fill="#C18A59"/>
+            </svg>
+            <span data-design-text-token="title-md" class="font-title text-title-md">Rexora</span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="flex items-center gap-gutter-lg">
+            <a href="#features" aria-current="page" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Features</a>
+            <a href="#integrations" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap">Channels</a>
+            <a href="#clipping" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap">Studio</a>
+            <a href="#pricing" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap">Pricing</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Toggle theme"
+            onclick="document.documentElement.classList.toggle('dark')"
+            class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">contrast</span>
+          </button>
+
+          <a href="#" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface px-gutter-sm py-2 whitespace-nowrap">Sign in</a>
+
+          <a
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            href="#demo"
+            class="inline-flex items-center justify-center px-4 py-2 min-h-10 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-jade-soft transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="label-lg" class="whitespace-nowrap">Open demo</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Band -->
+      <section id="features" class="max-w-[1200px] mx-auto px-gutter-lg pt-section pb-gutter-xl border-b border-light-border dark:border-dark-border">
+        <div class="max-w-[760px] flex flex-col gap-gutter-md">
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">Built for calm publishing, honest limits, and local control.</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty max-w-[620px]">Every workflow in Rexora is designed to reduce tab sprawl: draft once across channels, clip vertical reels directly in your browser, and see exact platform rules upfront.</p>
+        </div>
+      </section>
+
+      <!-- Band 1: Editorial Workflow -->
+      <section class="max-w-[1200px] mx-auto px-gutter-lg py-gutter-xl border-b border-light-border dark:border-dark-border grid grid-cols-12 gap-gutter-xl items-start">
+        <div class="col-span-5 flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="display-md" class="font-display text-display-md text-light-on-surface dark:text-dark-on-surface text-balance">Editorial workflow</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty">Move posts from draft to team review without duplicating media or losing track of IST publish slots.</p>
+        </div>
+
+        <div class="col-span-7 divide-y divide-light-border dark:divide-dark-border border-y border-light-border dark:border-dark-border">
+          <div class="py-gutter-md flex items-baseline justify-between gap-gutter-lg">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Master caption &amp; channel overrides</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Single source draft with per-network character counters</span>
+          </div>
+          <div class="py-gutter-md flex items-baseline justify-between gap-gutter-lg">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Review queue &amp; approval trail</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Warm Copper status markers for items awaiting sign-off</span>
+          </div>
+          <div class="py-gutter-md flex items-baseline justify-between gap-gutter-lg">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">IST calendar ledger</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Month, week, and day views with feed preview drawer</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Band 2: Honest 7-Platform API Capabilities -->
+      <section id="integrations" class="max-w-[1200px] mx-auto px-gutter-lg py-gutter-xl border-b border-light-border dark:border-dark-border grid grid-cols-12 gap-gutter-xl items-start">
+        <div class="col-span-5 flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="display-md" class="font-display text-display-md text-light-on-surface dark:text-dark-on-surface text-balance">Honest 7-platform API capabilities</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty">We document what each official platform API supports today—no hidden workarounds or unofficial scraping.</p>
+        </div>
+
+        <div class="col-span-7 divide-y divide-light-border dark:divide-dark-border border-y border-light-border dark:border-dark-border">
+          <div class="py-3 grid grid-cols-12 gap-4 items-center">
+            <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Instagram</span>
+            <span data-design-text-token="body-sm" class="col-span-5 font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Reels, carousels, feed photos</span>
+            <span data-design-text-token="mono-sm" class="col-span-3 font-mono text-mono-sm text-right text-light-primary dark:text-dark-primary">Business / Creator</span>
+          </div>
+          <div class="py-3 grid grid-cols-12 gap-4 items-center">
+            <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-light-on-surface dark:text-dark-on-surface">YouTube</span>
+            <span data-design-text-token="body-sm" class="col-span-5 font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Shorts &amp; scheduled video uploads</span>
+            <span data-design-text-token="mono-sm" class="col-span-3 font-mono text-mono-sm text-right text-light-primary dark:text-dark-primary">OAuth 2.0</span>
+          </div>
+          <div class="py-3 grid grid-cols-12 gap-4 items-center">
+            <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-light-on-surface dark:text-dark-on-surface">LinkedIn</span>
+            <span data-design-text-token="body-sm" class="col-span-5 font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Company &amp; personal text, image, PDF</span>
+            <span data-design-text-token="mono-sm" class="col-span-3 font-mono text-mono-sm text-right text-light-primary dark:text-dark-primary">Official API</span>
+          </div>
+          <div class="py-3 grid grid-cols-12 gap-4 items-center">
+            <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-light-on-surface dark:text-dark-on-surface">X (Twitter)</span>
+            <span data-design-text-token="body-sm" class="col-span-5 font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Text, threads, media (requires developer key)</span>
+            <span data-design-text-token="mono-sm" class="col-span-3 font-mono text-mono-sm text-right text-light-secondary dark:text-dark-secondary">Tier-gated</span>
+          </div>
+          <div class="py-3 grid grid-cols-12 gap-4 items-center">
+            <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Threads</span>
+            <span data-design-text-token="body-sm" class="col-span-5 font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Text, image, single video posts</span>
+            <span data-design-text-token="mono-sm" class="col-span-3 font-mono text-mono-sm text-right text-light-primary dark:text-dark-primary">Official API</span>
+          </div>
+          <div class="py-3 grid grid-cols-12 gap-4 items-center">
+            <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Bluesky</span>
+            <span data-design-text-token="body-sm" class="col-span-5 font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Posts, alt text, up to 4 images</span>
+            <span data-design-text-token="mono-sm" class="col-span-3 font-mono text-mono-sm text-right text-light-primary dark:text-dark-primary">App password</span>
+          </div>
+          <div class="py-3 grid grid-cols-12 gap-4 items-center">
+            <span data-design-text-token="title-md" class="col-span-4 font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Telegram Channel</span>
+            <span data-design-text-token="body-sm" class="col-span-5 font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Broadcasts &amp; 50 MB max bot media</span>
+            <span data-design-text-token="mono-sm" class="col-span-3 font-mono text-mono-sm text-right text-light-secondary dark:text-dark-secondary">50 MB cap</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Band 3: Browser-Local Video Clipping -->
+      <section id="clipping" class="max-w-[1200px] mx-auto px-gutter-lg py-gutter-xl grid grid-cols-12 gap-gutter-xl items-start">
+        <div class="col-span-5 flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="display-md" class="font-display text-display-md text-light-on-surface dark:text-dark-on-surface text-balance">Browser-local video clipping</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty">Trim long studio recordings into 9:16, 4:5, or 1:1 clips directly on your device without waiting for remote upload queues.</p>
+        </div>
+
+        <div class="col-span-7 grid grid-cols-3 border-y border-light-border dark:border-dark-border divide-x divide-light-border dark:divide-dark-border">
+          <div class="py-gutter-md pr-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Aspect presets</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">9:16 Reels, 4:5 Portrait, 1:1 Square, and 16:9 Landscape.</p>
+          </div>
+          <div class="py-gutter-md px-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Caption styling</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Preview readable burned-in subtitles before exporting MP4.</p>
+          </div>
+          <div class="py-gutter-md pl-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Local export</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Save finished clips straight to your Local Filesystem.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Calm 4-Column Footer -->
+    <footer class="border-t border-light-border dark:border-dark-border bg-light-sidebar dark:bg-dark-sidebar">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg py-gutter-xl grid grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Rexora</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Studio-grade publishing workspace.</p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Workspace</span>
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Calendar</a>
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Post Composer</a>
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Storage Hub</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Documentation</span>
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Channel limits</a>
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Self-hosting guide</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Legal</span>
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Privacy</a>
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Terms</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

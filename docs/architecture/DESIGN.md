@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **SUPERSEDED:** This historical *Obsidian Slate / Bricolage Grotesque* specification has been superseded by the canonical **Night Grove / Day Grove** design system in [`../../DESIGN.md`](../../DESIGN.md) and the Google Stitch V2 exports in [`../design/stitch-exports/`](../design/stitch-exports/MANIFEST.json). Historical notes below are preserved unchanged for audit provenance.
+
 # REXORA — Design Philosophy & Experience Contract
 
 **Identity:** Obsidian Slate, AMOLED True Black & Customizable Green/Red Gradient — Next.js 15 App Router + Anime.js v4 + Paperclip Operational Control Plane + Impeccable Design Craft  

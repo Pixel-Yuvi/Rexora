@@ -306,7 +306,7 @@ export const MediaLibraryPage: React.FC = () => {
           {filtered.map((item) => (
             <Card
               key={item.id}
-              className="group overflow-hidden border-border bg-surface hover:border-primary/60 transition-all flex flex-col justify-between"
+              className="group overflow-hidden border-border bg-surface hover:border-primary/60 transition-colors flex flex-col justify-between"
             >
               <div
                 className="relative aspect-square overflow-hidden bg-surface-elevated cursor-pointer"

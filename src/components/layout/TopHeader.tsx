@@ -61,22 +61,24 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
     <>
       <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-3 border-b border-border bg-background/95 px-4 md:px-6">
         {/* Left: Workspace Switcher + Breadcrumbs */}
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <WorkspaceSwitcher />
-          <div className="hidden h-4 w-px shrink-0 bg-border sm:block" />
-          <div className="hidden min-w-0 xl:block">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden">
+          <div className="min-w-0 shrink">
+            <WorkspaceSwitcher />
+          </div>
+          <div className="hidden h-4 w-px shrink-0 bg-border xl:block" />
+          <div className="hidden min-w-0 flex-1 xl:block">
             <Breadcrumbs />
           </div>
         </div>
 
         {/* Center: Search trigger + presence */}
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
-            aria-label="Search workspace"
+            aria-label="Search"
             aria-keyshortcuts="Control+K Meta+K"
-            className="flex h-8 w-52 items-center justify-between rounded-lg border border-border bg-surface px-3 text-xs text-muted hover:border-border-focus/50 hover:text-foreground transition-colors whitespace-nowrap"
+            className="flex h-8 w-36 xl:w-52 items-center justify-between rounded-lg border border-border bg-surface px-2.5 xl:px-3 text-xs text-muted hover:border-border-focus/50 hover:text-foreground transition-colors whitespace-nowrap"
           >
             <span className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -87,20 +89,22 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
             </kbd>
           </button>
 
-          <PresenceCluster
-            channelName={`workspace:${currentWorkspace.id}`}
-            currentUser={
-              authMode === 'authenticated' && user
-                ? {
-                    userId: user.id,
-                    name: displayName,
-                    avatar: user.avatarUrl || '',
-                    role: currentWorkspace.role,
-                    activeSection: 'Workspace',
-                  }
-                : undefined
-            }
-          />
+          <div className="hidden xl:block">
+            <PresenceCluster
+              channelName={`workspace:${currentWorkspace.id}`}
+              currentUser={
+                authMode === 'authenticated' && user
+                  ? {
+                      userId: user.id,
+                      name: displayName,
+                      avatar: user.avatarUrl || '',
+                      role: currentWorkspace.role,
+                      activeSection: 'Workspace',
+                    }
+                  : undefined
+              }
+            />
+          </div>
         </div>
 
         {/* Right: Quiet demo note + single primary action + utilities */}
@@ -110,7 +114,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ headerAction }) => {
               type="button"
               onClick={() => router.push('/login')}
               title="Viewing sample demo workspace — click to sign in"
-              className="hidden md:inline-flex items-center rounded-md border border-border bg-surface px-2 py-1 text-xs text-muted hover:text-foreground transition-colors whitespace-nowrap"
+              className="hidden xl:inline-flex items-center rounded-md border border-border bg-surface px-2 py-1 text-xs text-muted hover:text-foreground transition-colors whitespace-nowrap"
             >
               Demo sandbox
             </button>

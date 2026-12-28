@@ -99,16 +99,52 @@ async function apiFetch(
   return res;
 }
 
+export class ApiError extends Error {
+  public readonly status: number;
+  public readonly code?: string;
+  public readonly title?: string;
+  public readonly errors?: Array<{ field: string; message: string }>;
+
+  constructor(params: {
+    status: number;
+    detail: string;
+    code?: string;
+    title?: string;
+    errors?: Array<{ field: string; message: string }>;
+  }) {
+    super(params.detail);
+    this.name = 'ApiError';
+    this.status = params.status;
+    this.code = params.code;
+    this.title = params.title;
+    this.errors = params.errors;
+  }
+}
+
 async function handleApiResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     let errorDetail = `HTTP ${response.status} ${response.statusText}`;
+    let errorCode: string | undefined;
+    let errorTitle: string | undefined;
+    let errorFields: Array<{ field: string; message: string }> | undefined;
     try {
       const problem = await response.json();
       errorDetail = problem.detail || problem.title || errorDetail;
+      errorCode = typeof problem.code === 'string' ? problem.code : undefined;
+      errorTitle = typeof problem.title === 'string' ? problem.title : undefined;
+      if (Array.isArray(problem.errors)) {
+        errorFields = problem.errors;
+      }
     } catch {
       // not JSON
     }
-    throw new Error(errorDetail);
+    throw new ApiError({
+      status: response.status,
+      detail: errorDetail,
+      code: errorCode,
+      title: errorTitle,
+      errors: errorFields,
+    });
   }
   if (response.status === 204) {
     return undefined as T;
@@ -1196,6 +1232,218 @@ export class HttpCreativeAiService {
   }
 }
 
+export type StorageProviderId = 'local' | 'telegram_bot' | 'terabox';
+
+export type StorageConnectionStatus =
+  | 'disconnected'
+  | 'connected'
+  | 'error'
+  | 'pending_approval';
+
+export interface StorageCapabilities {
+  supportsConnect: boolean;
+  supportsListFiles: boolean;
+  supportsGetMetadata: boolean;
+  supportsUpload: boolean;
+  supportsDownload: boolean;
+  supportsDelete: boolean;
+  supportsCreateFolder: boolean;
+  supportsFolders: boolean;
+  supportsQuota: boolean;
+  supportsFileCount: boolean;
+  supportsVerifyConnection: boolean;
+  supportsStreaming: boolean;
+  maxUploadBytes: number | null;
+  maxDownloadBytes: number | null;
+  requiresPersistentIndexForListing: boolean;
+  notes?: string;
+}
+
+export interface StorageQuota {
+  supported: boolean;
+  usedBytes: number | null;
+  availableBytes: number | null;
+  totalBytes: number | null;
+  fileCount: number | null;
+  measuredAt: string;
+  note?: string;
+}
+
+export interface StorageOperationRecord {
+  action: string;
+  status: 'ok' | 'error';
+  at: string;
+  message?: string;
+}
+
+export interface StorageProviderCatalogEntry {
+  providerId: StorageProviderId;
+  displayName: string;
+  available: boolean;
+  capabilities: StorageCapabilities;
+}
+
+export interface StorageDeviceSummary {
+  connectionId: string;
+  workspaceId: string;
+  providerId: StorageProviderId;
+  displayName: string;
+  status: StorageConnectionStatus;
+  destination: string | null;
+  isDefault: boolean;
+  capabilities: StorageCapabilities;
+  quota: StorageQuota;
+  lastOperation: StorageOperationRecord | null;
+  connectedAt: string | null;
+  metadata?: Record<string, string | number | boolean | null>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StorageDeviceListResult {
+  connections: StorageDeviceSummary[];
+}
+
+export interface StorageVerifyResult {
+  ok: boolean;
+  providerId: StorageProviderId;
+  checkedAt: string;
+  details?: Record<string, string | number | boolean | null>;
+  error?: string;
+}
+
+export class HttpStorageService {
+  async listProviders(workspaceId: string): Promise<StorageProviderCatalogEntry[]> {
+    const res = await apiFetch(`${API_BASE}/storage/providers`, {}, workspaceId);
+    const result = await handleApiResponse<{ providers: StorageProviderCatalogEntry[] }>(res);
+    return result.providers;
+  }
+
+  async listConnections(workspaceId: string): Promise<StorageDeviceListResult> {
+    const res = await apiFetch(`${API_BASE}/storage/connections`, {}, workspaceId);
+    const result = await handleApiResponse<StorageDeviceListResult>(res);
+    return { connections: result.connections };
+  }
+
+  async connectLocal(
+    workspaceId: string,
+    payload: {
+      displayName?: string;
+      setAsDefault?: boolean;
+      maxFileSizeBytes?: number;
+    } = {},
+  ): Promise<StorageDeviceSummary> {
+    const res = await apiFetch(
+      `${API_BASE}/storage/connections`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          providerId: 'local',
+          ...(payload.displayName ? { displayName: payload.displayName } : {}),
+          ...(payload.setAsDefault !== undefined ? { setAsDefault: payload.setAsDefault } : {}),
+          config:
+            payload.maxFileSizeBytes !== undefined
+              ? { maxFileSizeBytes: payload.maxFileSizeBytes }
+              : {},
+        }),
+      },
+      workspaceId,
+    );
+    const result = await handleApiResponse<{ connection: StorageDeviceSummary }>(res);
+    return result.connection;
+  }
+
+  async connectTelegram(
+    workspaceId: string,
+    payload: {
+      botToken: string;
+      chatId: string;
+      displayName?: string;
+      setAsDefault?: boolean;
+    },
+  ): Promise<StorageDeviceSummary> {
+    const res = await apiFetch(
+      `${API_BASE}/storage/connections`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          providerId: 'telegram_bot',
+          ...(payload.displayName ? { displayName: payload.displayName } : {}),
+          ...(payload.setAsDefault !== undefined ? { setAsDefault: payload.setAsDefault } : {}),
+          config: {
+            botToken: payload.botToken,
+            chatId: payload.chatId,
+          },
+        }),
+      },
+      workspaceId,
+    );
+    const result = await handleApiResponse<{ connection: StorageDeviceSummary }>(res);
+    return result.connection;
+  }
+
+  async connectTeraboxAttempt(workspaceId: string): Promise<StorageDeviceSummary> {
+    const res = await apiFetch(
+      `${API_BASE}/storage/connections`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          providerId: 'terabox',
+          config: {},
+        }),
+      },
+      workspaceId,
+    );
+    const result = await handleApiResponse<{ connection: StorageDeviceSummary }>(res);
+    return result.connection;
+  }
+
+  async verifyConnection(workspaceId: string, connectionId: string): Promise<StorageVerifyResult> {
+    const res = await apiFetch(
+      `${API_BASE}/storage/connections/${encodeURIComponent(connectionId)}/verify`,
+      { method: 'POST' },
+      workspaceId,
+    );
+    const result = await handleApiResponse<{ verification: StorageVerifyResult }>(res);
+    return result.verification;
+  }
+
+  async setDefaultConnection(
+    workspaceId: string,
+    connectionId: string,
+  ): Promise<StorageDeviceSummary> {
+    const res = await apiFetch(
+      `${API_BASE}/storage/connections/${encodeURIComponent(connectionId)}/default`,
+      { method: 'POST' },
+      workspaceId,
+    );
+    const result = await handleApiResponse<{ connection: StorageDeviceSummary }>(res);
+    return result.connection;
+  }
+
+  async disconnectConnection(
+    workspaceId: string,
+    connectionId: string,
+  ): Promise<StorageDeviceSummary> {
+    const res = await apiFetch(
+      `${API_BASE}/storage/connections/${encodeURIComponent(connectionId)}/disconnect`,
+      { method: 'POST' },
+      workspaceId,
+    );
+    const result = await handleApiResponse<{ connection: StorageDeviceSummary }>(res);
+    return result.connection;
+  }
+
+  async removeConnection(workspaceId: string, connectionId: string): Promise<void> {
+    const res = await apiFetch(
+      `${API_BASE}/storage/connections/${encodeURIComponent(connectionId)}`,
+      { method: 'DELETE' },
+      workspaceId,
+    );
+    await handleApiResponse<void>(res);
+  }
+}
+
 export const httpWorkspaceService = new HttpWorkspaceService();
 export const httpPostService = new HttpPostService();
 export const httpChannelService = new HttpChannelService();
@@ -1207,3 +1455,4 @@ export const httpNotificationService = new HttpNotificationService();
 export const httpChatService = new HttpChatService();
 export const httpCreativeProjectService = new HttpCreativeProjectService();
 export const httpCreativeAiService = new HttpCreativeAiService();
+export const httpStorageService = new HttpStorageService();

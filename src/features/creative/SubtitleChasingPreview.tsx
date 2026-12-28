@@ -119,7 +119,7 @@ export const SubtitleChasingPreview: React.FC<SubtitleChasingPreviewProps> = ({
               return (
                 <span
                   key={`${activeCue.index}-${idx}`}
-                  className="inline-block px-1.5 py-0.5 rounded-md transition-all duration-100"
+                  className="inline-block px-1.5 py-0.5 rounded-md transition-[background-color,color,transform] duration-100"
                   style={{
                     backgroundColor: isActive ? accentHex : 'transparent',
                     color: isActive ? '#05090B' : isPassed ? '#FFFFFF' : 'rgba(255,255,255,0.78)',
@@ -151,7 +151,7 @@ export const SubtitleChasingPreview: React.FC<SubtitleChasingPreviewProps> = ({
               return (
                 <span
                   key={`${activeCue.index}-${idx}`}
-                  className="inline-block transition-all duration-100 border-b-2"
+                  className="inline-block transition-colors duration-100 border-b-2"
                   style={{
                     color: isActive ? accentHex : '#FFFFFF',
                     borderColor: isActive ? accentHex : 'transparent',

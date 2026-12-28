@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Composer — Rexora</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex overflow-x-auto">
+
+    <!-- Shared 236px Sidebar -->
+    <aside class="w-[236px] shrink-0 min-h-screen bg-light-sidebar dark:bg-dark-sidebar border-r border-light-border dark:border-dark-border flex flex-col justify-between">
+      <div class="flex flex-col">
+        <div class="h-[56px] px-gutter-md border-b border-light-border dark:border-dark-border flex items-center justify-between">
+          <a href="#" class="flex items-center gap-2.5 text-light-on-surface dark:text-dark-on-surface">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="25" height="25" rx="6" stroke="#69B6A2" stroke-width="1.5"/>
+              <path d="M9.5 20V8.5H14.5C16.7 8.5 18 9.7 18 11.7C18 13.5 16.8 14.7 14.7 14.9L18.5 20M9.5 14.9H14.4" stroke="#69B6A2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="20.5" cy="7.5" r="2" fill="#C18A59"/>
+            </svg>
+            <span data-design-text-token="title-md" class="font-title text-title-md">Rexora</span>
+          </a>
+          <button type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded flex items-center justify-center text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-elevated dark:hover:bg-dark-elevated">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_right</span>
+          </button>
+        </div>
+
+        <nav aria-label="Workspace navigation" class="p-gutter-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Workspace</span>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg">Overview</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
+              <span data-design-text-token="label-lg">Calendar</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+              <span data-design-text-token="label-lg">Analytics</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hard_drive</span>
+              <span data-design-text-token="label-lg">Storage Hub</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Create</span>
+            <a href="#" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-light-active dark:bg-dark-active text-light-on-surface dark:text-dark-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">edit_note</span>
+              <span data-design-text-token="label-lg">Composer</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">perm_media</span>
+              <span data-design-text-token="label-lg">Media Library</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Team</span>
+            <a href="#" class="flex items-center justify-between px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+                <span data-design-text-token="label-lg">Approvals</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-secondary dark:text-dark-secondary">3</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg">Members</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-border dark:border-dark-border flex flex-col gap-1">
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-elevated dark:hover:bg-dark-elevated font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span>
+          <span data-design-text-token="label-lg">Help</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- 56px Top Bar (hides duplicate Create button since sticky bottom bar has Schedule) -->
+      <header class="h-[56px] px-gutter-lg border-b border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-bg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm shrink-0">
+            <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+            <span data-design-text-token="label-sm">Northlight Studio</span>
+            <span class="material-symbols-outlined text-[14px] text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true">unfold_more</span>
+          </button>
+          <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">/</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Post Composer</span>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-56">
+            <span class="sr-only font-label text-label-sm" data-design-text-token="label-sm">Search workspace</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search" class="w-full pl-9 pr-11 py-1.5 rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted absolute right-2.5 pointer-events-none">⌘K</span>
+          </label>
+
+          <div class="w-8 h-8 rounded-full bg-light-elevated dark:bg-dark-elevated border border-light-border dark:border-dark-border flex items-center justify-center font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+            AK
+          </div>
+        </div>
+      </header>
+
+      <!-- 7/5 Composer Split -->
+      <main class="flex-1 p-gutter-lg grid grid-cols-12 gap-gutter-xl">
+        <!-- Left (7 cols): Channel Toggles, Master Caption + Underline Tabs, Copper Notice -->
+        <section class="col-span-7 flex flex-col gap-gutter-lg pr-gutter-md border-r border-light-border dark:border-dark-border">
+          <!-- Outline Channel Toggles -->
+          <div class="flex flex-col gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Target channels</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" aria-pressed="true" class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-light-primary dark:border-dark-primary bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">
+                <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+                <span>Instagram Reels</span>
+              </button>
+              <button type="button" aria-pressed="true" class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-light-primary dark:border-dark-primary bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">
+                <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+                <span>YouTube Shorts</span>
+              </button>
+              <button type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-light-border dark:border-dark-border bg-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-sm hover:bg-light-elevated dark:hover:bg-dark-elevated">
+                <span class="w-2 h-2 rounded-full bg-light-border dark:bg-dark-border"></span>
+                <span>LinkedIn</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Underline Channel Tabs + Plain Master Caption -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
+            <div role="tablist" aria-label="Caption channels" class="flex items-center gap-6 border-b border-light-border dark:border-dark-border">
+              <button role="tab" aria-selected="true" class="pb-2.5 border-b-2 border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface font-label text-label-lg">
+                <span data-design-text-token="label-lg">Master Caption</span>
+              </button>
+              <button role="tab" aria-selected="false" class="pb-2.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+                <span data-design-text-token="label-lg">Instagram</span>
+              </button>
+              <button role="tab" aria-selected="false" class="pb-2.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+                <span data-design-text-token="label-lg">YouTube Shorts</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="master-caption" class="sr-only">Master Caption</label>
+              <textarea
+                id="master-caption"
+                rows="7"
+                class="w-full p-gutter-md rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 resize-none"
+              >Warm key light at 3200K, zero overhead glare, and a single desk mic. Recording tonight's studio walkthrough without rushing the cut.</textarea>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Inherited by Instagram and YouTube Shorts unless overridden.</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted">134 / 2,200</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single Copper Notice When Media Is Missing -->
+          <div role="status" class="px-gutter-md py-3 rounded border border-light-secondary dark:border-dark-secondary bg-light-surface dark:bg-dark-surface flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-light-secondary dark:bg-dark-secondary shrink-0"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Media missing — attach a 9:16 video from Storage Hub before scheduling.</span>
+            </div>
+            <button type="button" class="px-3 py-1.5 rounded border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-elevated dark:hover:bg-dark-elevated shrink-0">
+              <span data-design-text-token="label-sm">Attach media</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right (5 cols): Crisp 9:16 Preview -->
+        <aside class="col-span-5 flex flex-col items-center justify-start gap-gutter-md">
+          <div class="w-full max-w-[300px] flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">9:16 Preview</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted">28 Dec · 19:00 IST</span>
+          </div>
+
+          <div class="w-full max-w-[300px] aspect-[9/16] rounded-md border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-gutter-md flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Instagram Reels</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">1080×1920</span>
+            </div>
+
+            <div class="flex flex-col items-center justify-center gap-2 text-center py-8 border border-dashed border-light-border dark:border-dark-border rounded">
+              <span class="material-symbols-outlined text-[28px] text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true">movie</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">No video attached yet</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">@northlight.studio</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Warm key light at 3200K, zero overhead glare, and a single desk mic.</p>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Bottom Sticky Bar -->
+      <footer class="sticky bottom-0 z-20 h-[64px] px-gutter-lg border-t border-light-border dark:border-dark-border bg-light-sidebar dark:bg-dark-sidebar flex items-center justify-between">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted">Scheduled slot · 28 Dec 2026, 19:00 IST</span>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- COMPONENT: button-tertiary -->
+          <button
+            data-component-id="button-tertiary"
+            data-component-type="button"
+            data-component-variant="tertiary"
+            type="button"
+            class="inline-flex items-center justify-center px-3 py-2 min-h-10 rounded bg-transparent text-light-on-surface-secondary dark:text-dark-on-surface-secondary font-label text-label-lg hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-elevated dark:hover:bg-dark-elevated transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="label-lg" class="whitespace-nowrap">Save draft</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            type="button"
+            class="inline-flex items-center justify-center px-4 py-2 min-h-10 rounded bg-transparent text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border font-label text-label-lg hover:bg-light-elevated dark:hover:bg-dark-elevated transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="label-lg" class="whitespace-nowrap">Submit for review</span>
+          </button>
+
+          <!-- COMPONENT: button-primary (Single Jade Primary CTA) -->
+          <button
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="button"
+            class="inline-flex items-center justify-center px-4 py-2 min-h-10 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-jade-soft transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="label-lg" class="whitespace-nowrap">Schedule</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -108,6 +108,23 @@ export const OverviewPage: React.FC = () => {
     1,
     channelShares.reduce((sum, item) => sum + item.value, 0),
   );
+  // Largest-remainder rounding so legend shares always sum to exactly 100%
+  const rawShares = channelShares.map((item) => (item.value / shareDenominator) * 100);
+  const floorShares = rawShares.map((v) => Math.floor(v));
+  let remainder = 100 - floorShares.reduce((a, b) => a + b, 0);
+  rawShares
+    .map((v, i) => ({ i, frac: v - (floorShares[i] ?? 0) }))
+    .sort((a, b) => b.frac - a.frac)
+    .forEach(({ i }) => {
+      if (remainder > 0) {
+        floorShares[i] = (floorShares[i] ?? 0) + 1;
+        remainder -= 1;
+      }
+    });
+  const channelSharesWithPct = channelShares.map((item, idx) => ({
+    ...item,
+    pct: floorShares[idx] ?? 0,
+  }));
 
   const activeChannelsCount = channels.filter((c) => c.status === 'active').length;
   const activity = isAuthenticated ? liveActivity : demoActivity;
@@ -322,7 +339,7 @@ export const OverviewPage: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-6 border-t border-border pt-4 text-xs">
-              {channelShares.map((item) => (
+              {channelSharesWithPct.map((item) => (
                 <div key={item.name} className="flex items-center gap-2">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
@@ -334,7 +351,7 @@ export const OverviewPage: React.FC = () => {
                     {(item.value / 1000).toFixed(1)}k
                   </span>
                   <span className="font-mono text-muted tabular-nums">
-                    {Math.round((item.value / shareDenominator) * 100)}%
+                    {item.pct}%
                   </span>
                 </div>
               ))}

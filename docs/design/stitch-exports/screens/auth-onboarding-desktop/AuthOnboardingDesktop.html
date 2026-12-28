@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in to Rexora</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen grid grid-cols-12 overflow-x-auto">
+
+    <!-- Left 50%: Dark #151A1E with 3 Hairline Capabilities -->
+    <aside class="col-span-6 min-h-screen bg-light-sidebar dark:bg-dark-sidebar border-r border-light-border dark:border-dark-border p-section flex flex-col justify-between">
+      <a href="#" class="flex items-center gap-2.5 text-light-on-surface dark:text-dark-on-surface w-fit">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="25" height="25" rx="6" stroke="#69B6A2" stroke-width="1.5"/>
+          <path d="M9.5 20V8.5H14.5C16.7 8.5 18 9.7 18 11.7C18 13.5 16.8 14.7 14.7 14.9L18.5 20M9.5 14.9H14.4" stroke="#69B6A2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20.5" cy="7.5" r="2" fill="#C18A59"/>
+        </svg>
+        <span data-design-text-token="title-md" class="font-title text-title-md">Rexora</span>
+      </a>
+
+      <div class="max-w-[460px] flex flex-col gap-gutter-lg">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">A calm publishing studio for creators and small teams.</h2>
+
+        <div class="divide-y divide-light-border dark:divide-dark-border border-y border-light-border dark:border-dark-border">
+          <div class="py-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Master caption &amp; channel overrides</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Write once and adapt per network without duplicating assets.</span>
+          </div>
+          <div class="py-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">IST scheduling &amp; team approvals</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Clear review queues with copper pending indicators.</span>
+          </div>
+          <div class="py-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Local &amp; bot channel storage</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Keep source media on infrastructure you control.</span>
+          </div>
+        </div>
+      </div>
+
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Self-hosted edition · Asia/Kolkata (IST)</span>
+    </aside>
+
+    <!-- Right 50%: Sign in to Rexora -->
+    <main class="col-span-6 min-h-screen bg-light-bg dark:bg-dark-bg p-section flex items-center justify-center">
+      <div class="w-full max-w-[380px] flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1.5">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Sign in to Rexora</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Enter your workspace credentials or continue with a connected provider.</p>
+        </div>
+
+        <!-- Google / GitHub Outline Buttons -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="inline-flex items-center justify-center gap-2 px-3 py-2 min-h-10 rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-elevated dark:hover:bg-dark-elevated whitespace-nowrap">
+            <span data-design-text-token="label-lg" class="whitespace-nowrap">Google</span>
+          </button>
+          <button type="button" class="inline-flex items-center justify-center gap-2 px-3 py-2 min-h-10 rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-elevated dark:hover:bg-dark-elevated whitespace-nowrap">
+            <span data-design-text-token="label-lg" class="whitespace-nowrap">GitHub</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="flex-1 h-px bg-light-border dark:bg-dark-border"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">or</span>
+          <span class="flex-1 h-px bg-light-border dark:bg-dark-border"></span>
+        </div>
+
+        <!-- Email / Password Form -->
+        <form class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Email</span>
+            <input type="email" placeholder="aarav@northlight.studio" class="w-full px-3 py-2 rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Password</span>
+            <input type="password" placeholder="••••••••••••" class="w-full px-3 py-2 rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </label>
+
+          <!-- Single Jade Primary Button -->
+          <button
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="button"
+            class="mt-1 inline-flex items-center justify-center w-full px-4 py-2 min-h-10 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-jade-soft transition-colors duration-state-change whitespace-nowrap"
+          >
+            <span data-design-text-token="label-lg" class="whitespace-nowrap">Sign in</span>
+          </button>
+        </form>
+
+        <div class="text-center pt-1">
+          <a href="#" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-primary dark:hover:text-dark-primary">Try sample workspace</a>
+        </div>
+      </div>
+    </main>
+
+  </div>
+</body>
+</html>

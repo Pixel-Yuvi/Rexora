@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { DemoRedirect } from './DemoRedirect';
 
 export const metadata: Metadata = {
-  title: 'Live demo — Rexora',
+  title: 'Live demo',
   description:
     'Enter the isolated Rexora sandbox workspace with sample data. No sign-up or card required.',
 };

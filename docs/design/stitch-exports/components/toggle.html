@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toggle — Rexora — Night Grove</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-on-surface dark:text-dark-on-surface font-body p-8 max-w-5xl mx-auto">
+
+  <header class="mb-12 border-b border-light-border dark:border-dark-border pb-6">
+    <h1 class="font-headline text-headline-lg mb-2">Toggle</h1>
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+      Binary switch controls for storage targets and workspace preferences.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2">standard</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mb-6">
+      Standalone switch in off and on (Mineral Jade) states.
+    </p>
+    <div class="flex flex-wrap items-center gap-8">
+      <div class="flex items-center gap-3">
+        <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Off</span>
+        <!-- COMPONENT: toggle-standard -->
+        <button data-component-id="toggle-standard" data-component-type="toggle" data-component-variant="standard"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Default upload target"
+                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-light-border dark:border-dark-border bg-light-elevated dark:bg-dark-elevated transition-colors duration-state-change ease-state-change">
+          <span class="pointer-events-none inline-block h-4 w-4 translate-x-1 translate-y-0.5 rounded-full bg-light-on-surface-muted dark:bg-dark-on-surface-muted transition-transform duration-state-change"></span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">On</span>
+        <!-- COMPONENT: toggle-standard-on -->
+        <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label="Default upload target"
+                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-jade-deep bg-jade-deep transition-colors duration-state-change ease-state-change">
+          <span class="pointer-events-none inline-block h-4 w-4 translate-x-5 translate-y-0.5 rounded-full bg-light-on-surface dark:bg-dark-on-surface transition-transform duration-state-change"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2">with-label</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mb-6">
+      Inline switch paired with a concise label.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: toggle-label -->
+      <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="inline-flex items-center gap-3 cursor-pointer">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Default upload target</span>
+        <button type="button"
+                role="switch"
+                aria-checked="true"
+                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-jade-deep bg-jade-deep transition-colors duration-state-change ease-state-change">
+          <span class="pointer-events-none inline-block h-4 w-4 translate-x-5 translate-y-0.5 rounded-full bg-light-on-surface dark:bg-dark-on-surface transition-transform duration-state-change"></span>
+        </button>
+      </label>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2">with-description</h2>
+    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mb-6">
+      Row-level switch with supporting explanation.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: toggle-description -->
+      <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-6 w-96 cursor-pointer">
+        <div class="flex flex-col">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Default upload target</span>
+          <span data-design-text-token="body-sm" id="toggle-desc-1" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Store new drafts and renders here first.</span>
+        </div>
+        <button type="button"
+                role="switch"
+                aria-checked="true"
+                aria-describedby="toggle-desc-1"
+                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-jade-deep bg-jade-deep transition-colors duration-state-change ease-state-change">
+          <span class="pointer-events-none inline-block h-4 w-4 translate-x-5 translate-y-0.5 rounded-full bg-light-on-surface dark:bg-dark-on-surface transition-transform duration-state-change"></span>
+        </button>
+      </label>
+    </div>
+  </section>
+
+</body>
+</html>

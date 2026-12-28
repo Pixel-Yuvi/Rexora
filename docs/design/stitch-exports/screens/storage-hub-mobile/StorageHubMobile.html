@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storage Hub — Mobile — Rexora</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col pb-[76px]">
+
+    <!-- Compact Mobile App Header -->
+    <header class="sticky top-0 z-30 h-[56px] px-gutter-md border-b border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-bg flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0">
+          <rect x="1.5" y="1.5" width="25" height="25" rx="6" stroke="#69B6A2" stroke-width="1.5"/>
+          <path d="M9.5 20V8.5H14.5C16.7 8.5 18 9.7 18 11.7C18 13.5 16.8 14.7 14.7 14.9L18.5 20M9.5 14.9H14.4" stroke="#69B6A2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20.5" cy="7.5" r="2" fill="#C18A59"/>
+        </svg>
+        <span data-design-text-token="title-md" class="font-title text-title-md truncate">Storage Hub</span>
+        <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded bg-light-elevated dark:bg-dark-elevated text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-sm shrink-0">Sample data</span>
+      </div>
+
+      <div class="w-9 h-9 rounded-full bg-light-elevated dark:bg-dark-elevated border border-light-border dark:border-dark-border flex items-center justify-center font-label text-label-sm text-light-on-surface dark:text-dark-on-surface shrink-0">
+        AK
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-1 pb-2">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Connected storage devices</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Honest provider registry with real upload limits and API status.</p>
+      </div>
+
+      <!-- Hairline-Divided Provider Rows (No Card Soup) -->
+      <section aria-label="Storage providers" class="divide-y divide-light-border dark:divide-dark-border border-y border-light-border dark:border-dark-border">
+
+        <!-- 1. Local Filesystem -->
+        <div class="py-gutter-md flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary shrink-0"></span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Local Filesystem</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">/var/lib/rexora/media</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary shrink-0">Connected</span>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Disk usage</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">14.8 GB / 50.0 GB</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-elevated dark:bg-dark-elevated overflow-hidden">
+              <div class="h-full w-[30%] bg-light-primary dark:bg-dark-primary rounded-full"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between min-h-[44px]">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Default upload target</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="true"
+              aria-label="Default upload target"
+              data-component-id="toggle-switch"
+              data-component-type="toggle"
+              class="relative inline-flex items-center w-11 h-6 rounded-full bg-light-primary dark:bg-dark-primary transition-colors min-h-[44px] px-0 bg-transparent"
+            >
+              <span class="inline-flex items-center w-11 h-6 rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+                <span class="w-5 h-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary translate-x-5 transition-transform"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Telegram Bot Channel -->
+        <div class="py-gutter-md flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary shrink-0"></span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Telegram Bot Channel</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Channel -1002194827104 · Bot API</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary shrink-0">Connected</span>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+            50 MB max upload · 20 MB max download · Quota unavailable from API
+          </p>
+
+          <button type="button" class="w-full min-h-[44px] px-4 py-2 rounded border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-elevated dark:hover:bg-dark-elevated whitespace-nowrap">
+            Verify connection
+          </button>
+        </div>
+
+        <!-- 3. TeraBox -->
+        <div class="py-gutter-md flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-light-secondary dark:bg-dark-secondary shrink-0"></span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">TeraBox</h2>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary dark:text-dark-secondary">Official API pending</span>
+            </div>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            Awaiting official enterprise API access — no password or cookie sign-in.
+          </p>
+
+          <div class="flex items-center gap-3">
+            <button type="button" disabled class="flex-1 min-h-[44px] px-4 py-2 rounded border border-light-border dark:border-dark-border text-light-on-surface-muted dark:text-dark-on-surface-muted opacity-50 cursor-not-allowed font-label text-label-sm whitespace-nowrap">
+              Connect unavailable
+            </button>
+            <a href="#" class="min-h-[44px] px-3 inline-flex items-center justify-center font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline whitespace-nowrap">
+              Learn more
+            </a>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- 4-Item Bottom Dock with 44px Touch Targets -->
+    <nav aria-label="Mobile workspace dock" class="fixed bottom-0 inset-x-0 z-30 h-[64px] bg-light-sidebar dark:bg-dark-sidebar border-t border-light-border dark:border-dark-border grid grid-cols-4 px-2">
+      <a href="#" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+      </a>
+      <a href="#" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Calendar</span>
+      </a>
+      <a href="#" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Create</span>
+      </a>
+      <a href="#" aria-current="page" class="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">More</span>
+      </a>
+    </nav>
+
+  </div>
+</body>
+</html>

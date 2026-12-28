@@ -6,7 +6,7 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
   }) => {
     await page.goto('/app/summit-agency/posts', { waitUntil: 'domcontentloaded' });
     await page.waitForURL(/\/login/, { timeout: 10000 });
-    await expect(page.getByRole('heading', { name: /Command Deck Access/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Workspace Overview/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Forgot password\?/i })).toBeVisible();
   });
 
@@ -33,6 +33,11 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
 
+    await page.addInitScript(() => {
+      sessionStorage.setItem('rexora_sandbox_active', '1');
+      localStorage.setItem('rexora-theme-preference', 'night-grove-dark');
+      localStorage.setItem('rexora-gradient-preset', 'none');
+    });
     const user = {
       id: '11111111-1111-1111-1111-111111111111',
       email: 'owner@example.com',
@@ -373,7 +378,7 @@ test.describe('Phase B Auth Protection, Fail-Closed Prod & Vertical Slice Workfl
 
     // 6. Verify updated post appears in Calendar
     await page.goto('/app/summit-agency/calendar', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText(/Phase B Updated Scheduled/i)).toBeVisible();
+    await expect(page.getByText(/Phase B Updated Scheduled Campaign Post!/i)).toBeVisible();
 
     const unexpectedErrors = consoleErrors.filter(
       (msg) => !msg.includes('status of 403 (Forbidden)'),

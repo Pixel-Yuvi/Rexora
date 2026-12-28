@@ -1,16 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" fill="none">
-  <!-- REXORA Horizontal Lockup: Icon + Wordmark -->
-  <!-- Rounded Crimson Icon Container -->
-  <rect x="10" y="10" width="100" height="100" rx="24" fill="#DC2626" />
-  <g transform="translate(24, 24) scale(0.09)" fill="#FFFFFF">
-    <path d="M110 200 C75 80 150 20 150 20 C150 20 180 95 270 125 L700 125 L560 265 L330 265 C230 265 170 225 110 200 Z" />
-    <path d="M525 20 C525 20 565 85 615 115 L545 115 C505 85 485 20 525 20 Z" />
-    <path d="M365 285 L145 535 L25 535 L255 285 Z" />
-    <path d="M405 285 L765 285 L465 585 L705 825 L505 825 L305 625 L425 505 L385 465 L295 555 L175 435 L405 285 Z" />
-    <path d="M325 585 L495 755 L695 755 L515 575 Z" />
-  </g>
-  <!-- Modern Geometric Typography -->
-  <text x="135" y="74" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" letter-spacing="4" fill="#F8FAFC">REXORA</text>
-  <!-- Atmospheric Teal Dot Accent -->
-  <circle cx="370" cy="48" r="5" fill="#14B8A6" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" fill="none">
+  <!-- Rexora original horizontal lockup -->
+  <rect x="8" y="8" width="80" height="80" rx="20" fill="#191E23" stroke="#69B6A2" stroke-opacity="0.32" stroke-width="2" />
+  <path d="M31 69V27H48.5C57.39 27 63.2 32.17 63.2 39.88C63.2 46.45 58.88 51.13 51.92 52.38L63.9 69H54.52L43.53 53.04H38.56V69H31ZM38.56 46.18H47.66C52.64 46.18 55.43 43.83 55.43 39.88C55.43 35.93 52.64 33.72 47.66 33.72H38.56V46.18Z" fill="#69B6A2" />
+  <circle cx="67.5" cy="27.5" r="4.5" fill="#C18A59" />
+  <text x="110" y="61" font-family="'Newsreader', Georgia, serif" font-size="44" font-weight="500" letter-spacing="-1.2" fill="#EEF1F0">Rexora</text>
 </svg>

@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **SUPERSEDED:** This historical *Studio Linen & Deep Pine / Smoked Walnut* direction has been superseded by the canonical **Night Grove / Day Grove** design system in [`../../DESIGN.md`](../../DESIGN.md) and the Google Stitch V2 reference study in [`../design/REXORA_REFERENCE_STUDY.md`](../design/REXORA_REFERENCE_STUDY.md). Historical research notes below are preserved unchanged for provenance.
+
 # Rexora — Award-Winning Website Reference Study & Skill Evaluation
 
 **Updated:** 2026-12-25  

@@ -1,5 +1,10 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ContentStudioPage } from '@/features/content/ContentStudioPage';
+
+export const metadata: Metadata = {
+  title: 'Content studio',
+};
 
 export default function Page() {
   return (

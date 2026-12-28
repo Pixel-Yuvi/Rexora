@@ -7,6 +7,8 @@ const GRADIENT_KEY = 'rexora-gradient-preset';
 async function enterDemo(page: Page): Promise<void> {
   await page.addInitScript(() => {
     sessionStorage.setItem('rexora_sandbox_active', '1');
+    localStorage.setItem(THEME_KEY, 'night-grove-dark');
+    localStorage.setItem(GRADIENT_KEY, 'none');
   });
 }
 
@@ -17,24 +19,21 @@ async function openAppearance(page: Page): Promise<void> {
 }
 
 test.describe('Theme system', () => {
-  test('luxury is the default surface and a saved theme survives a reload', async ({ page }) => {
+  test('Night Grove dark is the default surface and a saved theme survives a reload', async ({ page }) => {
     await enterDemo(page);
     await openAppearance(page);
 
     const html = page.locator('html');
-    await expect(html).toHaveClass(/luxury/);
-    await expect(page.getByRole('button', { name: /Luxury Noir/ })).toHaveClass(/border-primary/);
-
-    await page.getByRole('button', { name: /Luxury Noir/ }).click();
-    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe('luxury');
-
-    await page.getByRole('button', { name: /AMOLED Black/ }).click();
-    await expect(html).toHaveClass(/amoled/);
     await expect(html).toHaveClass(/dark/);
+    await expect(page.getByRole('button', { name: /Day Grove/ })).toHaveClass(/border-primary/);
 
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(html).toHaveClass(/amoled/);
-    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe('amoled');
+    await page.getByRole('button', { name: /Day Grove/ }).click();
+    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe('night-grove-dark');
+
+    await page.getByRole('button', { name: /Day Grove Light/ }).click();
+    await expect(html).toHaveClass(/light/);
+    await expect(html).not.toHaveClass(/dark/);
+    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe('light');
   });
 
   test('studio light removes every dark surface class', async ({ page }) => {

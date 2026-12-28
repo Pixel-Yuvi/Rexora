@@ -75,7 +75,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div>
                 {title && (
-                  <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
+                  <h3 className="text-base font-semibold tracking-[-0.01em] text-foreground">{title}</h3>
                 )}
                 {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
               </div>
@@ -115,7 +115,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div>
                 {title && (
-                  <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
+                  <h3 className="text-base font-semibold tracking-[-0.01em] text-foreground">{title}</h3>
                 )}
                 {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
               </div>

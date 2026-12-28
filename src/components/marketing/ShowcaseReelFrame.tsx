@@ -23,7 +23,13 @@ export const ShowcaseReelFrame: React.FC<ShowcaseReelFrameProps> = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const prefersReduced = useReducedMotion();
+  const reduceMotion = mounted && Boolean(prefersReduced);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   React.useEffect(() => {
     const vid = videoRef.current;
@@ -72,8 +78,8 @@ export const ShowcaseReelFrame: React.FC<ShowcaseReelFrameProps> = ({
   return (
     <motion.div
       ref={containerRef}
-      style={prefersReduced ? undefined : { y, scale }}
-      className={`group relative overflow-hidden rounded-2xl border border-border bg-sidebar mkt-stage-shadow ${className}`}
+      style={reduceMotion ? undefined : { y, scale }}
+      className={`group relative overflow-hidden rounded-2xl border border-border bg-sidebar ${className}`}
     >
       {/* Header Bar */}
       <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">

@@ -12,6 +12,7 @@ import { useAnimeStagger } from '@/lib/motion';
 import { useProfileCustomization } from '@/lib/profile-customization';
 import { CharacterProfileCard } from '@/components/profile/CharacterProfileCard';
 import { ProfileCustomizerModal } from '@/components/profile/ProfileCustomizerModal';
+import { StorageDevicesPanel } from './StorageDevicesPanel';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -98,7 +99,14 @@ export const SettingsPage: React.FC = () => {
   const canEditSettings = !isAuthenticated || isOwnerOrAdmin;
 
   const [activeTab, setActiveTab] = useState<
-    'general' | 'appearance' | 'branding' | 'publishing' | 'metering' | 'mobile_blocks' | 'danger'
+    | 'general'
+    | 'appearance'
+    | 'branding'
+    | 'publishing'
+    | 'storage'
+    | 'metering'
+    | 'mobile_blocks'
+    | 'danger'
   >('general');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const featuredProfileId = isAuthenticated ? user?.id || 'usr_current' : 'usr_owner';
@@ -337,6 +345,7 @@ export const SettingsPage: React.FC = () => {
           { id: 'appearance' as const, label: 'Theme & Appearance' },
           { id: 'branding' as const, label: 'Brand Identity' },
           { id: 'publishing' as const, label: 'Publishing Policies' },
+          { id: 'storage' as const, label: 'Connected Devices' },
           { id: 'metering' as const, label: 'Usage & Metering' },
           { id: 'mobile_blocks' as const, label: 'Mobile & Block Builder' },
           ...(!isAuthenticated ? [{ id: 'danger' as const, label: 'Danger Zone' }] : []),
@@ -699,6 +708,9 @@ export const SettingsPage: React.FC = () => {
           </Card>
         </div>
       )}
+
+      {/* 3b. Connected Devices & Storage Hub Tab */}
+      {activeTab === 'storage' && <StorageDevicesPanel />}
 
       {/* 4. Lago-Inspired Usage & Metering Tab */}
       {activeTab === 'metering' && (

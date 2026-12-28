@@ -228,7 +228,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
       aria-label="Workspace navigation"
       className={cn(
         'relative hidden md:flex shrink-0 flex-col border-r border-border bg-sidebar select-none transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
-        isCollapsed ? 'w-[68px]' : 'w-[244px]',
+        isCollapsed ? 'w-[68px]' : 'w-[216px] xl:w-[244px]',
       )}
     >
       {/* Brand header — aligned to 56px TopHeader */}

@@ -8,7 +8,33 @@ import { Modal } from '@/components/ui/modal';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useToast } from '@/components/ui/toast';
 import { useAnimeStagger } from '@/lib/motion';
-import { Hash, Lock, Send, Users, Search, Sparkles, Plus } from 'lucide-react';
+import {
+  Hash,
+  Lock,
+  Send,
+  Users,
+  Search,
+  Sparkles,
+  Plus,
+  Flame,
+  Rocket,
+  ThumbsUp,
+  CheckCircle2,
+  Heart,
+  Zap,
+  Hand,
+} from 'lucide-react';
+
+const REACTION_META: Record<string, { Icon: typeof Flame; label: string }> = {
+  '🔥': { Icon: Flame, label: 'Fire' },
+  '🚀': { Icon: Rocket, label: 'Rocket' },
+  '👍': { Icon: ThumbsUp, label: 'Thumbs up' },
+  '✅': { Icon: CheckCircle2, label: 'Done' },
+  '❤️': { Icon: Heart, label: 'Love' },
+  '🙌': { Icon: Sparkles, label: 'Celebrate' },
+  '⚡': { Icon: Zap, label: 'Zap' },
+  '👌': { Icon: Hand, label: 'Looks good' },
+};
 
 export const ChatPage: React.FC = () => {
   const {
@@ -313,27 +339,40 @@ export const ChatPage: React.FC = () => {
 
                         {!isAuthenticated && (
                           <div className="flex items-center gap-1 pt-1">
-                            {msg.reactions.map((r) => (
-                              <button
-                                key={r.emoji}
-                                onClick={() => toggleReaction(activeChannel.id, msg.id, r.emoji)}
-                                className="px-2 py-0.5 rounded-full border border-border bg-surface-elevated hover:bg-primary/10 text-[11px] font-mono flex items-center gap-1 transition-colors"
-                              >
-                                <span>{r.emoji}</span>
-                                <span className="text-[10px] text-muted">{r.count}</span>
-                              </button>
-                            ))}
+                            {msg.reactions.map((r) => {
+                              const meta = REACTION_META[r.emoji];
+                              return (
+                                <button
+                                  key={r.emoji}
+                                  type="button"
+                                  aria-label={`${meta?.label ?? r.emoji} reaction, ${r.count}`}
+                                  onClick={() => toggleReaction(activeChannel.id, msg.id, r.emoji)}
+                                  className="px-2 py-0.5 rounded-full border border-border bg-surface-elevated hover:bg-primary/10 text-[11px] font-mono flex items-center gap-1 transition-colors"
+                                >
+                                  {meta ? (
+                                    <meta.Icon className="h-3 w-3 text-primary" aria-hidden="true" />
+                                  ) : (
+                                    <span>{r.emoji}</span>
+                                  )}
+                                  <span className="text-[10px] text-muted">{r.count}</span>
+                                </button>
+                              );
+                            })}
                             <button
+                              type="button"
+                              aria-label="Add heart reaction"
                               onClick={() => toggleReaction(activeChannel.id, msg.id, '❤️')}
-                              className="opacity-0 group-hover:opacity-100 p-1 hover:bg-surface-elevated rounded text-muted hover:text-foreground text-xs transition-opacity"
+                              className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1 hover:bg-surface-elevated rounded text-muted hover:text-foreground text-xs transition-opacity"
                             >
-                              +❤️
+                              <Heart className="h-3 w-3" aria-hidden="true" />
                             </button>
                             <button
+                              type="button"
+                              aria-label="Add fire reaction"
                               onClick={() => toggleReaction(activeChannel.id, msg.id, '🔥')}
-                              className="opacity-0 group-hover:opacity-100 p-1 hover:bg-surface-elevated rounded text-muted hover:text-foreground text-xs transition-opacity"
+                              className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1 hover:bg-surface-elevated rounded text-muted hover:text-foreground text-xs transition-opacity"
                             >
-                              +🔥
+                              <Flame className="h-3 w-3" aria-hidden="true" />
                             </button>
                           </div>
                         )}
@@ -347,15 +386,25 @@ export const ChatPage: React.FC = () => {
               <div className="p-3 border-t border-border bg-surface-elevated/30 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs">
                   <span className="text-[10px] text-muted font-mono">Quick React:</span>
-                  {['🔥', '🚀', '👍', '✅', '❤️'].map((em) => (
-                    <button
-                      key={em}
-                      onClick={() => handleQuickEmoji(em)}
-                      className="px-1.5 py-0.5 rounded hover:bg-surface-elevated text-xs transition-colors"
-                    >
-                      {em}
-                    </button>
-                  ))}
+                  {['🔥', '🚀', '👍', '✅', '❤️'].map((em) => {
+                    const meta = REACTION_META[em];
+                    return (
+                      <button
+                        key={em}
+                        type="button"
+                        aria-label={meta ? `Insert ${meta.label.toLowerCase()}` : 'Insert reaction'}
+                        title={meta?.label}
+                        onClick={() => handleQuickEmoji(em)}
+                        className="p-1 rounded text-muted hover:bg-surface-elevated hover:text-foreground transition-colors"
+                      >
+                        {meta ? (
+                          <meta.Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <span className="text-xs">{em}</span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <div className="flex items-center gap-2">

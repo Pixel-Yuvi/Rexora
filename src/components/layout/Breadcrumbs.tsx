@@ -38,16 +38,19 @@ export const Breadcrumbs: React.FC = () => {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
+      className="flex min-w-0 items-center gap-1.5 text-xs font-medium whitespace-nowrap overflow-hidden"
     >
       <Link
         href={`/app/${currentWorkspace.slug}/overview`}
-        className="text-muted hover:text-foreground transition-colors whitespace-nowrap"
+        className="truncate max-w-[140px] text-muted hover:text-foreground transition-colors whitespace-nowrap"
       >
         {currentWorkspace.name}
       </Link>
       <ChevronRight className="h-3.5 w-3.5 text-muted/60 shrink-0" />
-      <span className="text-foreground font-semibold whitespace-nowrap" aria-current="page">
+      <span
+        className="truncate max-w-[180px] text-foreground font-semibold whitespace-nowrap"
+        aria-current="page"
+      >
         {moduleLabel}
       </span>
     </nav>

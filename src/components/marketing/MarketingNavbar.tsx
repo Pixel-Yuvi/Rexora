@@ -123,7 +123,7 @@ export const MarketingNavbar: React.FC = () => {
             src="/assets/branding/rexora-mark.svg"
             alt="Rexora"
             width={28}
-            height={30}
+            height={28}
             className="h-7 w-7 shrink-0 object-contain"
           />
           <span className="font-heading text-[21px] font-medium tracking-[-0.025em] text-foreground">

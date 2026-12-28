@@ -94,7 +94,7 @@ interface SpecularSpotlightCardProps {
 export const SpecularSpotlightCard: React.FC<SpecularSpotlightCardProps> = ({
   children,
   className,
-  spotlightColor = 'rgba(226, 199, 146, 0.13)',
+  spotlightColor = 'rgba(105, 182, 162, 0.12)',
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
@@ -121,14 +121,14 @@ export const SpecularSpotlightCard: React.FC<SpecularSpotlightCardProps> = ({
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       className={cn(
-        'group relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#101318] transition-colors duration-200 hover:border-[#2DD4BF]/35',
+        'group relative overflow-hidden rounded-2xl border border-border bg-surface transition-colors duration-200 hover:border-primary/40',
         className,
       )}
     >
-      {/* Top specular brushed-gold bevel rim */}
+      {/* Top edge rim */}
       <div
         aria-hidden="true"
-        className="luxury-hairline pointer-events-none absolute inset-x-10 top-0 h-px opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100"
       />
       <motion.div
         aria-hidden="true"

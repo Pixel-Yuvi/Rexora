@@ -567,7 +567,11 @@ export const AdminControlPage: React.FC = () => {
                                 : 'bg-surface border-border text-muted hover:text-foreground'
                             }`}
                           >
-                            {enabled ? '✓ ' : '+ '}
+                            {enabled ? (
+                              <Check className="inline h-3 w-3 mr-1 -mt-px" aria-hidden="true" />
+                            ) : (
+                              <Plus className="inline h-3 w-3 mr-1 -mt-px" aria-hidden="true" />
+                            )}
                             {cap.label}
                           </button>
                         );

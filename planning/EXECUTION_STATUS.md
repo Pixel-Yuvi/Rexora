@@ -20,3 +20,7 @@
 - **Live social OAuth/publishing:** requires official developer credentials; unconfigured connectors return HTTP `501`.
 - **Stripe billing / managed tier:** not active (`/pricing` displays Sandbox, Self-Hosted, and Managed as not yet offered).
 - **Creative Studio:** `ffmpeg`/`ffprobe` not installed on host; real WebCodecs MP4 byte extraction E2E remains pending.
+
+## Full website audit polish (2026-12-27)
+
+- **Night Grove audit + polish pass verified locally:** duplicate title suffixes removed, per-route app titles added (15 routes + creative-studio layout), emoji UI labels replaced with lucide icons in chat/reports/admin, login copy de-themed, SpecularSpotlightCard migrated to theme tokens (light-theme pricing cards fixed), home-page hydration mismatch removed via mounted-gate motion pattern, transition-all narrowed in 14 files. npx tsc --noEmit, npm run lint, npm --prefix server test (21 suites / 165 tests), npm run build all green; agent-browser checks at 1440x900 and 390x844 clean. Details: planning/EXECUTION_TRACKER.md section 30, planning/DECISION_LOG.md DR-047.

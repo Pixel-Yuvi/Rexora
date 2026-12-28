@@ -103,7 +103,7 @@ const ToastCard: React.FC<{ toast: ToastItem; onDismiss: () => void }> = ({ toas
   return (
     <div
       className={cn(
-        'pointer-events-auto relative flex w-full items-start gap-3 rounded-xl border p-4 shadow-elevated-card transition-all duration-300 animate-in slide-in-from-bottom-5',
+        'pointer-events-auto relative flex w-full items-start gap-3 rounded-xl border p-4 shadow-elevated-card transition-colors duration-300 animate-in slide-in-from-bottom-5',
         borders[type],
       )}
     >

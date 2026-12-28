@@ -60,7 +60,7 @@ export const CharacterProfileCard: React.FC<CharacterProfileCardProps> = ({
         </div>
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-heading text-base font-semibold leading-tight text-foreground">
+            <h3 className="text-base font-semibold leading-tight tracking-[-0.01em] text-foreground">
               {profile.displayName}
             </h3>
             <Badge variant="outline" className="text-[11px] font-medium capitalize">

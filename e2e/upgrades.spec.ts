@@ -10,8 +10,13 @@ test.describe('Rexora Upgraded Workflows & Visual Checks', () => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
 
+    await page.addInitScript(() => {
+      sessionStorage.setItem('rexora_sandbox_active', '1');
+      localStorage.setItem('rexora-theme-preference', 'night-grove-dark');
+      localStorage.setItem('rexora-gradient-preset', 'none');
+    });
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: /Command Deck Access/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Workspace Overview/i })).toBeVisible();
     await page.waitForTimeout(260);
     await page.screenshot({
       path: path.join(screenshotDir, isMobile ? '12-login-mobile.png' : '12-login-desktop.png'),

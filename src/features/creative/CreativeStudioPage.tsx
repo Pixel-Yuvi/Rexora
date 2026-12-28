@@ -1462,8 +1462,13 @@ export const CreativeStudioPage: React.FC = () => {
                           className="w-full h-full object-contain"
                         />
                       ) : (
-                        <div className="text-xs font-mono text-muted text-center p-6">
-                          Source video + Live WYSIWYG Subtitle Chasing preview renders here
+                        <div className="flex flex-col items-center justify-center gap-2 p-6 pb-28 text-center">
+                          <span className="text-xs font-medium text-foreground/85">
+                            Import a video to preview live
+                          </span>
+                          <span className="max-w-[200px] text-[11px] leading-relaxed text-muted">
+                            MP4, MOV, or WebM — trimmed locally inside your browser
+                          </span>
                         </div>
                       )}
 
